@@ -338,4 +338,5 @@
 - [x] T41.2 Fontes conferidas para LeYa 2010, 2016, 2019, 2020 e 2026, Saramago (bienal; 2021 adiado), Oceanos e São Paulo 2026 (aguardando resultado), ABL e Biblioteca Nacional
 - [x] T41.3 Faixa com todo ano clicável e perfil de ano sem lista (`metricas.situacaoAno`, `edicoes.htmlSemLista`) 🧪👁
 - [ ] T41.4 Oceanos 2026: cerimônia em 11/12/2026 às 19h30; o resultado não estava publicado às 19h41. Entrar com a lista de 2026 (semifinalistas, finalistas, vencedores) quando sair, e tirar a linha `aguardando_resultado`
-- [ ] T41.5 São Paulo 2026 (cerimônia em 15/12/2026) e Saramago 2026 (Miguel d'Alte, *O lugar onde tudo se desvanece*, anunciado em 10/12/2026; falta coletar e integrar a pessoa)
+- [x] T41.5 Saramago 2026 integrado em 11/12/2026: Miguel d'Alte, *O lugar onde tudo se desvanece* (anunciado em 10/12/2026), júri de seis, texto de contexto (lote 14); gênero de Clara Rowland e Joana Matos Frias passa a ter fonte (DN)
+- [ ] T41.6 São Paulo 2026: cerimônia em 15/12/2026; entrar com a lista e tirar a linha `aguardando_resultado`

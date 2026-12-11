@@ -2,11 +2,11 @@
 
 Fundação Círculo de Leitores, com a Fundação José Saramago. Bienal desde 1999. Coleta de novembro de 2026. Ainda não foi integrada à base (`coleta.py normalizar` não rodou).
 
-- **13 edições (1999–2024), só vencedores.** O prémio nunca publicou finalistas, nem nas edições de livro publicado nem nas de inéditos. Por isso todas as `categorias_edicao` têm `etapa_lista = premiados`, `vagas_lista` vazio e `vagas_premio = 1`. Não houve ex aequo nem menção honrosa divulgada.
+- **14 edições (1999–2026), só vencedores.** O prémio nunca publicou finalistas, nem nas edições de livro publicado nem nas de inéditos. Por isso todas as `categorias_edicao` têm `etapa_lista = premiados`, `vagas_lista` vazio e `vagas_premio = 1`. Não houve ex aequo nem menção honrosa divulgada.
 - **Categoria:** `Romance`. O regulamento premia "obra literária no domínio da ficção, romance ou novela", e todos os vencedores são romances.
 - **13 vencedores, 12 já na base.** Só Paulo José Miranda (1999) é novo. Os 12 estão confirmados em `casamentos.csv` pelo QID da tabela da pt.wikipedia, que bate com `pessoa.csv`.
 - **Júri:** 13 arquivos, de 1999 a 2024. O de 1999 tem só Nélida Piñon.
-- **2026 fica fora.** A 14.ª edição abriu inscrições de 20/jan a 15/mai/2026 (https://www.josesaramago.org/14a-edicao-do-premio-literario-jose-saramago/, 13/jan/2026), mas o vencedor ainda não tinha sido anunciado em 19/nov/2026. O júri já foi divulgado: Guilhermina Gomes (presidente), Pilar del Río, Joana Matos Frias, Clara Rowland, Ana Lima Cecílio e Lídia Jorge (membro honorário). A Record (BR) é a nova editora parceira.
+- **2026 (14.ª edição), acrescentada em 11/12/2026.** Vencedor anunciado em 10/12/2026 na Casa dos Bicos: *O lugar onde tudo se desvanece*, de Miguel d'Alte (inédito; Porto Editora e Record em 2027), por maioria, entre 525 candidaturas (426 admitidas). Júri (DN): Guilhermina Gomes (presidente), Pilar del Río, Joana Matos Frias, Clara Rowland, Ana Lima Cecílio e Lídia Jorge (membro honorário); pela primeira vez sem vencedores anteriores (Observador). Ana Paula Tavares fez o elogio da obra, sem ser jurada. Pessoas em `../pessoas_saramago_2026.csv`. Fontes: https://www.dn.pt/cultura/miguel-dalte-vence-prmio-jos-saramago-2026 ; https://observador.pt/2026/12/10/miguel-dalte-e-o-vencedor-do-premio-literario-jose-saramago-2026/ ; https://24noticias.sapo.pt/vida/artigos/miguel-dalte-vence-premio-literario-jose-saramago-2026
 
 ## Formato por período (`edicoes.csv`, colunas `regime` e `obras`)
 
@@ -38,6 +38,7 @@ Fundação Círculo de Leitores, com a Fundação José Saramago. Bienal desde 1
 | 2019 | Pão de Açúcar, Afonso Reis Cabral | Dom Quixote (PT) | 2018 |
 | 2022 | Dor Fantasma, Rafael Gallo | inédito; Porto Editora, 2023 | — |
 | 2024 | Morramos ao menos no porto, Francisco Mota Saraiva | inédito; Porto Editora, 2025 | — |
+| 2026 | O lugar onde tudo se desvanece, Miguel d'Alte | inédito; Porto Editora e Record, 2027 | — |
 
 ## Fontes
 
