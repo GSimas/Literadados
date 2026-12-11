@@ -629,3 +629,17 @@ test("eventos: próximos, calendário, filtro, resumo e URL (CA-35.4 a CA-35.6)"
   assert.equal(M.eventosParaTexto({ tipo: "", uf: "", ano: 2026, sit: "" }, 2026), "");
   assert.deepEqual(M.eventosDeTexto("tipo=xx&uf=sc", 2026), { tipo: "", uf: "", ano: 2026, sit: "" });
 });
+
+test("situacaoAno: ano sem lista diz o que houve, com fonte, e nunca inventa (CA-28.5)", () => {
+  const f = ["https://a.org"];
+  const na = M.situacaoAno({ situacao: "nao_atribuido", motivo: "Falta de qualidade.", fontes: f, conferido_em: "2026-12-11" });
+  assert.deepEqual([na.tipo, na.titulo, na.motivo, na.fontes], ["nao_atribuido", "Não houve premiação", "Falta de qualidade.", f]);
+  assert.equal(M.situacaoAno({ situacao: "sem_edicao", motivo: "", fontes: f }).motivo, "As fontes consultadas não dizem por quê.");
+  const ag = M.situacaoAno({ situacao: "aguardando_resultado", motivo: "Cerimônia em 11/12.", fontes: f, conferido_em: "2026-12-11" });
+  assert.equal(ag.titulo, "Resultado ainda não anunciado");
+  assert.match(ag.resumo, /11\/12\/2026/);
+  // Sem registro de ausência: nunca "não houve premiação".
+  assert.equal(M.situacaoAno(null, 1).tipo, "so_conjunto");
+  assert.equal(M.situacaoAno(undefined).tipo, "fora_da_base");
+  assert.doesNotMatch(M.situacaoAno(null).titulo + M.situacaoAno(null, 2).titulo, /Não houve/);
+});

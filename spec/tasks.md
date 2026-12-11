@@ -331,3 +331,11 @@
 ## T40 Fundo animado dos módulos (nov/2026, CA-31.12, D43)
 - [x] T40.1 Curadoria de fotos livres do Commons por módulo em `dados/coleta/fundo/imagens.csv`
 - [x] T40.2 `seo._fundo_modulos` + CSS + sorteio nas páginas de Leitura, Mapeamento e Eventos 👁
+
+## T41 Anos sem lista clicáveis e Oceanos 2026 (dez/2026, CA-28.5, D44)
+- [x] T41.0 Spec CA-28.5, design D44
+- [x] T41.1 `edicao_ausente` (schema, `checar`, `edicoes.json`) e testes 🧪
+- [x] T41.2 Fontes conferidas para LeYa 2010, 2016, 2019, 2020 e 2026, Saramago (bienal; 2021 adiado), Oceanos e São Paulo 2026 (aguardando resultado), ABL e Biblioteca Nacional
+- [x] T41.3 Faixa com todo ano clicável e perfil de ano sem lista (`metricas.situacaoAno`, `edicoes.htmlSemLista`) 🧪👁
+- [ ] T41.4 Oceanos 2026: cerimônia em 11/12/2026 às 19h30; o resultado não estava publicado às 19h41. Entrar com a lista de 2026 (semifinalistas, finalistas, vencedores) quando sair, e tirar a linha `aguardando_resultado`
+- [ ] T41.5 São Paulo 2026 (cerimônia em 15/12/2026) e Saramago 2026 (Miguel d'Alte, *O lugar onde tudo se desvanece*, anunciado em 10/12/2026; falta coletar e integrar a pessoa)

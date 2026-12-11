@@ -282,11 +282,13 @@ details[open] > :not(summary) { animation: desdobra var(--dur-3) var(--curva); }
 .faixa { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 3px; }
 .faixa > * { text-align: center; font-size: .72rem; padding: .4rem 0; border-radius: 5px; background: var(--grade); color: var(--tinta-2); }
 .faixa > .ok { background: var(--marca); color: var(--sobre-marca); font-weight: 600; }
-/* Ano coletado abre o perfil da edição (CA-28.1) */
-.faixa > .ok > a { display: block; padding: .4rem 0; margin: -.4rem 0; color: inherit; text-decoration: none; border-radius: 5px; }
+/* Todo ano abre o perfil: o coletado, o da edição (CA-28.1); o cinza, o do ano sem lista (CA-28.5) */
+.faixa > * > a { display: block; padding: .4rem 0; margin: -.4rem 0; color: inherit; text-decoration: none; border-radius: 5px; }
+.faixa > .sem-lista { transition: transform .15s ease, color .15s ease, box-shadow .15s ease; }
+.faixa > .sem-lista:has(> a:hover, > a:focus-visible) { transform: translateY(-2px); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--marca); }
 .faixa > .ok:has(> a) { transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
 .faixa > .ok:has(> a:hover, > a:focus-visible) { transform: translateY(-2px); box-shadow: 0 4px 10px -4px var(--marca); filter: brightness(1.08); }
-@media (pointer: coarse) { .faixa > * { min-height: 44px; display: grid; place-items: center; } .faixa > .ok > a { display: grid; place-items: center; align-self: stretch; margin: -.4rem 0; } }
+@media (pointer: coarse) { .faixa > * { min-height: 44px; display: grid; place-items: center; } .faixa > * > a { display: grid; place-items: center; align-self: stretch; margin: -.4rem 0; } }
 .faixa-premio { margin: .9rem 0 .4rem; font-weight: 600; font-size: .9rem; }
 .faixa-premio:first-child { margin-top: 0; }
 

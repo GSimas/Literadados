@@ -168,6 +168,17 @@ CREATE TABLE edicao_contexto (
   FOREIGN KEY (premio_id, ano) REFERENCES edicao(premio_id, ano)
 );
 
+-- Ano sem lista na base e por quê (CA-28.5, D44): sem FK para edicao, porque é o ano que não está lá.
+CREATE TABLE edicao_ausente (
+  premio_id    TEXT NOT NULL REFERENCES premio(id),
+  ano          INTEGER NOT NULL,
+  situacao     TEXT NOT NULL CHECK (situacao IN ('nao_atribuido','sem_edicao','aguardando_resultado')),
+  motivo       TEXT,                                       -- vazio = a fonte não diz o motivo
+  fontes       TEXT NOT NULL CHECK (fontes LIKE 'http%'),  -- URLs separadas por ' ; '
+  conferido_em DATE NOT NULL,
+  PRIMARY KEY (premio_id, ano)
+);
+
 -- Uma linha por categoria por edição: traduz o nome oficial para a categoria padronizada
 -- e guarda o número de vagas, para que as séries temporais usem taxas e não contagens.
 CREATE TABLE categoria_edicao (

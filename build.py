@@ -12,7 +12,7 @@ import duckdb
 import seo
 
 RAIZ = Path(__file__).parent
-TABELAS = ["territorio", "municipio_casamento", "indicador", "recorte", "indicador_valor", "premio", "edicao", "edicao_contexto", "editora", "editora_logo", "pessoa", "pessoa_midia", "pessoa_foto", "obra", "obra_capa", "autoria",
+TABELAS = ["territorio", "municipio_casamento", "indicador", "recorte", "indicador_valor", "premio", "edicao", "edicao_contexto", "edicao_ausente", "editora", "editora_logo", "pessoa", "pessoa_midia", "pessoa_foto", "obra", "obra_capa", "autoria",
            "categoria_edicao", "indicacao", "jurado", "distincao",
            "livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria",
            "evento", "evento_edicao", "evento_homenageado"]  # ordem das FKs
@@ -97,6 +97,17 @@ def checar(con):
     for r in _linhas(con, "SELECT premio_id, ano, fontes FROM edicao_contexto ORDER BY ALL"):
         if any(not u.strip().startswith("http") for u in r["fontes"].split(" ; ")):
             erros.append(f"{r['premio_id']} {r['ano']}: texto de contexto com fonte que não é URL")
+    # Ano sem lista (CA-28.5, D44): só ano sem edição, dentro da vida do prêmio, com fontes que são URLs.
+    for r in _linhas(con, """SELECT a.premio_id, a.ano, a.fontes, e.ano IS NOT NULL AS tem_edicao, a.ano < p.ano_inicio OR a.ano > ? AS fora
+                              FROM edicao_ausente a JOIN premio p ON p.id = a.premio_id
+                              LEFT JOIN edicao e USING (premio_id, ano) ORDER BY ALL""", [datetime.now().year]):
+        rot = f"{r['premio_id']} {r['ano']}"
+        if r["tem_edicao"]:
+            erros.append(f"{rot}: ano sem lista (edicao_ausente) que tem edição na base")
+        if r["fora"]:
+            erros.append(f"{rot}: ano sem lista fora do período do prêmio")
+        if any(not u.strip().startswith("http") for u in r["fontes"].split(" ; ")):
+            erros.append(f"{rot}: ano sem lista com fonte que não é URL")
     # Território (CA-32.1, D38): 27 UFs, 5 regiões, todo município numa UF; a tabela uf do módulo Prêmios bate com territorio.
     if con.execute("SELECT COUNT(*) FROM territorio").fetchone()[0]:
         n = dict(con.execute("SELECT tipo, COUNT(*) FROM territorio GROUP BY tipo").fetchall())
@@ -305,9 +316,13 @@ def exportar(con) -> dict:
 
 
 def contextos(con) -> dict:
-    """Textos de contexto das edições (RF-28), fora do dados.json: o perfil de edição busca edicoes.json ao abrir (D32)."""
+    """Textos de contexto das edições (RF-28) e anos sem lista (CA-28.5), fora do dados.json: o perfil de edição busca edicoes.json ao abrir (D32)."""
     return {f"{r['premio_id']}|{r['ano']}": {"texto": r["texto"], "fontes": [u.strip() for u in r["fontes"].split(" ; ")]}
-            for r in _linhas(con, "SELECT premio_id, ano, texto, fontes FROM edicao_contexto ORDER BY premio_id, ano")}
+            for r in _linhas(con, "SELECT premio_id, ano, texto, fontes FROM edicao_contexto ORDER BY premio_id, ano")} | {
+        # Ano sem lista (CA-28.5, D44): nunca tem texto (o texto exige edição), então as chaves não colidem.
+        f"{r['premio_id']}|{r['ano']}": {"ausente": {"situacao": r["situacao"], "motivo": r["motivo"] or "", "conferido_em": str(r["conferido_em"]),
+                                                     "fontes": [u.strip() for u in r["fontes"].split(" ; ")]}}
+        for r in _linhas(con, "SELECT * FROM edicao_ausente ORDER BY premio_id, ano")}
 
 
 def varios_premios(con) -> int:
