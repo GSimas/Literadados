@@ -95,11 +95,13 @@ export const botaoExportarGrafico = () => {
   return b;
 };
 // Plot e d3-sankey (dependem do d3 global) só carregam quando um gráfico de janela ou de perfil de lugar vai ser desenhado (RNF-08).
-const BIBLIOTECAS = ["https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js", "https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"];
+// Versão fixa + SRI (CA-RNF-10.1): se o jsDelivr servir outro arquivo, o navegador recusa.
+const BIBLIOTECAS = [["https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js", "sha384-XzQ+KW4LBWHv6FLjiPA1vjDz//oGlY8We4XROgpir5jHgg2+Qvo/6fT5TjbnqyYi"],
+  ["https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js", "sha384-SM54CE5h+qdDI046d2Y5ym7wq1kq4uxcQ1cqGq5/+5jrE5tPLeDJSq711Q8sIska"]];
 let carregando = null;
 export function carregarGraficos() {
-  carregando ??= Promise.all(BIBLIOTECAS.map((src) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
-    { src, onload: ok, onerror: () => { carregando = null; erro(new Error(`não carregou ${src}`)); } })))));
+  carregando ??= Promise.all(BIBLIOTECAS.map(([src, integrity]) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
+    { src, integrity, crossOrigin: "anonymous", onload: ok, onerror: () => { carregando = null; erro(new Error(`não carregou ${src}`)); } })))));
   return carregando;
 }
 export const desenhar = (el, no) => {

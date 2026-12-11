@@ -246,6 +246,27 @@ def _tem_miniatura(pessoa_id: str) -> bool:
     return all((RAIZ / "web" / "fotos" / f"{pessoa_id}-{w}.webp").exists() for w in (160, 480))
 
 
+def mosaico(con, payload, web: Path) -> list[str]:
+    """Mosaico da abertura numa imagem só (CA-RNF-10.5, D45): até 60 miniaturas do próprio site, vencedoras primeiro
+    (na ordem das pessoas), cortadas em quadrados de 128 px a 25% do topo, numa grade de 10 colunas. Devolve a ordem dos ids."""
+    from PIL import Image
+    venc = {r[0] for r in con.sql("SELECT DISTINCT pessoa_id FROM v_participacao WHERE vencedora").fetchall()}
+    com_foto = {m["pessoa_id"] for m in payload["midia"] if m.get("miniatura")}
+    ids = sorted((p["id"] for p in payload["pessoas"] if p["id"] in com_foto), key=lambda i: i not in venc)[:60]
+    arq = web / "mosaico.webp"
+    if not ids:
+        arq.unlink(missing_ok=True)
+        return []
+    lado = 128
+    folha = Image.new("RGB", (lado * 10, lado * -(-len(ids) // 10)))
+    for k, pid in enumerate(ids):
+        im = Image.open(RAIZ / "web" / "fotos" / f"{pid}-160.webp").convert("RGB")
+        q = min(im.size)
+        x, y = (im.width - q) // 2, round((im.height - q) * 0.25)
+        folha.paste(im.crop((x, y, x + q, y + q)).resize((lado, lado), Image.LANCZOS), (k % 10 * lado, k // 10 * lado))
+    folha.save(arq, "WEBP", quality=70, method=6)
+    return ids
+
 def exportar(con) -> dict:
     anos_coletados = [r["ano"] for r in _linhas(con, "SELECT DISTINCT ano FROM indicacao ORDER BY ano")]
     # Prêmios com indicação de livro (o painel por livro); os que só têm conjunto da obra vão à parte (RF-30, CA-30.2).
@@ -767,6 +788,7 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         saida.parent.mkdir(exist_ok=True)
         (saida.parent / "edicoes.json").write_text(json.dumps(contextos(con), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         seo.gerar(con, saida.parent)
+        payload["mosaico"] = mosaico(con, payload, saida.parent)
     except BaseException:
         con.close()
         tmp.unlink(missing_ok=True)
@@ -787,6 +809,9 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
             velho.unlink()
     for nome, parte in partes.items():
         escrever(saida.parent / nome, parte)
+    # Depende do web/ final (D45): preload dos módulos e dados, e hashes do CSP no netlify.toml.
+    seo.gravar_preloads(saida.parent)
+    seo.gravar_csp(saida.parent, saida.parent.parent / "netlify.toml")
     return payload
 
 

@@ -24,8 +24,17 @@
 <link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script type="module" src="mapeamento.js"></script>
+<!-- build:preload -->
+<link rel="modulepreload" href="mapeamento.js">
+<link rel="modulepreload" href="metricas.js">
+<link rel="modulepreload" href="ui.js">
+<link rel="modulepreload" href="tema.js">
+<link rel="modulepreload" href="busca.js">
+<link rel="modulepreload" href="diadorim.js">
+<link rel="modulepreload" href="exportar.js">
+<!-- /build:preload -->
 </head>
 <body data-modulo="mapeamento">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>

@@ -397,6 +397,14 @@ Cadastro curado de eventos literários do Brasil (festivais, feiras, bienais, fe
 - **RNF-06 Desempenho:** `dados.json` < 1 MB; primeira renderização local < 2 s. Vale por módulo (CA-31.8).
   - **CA-RNF-06.1 🧪** O build gera `dados.json` com menos de 1 MB a partir dos dados reais.
   - **CA-RNF-06.2 🧪** O arquivo não repete atributos de pessoa e de obra em cada participação. O painel remonta as linhas no navegador, com as mesmas colunas e valores de `v_participacao`.
+- **RNF-10 Segurança e latência do navegador (auditoria de 2026-12-11):** a chave do OpenRouter fica no navegador, então script de terceiros só entra verificado e o site restringe o que pode rodar; a abertura dos módulos não encadeia idas ao servidor.
+  - **CA-RNF-10.1 🧪** Todo script de terceiros carregado por tag (d3, Plot, d3-sankey) tem versão fixa, `integrity` (SRI) e `crossorigin`. O DuckDB-WASM (importação dinâmica e worker) fica fora do SRI e coberto só pelo CSP.
+  - **CA-RNF-10.2 🧪** O site manda `Content-Security-Policy`: scripts só do próprio site, do jsDelivr e dos scripts inline com hash; handlers inline só por hash; conexões só com o próprio site, o jsDelivr, as extensões do DuckDB (`extensions.duckdb.org`) e o OpenRouter; sem `<frame>`/`<object>`. O build grava os hashes no `netlify.toml`, e o teste confere que todo script e handler inline de `web/` está coberto. O `server.py` manda os mesmos cabeçalhos do `netlify.toml`.
+  - **CA-RNF-10.3 👁** Nenhuma violação de CSP no console ao abrir o portal, o painel de prêmios (com um gráfico de janela e a Diadorim abrindo o banco), Leitura, Mapeamento, Eventos, Sobre e uma página estática.
+  - **CA-RNF-10.4 🧪** Cada página de módulo declara `modulepreload` para todo o grafo de imports estáticos do seu módulo de entrada e `preload` dos dados da abertura (no painel, `dados.json` e as partes por prêmio). O build grava a lista, e o teste confere que ela é igual ao grafo.
+  - **CA-RNF-10.5 🧪** O mosaico da abertura do painel é uma imagem só (`web/fotos/mosaico.webp`), montada pelo build com as miniaturas do próprio site (vencedoras primeiro); `dados.json` traz a ordem (`mosaico`).
+  - **CA-RNF-10.6 🧪** `banco.js` (DuckDB) só é carregado quando a Diadorim faz a primeira consulta. Fontes e fotos do próprio site têm cache de 7 dias; o resto continua revalidando a cada visita (nada tem hash no nome).
+  - Dependências: `npm audit` das bibliotecas do navegador e OSV das de Python sem falha conhecida (Pillow 12.3.0 → 13.0.0 nesta auditoria).
 
 ## 6. Fora de escopo nesta versão (com motivo)
 

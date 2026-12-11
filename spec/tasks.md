@@ -340,3 +340,10 @@
 - [ ] T41.4 Oceanos 2026: cerimônia em 11/12/2026 às 19h30; o resultado não estava publicado às 19h41. Entrar com a lista de 2026 (semifinalistas, finalistas, vencedores) quando sair, e tirar a linha `aguardando_resultado`
 - [x] T41.5 Saramago 2026 integrado em 11/12/2026: Miguel d'Alte, *O lugar onde tudo se desvanece* (anunciado em 10/12/2026), júri de seis, texto de contexto (lote 14); gênero de Clara Rowland e Joana Matos Frias passa a ter fonte (DN)
 - [ ] T41.6 São Paulo 2026: cerimônia em 15/12/2026; entrar com a lista e tirar a linha `aguardando_resultado`
+
+## T42 Segurança e latência do navegador (dez/2026, RNF-10, D45)
+- [x] T42.0 Auditoria: `npm audit` limpo nas bibliotecas do navegador; Pillow 12.3.0 com ~60 avisos (OSV) → 13.0.0
+- [x] T42.1 `modulepreload` e `preload` de dados gravados pelo build (CA-RNF-10.4)
+- [x] T42.2 Mosaico da abertura numa imagem só (CA-RNF-10.5) e `banco.js` sob demanda (CA-RNF-10.6)
+- [x] T42.3 SRI nos scripts do jsDelivr (CA-RNF-10.1), CSP com hashes gravado pelo build e cache de 7 dias para fontes e fotos (CA-RNF-10.2, 10.6)
+- [x] T42.4 Conferência no navegador sem violação de CSP (CA-RNF-10.3)

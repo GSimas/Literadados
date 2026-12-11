@@ -3,6 +3,8 @@
 Gera, sem JavaScript, as páginas de prêmio, edição, pessoa, UF, as listas, as perguntas frequentes e os dados abertos,
 mais sitemap.xml, llms.txt e llms-full.txt. Números com as regras de metricas.historia (paridade testada no Node).
 """
+import base64
+import hashlib
 import html
 import json
 import re
@@ -187,6 +189,93 @@ def gravar_cabecalhos(web: Path):
         if novo != s:
             p.write_text(novo, encoding="utf-8")
 
+
+# Dados lidos logo na abertura de cada página de módulo (CA-RNF-10.4). As partes por prêmio do painel vêm do dados.json.
+DADOS_ABERTURA = {"premios.html": ["dados.json", "br-uf.json"], "leitura.html": ["leitura.json"], "eventos.html": ["eventos.json"]}
+_IMPORT = re.compile(r'^\s*(?:import|export)\b[^;]*?["\']\./([\w.-]+\.js)["\']', re.M)
+
+
+def grafo_modulos(web: Path, entrada: str) -> list[str]:
+    """Módulos que a entrada carrega por import estático (o import() dinâmico fica de fora: é sob demanda)."""
+    vistos, fila = [], [entrada]
+    while fila:
+        m = fila.pop(0)
+        if m not in vistos and (web / m).exists():
+            vistos.append(m)
+            fila += _IMPORT.findall((web / m).read_text(encoding="utf-8"))
+    return vistos
+
+
+def gravar_preloads(web: Path):
+    """modulepreload de todo o grafo + preload dos dados da abertura, logo depois do <script type="module" src> (D45):
+    sem isso o navegador só descobre cada nível de import depois de baixar o anterior."""
+    for arq in PAGINAS_CABECALHO:
+        p = web / arq
+        if not p.exists():
+            continue
+        s = p.read_text(encoding="utf-8")
+        m = re.search(r'<script type="module" src="([\w.-]+\.js)"></script>', s)
+        if not m:
+            continue
+        dados = list(DADOS_ABERTURA.get(arq, []))
+        if arq == "premios.html" and (web / "dados.json").exists():
+            dados += json.loads((web / "dados.json").read_text(encoding="utf-8")).get("partes", [])
+        links = [f'<link rel="modulepreload" href="{x}">' for x in grafo_modulos(web, m.group(1))]
+        links += [f'<link rel="preload" href="{x}" as="fetch" crossorigin>' for x in dados if (web / x).exists()]
+        bloco = "<!-- build:preload -->\n" + "\n".join(links) + "\n<!-- /build:preload -->"
+        s2 = re.sub(r"\n?<!-- build:preload -->.*?<!-- /build:preload -->", "", s, flags=re.S)
+        s2 = s2.replace(m.group(0), m.group(0) + "\n" + bloco, 1)
+        if s2 != s:
+            p.write_text(s2, encoding="utf-8")
+
+
+def _sha256(texto: str) -> str:
+    return "'sha256-" + base64.b64encode(hashlib.sha256(texto.encode("utf-8")).digest()).decode() + "'"
+
+
+def hashes_inline(web: Path) -> tuple[list[str], list[str]]:
+    """Hashes CSP dos <script> inline executáveis (blocos JSON não executam) e dos handlers on*="..." de HTML e JS."""
+    scripts, handlers = set(), set()
+    for p in web.rglob("*.html"):
+        s = p.read_text(encoding="utf-8")
+        for attrs, corpo in re.findall(r"<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>", s, re.S):
+            if "application/ld+json" not in attrs and "application/json" not in attrs:
+                scripts.add(_sha256(corpo))
+    for p in [*web.rglob("*.html"), *web.glob("*.js")]:
+        handlers |= {_sha256(html.unescape(v)) for v in re.findall(r'\son[a-z]+="([^"]*)"', p.read_text(encoding="utf-8"))}
+    return sorted(scripts), sorted(handlers)
+
+
+def politica_csp(web: Path) -> str:
+    """CSP do site (CA-RNF-10.2, D45). style-src e img-src abertos: estilos inline por toda parte e fotos e capas vindas da fonte (D34).
+    DuckDB-WASM: 'wasm-unsafe-eval', worker em blob: que faz importScripts do jsDelivr e extensões baixadas de extensions.duckdb.org
+    (sem elas a consulta falha com "function signature mismatch", e a violação, no worker, não aparece na página)."""
+    scripts, handlers = hashes_inline(web)
+    return "; ".join([
+        "default-src 'self'",
+        "script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'unsafe-hashes' " + " ".join(scripts + handlers),
+        "worker-src 'self' blob:",
+        "connect-src 'self' https://cdn.jsdelivr.net https://extensions.duckdb.org https://openrouter.ai",
+        "img-src * data: blob:",
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self'",
+        "object-src 'none'",
+        "frame-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ])
+
+
+def gravar_csp(web: Path, toml: Path):
+    """Regrava a linha do CSP no netlify.toml (entre '# build:csp' e '# /build:csp'), se o arquivo existir."""
+    if not toml.exists():
+        return
+    s = toml.read_text(encoding="utf-8")
+    linha = f'    Content-Security-Policy = "{politica_csp(web)}"'
+    s2 = re.sub(r"(# build:csp\n).*?(\n\s*# /build:csp)", lambda m: m.group(1) + linha + m.group(2), s, count=1, flags=re.S)
+    if s2 != s:
+        toml.write_text(s2, encoding="utf-8")
 
 def modulo_do_caminho(caminho: str):
     for pref, mod in (("/leitura/", "/leitura.html"), ("/mapeamento/", "/mapeamento.html"), ("/eventos/", "/eventos.html")):

@@ -1,7 +1,7 @@
 // Painel Literadados: estado, navegação e ciclo de desenho. Agregações em metricas.js (testadas);
 // seções em explorar.js, historia.js, linha-do-tempo.js, mapa.js e pessoas.js.
 import * as M from "./metricas.js";
-import { $, $$, fmt, fmtPct, esc, srcFoto, CATEGORIAS, PREMIOS, definirDados, nomesPremios, carregarDados, astGenero, CONTATO, fecharAnimado, contar, melhorarSelect, movimentoReduzido, luzNosBlocos, montarFiltro, carregarGraficos, enxugar } from "./ui.js";
+import { $, $$, fmt, fmtPct, esc, CATEGORIAS, PREMIOS, definirDados, nomesPremios, carregarDados, astGenero, CONTATO, fecharAnimado, contar, melhorarSelect, movimentoReduzido, luzNosBlocos, montarFiltro, carregarGraficos, enxugar } from "./ui.js";
 import { renderPanorama, renderEvolucao, renderFunil, renderSegregacao, renderSankey, renderIdade, renderEditoras, renderJuri, renderRanking, renderEntrePremios, renderConjuntoObra } from "./explorar.js";
 import { montarHistoria } from "./historia.js";
 import { renderLinhaDoTempo, montarTrilho } from "./linha-do-tempo.js";
@@ -96,11 +96,11 @@ function renderAbertura() {
   $("#hero-numeros").innerHTML = nums.map(([, , extra, t]) => `<div class="hero-num"><b><span class="n"></span>${extra}</b><span>${t}</span></div>`).join("");
   $$("#hero-numeros .n").forEach((el, i) => contar(el, nums[i][0], (v) => nums[i][1](i === 0 && v != null ? Math.round(v) : v)));
   // Carrossel decorativo: fotos livres (vencedoras primeiro), em 3 faixas que correm em sentidos opostos. Nenhum dado codificado.
-  // Vencedoras de qualquer papel e de qualquer prêmio primeiro (ilustradoras incluídas).
-  const vencedoras = new Set(D.participacao.filter((l) => l.vencedora).map((l) => l.pessoa_id));
-  const fotos = D.pessoas.filter((p) => midiaPorId.get(p.id)?.imagem).sort((a, b) => vencedoras.has(b.id) - vencedoras.has(a.id)).slice(0, 60);
-  const faixas = [0, 1, 2].map((i) => fotos.filter((_, k) => k % 3 === i));
-  const span = (p) => `<span style="background-image:url('${srcFoto(p.id, midiaPorId.get(p.id), 160).replace(/'/g, "%27")}')"></span>`;
+  // Uma imagem só (mosaico.webp, grade de 10 colunas montada pelo build, CA-RNF-10.5); D.mosaico dá a ordem.
+  const ids = D.mosaico ?? [], linhas = Math.ceil(ids.length / 10);
+  $("#hero-mosaico").style.setProperty("--linhas", linhas);
+  const faixas = [0, 1, 2].map((i) => ids.map((_, k) => k).filter((k) => k % 3 === i));
+  const span = (k) => `<span style="background-position:${(k % 10) / 9 * 100}% ${linhas > 1 ? Math.floor(k / 10) / (linhas - 1) * 100 : 0}%"></span>`;
   $("#hero-mosaico").innerHTML = faixas.map((f, i) => `<div class="hero-faixa" style="--dur:${110 + i * 30}s"${i % 2 ? " data-rev" : ""}>${[...f, ...f].map(span).join("")}</div>`).join("");
   sortearFaixas($$("#hero-mosaico .hero-faixa"));  // ordem e ponto de partida sorteados a cada visita
   // Pontos que flutuam devagar, nas cores das séries (eco de "cada ponto é uma pessoa").

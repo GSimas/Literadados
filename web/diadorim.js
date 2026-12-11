@@ -1,7 +1,8 @@
 // Diadorim, a IA do Literadados (spec RF-12, design D20): chat flutuante no navegador, com login OpenRouter (PKCE)
 // e o modelo openrouter/free. Contexto em contexto.json e SQL num DuckDB que roda no navegador (banco.js, design D26).
 import { $, esc, fecharAnimado, BOTAO_TABELA } from "./ui.js";
-import { consultarSQL, arquivoContexto } from "./banco.js";
+// banco.js (DuckDB) só na primeira pergunta, fora da abertura da página (CA-RNF-10.6).
+const banco = () => import("./banco.js");
 
 const OPENROUTER = "https://openrouter.ai";
 const MODELO = "openrouter/free";
@@ -293,6 +294,7 @@ async function concluirLogin() {
 let sistema = null;
 async function prompt() {
   if (sistema) return sistema;
+  const { arquivoContexto } = await banco();
   const r = await fetch(arquivoContexto());
   if (!r.ok) throw new Error(`Não achei o contexto do Literadados (${arquivoContexto()}). Rode python build.py.`);
   const regras = { leitura: REGRAS_LINK_LEITURA, mapeamento: REGRAS_LINK_MAPEAMENTO, eventos: REGRAS_LINK_EVENTOS }[MODULO()] ?? REGRAS_LINK;
@@ -303,7 +305,7 @@ async function prompt() {
 // Consulta no banco do navegador; erro de validação ou do DuckDB volta para o modelo como {erro}.
 async function consultarBanco(sql, consultas, aoPasso) {
   try {
-    const r = await consultarSQL(sql, aoPasso);
+    const r = await (await banco()).consultarSQL(sql, aoPasso);
     consultas.push(r);
     return { colunas: r.colunas, linhas: r.linhas, truncado: r.truncado };
   } catch (e) {
