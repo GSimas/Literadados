@@ -12,3 +12,8 @@ literadados.duckdb
 
 # Grafo do graphify (gerado localmente: graphify extract . --code-only)
 graphify-out/
+
+# Cloudflare Workers (wrangler dev/deploy)
+.wrangler/
+node_modules/
+.dev.vars

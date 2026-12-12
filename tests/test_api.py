@@ -1,0 +1,79 @@
+"""API estática (spec CA-36.1 a 36.4, design D46). Confere o web/api/ como o build o deixou."""
+import json
+import re
+from pathlib import Path
+
+import duckdb
+
+import api
+import seo
+
+RAIZ = Path(__file__).resolve().parent.parent
+WEB = RAIZ / "web"
+V1 = WEB / "api" / "v1"
+CHAVES = {"versao", "licenca", "citar_como", "link", "dados", "fontes", "avisos"}
+
+
+def _j(rel):
+    return json.loads((V1 / rel).read_text(encoding="utf-8"))
+
+
+def test_toda_resposta_com_envelope_e_numeros_do_site():
+    """CA-36.1/36.2: todo arquivo tem o envelope; estatísticas e resumo de edição são os de seo.resumo."""
+    arqs = list(V1.rglob("*.json"))
+    assert len(arqs) > 1000
+    for arq in arqs[::25] + [V1 / "index.json"]:
+        x = json.loads(arq.read_text(encoding="utf-8"))
+        assert set(x) == CHAVES, arq
+        assert all(f.startswith("http") for f in x["fontes"]), arq
+    con = duckdb.connect(str(RAIZ / "literadados.duckdb"), read_only=True)
+    b = seo.Base(con)
+    total = _j("estatisticas/jabuti.json")["dados"]["total"]["lista"]
+    esperado = seo.resumo(b.de("jabuti"))
+    assert (total["pessoas"], total["mulheres"], total["negras"]) == (esperado["pessoas"], esperado["mulheres"], esperado["negras"])
+    ed = _j("premios/jabuti/2020.json")["dados"]
+    assert ed["resumo"]["lista"]["pessoas"] == seo.resumo(b.de("jabuti", 2020))["pessoas"]
+    assert {p["id"] for p in _j("premios.json")["dados"]} == {p["id"] for p in b.premios}
+    assert {p["id"] for p in _j("pessoas.json")["dados"]} == set(b.ids)
+
+
+def test_raca_so_com_evidencia_e_sem_imagem_protegida():
+    """CA-36.3: raça diferente de sem_declaracao só com evidência, fonte e trecho; nenhuma URL de foto com direitos reservados
+    nem de capa aparece na API (só a página de origem)."""
+    con = duckdb.connect(str(RAIZ / "literadados.duckdb"), read_only=True)
+    protegidas = {r[0] for r in con.execute("SELECT foto_url FROM pessoa_foto UNION SELECT capa_url FROM obra_capa").fetchall() if r[0]}
+    for arq in (V1 / "pessoas").glob("*.json"):
+        p = json.loads(arq.read_text(encoding="utf-8"))["dados"]
+        if p["raca"] != "sem_declaracao":
+            assert p["raca_evidencia"] and p["raca_fonte"] and p["raca_trecho"], arq.name
+    texto = "".join(a.read_text(encoding="utf-8") for d in ("pessoas", "obras") for a in (V1 / d).glob("*.json"))
+    vazadas = [u for u in protegidas if u in texto]
+    assert not vazadas, vazadas[:3]
+
+
+def test_openapi_pagina_e_llms():
+    """CA-36.4: openapi.json cobre os caminhos, a página /api/ explica API e MCP, llms.txt aponta os dois."""
+    doc = json.loads((WEB / "api" / "openapi.json").read_text(encoding="utf-8"))
+    assert set(doc["paths"]) == {c for c, _, _ in api.CAMINHOS}
+    for c in doc["paths"]:
+        if "{" not in c:
+            assert (WEB / c.lstrip("/")).exists(), c
+    exemplo = {"{premio}": "jabuti", "{ano}": "2020", "{id}": "conceicao-evaristo", "{indicador}": "alfabetizacao", "{territorio}": "SP"}
+    for c in doc["paths"]:
+        real = re.sub(r"\{\w+\}", lambda m: exemplo[m.group(0)], c)
+        if "obras" not in c and "editoras" not in c:
+            assert (WEB / real.lstrip("/")).exists(), real
+    pagina = (WEB / "api" / "index.html").read_text(encoding="utf-8")
+    assert "/mcp" in pagina and "openapi.json" in pagina
+    llms = (WEB / "llms.txt").read_text(encoding="utf-8")
+    assert "/api/v1/index.json" in llms and "/mcp" in llms
+
+
+def test_wrangler_publica_web_e_so_mcp_no_script():
+    """CA-RNF-07.1: static assets em web/, 404 do site, script só em /mcp, limite de taxa ligado."""
+    cfg = json.loads(re.sub(r"^\s*//.*$", "", (RAIZ / "wrangler.jsonc").read_text(encoding="utf-8"), flags=re.M))
+    assert cfg["main"] == "worker/index.js"
+    assert cfg["assets"]["directory"] == "web" and cfg["assets"]["not_found_handling"] == "404-page"
+    assert cfg["assets"]["run_worker_first"] == ["/mcp"]
+    assert cfg["ratelimits"][0]["name"] == "LIMITE" and cfg["ratelimits"][0]["simple"] == {"limit": 60, "period": 60}
+    assert (WEB / "404.html").exists()

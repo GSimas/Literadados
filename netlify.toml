@@ -1,30 +1,5 @@
-# Literadados no Netlify (spec RNF-07, design D26): site estático. O build roda localmente (python build.py)
-# e gera web/dados.json, web/contexto.json e web/banco/*.parquet, que vão versionados; o Netlify só publica web/.
+# Literadados no Netlify até a troca de DNS (D47): só publica web/, sem build (o build roda local e web/ vai versionado).
+# Os cabeçalhos (CSP incluído) estão em web/_headers, gravado pelo build.py e lido também pelo Cloudflare.
 [build]
   publish = "web"
   command = ""
-
-# Nenhum arquivo tem hash no nome (módulos ES servidos como estão), então nada pode ser "immutable":
-# cache revalidado por ETag (304 barato) evita misturar módulos de versões diferentes depois de um deploy.
-# Compressão (Brotli/gzip) o Netlify já aplica sozinho.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "DENY"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Cache-Control = "public, max-age=0, must-revalidate"
-
-# Textos para buscadores e IAs (spec RF-27): UTF-8 explícito, senão os acentos podem chegar quebrados.
-[[headers]]
-  for = "/llms.txt"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"
-[[headers]]
-  for = "/llms-full.txt"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"
-[[headers]]
-  for = "/robots.txt"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"

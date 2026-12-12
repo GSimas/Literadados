@@ -9,10 +9,11 @@ from pathlib import Path
 
 import duckdb
 
+import api
 import seo
 
 RAIZ = Path(__file__).parent
-TABELAS = ["territorio", "municipio_casamento", "indicador", "recorte", "indicador_valor", "premio", "edicao", "edicao_contexto", "editora", "editora_logo", "pessoa", "pessoa_midia", "pessoa_foto", "obra", "obra_capa", "autoria",
+TABELAS = ["territorio", "municipio_casamento", "indicador", "recorte", "indicador_valor", "premio", "edicao", "edicao_contexto", "edicao_ausente", "editora", "editora_logo", "pessoa", "pessoa_midia", "pessoa_foto", "obra", "obra_capa", "autoria",
            "categoria_edicao", "indicacao", "jurado", "distincao",
            "livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria",
            "evento", "evento_edicao", "evento_homenageado"]  # ordem das FKs
@@ -97,6 +98,17 @@ def checar(con):
     for r in _linhas(con, "SELECT premio_id, ano, fontes FROM edicao_contexto ORDER BY ALL"):
         if any(not u.strip().startswith("http") for u in r["fontes"].split(" ; ")):
             erros.append(f"{r['premio_id']} {r['ano']}: texto de contexto com fonte que não é URL")
+    # Ano sem lista (CA-28.5, D44): só ano sem edição, dentro da vida do prêmio, com fontes que são URLs.
+    for r in _linhas(con, """SELECT a.premio_id, a.ano, a.fontes, e.ano IS NOT NULL AS tem_edicao, a.ano < p.ano_inicio OR a.ano > ? AS fora
+                              FROM edicao_ausente a JOIN premio p ON p.id = a.premio_id
+                              LEFT JOIN edicao e USING (premio_id, ano) ORDER BY ALL""", [datetime.now().year]):
+        rot = f"{r['premio_id']} {r['ano']}"
+        if r["tem_edicao"]:
+            erros.append(f"{rot}: ano sem lista (edicao_ausente) que tem edição na base")
+        if r["fora"]:
+            erros.append(f"{rot}: ano sem lista fora do período do prêmio")
+        if any(not u.strip().startswith("http") for u in r["fontes"].split(" ; ")):
+            erros.append(f"{rot}: ano sem lista com fonte que não é URL")
     # Território (CA-32.1, D38): 27 UFs, 5 regiões, todo município numa UF; a tabela uf do módulo Prêmios bate com territorio.
     if con.execute("SELECT COUNT(*) FROM territorio").fetchone()[0]:
         n = dict(con.execute("SELECT tipo, COUNT(*) FROM territorio GROUP BY tipo").fetchall())
@@ -235,6 +247,27 @@ def _tem_miniatura(pessoa_id: str) -> bool:
     return all((RAIZ / "web" / "fotos" / f"{pessoa_id}-{w}.webp").exists() for w in (160, 480))
 
 
+def mosaico(con, payload, web: Path) -> list[str]:
+    """Mosaico da abertura numa imagem só (CA-RNF-10.5, D45): até 60 miniaturas do próprio site, vencedoras primeiro
+    (na ordem das pessoas), cortadas em quadrados de 128 px a 25% do topo, numa grade de 10 colunas. Devolve a ordem dos ids."""
+    from PIL import Image
+    venc = {r[0] for r in con.sql("SELECT DISTINCT pessoa_id FROM v_participacao WHERE vencedora").fetchall()}
+    com_foto = {m["pessoa_id"] for m in payload["midia"] if m.get("miniatura")}
+    ids = sorted((p["id"] for p in payload["pessoas"] if p["id"] in com_foto), key=lambda i: i not in venc)[:60]
+    arq = web / "mosaico.webp"
+    if not ids:
+        arq.unlink(missing_ok=True)
+        return []
+    lado = 128
+    folha = Image.new("RGB", (lado * 10, lado * -(-len(ids) // 10)))
+    for k, pid in enumerate(ids):
+        im = Image.open(RAIZ / "web" / "fotos" / f"{pid}-160.webp").convert("RGB")
+        q = min(im.size)
+        x, y = (im.width - q) // 2, round((im.height - q) * 0.25)
+        folha.paste(im.crop((x, y, x + q, y + q)).resize((lado, lado), Image.LANCZOS), (k % 10 * lado, k // 10 * lado))
+    folha.save(arq, "WEBP", quality=70, method=6)
+    return ids
+
 def exportar(con) -> dict:
     anos_coletados = [r["ano"] for r in _linhas(con, "SELECT DISTINCT ano FROM indicacao ORDER BY ano")]
     # Prêmios com indicação de livro (o painel por livro); os que só têm conjunto da obra vão à parte (RF-30, CA-30.2).
@@ -305,9 +338,13 @@ def exportar(con) -> dict:
 
 
 def contextos(con) -> dict:
-    """Textos de contexto das edições (RF-28), fora do dados.json: o perfil de edição busca edicoes.json ao abrir (D32)."""
+    """Textos de contexto das edições (RF-28) e anos sem lista (CA-28.5), fora do dados.json: o perfil de edição busca edicoes.json ao abrir (D32)."""
     return {f"{r['premio_id']}|{r['ano']}": {"texto": r["texto"], "fontes": [u.strip() for u in r["fontes"].split(" ; ")]}
-            for r in _linhas(con, "SELECT premio_id, ano, texto, fontes FROM edicao_contexto ORDER BY premio_id, ano")}
+            for r in _linhas(con, "SELECT premio_id, ano, texto, fontes FROM edicao_contexto ORDER BY premio_id, ano")} | {
+        # Ano sem lista (CA-28.5, D44): nunca tem texto (o texto exige edição), então as chaves não colidem.
+        f"{r['premio_id']}|{r['ano']}": {"ausente": {"situacao": r["situacao"], "motivo": r["motivo"] or "", "conferido_em": str(r["conferido_em"]),
+                                                     "fontes": [u.strip() for u in r["fontes"].split(" ; ")]}}
+        for r in _linhas(con, "SELECT * FROM edicao_ausente ORDER BY premio_id, ano")}
 
 
 def varios_premios(con) -> int:
@@ -752,6 +789,8 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         saida.parent.mkdir(exist_ok=True)
         (saida.parent / "edicoes.json").write_text(json.dumps(contextos(con), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         seo.gerar(con, saida.parent)
+        api.gerar(con, saida.parent)  # RF-36, D46: depois do seo.gerar, que escreve as páginas a que a API aponta
+        payload["mosaico"] = mosaico(con, payload, saida.parent)
     except BaseException:
         con.close()
         tmp.unlink(missing_ok=True)
@@ -772,6 +811,12 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
             velho.unlink()
     for nome, parte in partes.items():
         escrever(saida.parent / nome, parte)
+    # Depende do web/ final (D45): preload dos módulos e dados, e hashes do CSP no web/_headers (D47).
+    seo.gravar_preloads(saida.parent)
+    try:
+        seo.gravar_headers(saida.parent)
+    except ValueError as x:
+        raise BuildError(str(x)) from None
     return payload
 
 

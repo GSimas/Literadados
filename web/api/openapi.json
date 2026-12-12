@@ -1,0 +1,386 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "API do Literadados",
+  "version": "1",
+  "description": "Só leitura, sem chave. JSON estático: Todo percentual vem com o n; com n < 5, trate como indicação, não como tendência. Pessoas negras são piso: só entra raça autodeclarada publicamente (ou de fonte curada), e 'sem_declaracao' não quer dizer branca. Gênero sem fonte é atribuído pelo primeiro nome (genero_atribuido = true) e entra nas contagens. Estado = UF de nascimento.",
+  "license": {
+   "name": "a definir"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://literadados.gustavosimas.com"
+  }
+ ],
+ "components": {
+  "schemas": {
+   "Envelope": {
+    "type": "object",
+    "required": [
+     "versao",
+     "licenca",
+     "citar_como",
+     "dados",
+     "fontes",
+     "avisos"
+    ],
+    "properties": {
+     "versao": {
+      "type": "string"
+     },
+     "licenca": {
+      "type": "string"
+     },
+     "citar_como": {
+      "type": "string"
+     },
+     "link": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "dados": {},
+     "fontes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "avisos": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ },
+ "paths": {
+  "/api/v1/index.json": {
+   "get": {
+    "summary": "Catálogo: endpoints, licença, downloads",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/premios.json": {
+   "get": {
+    "summary": "Prêmios da base, com anos e formato",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/premios/{premio}.json": {
+   "get": {
+    "summary": "Um prêmio: edições, anos sem lista (com o motivo) e distinções",
+    "parameters": [
+     {
+      "name": "premio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "id do prêmio (ver premios.json)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/premios/{premio}/{ano}.json": {
+   "get": {
+    "summary": "Uma edição: categorias, indicações, júri, contexto e resumo",
+    "parameters": [
+     {
+      "name": "premio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "id do prêmio (ver premios.json)"
+     },
+     {
+      "name": "ano",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "ano da edição"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/estatisticas/{premio}.json": {
+   "get": {
+    "summary": "Série por ano e total: pessoas, mulheres, negras (piso), UF, por etapa",
+    "parameters": [
+     {
+      "name": "premio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "id do prêmio (ver premios.json)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/pessoas.json": {
+   "get": {
+    "summary": "Índice de pessoas: id, nome, nº de indicações e de júris",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/pessoas/{id}.json": {
+   "get": {
+    "summary": "Perfil: gênero, raça (só autodeclaração, com fonte e trecho), nascimento, indicações, júris",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "id (ver pessoas.json ou o MCP buscar)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/obras/{id}.json": {
+   "get": {
+    "summary": "Livro: título e indicações",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "id (ver pessoas.json ou o MCP buscar)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/editoras/{id}.json": {
+   "get": {
+    "summary": "Editora: grupo, sede e indicações",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "id (ver pessoas.json ou o MCP buscar)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/leitura/indicadores.json": {
+   "get": {
+    "summary": "Indicadores de leitura: definição, fonte, anos, limitações",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  },
+  "/api/v1/leitura/{indicador}/{territorio}.json": {
+   "get": {
+    "summary": "Série do indicador: BR (país, regiões, UFs) ou sigla da UF (UF e municípios), em colunas",
+    "parameters": [
+     {
+      "name": "indicador",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "id do indicador (ver leitura/indicadores.json)"
+     },
+     {
+      "name": "territorio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "BR ou sigla da UF"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Não existe"
+     }
+    }
+   }
+  }
+ },
+ "x-mcp": {
+  "url": "https://literadados.gustavosimas.com/mcp",
+  "transporte": "Streamable HTTP, sem estado"
+ }
+}

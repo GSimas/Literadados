@@ -23,7 +23,7 @@ const variacao = (agora, antes) => {
 
 export function htmlEdicao(premio, ano, { D, linhas, contexto }) {
   const p = M.perfilEdicao(linhas, premio, ano);
-  if (!p) return null;
+  if (!p) return htmlSemLista(premio, ano, { D, ausente: contexto?.ausente });
   const nome = NOME_PREMIO[premio] ?? p.premio_nome ?? premio;
   const cat = (c) => D.categorias.find((x) => (x.premio ?? PREMIOS[0]) === premio && x.ano === ano && x.nome_original === c.nome_original);
   const jurados = (c) => D.jurados.filter((j) => (j.premio ?? PREMIOS[0]) === premio && j.ano === ano && j.categoria === c.categoria)
@@ -104,7 +104,41 @@ export function htmlEdicao(premio, ano, { D, linhas, contexto }) {
   return { html, desenhar: desenharTudo };
 }
 
-// Faixa "Edições com listas coletadas" (CA-28.1): cada ano coletado é um link para o perfil da edição.
+// Ano sem lista na base (CA-28.5, D44): diz o que houve (sem premiação, resultado pendente, só conjunto da obra ou
+// fora da base), com o motivo e as fontes de edicao_ausente, sem afirmar nada que a fonte não diga.
+function htmlSemLista(premio, ano, { D, ausente }) {
+  const info = (D.premios ?? []).find((x) => x.id === premio) ?? (D.premios_distincao ?? []).find((x) => x.id === premio);
+  if (!info || !Number.isInteger(ano)) return null;
+  const nome = NOME_PREMIO[premio] ?? info.nome ?? premio;
+  const nomeDe = (id) => D.pessoas.find((x) => x.id === id)?.nome ?? id;
+  const dist = (D.distincoes ?? []).filter((d) => (d.premio ?? PREMIOS[0]) === premio && d.ano === ano);
+  const s = M.situacaoAno(ausente, dist.length);
+  const dominio = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+  const navEd = (alvo, rot) => (alvo < (info.ano_inicio ?? alvo) || alvo > D.anos[1] ? "" : `<a class="chip-link" href="#/edicao/${esc(premio)}/${alvo}">${rot}</a>`);
+  const html = `<article class="edicao edicao-sem-lista">
+    <header class="perfil-cab edicao-cab">
+      <div>
+        <p class="sobretitulo">Edição · sem lista na base</p>
+        <h2 id="perfil-nome">${esc(nome)} ${ano}</h2>
+        <p><b>${esc(s.titulo)}.</b> ${esc(s.resumo)}</p>
+        <div class="links-externos">${navEd(ano - 1, `‹ ${ano - 1}`)}${navEd(ano + 1, `${ano + 1} ›`)}<a href="#/edicao/${esc(premio)}/${ano}" data-copiar>Link deste perfil</a></div>
+      </div>
+    </header>
+    <div class="perfil-corpo edicao-corpo">
+      ${s.motivo || s.fontes.length ? `<section class="edicao-texto" aria-label="Por que não há lista">
+        ${s.motivo ? `<p>${esc(s.motivo)}</p>` : ""}
+        ${s.fontes.length ? `<p class="muted pequeno">Fontes: ${s.fontes.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(dominio(u))}</a>`).join(" · ")}</p>` : ""}
+      </section>` : ""}
+      ${dist.map((d) => `<section class="edicao-categoria"><h3>${esc(d.nome_original)} <span class="muted pequeno">(conjunto da obra)</span></h3>
+        <p class="muted pequeno">Prêmio pela trajetória, sem livro (RF-30).${d.fonte ? ` <a href="${esc(d.fonte)}" target="_blank" rel="noopener noreferrer">fonte</a>` : ""}</p>
+        <ol class="obras-edicao"><li class="venceu"><span class="resultado">distinção</span><span>${pessoas([{ id: d.pessoa_id, nome: nomeDe(d.pessoa_id) }])}</span></li></ol></section>`).join("")}
+    </div>
+  </article>`;
+  return { html };
+}
+
+// Faixa "Edições com listas coletadas" (CA-28.1, CA-28.5): todo ano é link; o coletado abre o perfil da edição, o cinza
+// abre o perfil do ano sem lista.
 export const celulaEdicao = (premio, nome, ano, ok) => (ok
   ? `<div role="listitem" class="ok"><a href="#/edicao/${esc(premio)}/${ano}" title="${esc(nome)} ${ano}: abrir o perfil da edição">${ano}</a></div>`
-  : `<div role="listitem" title="${esc(nome)} ${ano}: não coletada">${ano}</div>`);
+  : `<div role="listitem" class="sem-lista"><a href="#/edicao/${esc(premio)}/${ano}" title="${esc(nome)} ${ano}: sem lista na base; ver o que houve">${ano}</a></div>`);

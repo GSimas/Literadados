@@ -331,3 +331,34 @@
 ## T40 Fundo animado dos módulos (nov/2026, CA-31.12, D43)
 - [x] T40.1 Curadoria de fotos livres do Commons por módulo em `dados/coleta/fundo/imagens.csv`
 - [x] T40.2 `seo._fundo_modulos` + CSS + sorteio nas páginas de Leitura, Mapeamento e Eventos 👁
+
+## T41 Anos sem lista clicáveis e Oceanos 2026 (dez/2026, CA-28.5, D44)
+- [x] T41.0 Spec CA-28.5, design D44
+- [x] T41.1 `edicao_ausente` (schema, `checar`, `edicoes.json`) e testes 🧪
+- [x] T41.2 Fontes conferidas para LeYa 2010, 2016, 2019, 2020 e 2026, Saramago (bienal; 2021 adiado), Oceanos e São Paulo 2026 (aguardando resultado), ABL e Biblioteca Nacional
+- [x] T41.3 Faixa com todo ano clicável e perfil de ano sem lista (`metricas.situacaoAno`, `edicoes.htmlSemLista`) 🧪👁
+- [ ] T41.4 Oceanos 2026: cerimônia em 11/12/2026 às 19h30; o resultado não estava publicado às 19h41. Entrar com a lista de 2026 (semifinalistas, finalistas, vencedores) quando sair, e tirar a linha `aguardando_resultado`
+- [x] T41.5 Saramago 2026 integrado em 11/12/2026: Miguel d'Alte, *O lugar onde tudo se desvanece* (anunciado em 10/12/2026), júri de seis, texto de contexto (lote 14); gênero de Clara Rowland e Joana Matos Frias passa a ter fonte (DN)
+- [ ] T41.6 São Paulo 2026: cerimônia em 15/12/2026; entrar com a lista e tirar a linha `aguardando_resultado`
+
+## T42 Segurança e latência do navegador (dez/2026, RNF-10, D45)
+- [x] T42.0 Auditoria: `npm audit` limpo nas bibliotecas do navegador; Pillow 12.3.0 com ~60 avisos (OSV) → 13.0.0
+- [x] T42.1 `modulepreload` e `preload` de dados gravados pelo build (CA-RNF-10.4)
+- [x] T42.2 Mosaico da abertura numa imagem só (CA-RNF-10.5) e `banco.js` sob demanda (CA-RNF-10.6)
+- [x] T42.3 SRI nos scripts do jsDelivr (CA-RNF-10.1), CSP com hashes gravado pelo build e cache de 7 dias para fontes e fotos (CA-RNF-10.2, 10.6)
+- [x] T42.4 Conferência no navegador sem violação de CSP (CA-RNF-10.3)
+- [x] T42.5 Temas do panorama da Leitura recolhem e expandem (CA-33.10a)
+- [x] T42.6 Todo recolhível e a nota do "i" fecham animados, não só abrem (CA-19.1): `::details-content` + `interpolate-size` e `@starting-style` no popover, só CSS
+
+## T43 API, MCP e Cloudflare (dez/2026, RF-36, RNF-07, D46, D47; plano em `proposta-api-mcp.md`)
+- [ ] T43.0 Licença dos dados e do código (decisão do mantenedor)
+- [x] T43.1 `web/_headers` gravado pelo build com limite de 2.000 por linha; `netlify.toml` só com `[build]`; `server.py` e testes lendo o `_headers` (CA-RNF-10.7)
+- [x] T43.2 `wrangler.jsonc` e `worker/index.js` (CA-RNF-07.1)
+- [x] T43.3 API estática `web/api/v1/` (CA-36.1 a 36.3)
+- [x] T43.4 MCP com oito ferramentas, dois recursos e limites (CA-36.5 a 36.7)
+- [x] T43.5 `openapi.json`, página `/api/` e `llms.txt` (CA-36.4)
+- [ ] T43.6 Primeiro deploy no `*.workers.dev` e conferência lado a lado com o Netlify (CA-RNF-07.2) — precisa de autorização
+- [ ] T43.7 Workers Builds ligado ao repositório (painel do Cloudflare) — precisa de autorização
+- [ ] T43.8 DNS de gustavosimas.com no Cloudflare e `literadados.` no Worker (`proposta-api-mcp.md` §9) — precisa de autorização
+- [ ] T43.9 Cliente MCP real no endereço publicado (CA-36.8) e registro no MCP Registry — depois do T43.8
+- [ ] T43.10 Uma semana depois: tirar o site e a zona de DNS do Netlify

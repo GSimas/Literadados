@@ -755,6 +755,18 @@ const ordemCategoria = (a, b) => posCat(a) - posCat(b) || a.localeCompare(b, "pt
 // Dentro da mesma categoria, a lista de estreantes vem depois da principal (São Paulo: Melhor Romance do Ano, depois Estreia).
 const estreia = (n) => (/estrei/i.test(n) ? 1 : 0);
 
+// Ano sem lista na faixa de edições (CA-28.5, D44): o que dizer, sem nunca afirmar "não houve premiação" sem fonte.
+// ausente = edicoes.json["<prêmio>|<ano>"].ausente (ou nada); distincoes = quantas distinções (conjunto da obra) o ano tem.
+export function situacaoAno(ausente, distincoes = 0) {
+  const data = (iso) => String(iso ?? "").split("-").reverse().join("/");
+  const semMotivo = "As fontes consultadas não dizem por quê.";
+  if (ausente?.situacao === "nao_atribuido") return { tipo: "nao_atribuido", titulo: "Não houve premiação", resumo: "O júri decidiu não atribuir o prêmio.", motivo: ausente.motivo || semMotivo, fontes: ausente.fontes ?? [] };
+  if (ausente?.situacao === "sem_edicao") return { tipo: "sem_edicao", titulo: "Não houve premiação", resumo: "Não houve edição neste ano.", motivo: ausente.motivo || semMotivo, fontes: ausente.fontes ?? [] };
+  if (ausente?.situacao === "aguardando_resultado") return { tipo: "aguardando_resultado", titulo: "Resultado ainda não anunciado", resumo: `Até ${data(ausente.conferido_em)}, o resultado não tinha sido divulgado.`, motivo: ausente.motivo || "", fontes: ausente.fontes ?? [] };
+  if (distincoes > 0) return { tipo: "so_conjunto", titulo: "Sem prêmio por livro na base", resumo: "Neste ano, a base registra só o prêmio pelo conjunto da obra.", motivo: "", fontes: [] };
+  return { tipo: "fora_da_base", titulo: "Ano ainda não está na base", resumo: "Não há lista deste prêmio para este ano, nem registro de que a premiação deixou de acontecer.", motivo: "", fontes: [] };
+}
+
 export function perfilEdicao(linhas, premio, ano) {
   const doPremio = linhas.filter((l) => l.premio === premio);
   const daEd = doPremio.filter((l) => l.ano === ano);

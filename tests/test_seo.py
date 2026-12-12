@@ -248,6 +248,35 @@ def test_build_falha_contexto_invalido(mini, linha):  # CA-28.3
         _build(mini)
 
 
+AUSENTE = {"premio_id": "jabuti", "ano": "2015", "situacao": "nao_atribuido", "motivo": "O júri não premiou.",
+           "fontes": "https://a.org/x ; https://b.org/y", "conferido_em": "2026-12-11"}
+
+
+def test_ano_sem_lista_vai_para_edicoes_json(mini):  # CA-28.5, D44
+    _csv(mini / "edicao_ausente.csv", [AUSENTE, {**AUSENTE, "ano": "2018", "situacao": "aguardando_resultado", "motivo": ""}])
+    _build(mini)
+    j = json.loads((mini.parent / "edicoes.json").read_text(encoding="utf-8"))
+    assert j["jabuti|2015"] == {"ausente": {"situacao": "nao_atribuido", "motivo": "O júri não premiou.", "conferido_em": "2026-12-11",
+                                            "fontes": ["https://a.org/x", "https://b.org/y"]}}
+    assert j["jabuti|2018"]["ausente"]["motivo"] == ""
+    assert not (mini.parent / "premios" / "jabuti" / "2015").exists()  # sem página estática (D44)
+
+
+@pytest.mark.parametrize("muda, erro", [
+    ({"ano": "2016"}, "jabuti 2016: ano sem lista .* que tem edição"),  # o mini tem edição em 2016
+    ({"ano": "1950"}, "jabuti 1950: ano sem lista fora do período"),
+    ({"fontes": "https://a.org ; jornal da cidade"}, "fonte que não é URL"),
+    ({"situacao": "cancelado"}, None),
+    ({"fontes": ""}, None),
+    ({"conferido_em": ""}, None),
+    ({"premio_id": "nenhum"}, None),
+])
+def test_build_falha_ano_sem_lista_invalido(mini, muda, erro):  # CA-28.5
+    _csv(mini / "edicao_ausente.csv", [{**AUSENTE, **muda}])
+    with pytest.raises((build.BuildError, duckdb.Error), match=erro):
+        _build(mini)
+
+
 def test_portal_numeros_do_build(site):  # CA-31.2, D37
     """O portal traz o cartão de cada módulo com dado, com os números gravados pelo build; sem JSON de dados."""
     idx = (site / "index.html").read_text(encoding="utf-8")

@@ -124,7 +124,7 @@ Os CSVs em `dados/` são a fonte da verdade e seguem `schema.sql`. Um comando ge
 - **CA-18.1 🧪👁** Seção de referências com as fontes usadas, agrupadas por domínio (CBL/site oficial, Wayback, imprensa, Wikidata/Wikipédia, Literafro, TSE…), com o número de registros que cada uma sustenta e links.
 
 ### RF-19 Sistema visual próprio
-- **CA-19.1 👁** Motion: transições sutis e consistentes (tokens de duração e curva). Botões reagem a hover e clique; seções entram com fade ao rolar; perfil, painel de filtros, menus e tabelas recolhíveis abrem e fecham animados. Com `prefers-reduced-motion`, nada anima.
+- **CA-19.1 👁** Motion: transições sutis e consistentes (tokens de duração e curva). Botões reagem a hover e clique; seções entram com fade ao rolar; perfil, painel de filtros, menus, notas do botão "i" e todo bloco recolhível (`<details>`: tabelas, temas da Leitura, consultas da Diadorim) abrem e fecham animados; no recolhível, a altura acompanha (pedido de 2026-12-11). Com `prefers-reduced-motion`, nada anima.
 - **CA-19.2 👁** Nenhum controle com aparência nativa do sistema: listas de opções (selects) viram menus próprios, operáveis por teclado (setas, Enter, Esc, Home/End) e com `role="listbox"`. Caixas de seleção, campos, diálogos, dicas dos gráficos e tabelas recolhíveis seguem o estilo do Literadados. As barras de rolagem são próprias e **grossas** (14 px).
 - **CA-19.3 👁** Nenhum link azul sublinhado: nomes de pessoas, fontes, links externos e referências aparecem como chips clicáveis. Links dentro de texto corrido usam a cor da marca, com sublinhado animado no hover.
 - **CA-19.4 👁** Abertura: o fundo é um carrossel contínuo de fotos livres em faixas que correm em sentidos opostos, com pontos e brilho animados de leve. Os números da abertura contam até o valor.
@@ -236,6 +236,7 @@ Cada edição (prêmio + ano) tem um perfil, como pessoas, livros e lugares.
 - **CA-28.2 🧪👁** O perfil mostra: prêmio, ano, regime (formato) e fonte oficial; números da edição com n (pessoas-autoras, obras, % mulheres, piso de negras, % Sudeste) e a comparação com a edição anterior; gráficos da composição da lista e das premiadas (gênero, raça declarada, região); cada categoria com as obras em ordem de resultado (autoria com link para o perfil, editora, resultado) e o júri divulgado; links para a edição anterior e a seguinte e para a página estática. Números de uma função pura (`metricas.perfilEdicao`).
 - **CA-28.3 🧪👁** Texto de contexto, no tom de jornalismo literário: o momento histórico e editorial e como foi a premiação. Vem de `dados/edicao_contexto.csv` (`premio_id, ano, texto, fontes, revisar`), com pelo menos uma fonte por texto, exibida no perfil. Escrito pelo protocolo `dados/coleta/contexto/PROTOCOLO.md`: só fatos com fonte ou da própria base, sem inferir raça ou gênero, sem copiar as fontes. O build falha se um texto não tiver fonte ou se apontar para edição inexistente. Edição sem texto mostra só os dados.
 - **CA-28.4 🧪** O perfil de edição é a mesma informação da página estática da edição (RF-27), que traz o texto, as tabelas por categoria e os números, sem os gráficos.
+- **CA-28.5 🧪👁** Todo ano da faixa é clicável, inclusive os sem lista (cinza). O ano sem lista abre um perfil que diz o que houve, sem nunca afirmar "não houve premiação" sem fonte: (a) **júri não atribuiu** ou **não houve edição** (prêmio bienal, suspenso, adiado), com o motivo e as fontes, vindos de `dados/edicao_ausente.csv` (`premio_id, ano, situacao, motivo, fontes, conferido_em`; `situacao` ∈ `nao_atribuido`, `sem_edicao`, `aguardando_resultado`); motivo vazio = "a fonte não diz o motivo"; (b) **resultado ainda não anunciado** (`aguardando_resultado`), com a data da conferência; (c) ano com só conjunto da obra (RF-30): mostra a distinção e diz que a base não tem prêmio por livro naquele ano; (d) nenhum dos três: "este ano ainda não está na base". O build falha se uma linha tiver ano com edição na base, ano fora do período do prêmio, situação inválida, fonte que não é URL ou `conferido_em` vazio. Pedido de 2026-12-11.
 
 ### RF-29 Perfil de editora
 Cada editora tem perfil próprio, como pessoas e livros. A editora é a da indicação (a edição que concorreu, CA-26.6).
@@ -318,6 +319,7 @@ Indicadores agregados sobre leitura, alfabetização e acesso ao livro, por terr
   - **Mercado do livro (CBL/Nielsen, SNEL):** exemplares produzidos e vendidos e faturamento do setor editorial, Brasil, por ano, nas edições publicadas da pesquisa "Produção e Vendas do Setor Editorial Brasileiro" e do "Painel do Varejo de Livros";
   - **Bibliotecas públicas (Sistema Nacional de Bibliotecas Públicas / MUNIC-IBGE):** municípios com biblioteca pública e número de bibliotecas, por UF e município quando houver cadastro aberto.
 - **CA-33.10 👁** Panorama por tema no alto do módulo: hábitos de leitura, alfabetização e alfabetismo, escola, mercado do livro e bibliotecas. Cada tema tem cartões com o último valor do Brasil (com ano, n e fonte) e um gráfico pequeno da série; o clique leva o indicador ao mapa e aos gráficos de baixo. Indicador só nacional (PISA, INAF, mercado) aparece só no panorama e na série, nunca como mapa.
+- **CA-33.10a 👁** Cada tema do panorama recolhe e expande pelo título (`<details>`/`<summary>` nativo, teclado incluído); o título mostra quantos indicadores o tema tem. Abre expandido. Um indicador escolhido pela URL ou por outro controle reabre o tema dele. Pedido de 2026-12-11.
 
 **Painel**
 - **CA-33.6 👁** O módulo abre com um indicador e um território escolhidos (padrão: Brasil). O mapa mostra o indicador por UF ou por município, com legenda, dica (território, valor, n ou numerador e denominador, ano, fonte) e tabela equivalente. A série temporal aparece quando há mais de um ano, e a comparação por recorte quando a fonte tem recorte (ex.: alfabetização por cor ou raça na UF). O clique num território abre o perfil dele (CA-32.4).
@@ -383,6 +385,33 @@ Cadastro curado de eventos literários do Brasil (festivais, feiras, bienais, fe
 - **DB-9 Abrangência inicial:** o Brasil todo, começando pelos eventos mais conhecidos de cada UF e pelas edições de 2015 em diante (mais as anteriores quando houver lista pública completa), e pela edição seguinte quando já anunciada.
 - **DB-10 Datas:** "passado" e "futuro" são calculados no navegador pela data de hoje; a situação gravada (`prevista`, `realizada`) é a da última conferência, e edição prevista cuja data já passou aparece como "a conferir" até ser atualizada.
 
+### RF-36 API pública e servidor MCP
+> Pedido do mantenedor em 2026-12-11 (plano em `spec/proposta-api-mcp.md`, aprovado). Desenho: D46. Licença dos dados ainda a decidir:
+> até lá, a API diz "a definir" no campo `licenca`.
+
+Os mesmos dados e as mesmas regras do painel, para programas (API) e para assistentes de IA (MCP), só leitura e sem conta.
+
+**API (JSON estático gerado pelo build)**
+- **CA-36.1 🧪** O build gera `web/api/v1/` inteiro a cada execução (o que sai da base sai da API): `index.json`, `premios.json`,
+  `premios/<prêmio>.json`, `premios/<prêmio>/<ano>.json`, `pessoas.json`, `pessoas/<id>.json`, `obras/<id>.json`, `editoras/<id>.json`,
+  `estatisticas/<prêmio>.json`, `leitura/indicadores.json` e `leitura/<indicador>/<BR|UF>.json`. Todo arquivo tem o envelope
+  `{versao, licenca, citar_como, link, dados, fontes, avisos}`.
+- **CA-36.2 🧪** Os números de `estatisticas` e o resumo de cada edição são os das páginas estáticas (`seo.resumo`): pessoas distintas,
+  mulheres, negras (piso, com aviso), gênero atribuído, sem declaração, UF; todo percentual vem com o n.
+- **CA-36.3 🧪** Raça só sai com a evidência, a fonte e o trecho. Foto com direitos reservados (D34) não sai: só a página de origem e o
+  crédito. Foto livre (Commons) sai com autor e licença. Capas não saem.
+- **CA-36.4 🧪** `api/openapi.json` descreve os endpoints; a página `/api/` explica a API e o MCP com exemplos; `llms.txt` aponta os dois.
+
+**MCP (`/mcp`, no Worker do site)**
+- **CA-36.5 🧪** Streamable HTTP sem estado: `POST /mcp` com JSON-RPC (`initialize`, `ping`, `tools/list`, `tools/call`,
+  `resources/list`, `resources/read`); notificação → 202; `GET` → 405; CORS aberto. Oito ferramentas só leitura (`buscar`,
+  `perfil_pessoa`, `edicao`, `obra`, `estatisticas`, `comparar_premios`, `indicadores_leitura`, `serie_leitura`) e dois recursos
+  (`literadados://metodo`, `literadados://premios`).
+- **CA-36.6 🧪** `estatisticas` e `comparar_premios` usam `metricas.filtrar` e `metricas.kpis` sobre o `dados.json`: os números do painel.
+  `comparar_premios` dá uma linha por prêmio, nunca a soma. Erro de entrada volta como resultado com `isError`, não como falha do protocolo.
+- **CA-36.7 🧪** Limites: 60 chamadas por minuto por IP (binding de rate limiting; 429), corpo acima de 64 KB → 413, listas com até 200 itens.
+- **CA-36.8 👁** Um cliente MCP de verdade (MCP Inspector ou Claude) lista e chama as ferramentas no endereço publicado.
+
 ## 5. Requisitos não funcionais
 
 - **RNF-01 Simplicidade:** sem etapa de build no frontend. Bibliotecas com versão fixa via CDN. O backend usa apenas `duckdb`. A IA roda no navegador, pelo OpenRouter, com a chave de quem entrou.
@@ -391,11 +420,22 @@ Cadastro curado de eventos literários do Brasil (festivais, feiras, bienais, fe
 - **RNF-04 Ética e LGPD:** raça é dado sensível. Só entra com evidência pública documentada. Nunca exibir inferência de raça. Gênero é a única exceção: sem fonte, pode ser atribuído pelo primeiro nome, sempre marcado como atribuído (CA-11.4, D16). Todo atributo com fonte tem a fonte exibida. No mapeamento (RF-34), pessoas vivas aparecem só com dados públicos e profissionais, nenhum endereço de pessoa é publicado, e o pedido de remoção é atendido (DB-6).
 - **RNF-05 Acessibilidade:** contraste AA nos dois temas, navegação por teclado nos filtros, na história, na galeria e no chat, títulos e descrições nos gráficos, tabela equivalente para cada gráfico, layout utilizável a partir de 360 px, `prefers-reduced-motion` respeitado, sem violações do axe-core (WCAG 2.1 A/AA) na página, nas janelas, nos perfis e no chat.
 - **RNF-08 Desempenho e resiliência:** nada de script bloqueando a primeira pintura (d3 com `defer`; Plot e d3-sankey só quando um gráfico de janela ou de perfil de lugar vai ser desenhado, com pré-carga ociosa), fontes servidas pelo próprio site com fallback de métricas ajustadas, fotos como miniaturas WebP do próprio site (`coleta.py miniaturas`; sem elas, o Commons), tema salvo aplicado antes do primeiro quadro, espaço da abertura reservado até os dados chegarem (CLS ≈ 0), falha ao carregar os dados ou ao desenhar uma parte vira aviso com "Tentar de novo" sem derrubar o resto.
-- **RNF-07 Hospedagem estática:** o site publicado (`web/`) funciona sem servidor de aplicação; ele vai para o Netlify em `literadados.gustavosimas.com`. O `server.py` serve só para o desenvolvimento local.
+- **RNF-07 Hospedagem estática:** o site publicado (`web/`) funciona sem servidor de aplicação. Vai para o Cloudflare Workers (arquivos estáticos; o script só atende `/mcp`) em `literadados.gustavosimas.com` (D47); até a troca de DNS, o Netlify continua publicando o mesmo `web/`. O `server.py` serve só para o desenvolvimento local.
+  - **CA-RNF-07.1 🧪** `wrangler.jsonc` publica `web/` como static assets, com a página 404 do site e o script só em `/mcp`.
+  - **CA-RNF-07.2 👁** Antes da troca de DNS, o site no endereço `*.workers.dev` passa pelas conferências do CA-RNF-10.3 e manda os mesmos cabeçalhos do Netlify.
 - **RNF-09 Mapas sem chave nem rastreamento:** mapas de municípios e da cidade funcionam sem chave de API e sem serviço que rastreie quem visita, com a atribuição exigida pela fonte do mapa de fundo.
 - **RNF-06 Desempenho:** `dados.json` < 1 MB; primeira renderização local < 2 s. Vale por módulo (CA-31.8).
   - **CA-RNF-06.1 🧪** O build gera `dados.json` com menos de 1 MB a partir dos dados reais.
   - **CA-RNF-06.2 🧪** O arquivo não repete atributos de pessoa e de obra em cada participação. O painel remonta as linhas no navegador, com as mesmas colunas e valores de `v_participacao`.
+- **RNF-10 Segurança e latência do navegador (auditoria de 2026-12-11):** a chave do OpenRouter fica no navegador, então script de terceiros só entra verificado e o site restringe o que pode rodar; a abertura dos módulos não encadeia idas ao servidor.
+  - **CA-RNF-10.1 🧪** Todo script de terceiros carregado por tag (d3, Plot, d3-sankey) tem versão fixa, `integrity` (SRI) e `crossorigin`. O DuckDB-WASM (importação dinâmica e worker) fica fora do SRI e coberto só pelo CSP.
+  - **CA-RNF-10.2 🧪** O site manda `Content-Security-Policy`: scripts só do próprio site, do jsDelivr e dos scripts inline com hash; handlers inline só por hash; conexões só com o próprio site, o jsDelivr, as extensões do DuckDB (`extensions.duckdb.org`) e o OpenRouter; sem `<frame>`/`<object>`. O build grava os hashes no `netlify.toml`, e o teste confere que todo script e handler inline de `web/` está coberto. O `server.py` manda os mesmos cabeçalhos do `netlify.toml`.
+  - **CA-RNF-10.3 👁** Nenhuma violação de CSP no console ao abrir o portal, o painel de prêmios (com um gráfico de janela e a Diadorim abrindo o banco), Leitura, Mapeamento, Eventos, Sobre e uma página estática.
+  - **CA-RNF-10.4 🧪** Cada página de módulo declara `modulepreload` para todo o grafo de imports estáticos do seu módulo de entrada e `preload` dos dados da abertura (no painel, `dados.json` e as partes por prêmio). O build grava a lista, e o teste confere que ela é igual ao grafo.
+  - **CA-RNF-10.5 🧪** O mosaico da abertura do painel é uma imagem só (`web/fotos/mosaico.webp`), montada pelo build com as miniaturas do próprio site (vencedoras primeiro); `dados.json` traz a ordem (`mosaico`).
+  - **CA-RNF-10.6 🧪** `banco.js` (DuckDB) só é carregado quando a Diadorim faz a primeira consulta. Fontes e fotos do próprio site têm cache de 7 dias; o resto continua revalidando a cada visita (nada tem hash no nome).
+  - **CA-RNF-10.7 🧪** Os cabeçalhos ficam em `web/_headers` (lido pelo Netlify e pelo Cloudflare), gravado inteiro pelo build; o build falha se uma linha passar de 2.000 caracteres (limite do Cloudflare).
+  - Dependências: `npm audit` das bibliotecas do navegador e OSV das de Python sem falha conhecida (Pillow 12.3.0 → 13.0.0 nesta auditoria).
 
 ## 6. Fora de escopo nesta versão (com motivo)
 

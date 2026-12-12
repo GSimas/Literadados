@@ -1,6 +1,6 @@
 # Literadados — texto completo
 
-> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.665 pessoas-autoras em 3.586 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
+> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.666 pessoas-autoras em 3.587 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
 
 Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, "pelo menos"; "sem declaração" não quer dizer branca); gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.
 
@@ -8,15 +8,15 @@ Regras para citar os números: raça só por autodeclaração pública (o númer
 
 ### Quantas pessoas chegaram aos prêmios literários reunidos no Literadados?
 
-1.665 pessoas-autoras, em 3.586 indicações: Prêmio Jabuti, 1959–2026 (68 edições); Prêmio Oceanos, 2003–2025 (23 edições); Prêmio São Paulo de Literatura, 2008–2025 (18 edições); Prêmio Biblioteca Nacional, 1995–2026 (31 edições); Prêmio Sesc de Literatura, 2004–2026 (23 edições); Prémio LeYa, 2008–2025 (14 edições); Prémio Literário José Saramago, 1999–2024 (13 edições); Prêmios da Academia Brasileira de Letras, 1999–2026 (18 edições). 429 delas passaram por mais de um prêmio.
+1.666 pessoas-autoras, em 3.587 indicações: Prêmio Jabuti, 1959–2026 (68 edições); Prêmio Oceanos, 2003–2025 (23 edições); Prêmio São Paulo de Literatura, 2008–2025 (18 edições); Prêmio Biblioteca Nacional, 1995–2026 (31 edições); Prêmio Sesc de Literatura, 2004–2026 (23 edições); Prémio LeYa, 2008–2025 (14 edições); Prémio Literário José Saramago, 1999–2026 (14 edições); Prêmios da Academia Brasileira de Letras, 1999–2026 (18 edições). 429 delas passaram por mais de um prêmio.
 
 ### Qual a participação de mulheres nos prêmios literários?
 
-Na base inteira, 36% das pessoas-autoras são mulheres (598 de 1.665). No Prêmio Jabuti: 36% na lista (381 de 1.054) e 34% no 1º lugar (94 de 280). No Prêmio Oceanos: 33% na lista (213 de 642) e 29% no 1º lugar (9 de 31). No Prêmio São Paulo de Literatura: 41% na lista (107 de 263) e 43% no 1º lugar (17 de 40). No Prêmio Biblioteca Nacional: 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116). No Prêmio Sesc de Literatura: 26% na lista (12 de 46) e 26% no 1º lugar (12 de 46). No Prémio LeYa: 24% na lista (9 de 37) e 14% no 1º lugar (2 de 14). No Prémio Literário José Saramago: 15% na lista (2 de 13) e 15% no 1º lugar (2 de 13). No Prêmios da Academia Brasileira de Letras: 27% na lista (16 de 59) e 27% no 1º lugar (16 de 59). Para 438 pessoas, o gênero foi atribuído pelo primeiro nome, sem fonte.
+Na base inteira, 36% das pessoas-autoras são mulheres (598 de 1.666). No Prêmio Jabuti: 36% na lista (381 de 1.054) e 34% no 1º lugar (94 de 280). No Prêmio Oceanos: 33% na lista (213 de 642) e 29% no 1º lugar (9 de 31). No Prêmio São Paulo de Literatura: 41% na lista (107 de 263) e 43% no 1º lugar (17 de 40). No Prêmio Biblioteca Nacional: 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116). No Prêmio Sesc de Literatura: 26% na lista (12 de 46) e 26% no 1º lugar (12 de 46). No Prémio LeYa: 24% na lista (9 de 37) e 14% no 1º lugar (2 de 14). No Prémio Literário José Saramago: 14% na lista (2 de 14) e 14% no 1º lugar (2 de 14). No Prêmios da Academia Brasileira de Letras: 27% na lista (16 de 59) e 27% no 1º lugar (16 de 59). Para 438 pessoas, o gênero foi atribuído pelo primeiro nome, sem fonte.
 
 ### Quantos autores negros chegaram aos prêmios literários?
 
-Pelo menos 34 das 1.665 pessoas-autoras (2,0%) se declararam publicamente negras, pretas ou pardas. É um piso: 1.617 pessoas não têm autodeclaração pública encontrada, e isso não quer dizer que sejam brancas. No Prêmio Jabuti: pelo menos 25 de 1.054. No Prêmio Oceanos: pelo menos 14 de 642. No Prêmio São Paulo de Literatura: pelo menos 6 de 263. No Prêmio Biblioteca Nacional: pelo menos 2 de 218. No Prêmio Sesc de Literatura: pelo menos 0 de 46. No Prémio LeYa: pelo menos 1 de 37. No Prémio Literário José Saramago: pelo menos 0 de 13. No Prêmios da Academia Brasileira de Letras: pelo menos 2 de 59.
+Pelo menos 34 das 1.666 pessoas-autoras (2,0%) se declararam publicamente negras, pretas ou pardas. É um piso: 1.618 pessoas não têm autodeclaração pública encontrada, e isso não quer dizer que sejam brancas. No Prêmio Jabuti: pelo menos 25 de 1.054. No Prêmio Oceanos: pelo menos 14 de 642. No Prêmio São Paulo de Literatura: pelo menos 6 de 263. No Prêmio Biblioteca Nacional: pelo menos 2 de 218. No Prêmio Sesc de Literatura: pelo menos 0 de 46. No Prémio LeYa: pelo menos 1 de 37. No Prémio Literário José Saramago: pelo menos 0 de 14. No Prêmios da Academia Brasileira de Letras: pelo menos 2 de 59.
 
 ### Quem mais venceu o Prêmio Jabuti?
 
@@ -136,15 +136,15 @@ Nas categorias do recorte, quem mais venceu (1º lugar) o Prémio Literário Jos
 
 ### Quantas mulheres venceram o Prémio Literário José Saramago?
 
-2 das 13 pessoas que venceram (1º lugar) o Prémio Literário José Saramago nas categorias do recorte são mulheres (15%). A primeira vitória de uma mulher foi em 2003: Adriana Lisboa, em Prémio Literário José Saramago, com Sinfonia em Branco.
+2 das 14 pessoas que venceram (1º lugar) o Prémio Literário José Saramago nas categorias do recorte são mulheres (14%). A primeira vitória de uma mulher foi em 2003: Adriana Lisboa, em Prémio Literário José Saramago, com Sinfonia em Branco.
 
 ### De que estados vêm os autores premiados no Prémio Literário José Saramago?
 
 Entre as 4 pessoas premiadas no Prémio Literário José Saramago com UF de nascimento no Brasil, as que mais aparecem nasceram em São Paulo (3, 75%), Rio de Janeiro (1, 25%).
 
-### Quem venceu o Prémio Literário José Saramago 2024?
+### Quem venceu o Prémio Literário José Saramago 2026?
 
-No Prémio Literário José Saramago 2024, venceram (1º lugar): Prémio Literário José Saramago: Morramos ao menos no porto, de Francisco Mota Saraiva. Veja a edição completa.
+No Prémio Literário José Saramago 2026, venceram (1º lugar): Prémio Literário José Saramago: O lugar onde tudo se desvanece, de Miguel d'Alte. Veja a edição completa.
 
 ### Quais editoras mais ganham o Prémio Literário José Saramago?
 
@@ -3127,6 +3127,17 @@ O júri reuniu dois vencedores anteriores, Adriana Lisboa e Paulo José Miranda,
 Fontes: https://www.dn.pt/cultura/escritor-portugues-francisco-mota-saraiva-vence-premio-jose-saramago-2024 ; https://jornaleconomico.sapo.pt/?p=1239030
 
 - Prémio Literário José Saramago, 1º lugar: Morramos ao menos no porto, de Francisco Mota Saraiva
+
+### Prémio Literário José Saramago 2026
+
+Formato: 2022– romance inédito (inscrição com pseudónimo) de autor até 40 anos; só o vencedor é revelado. 1 pessoas-autoras; 0% mulheres (0); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/saramago/2026/
+
+A 14.ª edição do Prêmio José Saramago foi anunciada em 10 de dezembro de 2026, na Casa dos Bicos, em Lisboa, sede da Fundação José Saramago, no mesmo dia em que, 28 anos antes, o escritor recebera o Nobel. Entre 525 originais inscritos, 426 admitidos, o júri escolheu por maioria O lugar onde tudo se desvanece, de Miguel d'Alte, romance que começa em agosto de 1968, na Primavera de Praga, e salta trinta anos para o Porto. O livro sai em 2027 pela Porto Editora e, no Brasil, pela Record.
+Nascido no Porto em 1990, d'Alte formou-se em economia, trabalhou no setor financeiro em vários países e começou a fazer cursos de escrita em 2020. Já tinha concorrido ao Saramago em 2022, e em 2026 o seu Todas as Famílias Felizes ficou entre os semifinalistas de prosa do Oceanos. Ao receber o prêmio, disse que ele lhe dava "a possibilidade de comprar tempo".
+O júri mudou de formato e deixou de ter vencedores anteriores. Guilhermina Gomes presidiu, ao lado de Pilar del Río, Joana Matos Frias, Clara Rowland, Ana Lima Cecílio e Lídia Jorge, membro honorário. A angolana Ana Paula Tavares fez o elogio da obra.
+Fontes: https://www.dn.pt/cultura/miguel-dalte-vence-prmio-jos-saramago-2026 ; https://observador.pt/2026/12/10/miguel-dalte-e-o-vencedor-do-premio-literario-jose-saramago-2026/ ; https://24noticias.sapo.pt/vida/artigos/miguel-dalte-vence-premio-literario-jose-saramago-2026
+
+- Prémio Literário José Saramago, 1º lugar: O lugar onde tudo se desvanece, de Miguel d'Alte
 
 ## Prêmios da Academia Brasileira de Letras
 

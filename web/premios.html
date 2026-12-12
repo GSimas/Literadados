@@ -28,8 +28,36 @@
 <link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script type="module" src="app.js"></script>
+<!-- build:preload -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="metricas.js">
+<link rel="modulepreload" href="ui.js">
+<link rel="modulepreload" href="explorar.js">
+<link rel="modulepreload" href="historia.js">
+<link rel="modulepreload" href="linha-do-tempo.js">
+<link rel="modulepreload" href="mapa.js">
+<link rel="modulepreload" href="pessoas.js">
+<link rel="modulepreload" href="edicoes.js">
+<link rel="modulepreload" href="editoras.js">
+<link rel="modulepreload" href="capas-3d.js">
+<link rel="modulepreload" href="tema.js">
+<link rel="modulepreload" href="diadorim.js">
+<link rel="modulepreload" href="busca.js">
+<link rel="modulepreload" href="lugares.js">
+<link rel="modulepreload" href="exportar.js">
+<link rel="preload" href="dados.json" as="fetch" crossorigin>
+<link rel="preload" href="br-uf.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-oceanos.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-sao-paulo.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-biblioteca-nacional.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-sesc.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-leya.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-saramago.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-abl.json" as="fetch" crossorigin>
+<link rel="preload" href="dados-camoes.json" as="fetch" crossorigin>
+<!-- /build:preload -->
 </head>
 <body data-modulo="premios">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -63,7 +91,7 @@
         <!-- Reserva o espaço dos números até os dados chegarem (sem layout shift); app.js substitui. Os números reais
              entre os marcadores são gravados pelo build (seo.py, CA-27.6), para quem lê a página sem JavaScript. -->
         <!-- build:numeros -->
-        <div class="hero-num esqueleto" aria-hidden="true"><b>1.665</b><span>pessoas-autoras em 3.586 indicações</span></div>
+        <div class="hero-num esqueleto" aria-hidden="true"><b>1.666</b><span>pessoas-autoras em 3.587 indicações</span></div>
         <div class="hero-num esqueleto" aria-hidden="true"><b>36%</b><span>são mulheres (598)</span></div>
         <div class="hero-num esqueleto" aria-hidden="true"><b>≥ 2%</b><span>se declararam negras (piso: 34)</span></div>
         <!-- /build:numeros -->
@@ -115,6 +143,7 @@
     <div id="kpis" class="kpis"></div>
     <div class="cartao">
       <h3>Edições com listas coletadas</h3>
+      <p class="muted pequeno">Clique num ano para abrir a edição. Em cinza, os anos sem lista na base: o perfil diz se não houve premiação e por quê, ou se o resultado ainda não saiu.</p>
       <div id="faixa-cobertura"></div>
     </div>
   </section>
