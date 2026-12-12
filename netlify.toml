@@ -1,44 +1,5 @@
-# Literadados no Netlify (spec RNF-07, design D26): site estático. O build roda localmente (python build.py)
-# e gera web/dados.json, web/contexto.json e web/banco/*.parquet, que vão versionados; o Netlify só publica web/.
+# Literadados no Netlify até a troca de DNS (D47): só publica web/, sem build (o build roda local e web/ vai versionado).
+# Os cabeçalhos (CSP incluído) estão em web/_headers, gravado pelo build.py e lido também pelo Cloudflare.
 [build]
   publish = "web"
   command = ""
-
-# Nenhum arquivo tem hash no nome (módulos ES servidos como estão), então nada pode ser "immutable":
-# cache revalidado por ETag (304 barato) evita misturar módulos de versões diferentes depois de um deploy. É o padrão do
-# Netlify (public, max-age=0, must-revalidate), por isso não vai no "/*": regras que casam juntas somam os valores do mesmo
-# cabeçalho, e um Cache-Control aqui se juntaria ao de /fontes/* e /fotos/*. Compressão (Brotli/gzip) o Netlify já aplica.
-# CSP (RNF-10, D45): a linha entre os marcadores é regravada pelo build.py com os hashes dos scripts inline. Não edite à mão.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "DENY"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    # build:csp
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-2zhKeg1/bBTKDZ2AoJMEn1v3htS/hIUvU7TSkCThHag=' 'sha256-J24qwU7/6FuzfkaKYH97JAiiRanIxyLmVAuwz3OMZVE=' 'sha256-JttvAEAeZiYs+kC1jD/j58rrzXBAakmGlL5Cs0DFvR8=' 'sha256-M4QRwRqvGANgq6B7zhHnrg3Bo1iQX9HkIQ2r8e+yQcQ=' 'sha256-QTwbd7ga5ANXB1Rp7ncPClYI09jiEF6TMjpQ4fIQ+lA=' 'sha256-kSn0ZbkQs+VuRYLMpLiLAjBSZtEpxWUosvP13gk5PGE=' 'sha256-pbXM2GG7fMEcawBBanoMJmwHRuEm3+8cf5iod8hKPmU=' 'sha256-s4lECeZ50f9yjNNr/nUHwV6l8rVnObB6LUN5k0CpRos=' 'sha256-/SAXt6cpALOfT/3z2f6CoJ8h8E3oVN56PrU1sy8Y9JU=' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM=' 'sha256-eXYmUQbtqz2zmxZ4Hafo0a1FpMJYGl9G3XYFb1vvu9M='; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://extensions.duckdb.org https://openrouter.ai; img-src * data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-    # /build:csp
-
-# Fontes e miniaturas mudam raramente (CA-RNF-10.6): 7 dias. Foto trocada pode aparecer velha por até uma semana.
-[[headers]]
-  for = "/fontes/*"
-  [headers.values]
-    Cache-Control = "public, max-age=604800"
-[[headers]]
-  for = "/fotos/*"
-  [headers.values]
-    Cache-Control = "public, max-age=604800"
-
-# Textos para buscadores e IAs (spec RF-27): UTF-8 explícito, senão os acentos podem chegar quebrados.
-[[headers]]
-  for = "/llms.txt"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"
-[[headers]]
-  for = "/llms-full.txt"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"
-[[headers]]
-  for = "/robots.txt"
-  [headers.values]
-    Content-Type = "text/plain; charset=utf-8"

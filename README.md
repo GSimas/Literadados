@@ -112,13 +112,15 @@ Coletas dos módulos novos (os downloads brutos ficam em `~/Library/Caches/liter
 
 O painel não precisa de chave nenhuma. Para conversar com a Diadorim, clique no botão do canto e entre com sua conta do OpenRouter: a chave fica só no seu navegador.
 
-**No ar:** https://literadados.gustavosimas.com (Netlify, estático). O build gera `web/dados.json`, `web/edicoes.json`, `web/leitura.json` (e os arquivos por UF), `web/mapeamento/<município>.json`, `web/contexto-<módulo>.json`, `web/banco/*.parquet` e as páginas estáticas, e a Diadorim consulta o banco num DuckDB que roda no próprio navegador (DuckDB-WASM). Não há servidor de aplicação. Para publicar: `python build.py`, commit e push para o `main`. O Netlify está ligado ao repositório e publica `web/` a cada push; PRs ganham prévia de deploy.
+**No ar:** https://literadados.gustavosimas.com (Netlify, estático). O build gera `web/dados.json`, `web/edicoes.json`, `web/leitura.json` (e os arquivos por UF), `web/mapeamento/<município>.json`, `web/contexto-<módulo>.json`, `web/banco/*.parquet` e as páginas estáticas, e a Diadorim consulta o banco num DuckDB que roda no próprio navegador (DuckDB-WASM). Não há servidor de aplicação. Para publicar: `python build.py`, commit e push para o `main`. Hoje o Netlify publica `web/` a cada push (PRs ganham prévia de deploy); a migração para o Cloudflare Workers está pronta no código (`wrangler.jsonc`, `worker/`) e espera o primeiro deploy e a troca de DNS (`spec/proposta-api-mcp.md`).
+
+**API e MCP:** os mesmos dados, só leitura e sem chave, em https://literadados.gustavosimas.com/api/ (JSON estático em `web/api/v1/`, gerado pelo build) e um servidor MCP em `/mcp` (`worker/index.js`), que entra no ar com o Cloudflare.
 
 ## Testes
 
 ```bash
 .venv/bin/python -m pytest -q        # build, checagens, banco do navegador igual ao build, mídia, fontes, páginas estáticas
-node --test tests/*.test.mjs         # métricas, perfis de edição e editora, anel, busca, contraste AA, Markdown, SQL, Diadorim, XLSX
+node --test tests/*.test.mjs         # métricas, perfis de edição e editora, anel, busca, contraste AA, Markdown, SQL, Diadorim, XLSX, MCP
 ```
 
 ## Como o projeto é feito (SDD)
@@ -137,7 +139,9 @@ Toda mudança de comportamento segue a ordem `spec/spec.md` (requisito e critér
 | `seo.py` | Páginas estáticas, `sitemap.xml`, `llms.txt` e `llms-full.txt` (chamado pelo build) |
 | `coleta.py` | `normalizar`, `aplicar_pessoas`, `wikidata`, `verificar` (trechos de raça), `midia` (fotos livres), `miniaturas`, `capas`, `imagens` (fotos e capas com direitos reservados), `malha` (UFs), `contexto` (textos das edições) |
 | `server.py` | Servidor estático para desenvolvimento local (o site publicado não precisa dele) |
-| `netlify.toml` | Publicação de `web/` no Netlify |
+| `api.py` | API estática `web/api/v1/`, `openapi.json` e a página `/api/` (chamado pelo build) |
+| `worker/index.js`, `wrangler.jsonc` | Cloudflare Workers: `web/` como arquivos estáticos e o servidor MCP em `/mcp` |
+| `netlify.toml` | Publicação de `web/` no Netlify até a troca de DNS (cabeçalhos em `web/_headers`, gravado pelo build) |
 | `web/` | Frontend sem etapa de build: Observable Plot e d3 via CDN, módulos ES. Páginas geradas em `web/premios/`, `web/pessoas/`, `web/editoras/`, `web/estados/`, `web/perguntas/` e `web/dados-abertos/` (não edite à mão) |
 | `docs/` | Logotipo em PNG para o README (temas claro e escuro) |
 | `tests/` | `pytest` (build, banco, páginas estáticas) e `node --test` (métricas, contraste, Diadorim) |

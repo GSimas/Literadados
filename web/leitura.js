@@ -252,7 +252,8 @@ function renderPanorama() {
   el.innerHTML = Object.entries(TEMAS).map(([t, rot]) => {
     const inds = J.indicadores.filter((i) => i.tema === t);
     if (!inds.length) return "";
-    return `<div class="panorama-tema"><h3>${esc(rot)}</h3><div class="panorama-cartoes">${inds.map((ind) => {
+    // Tema recolhe e expande pelo título (CA-33.10a): <details> nativo, abre expandido.
+    return `<details class="panorama-tema" open><summary><h3>${esc(rot)}</h3><span class="muted pequeno">${inds.length} ${inds.length > 1 ? "indicadores" : "indicador"}</span></summary><div class="panorama-cartoes">${inds.map((ind) => {
       const s = M.serieLeitura(linhas, { indicador: ind.id, territorio: "BR" }).filter((l) => !l.suprimido);
       const ult = s.at(-1);
       if (!ult) return "";
@@ -260,7 +261,7 @@ function renderPanorama() {
         <span class="pc-nome">${esc(ind.nome)}</span><span class="pc-val">${fmtCurto(ult)}</span>
         <span class="pc-det">${esc([`Brasil, ${ult.ano}`, fmtN(ult)].filter(Boolean).join(" · "))}</span><span class="pc-serie" data-serie="${esc(ind.id)}"></span>
 </button>`;
-    }).join("")}</div></div>`;
+    }).join("")}</div></details>`;
   }).join("");
   el.querySelectorAll("[data-serie]").forEach((sp) => {
     const s = M.serieLeitura(linhas, { indicador: sp.dataset.serie, territorio: "BR" }).filter((l) => !l.suprimido);
@@ -278,6 +279,8 @@ function renderPanorama() {
 }
 function renderPanoramaAtivo() {
   $$("#leitura-panorama [data-i]").forEach((b) => b.setAttribute("aria-current", b.dataset.i === estado.i ? "true" : "false"));
+  const ativo = $$("#leitura-panorama [data-i]").find((b) => b.dataset.i === estado.i);
+  if (ativo) ativo.closest("details").open = true;  // indicador escolhido em outro lugar reabre o tema dele
 }
 
 function renderCobertura() {

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import duckdb
 
+import api
 import seo
 
 RAIZ = Path(__file__).parent
@@ -788,6 +789,7 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         saida.parent.mkdir(exist_ok=True)
         (saida.parent / "edicoes.json").write_text(json.dumps(contextos(con), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         seo.gerar(con, saida.parent)
+        api.gerar(con, saida.parent)  # RF-36, D46: depois do seo.gerar, que escreve as páginas a que a API aponta
         payload["mosaico"] = mosaico(con, payload, saida.parent)
     except BaseException:
         con.close()
@@ -809,9 +811,12 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
             velho.unlink()
     for nome, parte in partes.items():
         escrever(saida.parent / nome, parte)
-    # Depende do web/ final (D45): preload dos módulos e dados, e hashes do CSP no netlify.toml.
+    # Depende do web/ final (D45): preload dos módulos e dados, e hashes do CSP no web/_headers (D47).
     seo.gravar_preloads(saida.parent)
-    seo.gravar_csp(saida.parent, saida.parent.parent / "netlify.toml")
+    try:
+        seo.gravar_headers(saida.parent)
+    except ValueError as x:
+        raise BuildError(str(x)) from None
     return payload
 
 

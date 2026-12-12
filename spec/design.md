@@ -401,7 +401,20 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   A PNAD Contínua sai da API do SIDRA (`coleta.py leitura pnad`). O panorama é desenhado de `leitura.json` (só Brasil): um cartão por
   indicador do tema, com o último valor e `Plot.line` pequeno da série.
 
-- **D42** Atualização automática dos dados públicos, sem publicar sozinha (2026-11-21).
+- **D46** API e MCP (RF-36, 2026-12-11). `api.py`, chamado pelo `build.py` depois do `seo.gerar`, monta os JSON de `web/api/v1/` com a
+  mesma `seo.Base` das páginas estáticas e o mesmo `seo.resumo` (paridade por construção); apaga a pasta e escreve de novo. Licença em
+  `api.LICENCA` (None → "a definir"). Leitura: um arquivo por indicador e território de 1º nível (`BR` traz país, regiões e UFs; cada UF
+  traz a UF e seus municípios), para não gerar 33 mil arquivos. O MCP é `worker/index.js`, sem dependências: JSON-RPC escrito à mão
+  (o protocolo sem estado são cinco métodos), dados lidos do próprio site pelo binding `ASSETS` e guardados na memória do isolate;
+  `estatisticas`, `comparar_premios` e `buscar` importam `web/metricas.js` (o wrangler empacota). Versões do protocolo aceitas:
+  2025-11-25, 2025-06-18 e 2025-03-26 (devolve a pedida, senão a mais nova).
+- **D47** Cloudflare Workers no lugar do Netlify (RNF-07, 2026-12-11). `wrangler.jsonc` na raiz: `assets.directory = web`,
+  `not_found_handling = 404-page`, `run_worker_first = ["/mcp"]` (página estática não invoca o script), binding `LIMITE` de rate
+  limiting (60/60 s). Cabeçalhos em `web/_headers`, gravado pelo build (`seo.gravar_headers`), que o Netlify também lê: o mesmo arquivo
+  serve aos dois durante a troca, e o `netlify.toml` fica só com `[build]`. O `_headers` não vale para respostas do script: o Worker
+  põe os cabeçalhos de `/mcp`. `server.py` lê o `_headers`. Deploy por Workers Builds ligado ao repositório (comando
+  `npx wrangler deploy`, sem build), configurado no painel do Cloudflare. DNS de gustavosimas.com: passos em `proposta-api-mcp.md` §9.
+ dos dados públicos, sem publicar sozinha (2026-11-21).
 
   **O quê.** GitHub Actions `.github/workflows/atualizar-dados.yml`, mensal (cron `0 9 1 * *`) e manual (`workflow_dispatch`).
   Ubuntu, Python 3.14, `requirements.txt`; roda `coleta.py territorio`, `leitura alfabetizacao`, `leitura pnad` e

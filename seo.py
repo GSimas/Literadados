@@ -267,15 +267,49 @@ def politica_csp(web: Path) -> str:
     ])
 
 
-def gravar_csp(web: Path, toml: Path):
-    """Regrava a linha do CSP no netlify.toml (entre '# build:csp' e '# /build:csp'), se o arquivo existir."""
-    if not toml.exists():
-        return
-    s = toml.read_text(encoding="utf-8")
-    linha = f'    Content-Security-Policy = "{politica_csp(web)}"'
-    s2 = re.sub(r"(# build:csp\n).*?(\n\s*# /build:csp)", lambda m: m.group(1) + linha + m.group(2), s, count=1, flags=re.S)
-    if s2 != s:
-        toml.write_text(s2, encoding="utf-8")
+LIMITE_HEADERS = 2000  # caracteres por linha do _headers no Cloudflare (CA-RNF-10.7)
+
+
+def cabecalhos_http(web: Path) -> list[tuple[str, dict]]:
+    """Regras de cabeçalho do site (D45, D47). Nada tem hash no nome, então nada é "immutable": o padrão (revalidar por ETag)
+    vale para tudo, e Cache-Control fica fora do "/*", porque regras que casam juntas somam os valores do mesmo cabeçalho
+    (Netlify e Cloudflare). Fontes e miniaturas mudam raramente (CA-RNF-10.6): 7 dias."""
+    texto = {"Content-Type": "text/plain; charset=utf-8"}
+    return [
+        ("/*", {"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin",
+                "Content-Security-Policy": politica_csp(web)}),
+        ("/fontes/*", {"Cache-Control": "public, max-age=604800"}),
+        ("/fotos/*", {"Cache-Control": "public, max-age=604800"}),
+        ("/api/*", {"Access-Control-Allow-Origin": "*"}),  # API aberta a qualquer site (RF-36)
+        ("/llms.txt", texto), ("/llms-full.txt", texto), ("/robots.txt", texto),
+    ]
+
+
+def gravar_headers(web: Path):
+    """Grava web/_headers inteiro (D47), lido pelo Netlify e pelo Cloudflare. Falha se uma linha passar do limite do Cloudflare."""
+    linhas = ["# Gerado pelo build.py (seo.gravar_headers). Não edite à mão."]
+    for padrao, valores in cabecalhos_http(web):
+        linhas += [padrao, *(f"  {k}: {v}" for k, v in valores.items())]
+    longas = [l.split(":")[0].strip() for l in linhas if len(l) > LIMITE_HEADERS]
+    if longas:
+        raise ValueError(f"_headers: linha acima de {LIMITE_HEADERS} caracteres ({', '.join(longas)}); tire scripts ou handlers inline (D47)")
+    arq, txt = web / "_headers", "\n".join(linhas) + "\n"
+    if not arq.exists() or arq.read_text(encoding="utf-8") != txt:
+        arq.write_text(txt, encoding="utf-8")
+
+
+def ler_headers(arq: Path) -> list[tuple[str, dict]]:
+    """Lê um _headers (formato do Netlify e do Cloudflare): linha sem recuo = padrão de URL; recuada = 'Nome: valor'."""
+    regras = []
+    for linha in arq.read_text(encoding="utf-8").splitlines():
+        if not linha.strip() or linha.lstrip().startswith("#"):
+            continue
+        if not linha[0].isspace():
+            regras.append((linha.strip(), {}))
+        else:
+            k, v = linha.strip().split(":", 1)
+            regras[-1][1][k.strip()] = v.strip()
+    return regras
 
 def modulo_do_caminho(caminho: str):
     for pref, mod in (("/leitura/", "/leitura.html"), ("/mapeamento/", "/mapeamento.html"), ("/eventos/", "/eventos.html")):
@@ -988,6 +1022,7 @@ def pagina_dados(b, con):
 <h2>Tabelas</h2>
 <p>Os CSVs em <a href="{REPO}/tree/main/dados">dados/</a> são a fonte da verdade; o build gera o banco DuckDB, os Parquet abaixo e o painel. O esquema completo está em <a href="{REPO}/blob/main/schema.sql">schema.sql</a>.</p>
 <div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Tabela</th><th scope="col">Conteúdo</th><th class="num" scope="col">Linhas</th><th scope="col">Baixar</th></tr></thead><tbody>{linhas}</tbody></table></div>
+<p>Para programas e assistentes de IA: <a href="/api/">API em JSON e servidor MCP</a>, com os mesmos números do site.</p>
 <h2>Regras de uso dos números</h2>
 <ul><li>Raça só por autodeclaração pública, com link e trecho; o número de pessoas negras é um piso, e "sem declaração" não quer dizer branca.</li>
 <li>Gênero com fonte; sem fonte, atribuído pelo primeiro nome e marcado (<code>genero_evidencia = 'atribuicao'</code>).</li>
@@ -1034,6 +1069,7 @@ def llms(b, qs):
           f"- [Leitura]({SITE}/leitura/): indicadores de alfabetização, leitores, escolas com biblioteca, livrarias e editoras por território",
           f"- [Eventos]({SITE}/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições",
           f"- [Dados abertos]({SITE}/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar",
+          f"- [API e MCP]({SITE}/api/): JSON estático em {SITE}/api/v1/index.json e servidor MCP em {SITE}/mcp (só leitura, sem chave)",
           f"- [Método]({SITE}/sobre.html): fontes, definições, protocolo de raça, cobertura", "", "## Prêmios", ""]
     s += [f"- [{p['nome']}]({SITE}/premios/{p['id']}/)" for p in ativos]
     s += ["", "## Optional", "", f"- [Texto completo: premiadas de cada edição e contexto]({SITE}/llms-full.txt)",

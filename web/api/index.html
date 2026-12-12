@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API e MCP | Literadados</title>
+<meta name="description" content="API em JSON e servidor MCP do Literadados: prêmios literários, pessoas, editoras e indicadores de leitura, só leitura e sem chave.">
+<link rel="canonical" href="https://literadados.gustavosimas.com/api/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Gustavo Simas">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Literadados">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="API e MCP | Literadados">
+<meta property="og:description" content="API em JSON e servidor MCP do Literadados: prêmios literários, pessoas, editoras e indicadores de leitura, só leitura e sem chave.">
+<meta property="og:url" content="https://literadados.gustavosimas.com/api/">
+<meta property="og:image" content="https://literadados.gustavosimas.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fontes/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://literadados.gustavosimas.com/"},{"@type":"ListItem","position":2,"name":"API e MCP","item":"https://literadados.gustavosimas.com/api/"}]}</script>
+</head>
+<body class="estatica">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="barra" id="barra">
+  <a class="marca" href="/" aria-label="Literadados, início"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g class="lt-marca"><path class="lt-casco" d="M32 3.5 L56.68 17.75 L56.68 46.25 L32 60.5 L7.32 46.25 L7.32 17.75 Z"/><path class="lt-celula" style="--i:0" d="M32.00 24.64 L38.37 28.32 L38.37 35.68 L32.00 39.36 L25.63 35.68 L25.63 28.32 Z" fill-opacity="1"/><path class="lt-celula" style="--i:1" d="M17.74 24.64 L24.11 28.32 L24.11 35.68 L17.74 39.36 L11.37 35.68 L11.37 28.32 Z" fill-opacity="0.55"/><path class="lt-celula" style="--i:2" d="M24.87 12.29 L31.24 15.97 L31.24 23.33 L24.87 27.01 L18.50 23.33 L18.50 15.97 Z" fill-opacity="0.8"/><path class="lt-celula" style="--i:3" d="M39.13 12.29 L45.50 15.97 L45.50 23.33 L39.13 27.01 L32.76 23.33 L32.76 15.97 Z" fill-opacity="0.4"/><path class="lt-celula" style="--i:4" d="M46.26 24.64 L52.63 28.32 L52.63 35.68 L46.26 39.36 L39.89 35.68 L39.89 28.32 Z" fill-opacity="0.9"/><path class="lt-celula" style="--i:5" d="M39.13 36.99 L45.50 40.67 L45.50 48.03 L39.13 51.71 L32.76 48.03 L32.76 40.67 Z" fill-opacity="0.5"/><path class="lt-celula" style="--i:6" d="M24.87 36.99 L31.24 40.67 L31.24 48.03 L24.87 51.71 L18.50 48.03 L18.50 40.67 Z" fill-opacity="0.7"/></g></svg><span class="marca-texto">Litera<em>dados</em></span></a>
+  <nav class="nav" aria-label="Módulos"><a class="modulo" href="/premios.html" aria-current="page">Prêmios</a><a class="modulo" href="/leitura.html">Leitura</a><a class="modulo" href="/mapeamento.html">Mapeamento</a><a class="modulo" href="/eventos.html">Eventos</a><span class="sep" aria-hidden="true"></span><a href="/sobre.html">Sobre</a></nav>
+  <div class="busca-global" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <label for="busca-global" class="sr">Buscar no Literadados</label>
+    <input id="busca-global" type="search" role="combobox" aria-expanded="false" aria-controls="busca-resultados" aria-autocomplete="list"
+      autocomplete="off" spellcheck="false" placeholder="Buscar autor, livro, cidade, evento…">
+    <kbd aria-hidden="true">/</kbd>
+    <ul id="busca-resultados" class="menu busca-resultados" role="listbox" aria-label="Resultados da busca" hidden></ul>
+  </div>
+  <div class="barra-acoes">
+    <button id="tema" class="botao-icone so-icone" type="button" aria-label="Tema de cores"></button>
+  </div>
+  <div class="progresso" id="progresso" aria-hidden="true"></div>
+</header>
+<main id="conteudo" class="pagina-estatica">
+<nav class="migalhas" aria-label="Você está em"><ol><li><a href="/">Início</a></li><li aria-current="page">API e MCP</li></ol></nav>
+<article class="secao"><header class="secao-cab"><p class="sobretitulo">API e MCP</p><h1>Os dados do Literadados para programas e assistentes de IA</h1>
+<p class="lead">Os mesmos números e as mesmas regras do site, só leitura e sem chave: uma API em JSON e um servidor MCP para assistentes de IA.</p></header>
+<h2>Regras de uso</h2>
+<ul><li>Todo percentual vem com o n; com n &lt; 5, trate como indicação, não como tendência.</li><li>Pessoas negras são piso: só entra raça autodeclarada publicamente (ou de fonte curada), e &#x27;sem_declaracao&#x27; não quer dizer branca.</li><li>Gênero sem fonte é atribuído pelo primeiro nome (genero_atribuido = true) e entra nas contagens.</li><li>Estado = UF de nascimento.</li><li>Não some percentuais de prêmios diferentes: formatos e períodos diferem.</li></ul>
+<p>Licença: ainda a definir: até lá, cite a fonte e consulte o responsável antes de republicar. Toda resposta traz <code>citar_como</code>, <code>link</code> (a página do site) e <code>fontes</code>.</p>
+<h2>API</h2>
+<p>Arquivos JSON estáticos, atualizados a cada publicação do site. Descrição em <a href="/api/openapi.json">OpenAPI</a>; catálogo em <a href="/api/v1/index.json">/api/v1/index.json</a>.</p>
+<div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Endereço</th><th scope="col">Conteúdo</th></tr></thead><tbody><tr><td><code>/api/v1/index.json</code></td><td>Catálogo: endpoints, licença, downloads</td></tr><tr><td><code>/api/v1/premios.json</code></td><td>Prêmios da base, com anos e formato</td></tr><tr><td><code>/api/v1/premios/{premio}.json</code></td><td>Um prêmio: edições, anos sem lista (com o motivo) e distinções</td></tr><tr><td><code>/api/v1/premios/{premio}/{ano}.json</code></td><td>Uma edição: categorias, indicações, júri, contexto e resumo</td></tr><tr><td><code>/api/v1/estatisticas/{premio}.json</code></td><td>Série por ano e total: pessoas, mulheres, negras (piso), UF, por etapa</td></tr><tr><td><code>/api/v1/pessoas.json</code></td><td>Índice de pessoas: id, nome, nº de indicações e de júris</td></tr><tr><td><code>/api/v1/pessoas/{id}.json</code></td><td>Perfil: gênero, raça (só autodeclaração, com fonte e trecho), nascimento, indicações, júris</td></tr><tr><td><code>/api/v1/obras/{id}.json</code></td><td>Livro: título e indicações</td></tr><tr><td><code>/api/v1/editoras/{id}.json</code></td><td>Editora: grupo, sede e indicações</td></tr><tr><td><code>/api/v1/leitura/indicadores.json</code></td><td>Indicadores de leitura: definição, fonte, anos, limitações</td></tr><tr><td><code>/api/v1/leitura/{indicador}/{territorio}.json</code></td><td>Série do indicador: BR (país, regiões, UFs) ou sigla da UF (UF e municípios), em colunas</td></tr></tbody></table></div>
+<p>Exemplo:</p>
+<pre><code>curl https://literadados.gustavosimas.com/api/v1/premios.json</code></pre>
+<p>A base inteira, para análise, está em <a href="/dados-abertos/">Dados abertos</a> (Parquet e CSV).</p>
+<h2>Servidor MCP</h2>
+<p>Endereço <code>https://literadados.gustavosimas.com/mcp</code> (Streamable HTTP, sem estado e sem login). No Claude, em Configurações → Conectores → Adicionar conector personalizado, cole esse endereço. Em outros clientes:</p>
+<pre><code>{"mcpServers": {"literadados": {"type": "http", "url": "https://literadados.gustavosimas.com/mcp"}}}</code></pre>
+<p>Ferramentas, todas só de leitura:</p>
+<ul><li><code>buscar</code>: acha pessoas, livros, editoras, edições, lugares, indicadores e eventos pelo nome</li><li><code>perfil_pessoa</code>: perfil com gênero, raça autodeclarada (com fonte), nascimento, indicações e júris</li><li><code>edicao</code>: uma edição de prêmio; ano sem lista devolve o motivo</li><li><code>obra</code>: um livro e suas indicações</li><li><code>estatisticas</code>: perfil de quem chega a um prêmio num recorte de anos, categoria e etapa (números do painel)</li><li><code>comparar_premios</code>: os mesmos números, uma linha por prêmio, nunca somados</li><li><code>indicadores_leitura</code>: catálogo dos indicadores de leitura</li><li><code>serie_leitura</code>: série de um indicador no Brasil, numa UF ou num município</li></ul>
+<p>Recursos: <code>literadados://metodo</code> (as regras acima, para o modelo ler antes de interpretar um número) e <code>literadados://premios</code>.</p>
+<h2>Limites</h2>
+<ul><li>MCP: 60 chamadas por minuto por IP; respostas com até 200 itens.</li><li>API: sem limite de taxa (arquivos estáticos). Para a base inteira, baixe os Parquet em vez de percorrer a API.</li></ul>
+</article>
+</main>
+<footer class="rodape">
+  <p><b>Literadados</b> · Plataforma desenvolvida por <a href="https://gustavosimas.com" rel="noopener">Gustavo Simas</a></p>
+</footer>
+<script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
+</body>
+</html>

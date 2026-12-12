@@ -1,15 +1,17 @@
 """Servidor local do Literadados: só arquivos de web/ (spec RNF-07, design D26).
-O site publicado é estático (Netlify); a Diadorim consulta o banco no navegador (DuckDB-WASM), sem /api."""
+O site publicado é estático (Cloudflare Workers, D47); a Diadorim consulta o banco no navegador (DuckDB-WASM). O MCP (/mcp) não roda
+aqui: use `npx wrangler dev` (o teste dele é tests/mcp.test.mjs)."""
 import os
-import tomllib
 from fnmatch import fnmatch
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import seo
+
 RAIZ = Path(__file__).parent
-# Mesmos cabeçalhos do Netlify (CSP incluído, D45), para o desenvolvimento ver o que o site publicado vê.
-CABECALHOS = tomllib.loads((RAIZ / "netlify.toml").read_text(encoding="utf-8")).get("headers", [])
+# Mesmos cabeçalhos do site publicado (web/_headers, CSP incluído, D45/D47), para o desenvolvimento ver o que o site vê.
+CABECALHOS = seo.ler_headers(RAIZ / "web" / "_headers") if (RAIZ / "web" / "_headers").exists() else []
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -17,9 +19,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         caminho = self.path.split("?")[0]
-        for regra in CABECALHOS:
-            if fnmatch(caminho, regra["for"]):
-                for k, v in regra["values"].items():
+        for padrao, valores in CABECALHOS:
+            if fnmatch(caminho, padrao):
+                for k, v in valores.items():
                     if k not in ("Cache-Control", "Content-Type"):  # o servidor já manda os dois
                         self.send_header(k, v)
         # Revalida a cada carga (304 se nada mudou): sem isso, módulos ES antigos ficam presos no cache.

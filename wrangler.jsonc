@@ -1,0 +1,20 @@
+// Literadados no Cloudflare Workers (RNF-07, D47). web/ vai como arquivos estáticos; o script (worker/index.js) só atende /mcp (RF-36, D46).
+// Cabeçalhos das páginas: web/_headers (gravado pelo build.py). Deploy: Workers Builds ligado ao repositório, comando `npx wrangler deploy`.
+{
+  "name": "literadados",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "web",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/mcp"]
+  },
+  // 60 chamadas por minuto por IP no MCP (CA-36.7). namespace_id: inteiro único na conta.
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "4301", "simple": { "limit": 60, "period": 60 } }],
+  "observability": { "enabled": true },
+  // Domínio próprio só depois da troca de DNS (proposta-api-mcp.md §9). Até lá: literadados.<conta>.workers.dev.
+  // "routes": [{ "pattern": "literadados.gustavosimas.com", "custom_domain": true }],
+  "workers_dev": true
+}

@@ -1,8 +1,9 @@
-"""Segurança e latência do navegador (spec RNF-10, design D45). Conferem o web/ e o netlify.toml como o build os deixou."""
+"""Segurança e latência do navegador (spec RNF-10, design D45/D47). Conferem o web/ e o web/_headers como o build os deixou."""
 import json
 import re
-import tomllib
 from pathlib import Path
+
+import pytest
 
 from PIL import Image
 
@@ -13,8 +14,15 @@ WEB = RAIZ / "web"
 
 
 def _csp() -> str:
-    regras = tomllib.loads((RAIZ / "netlify.toml").read_text(encoding="utf-8"))["headers"]
-    return next(r["values"]["Content-Security-Policy"] for r in regras if r["for"] == "/*")
+    return dict(seo.ler_headers(WEB / "_headers"))["/*"]["Content-Security-Policy"]
+
+
+def test_headers_dentro_do_limite_do_cloudflare(tmp_path):
+    """CA-RNF-10.7: o _headers gravado tem toda linha com até 2.000 caracteres, e o build recusa passar disso."""
+    assert all(len(l) <= seo.LIMITE_HEADERS for l in (WEB / "_headers").read_text(encoding="utf-8").splitlines())
+    (tmp_path / "a.html").write_text("".join(f'<img onerror="x{i}()">' for i in range(40)), encoding="utf-8")
+    with pytest.raises(ValueError, match="2000"):
+        seo.gravar_headers(tmp_path)
 
 
 def test_scripts_de_terceiros_com_sri():
@@ -29,7 +37,7 @@ def test_scripts_de_terceiros_com_sri():
 
 
 def test_csp_cobre_todo_script_inline():
-    """CA-RNF-10.2: o CSP do netlify.toml tem o hash de todo script e handler inline de web/, e nada de 'unsafe-inline' em scripts."""
+    """CA-RNF-10.2: o CSP do web/_headers tem o hash de todo script e handler inline de web/, e nada de 'unsafe-inline' em scripts."""
     csp = _csp()
     script_src = next(d for d in csp.split("; ") if d.startswith("script-src "))
     scripts, handlers = seo.hashes_inline(WEB)

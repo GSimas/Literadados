@@ -1,0 +1,295 @@
+// Literadados no Cloudflare Workers (RNF-07, D47). Os arquivos de web/ são servidos pelo Cloudflare sem passar por aqui
+// (run_worker_first só em /mcp); este script é o servidor MCP (RF-36, D46): Streamable HTTP sem estado, JSON-RPC escrito à mão,
+// só leitura. Os dados vêm do próprio site (binding ASSETS) e ficam na memória do isolate; as contas são as do painel (metricas.js).
+import * as M from "../web/metricas.js";
+
+const SITE = "https://literadados.gustavosimas.com";
+const VERSOES = ["2025-11-25", "2025-06-18", "2025-03-26"]; // a pedida, se aceita; senão a mais nova
+const MAX_CORPO = 64 * 1024;
+const MAX_ITENS = 200;
+const CABECALHOS = {
+  "X-Content-Type-Options": "nosniff",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "content-type, accept, authorization, mcp-protocol-version, mcp-session-id",
+};
+const UFS = { AC: "12", AL: "27", AM: "13", AP: "16", BA: "29", CE: "23", DF: "53", ES: "32", GO: "52", MA: "21", MG: "31", MS: "50", MT: "51", PA: "15",
+  PB: "25", PE: "26", PI: "22", PR: "41", RJ: "33", RN: "24", RO: "11", RR: "14", RS: "43", SC: "42", SE: "28", SP: "35", TO: "17" };
+const SIGLA = Object.fromEntries(Object.entries(UFS).map(([s, c]) => [c, s]));
+
+export const METODO = `Literadados: dados sobre quem chega aos prêmios literários de língua portuguesa e sobre leitura no Brasil (${SITE}).
+Regras para usar os números:
+- Raça só por autodeclaração pública (ou fonte curada), com fonte e trecho; nunca inferida. O número de pessoas negras é um PISO ("pelo menos"); "sem_declaracao" não quer dizer branca, e "% de brancos" não é calculável.
+- Gênero com fonte; sem fonte, atribuído pelo primeiro nome e marcado (genero_atribuido / generoAtribuido).
+- Estado = UF de nascimento. Organizadores ficam fora das contagens.
+- Todo percentual vem com o n; com n < 5, é indicação, não tendência. Compare edições em proporção (as vagas mudam).
+- Nunca some percentuais de prêmios diferentes: formatos e períodos diferem (use comparar_premios, uma linha por prêmio).
+- Em alguns prêmios os anos antigos só têm premiados, sem lista: comparar lista e premiadas na série toda mistura regimes.
+- Pesquisas amostrais (Retratos da Leitura, INAF, PNAD) têm margem; diferença dentro da margem não é diferença.
+Cite o Literadados e o link de cada resposta.`;
+
+class Entrada extends Error {} // erro de quem chamou: volta como resultado com isError (CA-36.6)
+
+// ---------- dados ----------
+const memoria = new Map();
+function ler(env, caminho) {
+  if (!memoria.has(caminho)) {
+    const p = env.ASSETS.fetch(new Request(`https://assets.local${caminho}`)).then((r) => (r.ok ? r.json() : null));
+    p.catch(() => memoria.delete(caminho));
+    memoria.set(caminho, p);
+  }
+  return memoria.get(caminho);
+}
+
+let painel = null; // dados.json + partes, juntados e expandidos uma vez por isolate
+function dadosPainel(env) {
+  painel ??= (async () => {
+    const D = structuredClone(await ler(env, "/dados.json"));
+    M.juntar(D, await Promise.all((D.partes ?? []).map((p) => ler(env, `/${p}`))));
+    const busca = (await ler(env, "/busca.json")) ?? { tipos: [], e: [] };
+    const indice = [...M.indiceBusca(D), ...M.entradasBusca(busca, "/premios.html")];
+    return { D, linhas: M.expandir(D), indice };
+  })().catch((e) => { painel = null; throw e; });
+  return painel;
+}
+
+const id = (x, nome) => {
+  if (typeof x !== "string" || !/^[a-z0-9][a-z0-9_-]{0,120}$/.test(x)) throw new Entrada(`${nome} inválido: use o id que buscar devolve (letras minúsculas, números, hífen e sublinhado)`);
+  return x;
+};
+const ano = (x, nome = "ano") => {
+  if (x == null) return null;
+  if (!Number.isInteger(x) || x < 1900 || x > 2100) throw new Entrada(`${nome} inválido: use um ano com 4 dígitos`);
+  return x;
+};
+const arred = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 10) / 10 : v]));
+async function api(env, caminho, nao) {
+  const j = await ler(env, `/api/v1/${caminho}.json`);
+  if (!j) throw new Entrada(nao);
+  return { ...j.dados, link: j.link, fontes: j.fontes, avisos: j.avisos };
+}
+
+// API dos resultados de busca: a partir do href do site
+function destino(href) {
+  const link = href.startsWith("#") ? `${SITE}/premios.html${href}` : `${SITE}${href}`;
+  const m = href.match(/^#\/(pessoa|obra|editora|edicao)\/([^/]+)(?:\/(\d{4}))?$/);
+  const api = !m ? null : m[1] === "pessoa" ? `/api/v1/pessoas/${m[2]}.json` : m[1] === "obra" ? `/api/v1/obras/${m[2]}.json`
+    : m[1] === "editora" ? `/api/v1/editoras/${m[2]}.json` : `/api/v1/premios/${m[2]}/${m[3]}.json`;
+  return { link, api, id: m && m[1] !== "edicao" ? m[2] : null };
+}
+
+function recorte(linhas, a) {
+  const premios = a.premio ? [id(a.premio, "premio")] : null;
+  const papel = a.papel ?? "autor";
+  if (!["autor", "ilustrador", "todos"].includes(papel)) throw new Entrada("papel: autor, ilustrador ou todos");
+  const etapa = M.ETAPAS.find((e) => e.id === (a.etapa ?? "lista"));
+  if (!etapa) throw new Entrada(`etapa: ${M.ETAPAS.map((e) => e.id).join(", ")}`);
+  const ls = M.filtrar(linhas, { anoIni: ano(a.de, "de") ?? -Infinity, anoFim: ano(a.ate, "ate") ?? Infinity, papel, premios,
+    categorias: a.categoria ? [a.categoria] : null }).filter(etapa.teste);
+  return { ls, etapa: etapa.id };
+}
+
+function numeros(ls) {
+  const k = arred(M.kpis(ls));
+  return { n_pessoas: k.pessoas, indicacoes: k.indicacoes, obras: k.obras, mulheres: k.mulheres, pct_mulheres: k.pctMulheres,
+    genero_atribuido: k.generoAtribuido, negras_piso: k.negras, pct_negras_piso: k.pctNegrasPiso, com_raca_declarada: k.comRaca,
+    pct_busca_raca_completa: k.pctBuscaCompleta, ufs_de_nascimento: k.ufs, nascidas_fora_do_brasil: k.exterior, editoras: k.editoras,
+    anos: ls.length ? [Math.min(...ls.map((l) => l.ano)), Math.max(...ls.map((l) => l.ano))] : null,
+    aviso_n: k.pessoas < 5 ? "n pequeno (< 5): trate como indicação, não como tendência" : undefined };
+}
+
+// ---------- ferramentas (CA-36.5) ----------
+const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const texto = (descricao, extra = {}) => ({ type: "string", description: descricao, ...extra });
+const inteiro = (descricao) => ({ type: "integer", description: descricao });
+
+export const FERRAMENTAS = [
+  {
+    name: "buscar", title: "Buscar no Literadados",
+    description: "Acha pessoas (autoras, autores, jurados), livros, editoras, edições de prêmio, estados, municípios, indicadores de leitura e eventos pelo nome. Devolve o id e o link de cada resultado, para usar nas outras ferramentas.",
+    inputSchema: { type: "object", properties: { texto: texto("Nome ou trecho (sem acento funciona)."), tipo: texto("Opcional: Pessoa, Livro, Editora, Edição, Estado, Município, Indicador, Evento…"), limite: inteiro("Até 20 (padrão 10).") }, required: ["texto"] },
+    async run(a, env) {
+      if (typeof a.texto !== "string" || !a.texto.trim()) throw new Entrada("texto vazio");
+      const { indice } = await dadosPainel(env);
+      const tipo = a.tipo && M.normalizar(a.tipo);
+      const lim = Math.min(Math.max(a.limite ?? 10, 1), 20);
+      const res = M.buscar(indice, a.texto.slice(0, 200), MAX_ITENS).filter((e) => !tipo || M.normalizar(e.tipo) === tipo).slice(0, lim);
+      return { resultados: res.map((e) => ({ tipo: e.tipo, nome: e.rotulo, detalhe: e.sub || undefined, ...destino(e.href) })) };
+    },
+  },
+  {
+    name: "perfil_pessoa", title: "Perfil de pessoa",
+    description: "Perfil de uma pessoa da base: gênero (e se é atribuído), raça só por autodeclaração com fonte e trecho, nascimento, indicações a prêmios, júris e distinções.",
+    inputSchema: { type: "object", properties: { id: texto("id da pessoa (de buscar).") }, required: ["id"] },
+    run: (a, env) => api(env, `pessoas/${id(a.id, "id")}`, `pessoa não encontrada: ${a.id}. Use buscar.`),
+  },
+  {
+    name: "edicao", title: "Edição de um prêmio",
+    description: "Uma edição de prêmio: categorias, indicações (obra, pessoas, editora, resultado), júri, texto de contexto e resumo (mulheres, negras como piso, UF). Ano sem lista devolve o motivo.",
+    inputSchema: { type: "object", properties: { premio: texto("id do prêmio (jabuti, oceanos, sao-paulo, biblioteca-nacional, sesc, leya, saramago, abl…)."), ano: inteiro("Ano da edição.") }, required: ["premio", "ano"] },
+    async run(a, env) {
+      const p = id(a.premio, "premio"), y = ano(a.ano);
+      if (y == null) throw new Entrada("ano obrigatório");
+      const j = await ler(env, `/api/v1/premios/${p}/${y}.json`);
+      if (j) return { ...j.dados, link: j.link, fontes: j.fontes, avisos: j.avisos };
+      const pr = await ler(env, `/api/v1/premios/${p}.json`);
+      if (!pr) throw new Entrada(`prêmio desconhecido: ${p}. Veja literadados://premios.`);
+      const sem = pr.dados.sem_lista.find((s) => s.ano === y);
+      if (sem) return { premio: p, ano: y, sem_lista: true, ...sem };
+      throw new Entrada(`sem dados de ${p} em ${y}. Anos com lista: ${pr.dados.edicoes.map((e) => e.ano).join(", ")}`);
+    },
+  },
+  {
+    name: "obra", title: "Livro",
+    description: "Um livro da base: título, ano de publicação e todas as indicações a prêmios, com pessoas, editora e resultado.",
+    inputSchema: { type: "object", properties: { id: texto("id da obra (de buscar).") }, required: ["id"] },
+    run: (a, env) => api(env, `obras/${id(a.id, "id")}`, `obra não encontrada: ${a.id}. Use buscar.`),
+  },
+  {
+    name: "estatisticas", title: "Estatísticas de um prêmio",
+    description: "Perfil de quem chega a um prêmio num recorte: pessoas distintas, % de mulheres, negras (piso), cobertura racial, UFs de nascimento. Mesmos números do painel. Um prêmio por vez; para vários, use comparar_premios.",
+    inputSchema: { type: "object", properties: {
+      premio: texto("id do prêmio."), de: inteiro("Ano inicial (opcional)."), ate: inteiro("Ano final (opcional)."),
+      categoria: texto("Categoria normalizada (ex.: Romance, Poesia, Conto). Opcional."),
+      etapa: texto("lista (padrão), finalista, premiada ou vencedora.", { enum: M.ETAPAS.map((e) => e.id) }),
+      papel: texto("autor (padrão), ilustrador ou todos.", { enum: ["autor", "ilustrador", "todos"] }),
+    }, required: ["premio"] },
+    async run(a, env) {
+      const { linhas } = await dadosPainel(env);
+      if (!a.premio) throw new Entrada("premio obrigatório; para vários prêmios use comparar_premios");
+      const { ls, etapa } = recorte(linhas, a);
+      if (!ls.length) throw new Entrada("nenhuma indicação nesse recorte (confira o id do prêmio, a categoria e os anos)");
+      return { recorte: { premio: a.premio, de: a.de ?? null, ate: a.ate ?? null, categoria: a.categoria ?? null, etapa, papel: a.papel ?? "autor" },
+        ...numeros(ls), link: `${SITE}/premios/${a.premio}/`, regras: "Negras = piso; gênero atribuído entra nas contagens; UF de nascimento. Veja literadados://metodo." };
+    },
+  },
+  {
+    name: "comparar_premios", title: "Comparar prêmios",
+    description: "Os mesmos números de estatisticas, uma linha por prêmio (nunca somados), no mesmo recorte de anos e etapa.",
+    inputSchema: { type: "object", properties: {
+      premios: { type: "array", items: { type: "string" }, description: "ids dos prêmios; vazio = todos." },
+      de: inteiro("Ano inicial (opcional)."), ate: inteiro("Ano final (opcional)."),
+      etapa: texto("lista (padrão), finalista, premiada ou vencedora.", { enum: M.ETAPAS.map((e) => e.id) }),
+    } },
+    async run(a, env) {
+      const { D, linhas } = await dadosPainel(env);
+      const ids = a.premios?.length ? a.premios.map((p) => id(p, "premio")) : D.premios.map((p) => p.id);
+      const linhasPor = ids.map((p) => ({ p, ...recorte(linhas, { ...a, premio: p }) }));
+      return { recorte: { de: a.de ?? null, ate: a.ate ?? null, etapa: a.etapa ?? "lista" },
+        premios: linhasPor.map(({ p, ls }) => ({ premio: p, nome: D.premios.find((x) => x.id === p)?.nome ?? null, ...(ls.length ? numeros(ls) : { n_pessoas: 0 }) })),
+        aviso: "Uma linha por prêmio: formatos, períodos e etapas diferem, então não some nem tire média entre prêmios." };
+    },
+  },
+  {
+    name: "indicadores_leitura", title: "Indicadores de leitura",
+    description: "Catálogo dos indicadores do módulo Leitura (hábitos, alfabetização, escola, mercado do livro, bibliotecas): definição, fonte, nível territorial, anos e limitações.",
+    inputSchema: { type: "object", properties: { tema: texto("Opcional: habitos, alfabetizacao, escola, mercado ou bibliotecas.") } },
+    async run(a, env) {
+      const j = await ler(env, "/api/v1/leitura/indicadores.json");
+      return { indicadores: j.dados.filter((i) => !a.tema || i.tema === a.tema).map(({ territorios, ...i }) => i), fontes: j.fontes };
+    },
+  },
+  {
+    name: "serie_leitura", title: "Série de um indicador de leitura",
+    description: "Série histórica de um indicador num território: Brasil (BR), região (código IBGE 1–5), UF (sigla ou código) ou município (código IBGE de 7 dígitos). Valor, numerador, denominador, amostra, margem e fonte.",
+    inputSchema: { type: "object", properties: {
+      indicador: texto("id do indicador (de indicadores_leitura)."), territorio: texto("BR, sigla da UF, código IBGE da região, UF ou município."),
+      dimensao: texto("Recorte (padrão total): ex. sexo, faixa_etaria, rede, cor_raca."), categoria: texto("Categoria do recorte (padrão total)."),
+    }, required: ["indicador", "territorio"] },
+    async run(a, env) {
+      const ind = id(a.indicador, "indicador");
+      const t = String(a.territorio ?? "").trim().toUpperCase();
+      const codigo = UFS[t] ?? t;
+      if (!/^(BR|\d{1,2}|\d{7})$/.test(codigo)) throw new Entrada("territorio: BR, sigla da UF ou código IBGE");
+      const arq = codigo === "BR" || codigo.length === 1 ? "BR" : SIGLA[codigo.slice(0, 2)];
+      if (!arq) throw new Entrada(`código IBGE desconhecido: ${codigo}`);
+      const j = await ler(env, `/api/v1/leitura/${ind}/${arq}.json`);
+      if (!j) throw new Entrada(`sem dados de ${ind} em ${t}. Veja indicadores_leitura.`);
+      const { colunas, linhas, territorios, fontes_valores } = j.dados;
+      const dim = a.dimensao ?? "total", cat = a.categoria ?? (dim === "total" ? "total" : null);
+      const valores = linhas.map((l) => Object.fromEntries(colunas.map((c, i) => [c, c === "fonte" ? fontes_valores[l[i]] ?? null : l[i]])))
+        .filter((v) => v.territorio === codigo && v.dimensao === dim && (cat == null || v.categoria === cat));
+      if (!valores.length) throw new Entrada(`nada para ${t} com dimensao=${dim}${cat ? `, categoria=${cat}` : ""}`);
+      return { indicador: ind, nome: j.dados.nome, unidade: j.dados.unidade, territorio: { codigo, ...territorios[codigo] },
+        valores: valores.slice(0, MAX_ITENS), cortado: valores.length > MAX_ITENS || undefined, link: j.link, avisos: j.avisos };
+    },
+  },
+];
+
+const RECURSOS = [
+  { uri: "literadados://metodo", name: "metodo", title: "Método e regras de uso dos números", mimeType: "text/plain" },
+  { uri: "literadados://premios", name: "premios", title: "Prêmios da base, com anos e formato", mimeType: "application/json" },
+];
+
+// ---------- protocolo ----------
+const ok = (id, result) => ({ jsonrpc: "2.0", id, result });
+const falha = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
+
+export async function responder(msg, env) {
+  if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return falha(msg?.id ?? null, -32600, "pedido JSON-RPC 2.0 inválido");
+  const { id: rid, method, params = {} } = msg;
+  if (rid === undefined) return null; // notificação (notifications/initialized etc.): sem resposta
+  try {
+    switch (method) {
+      case "initialize":
+        return ok(rid, { protocolVersion: VERSOES.includes(params.protocolVersion) ? params.protocolVersion : VERSOES[0],
+          capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
+          serverInfo: { name: "literadados", title: "Literadados", version: "1.0.0", websiteUrl: SITE }, instructions: METODO });
+      case "ping":
+        return ok(rid, {});
+      case "tools/list":
+        return ok(rid, { tools: FERRAMENTAS.map(({ run, ...f }) => ({ ...f, annotations: SO_LEITURA })) });
+      case "tools/call": {
+        const f = FERRAMENTAS.find((x) => x.name === params.name);
+        if (!f) return falha(rid, -32602, `ferramenta desconhecida: ${params.name}`);
+        try {
+          const r = JSON.parse(JSON.stringify(await f.run(params.arguments ?? {}, env))); // tira os undefined
+          return ok(rid, { content: [{ type: "text", text: JSON.stringify(r) }], structuredContent: r });
+        } catch (e) {
+          if (e instanceof Entrada) return ok(rid, { content: [{ type: "text", text: e.message }], isError: true });
+          throw e;
+        }
+      }
+      case "resources/list":
+        return ok(rid, { resources: RECURSOS });
+      case "resources/read": {
+        if (params.uri === "literadados://metodo") return ok(rid, { contents: [{ uri: params.uri, mimeType: "text/plain", text: METODO }] });
+        if (params.uri === "literadados://premios") {
+          const j = await ler(env, "/api/v1/premios.json");
+          return ok(rid, { contents: [{ uri: params.uri, mimeType: "application/json", text: JSON.stringify(j.dados) }] });
+        }
+        return falha(rid, -32002, `recurso desconhecido: ${params.uri}`);
+      }
+      default:
+        return falha(rid, -32601, `método não suportado: ${method}`);
+    }
+  } catch (e) {
+    console.error(e);
+    return falha(rid, -32603, "erro interno");
+  }
+}
+
+const json = (obj, status = 200, extra = {}) =>
+  new Response(JSON.stringify(obj), { status, headers: { ...CABECALHOS, "Content-Type": "application/json; charset=utf-8", ...extra } });
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CABECALHOS });
+    if (req.method !== "POST") return new Response("MCP do Literadados: use POST com JSON-RPC (Streamable HTTP, sem estado). Documentação: " + SITE + "/api/",
+      { status: 405, headers: { ...CABECALHOS, Allow: "POST, OPTIONS", "Content-Type": "text/plain; charset=utf-8" } });
+    if (env.LIMITE) { // CA-36.7: 60 por minuto por IP
+      const { success } = await env.LIMITE.limit({ key: req.headers.get("cf-connecting-ip") ?? "sem-ip" });
+      if (!success) return json(falha(null, -32000, "limite de 60 chamadas por minuto; tente de novo em 1 minuto"), 429, { "Retry-After": "60" });
+    }
+    if (+(req.headers.get("content-length") ?? 0) > MAX_CORPO) return json(falha(null, -32600, "corpo acima de 64 KB"), 413);
+    const corpo = await req.text();
+    if (new TextEncoder().encode(corpo).length > MAX_CORPO) return json(falha(null, -32600, "corpo acima de 64 KB"), 413);
+    let msg;
+    try { msg = JSON.parse(corpo); } catch { return json(falha(null, -32700, "JSON inválido"), 400); }
+    const r = Array.isArray(msg) ? (await Promise.all(msg.map((m) => responder(m, env)))).filter(Boolean) : await responder(msg, env);
+    if (r == null || (Array.isArray(r) && !r.length)) return new Response(null, { status: 202, headers: CABECALHOS });
+    return json(r);
+  },
+};
