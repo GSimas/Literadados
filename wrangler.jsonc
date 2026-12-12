@@ -14,7 +14,7 @@
   // 60 chamadas por minuto por IP no MCP (CA-36.7). namespace_id: inteiro único na conta.
   "ratelimits": [{ "name": "LIMITE", "namespace_id": "4301", "simple": { "limit": 60, "period": 60 } }],
   "observability": { "enabled": true },
-  // Domínio próprio só depois da troca de DNS (proposta-api-mcp.md §9). Até lá: literadados.<conta>.workers.dev.
-  // "routes": [{ "pattern": "literadados.gustavosimas.com", "custom_domain": true }],
+  // Domínio próprio na zona gustavosimas.com do Cloudflare (proposta-api-mcp.md §9); workers.dev fica para conferência.
+  "routes": [{ "pattern": "literadados.gustavosimas.com", "custom_domain": true }],
   "workers_dev": true
 }
