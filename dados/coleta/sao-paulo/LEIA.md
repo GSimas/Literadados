@@ -3,7 +3,7 @@
 Terceiro prêmio da base (spec CA-26.16, tarefa T26), no modelo do Oceanos: `lista_AAAA.csv`, `categorias_edicao.csv`,
 `edicoes.csv`, `jurados_AAAA.csv` e `casamentos.csv` nesta pasta; `coleta.py normalizar` leva tudo para `dados/*.csv`.
 
-- **18 edições, 2008–2025, 352 obras finalistas, 42 vencedoras** (uma por categoria e edição; três categorias em 2013–2018), de 40 pessoas.
+- **19 edições, 2008–2026, 372 obras finalistas, 44 vencedoras** (uma por categoria e edição; três categorias em 2013–2018), de 41 pessoas.
 - O ano é o da **edição** (anúncio); os livros são do ano anterior ("Melhor Romance de 2024" = edição 2025).
 - Organizador: Governo do Estado de São Paulo (Secretaria da Cultura, Economia e Indústria Criativas), operação da SP Leituras.
 - Só romance, escrito em português, 1ª edição publicada no Brasil; autor de outro país lusófono pode concorrer. `editora_pais` = BR em tudo.
@@ -17,7 +17,7 @@ Todas mapeiam para `categoria = Romance`; o `nome_original` distingue (D31, CA-2
 | 2008 | Melhor Romance do Ano; Melhor Romance de Estreia | 5 + 5 | 1 + 1 |
 | 2009–2012 | idem | 10 + 10 | 1 + 1 |
 | 2013–2018 | Melhor Romance do Ano; Melhor Romance de Estreia (autor até 40 anos); (autor com mais de 40 anos) | 10 + 3 a 7 + 3 a 7 | 1 + 1 + 1 |
-| 2019–2025 | Melhor Romance do Ano; Melhor Romance de Estreia | 10 + 10 (11 na estreia de 2021) | 1 + 1 |
+| 2019–2026 | Melhor Romance do Ano; Melhor Romance de Estreia | 10 + 10 (11 na estreia de 2021) | 1 + 1 |
 
 `etapa_lista = finalistas` (a 1ª lista pública; o número de inscritos sai na imprensa, a lista não). Não há 2ª lista nem colocação além do vencedor.
 
@@ -51,3 +51,9 @@ Todas mapeiam para `categoria = Romance`; o `nome_original` distingue (D31, CA-2
 ## Reprodução
 
 A página oficial foi lida com um parser de `<article class="books-accordion__layout">` (título da seção no `<h1>`, cada obra num `<p>` com `<strong>título</strong> de Autor | Editora`) e conferida, ano a ano, contra a Wikipédia e o PublishNews. Os scripts ficaram fora do repositório.
+
+## Edição 2026 (dez/2026)
+
+- **Finalistas** (20): notícia oficial, conferida contra o PublishNews de 16/11/2026. **Vencedoras** (15/12/2026): PublishNews de 16/12/2026 e Estadão (via Terra); em 16/12 a página oficial de vencedores ainda dava erro.
+- **Júri**: `jurados_2026.csv` traz as duas etapas, com a etapa em `observacao`: o júri de 10, que escolheu os finalistas, e a curadoria de 5, que escolheu as vencedoras (páginas `curadoria/juri` e `curadoria/curadores`, com minibiografia que serve de fonte de gênero e nascimento).
+- Leonardo Tonus (*Antes que as palavras te esqueçam*) → `jose-leonardo-tonus`, jurado da Biblioteca Nacional em 2024.

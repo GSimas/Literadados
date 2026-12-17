@@ -1,15 +1,15 @@
 # Literadados
 
-> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.666 pessoas-autoras em 3.587 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
+> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.698 pessoas-autoras em 3.661 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
 
 Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, "pelo menos"; "sem declaração" não quer dizer branca); gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.
 
 ## Números principais
 
-- Base inteira: 1.666 pessoas-autoras; 36% mulheres (598); pelo menos 34 pessoas negras (2,0%).
+- Base inteira: 1.698 pessoas-autoras; 36% mulheres (609); pelo menos 35 pessoas negras (2,1%).
 - Prêmio Jabuti (1959–2026, 68 edições): 1.054 pessoas-autoras; mulheres 36% na lista (381 de 1.054) e 34% no 1º lugar (94 de 280); pelo menos 25 pessoas negras.
-- Prêmio Oceanos (2003–2025, 23 edições): 642 pessoas-autoras; mulheres 33% na lista (213 de 642) e 29% no 1º lugar (9 de 31); pelo menos 14 pessoas negras.
-- Prêmio São Paulo de Literatura (2008–2025, 18 edições): 263 pessoas-autoras; mulheres 41% na lista (107 de 263) e 43% no 1º lugar (17 de 40); pelo menos 6 pessoas negras.
+- Prêmio Oceanos (2003–2026, 24 edições): 674 pessoas-autoras; mulheres 33% na lista (224 de 674) e 30% no 1º lugar (10 de 33); pelo menos 14 pessoas negras.
+- Prêmio São Paulo de Literatura (2008–2026, 19 edições): 277 pessoas-autoras; mulheres 42% na lista (117 de 277) e 44% no 1º lugar (18 de 41); pelo menos 9 pessoas negras.
 - Prêmio Biblioteca Nacional (1995–2026, 31 edições): 218 pessoas-autoras; mulheres 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116); pelo menos 2 pessoas negras.
 - Prêmio Sesc de Literatura (2004–2026, 23 edições): 46 pessoas-autoras; mulheres 26% na lista (12 de 46) e 26% no 1º lugar (12 de 46); pelo menos 0 pessoas negras.
 - Prémio LeYa (2008–2025, 14 edições): 37 pessoas-autoras; mulheres 24% na lista (9 de 37) e 14% no 1º lugar (2 de 14); pelo menos 1 pessoas negras.

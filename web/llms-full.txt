@@ -1,6 +1,6 @@
 # Literadados — texto completo
 
-> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.666 pessoas-autoras em 3.587 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
+> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.698 pessoas-autoras em 3.661 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
 
 Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, "pelo menos"; "sem declaração" não quer dizer branca); gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.
 
@@ -8,15 +8,15 @@ Regras para citar os números: raça só por autodeclaração pública (o númer
 
 ### Quantas pessoas chegaram aos prêmios literários reunidos no Literadados?
 
-1.666 pessoas-autoras, em 3.587 indicações: Prêmio Jabuti, 1959–2026 (68 edições); Prêmio Oceanos, 2003–2025 (23 edições); Prêmio São Paulo de Literatura, 2008–2025 (18 edições); Prêmio Biblioteca Nacional, 1995–2026 (31 edições); Prêmio Sesc de Literatura, 2004–2026 (23 edições); Prémio LeYa, 2008–2025 (14 edições); Prémio Literário José Saramago, 1999–2026 (14 edições); Prêmios da Academia Brasileira de Letras, 1999–2026 (18 edições). 429 delas passaram por mais de um prêmio.
+1.698 pessoas-autoras, em 3.661 indicações: Prêmio Jabuti, 1959–2026 (68 edições); Prêmio Oceanos, 2003–2026 (24 edições); Prêmio São Paulo de Literatura, 2008–2026 (19 edições); Prêmio Biblioteca Nacional, 1995–2026 (31 edições); Prêmio Sesc de Literatura, 2004–2026 (23 edições); Prémio LeYa, 2008–2025 (14 edições); Prémio Literário José Saramago, 1999–2026 (14 edições); Prêmios da Academia Brasileira de Letras, 1999–2026 (18 edições). 439 delas passaram por mais de um prêmio.
 
 ### Qual a participação de mulheres nos prêmios literários?
 
-Na base inteira, 36% das pessoas-autoras são mulheres (598 de 1.666). No Prêmio Jabuti: 36% na lista (381 de 1.054) e 34% no 1º lugar (94 de 280). No Prêmio Oceanos: 33% na lista (213 de 642) e 29% no 1º lugar (9 de 31). No Prêmio São Paulo de Literatura: 41% na lista (107 de 263) e 43% no 1º lugar (17 de 40). No Prêmio Biblioteca Nacional: 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116). No Prêmio Sesc de Literatura: 26% na lista (12 de 46) e 26% no 1º lugar (12 de 46). No Prémio LeYa: 24% na lista (9 de 37) e 14% no 1º lugar (2 de 14). No Prémio Literário José Saramago: 14% na lista (2 de 14) e 14% no 1º lugar (2 de 14). No Prêmios da Academia Brasileira de Letras: 27% na lista (16 de 59) e 27% no 1º lugar (16 de 59). Para 438 pessoas, o gênero foi atribuído pelo primeiro nome, sem fonte.
+Na base inteira, 36% das pessoas-autoras são mulheres (609 de 1.698). No Prêmio Jabuti: 36% na lista (381 de 1.054) e 34% no 1º lugar (94 de 280). No Prêmio Oceanos: 33% na lista (224 de 674) e 30% no 1º lugar (10 de 33). No Prêmio São Paulo de Literatura: 42% na lista (117 de 277) e 44% no 1º lugar (18 de 41). No Prêmio Biblioteca Nacional: 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116). No Prêmio Sesc de Literatura: 26% na lista (12 de 46) e 26% no 1º lugar (12 de 46). No Prémio LeYa: 24% na lista (9 de 37) e 14% no 1º lugar (2 de 14). No Prémio Literário José Saramago: 14% na lista (2 de 14) e 14% no 1º lugar (2 de 14). No Prêmios da Academia Brasileira de Letras: 27% na lista (16 de 59) e 27% no 1º lugar (16 de 59). Para 434 pessoas, o gênero foi atribuído pelo primeiro nome, sem fonte.
 
 ### Quantos autores negros chegaram aos prêmios literários?
 
-Pelo menos 34 das 1.666 pessoas-autoras (2,0%) se declararam publicamente negras, pretas ou pardas. É um piso: 1.618 pessoas não têm autodeclaração pública encontrada, e isso não quer dizer que sejam brancas. No Prêmio Jabuti: pelo menos 25 de 1.054. No Prêmio Oceanos: pelo menos 14 de 642. No Prêmio São Paulo de Literatura: pelo menos 6 de 263. No Prêmio Biblioteca Nacional: pelo menos 2 de 218. No Prêmio Sesc de Literatura: pelo menos 0 de 46. No Prémio LeYa: pelo menos 1 de 37. No Prémio Literário José Saramago: pelo menos 0 de 14. No Prêmios da Academia Brasileira de Letras: pelo menos 2 de 59.
+Pelo menos 35 das 1.698 pessoas-autoras (2,1%) se declararam publicamente negras, pretas ou pardas. É um piso: 1.649 pessoas não têm autodeclaração pública encontrada, e isso não quer dizer que sejam brancas. No Prêmio Jabuti: pelo menos 25 de 1.054. No Prêmio Oceanos: pelo menos 14 de 674. No Prêmio São Paulo de Literatura: pelo menos 9 de 277. No Prêmio Biblioteca Nacional: pelo menos 2 de 218. No Prêmio Sesc de Literatura: pelo menos 0 de 46. No Prémio LeYa: pelo menos 1 de 37. No Prémio Literário José Saramago: pelo menos 0 de 14. No Prêmios da Academia Brasileira de Letras: pelo menos 2 de 59.
 
 ### Quem mais venceu o Prêmio Jabuti?
 
@@ -44,15 +44,15 @@ Nas categorias do recorte, quem mais venceu (1º lugar) o Prêmio Oceanos foi Da
 
 ### Quantas mulheres venceram o Prêmio Oceanos?
 
-9 das 31 pessoas que venceram (1º lugar) o Prêmio Oceanos nas categorias do recorte são mulheres (29%). A primeira vitória de uma mulher foi em 2013: Cíntia Moscovich, em Conto/Crônica, com Essa Coisa Brilhante que É a Chuva.
+10 das 33 pessoas que venceram (1º lugar) o Prêmio Oceanos nas categorias do recorte são mulheres (30%). A primeira vitória de uma mulher foi em 2013: Cíntia Moscovich, em Conto/Crônica, com Essa Coisa Brilhante que É a Chuva.
 
 ### De que estados vêm os autores premiados no Prêmio Oceanos?
 
 Entre as 39 pessoas premiadas no Prêmio Oceanos com UF de nascimento no Brasil, as que mais aparecem nasceram em Rio de Janeiro (12, 31%), São Paulo (10, 26%), Minas Gerais (5, 13%), Rio Grande do Sul (4, 10%), Pernambuco (3, 7,7%).
 
-### Quem venceu o Prêmio Oceanos 2025?
+### Quem venceu o Prêmio Oceanos 2026?
 
-No Prêmio Oceanos 2025, venceram (1º lugar): Prosa: Ressuscitar mamutes, de Silvana Tavano (Autêntica); Poesia: Longarinas, de Ana Maria Vasconcelos (7Letras). Veja a edição completa.
+No Prêmio Oceanos 2026, venceram (1º lugar): Prosa: O Mel sem Abelhas, de Judite Canha Fernandes (Gradiva (PT)); Poesia: Porte Étoile, de Edimilson de Almeida Pereira (Cobalto). Veja a edição completa.
 
 ### Quais editoras mais ganham o Prêmio Oceanos?
 
@@ -60,23 +60,23 @@ Contando as obras premiadas no Prêmio Oceanos com editora conhecida: Companhia 
 
 ### Quem mais venceu o Prêmio São Paulo de Literatura?
 
-Nas categorias do recorte, quem mais venceu (1º lugar) o Prêmio São Paulo de Literatura foi Mariana Salomão Carrara (2 vezes em 1º lugar, 2 prêmios); Ana Paula Maia (2 vezes em 1º lugar, 2 prêmios); Cristovão Tezza (1 vez em 1º lugar, 1 prêmio); Paula Fábrio (1 vez em 1º lugar, 1 prêmio); Ronaldo Correia de Brito (1 vez em 1º lugar, 1 prêmio).
+Nas categorias do recorte, quem mais venceu (1º lugar) o Prêmio São Paulo de Literatura foi Micheliny Verunschk (2 vezes em 1º lugar, 2 prêmios); Mariana Salomão Carrara (2 vezes em 1º lugar, 2 prêmios); Ana Paula Maia (2 vezes em 1º lugar, 2 prêmios); Cristovão Tezza (1 vez em 1º lugar, 1 prêmio); Paula Fábrio (1 vez em 1º lugar, 1 prêmio).
 
 ### Quantas mulheres venceram o Prêmio São Paulo de Literatura?
 
-17 das 40 pessoas que venceram (1º lugar) o Prêmio São Paulo de Literatura nas categorias do recorte são mulheres (43%). A primeira vitória de uma mulher foi em 2008: Tatiana Salem Levy, em Melhor Romance de Estreia, com A Chave de Casa.
+18 das 41 pessoas que venceram (1º lugar) o Prêmio São Paulo de Literatura nas categorias do recorte são mulheres (44%). A primeira vitória de uma mulher foi em 2008: Tatiana Salem Levy, em Melhor Romance de Estreia, com A Chave de Casa.
 
 ### De que estados vêm os autores premiados no Prêmio São Paulo de Literatura?
 
-Entre as 37 pessoas premiadas no Prêmio São Paulo de Literatura com UF de nascimento no Brasil, as que mais aparecem nasceram em São Paulo (14, 38%), Rio Grande do Sul (5, 14%), Minas Gerais (4, 11%), Rio de Janeiro (4, 11%), Pernambuco (3, 8,1%).
+Entre as 38 pessoas premiadas no Prêmio São Paulo de Literatura com UF de nascimento no Brasil, as que mais aparecem nasceram em São Paulo (15, 39%), Rio Grande do Sul (5, 13%), Minas Gerais (4, 11%), Rio de Janeiro (4, 11%), Pernambuco (3, 7,9%).
 
-### Quem venceu o Prêmio São Paulo de Literatura 2025?
+### Quem venceu o Prêmio São Paulo de Literatura 2026?
 
-No Prêmio São Paulo de Literatura 2025, venceram (1º lugar): Melhor Romance do Ano: A árvore mais sozinha do mundo, de Mariana Salomão Carrara (Todavia); Melhor Romance de Estreia: O último dos copistas, de Marcílio França Castro (Editora Companhia das Letras). Veja a edição completa.
+No Prêmio São Paulo de Literatura 2026, venceram (1º lugar): Melhor Romance de Estreia: Caderno de ossos, de Julia Codo (Companhia das Letras); Melhor Romance do Ano: Depois do trovão, de Micheliny Verunschk (Companhia das Letras). Veja a edição completa.
 
 ### Quais editoras mais ganham o Prêmio São Paulo de Literatura?
 
-Contando as obras premiadas no Prêmio São Paulo de Literatura com editora conhecida: Editora Record (11), Companhia das Letras (6), Editora Patuá (4), Cosac Naify (3), Todavia (3). Obras premiadas sem editora conhecida da época (comuns antes de 2000) ficam fora da conta.
+Contando as obras premiadas no Prêmio São Paulo de Literatura com editora conhecida: Editora Record (11), Companhia das Letras (8), Editora Patuá (4), Cosac Naify (3), Todavia (3). Obras premiadas sem editora conhecida da época (comuns antes de 2000) ficam fora da conta.
 
 ### Quem mais venceu o Prêmio Biblioteca Nacional?
 
@@ -1777,6 +1777,18 @@ Fontes: https://associacaooceanos.org/edicoes/2025/sobre ; https://associacaooce
 - Prosa, 1º lugar: Ressuscitar mamutes, de Silvana Tavano (Autêntica)
 - Poesia, 1º lugar: Longarinas, de Ana Maria Vasconcelos (7Letras)
 
+### Prêmio Oceanos 2026
+
+Formato: 2023– prosa e poesia: semifinalistas → finalistas → 1 vencedor por categoria. 54 pessoas-autoras; 37% mulheres (20); pelo menos 2 pessoas negras. Página: https://literadados.gustavosimas.com/premios/oceanos/2026/
+
+O Oceanos de 2026 recebeu 3.086 livros, inscritos por 491 editoras de nove países, o maior número de editoras até então, segundo a organização. Em agosto saíram os 54 semifinalistas, 26 de prosa e 28 de poesia. Em outubro, dois júris com jurados de Angola, Brasil, Moçambique e Portugal chegaram a doze finalistas, seis por categoria, e não cinco, como nos três anos anteriores.
+A cerimônia foi em 11 de dezembro, no Itaú Cultural, em São Paulo. Na Prosa venceu O Mel sem Abelhas (Gradiva), da portuguesa Judite Canha Fernandes, duas vezes semifinalista do prêmio. O romance se passa na ilha da Madeira do século XVI e acompanha Marta, mulher escravizada levada de Angola para o trabalho na cana-de-açúcar; em 2024, ainda antes do Oceanos, o livro já tinha recebido o Prémio Literário Edmundo Bettencourt. Na Poesia venceu Porte Étoile (Cobalto), de Edimilson de Almeida Pereira, que tinha ficado em segundo lugar em 2021 com o romance O ausente. O livro desenvolve dois poemas que o autor publicara em 2010 e 2022. Entre os finalistas estavam Adélia Prado, Helder Macedo e José Eduardo Agualusa.
+Na mesma noite foi anunciado que, a partir de 2027, a Fundação Itaú assume a organização do prêmio, em parceria com a Oceanos Cultura.
+Fontes: https://associacaooceanos.org/edicoes/2026/sobre ; https://www.dn.pt/cultura/portuguesa-judite-canha-fernandes-e-brasileiro-edimilson-pereira-vencem-prmio-oceanos ; https://www.publishnews.com.br/materias/2026/12/14/edimilson-canha-oceanos/
+
+- Prosa, 1º lugar: O Mel sem Abelhas, de Judite Canha Fernandes (Gradiva (PT))
+- Poesia, 1º lugar: Porte Étoile, de Edimilson de Almeida Pereira (Cobalto)
+
 ## Prêmio São Paulo de Literatura
 
 Organizador: Governo do Estado de São Paulo (Secretaria da Cultura). Página: https://literadados.gustavosimas.com/premios/sao-paulo/
@@ -1910,7 +1922,7 @@ Fontes: https://www.publishnews.com.br/materias/2018/07/18/prazo-de-inscricoes-p
 
 ### Prêmio São Paulo de Literatura 2019
 
-Formato: 2019–2025 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 35% mulheres (7); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2019/
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 35% mulheres (7); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2019/
 
 Em abril de 2019, o governador João Doria mandou contingenciar 23% do orçamento da Cultura paulista, e a SP Leituras, que opera o prêmio, avisou que não teria verba para a cerimônia nem para a programação cultural; logo depois, o governador garantiu a manutenção dos programas da secretaria. A 12ª edição chegou reformulada: as três categorias viraram duas, Melhor Romance de Ficção e Melhor Romance de Ficção de Estreia, e cada vencedor passou a receber R$ 200 mil, com o total mantido em R$ 400 mil. A curadoria teve Anna Maria Martins, Martim Vasques da Cunha, Cecília Scharlach e Joselia Aguiar, curadora da Flip em 2017 e 2018.
 Concorreram 175 livros de 2018. Os vinte finalistas, anunciados em outubro, eram naturais de sete estados, além de um chileno. Em 9 de novembro saíram os vencedores, e pela primeira vez alguém ganhou duas vezes: Ana Paula Maia repetiu o prêmio principal com Enterre seus mortos (Companhia das Letras), um ano depois do primeiro. Na estreia, Tiago Ferro venceu com O pai da menina morta (Todavia), livro que no mesmo ano levou o Jabuti de Romance. A entrega ficou marcada para 4 de dezembro, no Palácio dos Bandeirantes.
@@ -1921,7 +1933,7 @@ Fontes: https://www.publishnews.com.br/materias/2019/04/08/sp-contingenciamento-
 
 ### Prêmio São Paulo de Literatura 2020
 
-Formato: 2019–2025 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 40% mulheres (8); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2020/
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 40% mulheres (8); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2020/
 
 A 13ª edição atravessou o primeiro ano da pandemia. As inscrições só abriram no fim de agosto de 2020 e foram até 8 de outubro, mais tarde que nos anos anteriores; em junho, o prêmio já tinha levado ex-vencedores a um debate on-line sobre prêmios e festivais como política pública. A curadoria reuniu Ignácio de Loyola Brandão, finalista do ano anterior, Ana Paula Maia, duas vezes vencedora, João Cezar de Castro Rocha e Martim Vasques da Cunha.
 Foram 200 livros cadastrados, e os vinte finalistas só saíram em 1º de dezembro. A lista principal tinha sete títulos do Grupo Companhia das Letras e nomes como Milton Hatoum, Julián Fuks e Maria Valéria Rezende, vencedora de 2017. Oito dias depois, a secretaria anunciou os vencedores, cada um com R$ 200 mil: Claudia Lage, com O corpo interminável (Record), sobre um filho que procura a história da mãe, guerrilheira desaparecida na ditadura, e Marcelo Labes, com Paraízo-Paraguay (Caiaponte), que usa a Guerra do Paraguai para falar da imigração alemã no Sul. A cerimônia de entrega ficou para março de 2021.
@@ -1932,7 +1944,7 @@ Fontes: https://www.publishnews.com.br/materias/2020/06/18/premios-e-festivais-l
 
 ### Prêmio São Paulo de Literatura 2021
 
-Formato: 2019–2025 10 finalistas → vencedor (romance e estreia). 21 pessoas-autoras; 52% mulheres (11); pelo menos 2 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2021/
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 21 pessoas-autoras; 52% mulheres (11); pelo menos 2 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2021/
 
 Ainda sob a pandemia, a 14ª edição abriu inscrições no fim de julho de 2021 e as prorrogou até 20 de setembro. Claudia Lage, vencedora do ano anterior, entrou para a curadoria, e o júri de dez nomes incluiu Paula Fábrio, premiada em 2012, e Paulo Lins. O prêmio recebeu 281 inscrições, um recorde em relação ao ano anterior.
 A lista saiu em 13 de novembro com 21 finalistas, porque um empate técnico do júri levou a estreia a ter onze livros. Na categoria principal, cinco títulos também estavam na primeira lista do Jabuti de Romance Literário, entre eles O avesso da pele, de Jeferson Tenório. Em 23 de novembro, a secretaria anunciou que os R$ 200 mil de cada categoria iam para livros de editoras independentes: Front (Nós), de Edimilson de Almeida Pereira, poeta e pesquisador da cultura afro-brasileira, sobre um homem que sobrevive do que acha no lixo, e Ao pó (Patuá), de Morgana Kretzmann, história de vingança de uma mulher abusada na infância. Dias depois, Edimilson estava na programação da 19ª Flip.
@@ -1943,7 +1955,7 @@ Fontes: https://www.publishnews.com.br/materias/2021/08/10/premio-sp-de-literatu
 
 ### Prêmio São Paulo de Literatura 2022
 
-Formato: 2019–2025 10 finalistas → vencedor (romance e estreia). 21 pessoas-autoras; 62% mulheres (13); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2022/
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 21 pessoas-autoras; 62% mulheres (13); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2022/
 
 Em 2022, ano do centenário da Semana de Arte Moderna, a 15ª edição do prêmio bateu outro recorde: 317 inscritos, com inscrições também do Reino Unido, de Portugal, da Itália, da Espanha, da França e dos Estados Unidos. Na lista preliminar, 56 inscrições foram inabilitadas, a maioria porque não chegaram à secretaria os dez exemplares impressos exigidos. Entre os habilitados havia 36 edições do autor; a Patuá foi a editora com mais títulos aceitos.
 O júri teve Edimilson de Almeida Pereira, vencedor do ano anterior, ao lado de nomes como Cidinha da Silva, Rita Chaves e Irineu Franco Perpetuo. Dos dez finalistas de Melhor Romance, sete eram do Grupo Companhia das Letras, e foi dele o vencedor, anunciado em 5 de novembro: Uma tristeza infinita, de Antônio Xerxenesky, sobre um jovem psiquiatra francês na Suíça do pós-guerra, também finalista do Jabuti daquele ano. Na estreia, Rita Carelli ganhou com Terrapreta (Editora 34), sobre uma adolescente paulistana que passa a viver numa aldeia do Alto Xingu. Cada um recebeu R$ 200 mil.
@@ -1954,7 +1966,7 @@ Fontes: https://www.publishnews.com.br/materias/2022/06/30/premio-sao-paulo-de-l
 
 ### Prêmio São Paulo de Literatura 2023
 
-Formato: 2019–2025 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 65% mulheres (13); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2023/
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 65% mulheres (13); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2023/
 
 A 16ª edição mudou a inscrição para a plataforma ProAC Editais, da secretaria estadual, e recebeu 453 livros de 2022, novo recorde. No mesmo dia da abertura, o Ministério da Cultura lançou o edital do Prêmio Carolina Maria de Jesus, dedicado à literatura produzida por mulheres. Em julho veio o caso que marcou o ano: o Diário Oficial inabilitou os 28 romances inscritos pelo Grupo Companhia das Letras, que não enviou os exemplares físicos no prazo. Ficaram de fora livros de Luiz Ruffato, Carol Bensimon, Eliana Alves Cruz e Ricardo Lísias, entre outros. A editora pediu desculpas e, em setembro, dividiu R$ 400 mil, o valor dos dois prêmios, entre os autores atingidos. Patuá, Quelônio, Giostri e Scortecci também tiveram livros barrados pelo mesmo motivo.
 Sem a Companhia, a Todavia liderou a lista de finalistas, com cinco títulos. Na cerimônia de 27 de novembro, na Biblioteca Parque Villa-Lobos, Mariana Salomão Carrara venceu com Não fossem as sílabas do sábado (Todavia) e contou ter achado um e-mail antigo da mãe pedindo conselhos a Cristovão Tezza, seu concorrente naquela noite. Alexandre Alliatti levou a estreia com Tinta branca (Patuá).
@@ -1965,7 +1977,7 @@ Fontes: https://www.publishnews.com.br/materias/2023/04/04/inscricoes-para-premi
 
 ### Prêmio São Paulo de Literatura 2024
 
-Formato: 2019–2025 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 60% mulheres (12); pelo menos 3 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2024/
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 60% mulheres (12); pelo menos 3 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2024/
 
 Na 17ª edição, a escolha passou por duas etapas: um júri de dez pessoas leu os 343 livros habilitados e escolheu dez finalistas por categoria, e uma curadoria de cinco nomes decidiu os vencedores. Na curadoria estavam Mariana Salomão Carrara, vencedora do ano anterior, e a livreira Cida Saldanha, que tinha sido jurada em nove edições. Foram 448 propostas de inscrição, com mais livros de estreia do que de autores já publicados.
 A Companhia das Letras voltou à disputa e teve quatro finalistas na categoria principal. Na cerimônia de 11 de novembro, na Biblioteca Parque Villa-Lobos, os R$ 200 mil de cada categoria foram para duas autoras que o Literafro, portal de literatura afro-brasileira da UFMG, registra como negras: Luciany Aparecida, com Mata doce (Companhia das Letras), primeiro romance que assina com o próprio nome, ambientado num vilarejo rural do interior da Bahia, e Eliane Marques, com Louças de família (Autêntica), passado na fronteira entre Brasil e Uruguai. As vencedoras foram convidadas para a Feira do Livro de Guadalajara de 2025; na de 2024, o prêmio já tinha levado Alexandre Alliatti, Rita Carelli e Mariana Salomão Carrara.
@@ -1976,7 +1988,7 @@ Fontes: https://www.publishnews.com.br/materias/2024/06/20/premio-sao-paulo-de-l
 
 ### Prêmio São Paulo de Literatura 2025
 
-Formato: 2019–2025 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 65% mulheres (13); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2025/
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 65% mulheres (13); pelo menos 0 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2025/
 
 A 18ª edição começou com recuo. O edital de maio de 2025, com inscrições pelo novo sistema CULTSP, exigia que os livros também tivessem versão digital; Eduardo Lacerda, da Patuá, e Ricardo Ramos Filho, presidente da União Brasileira de Escritores, protestaram nas redes porque muitos romances de 2024 só existiam em papel. No mesmo dia, a secretaria retirou a exigência e estendeu o prazo até 18 de julho.
 Concorreram 323 obras. O júri, que teve entre seus nomes Guilherme Sobota, editor-chefe do PublishNews, e Rogério Pereira, finalista em 2024, escolheu os vinte finalistas, de doze selos, sete deles do Grupo Companhia das Letras; a decisão final ficou com cinco curadores. Entre os concorrentes havia ex-vencedoras, como Beatriz Bracher e Veronica Stigger. Na cerimônia de 24 de novembro, na Biblioteca Parque Villa-Lobos, conduzida por Bruna Lombardi, Mariana Salomão Carrara venceu pela segunda vez, com A árvore mais sozinha do mundo (Todavia), e igualou Ana Paula Maia, até então a única a vencer duas vezes. Marcílio França Castro, já premiado pela Biblioteca Nacional por outro livro, levou a estreia com O último dos copistas (Companhia das Letras).
@@ -1984,6 +1996,18 @@ Fontes: https://www.publishnews.com.br/materias/2025/05/28/premio-sao-paulo-de-l
 
 - Melhor Romance de Estreia, 1º lugar: O último dos copistas, de Marcílio França Castro (Editora Companhia das Letras)
 - Melhor Romance do Ano, 1º lugar: A árvore mais sozinha do mundo, de Mariana Salomão Carrara (Todavia)
+
+### Prêmio São Paulo de Literatura 2026
+
+Formato: 2019–2026 10 finalistas → vencedor (romance e estreia). 20 pessoas-autoras; 65% mulheres (13); pelo menos 3 pessoas negras. Página: https://literadados.gustavosimas.com/premios/sao-paulo/2026/
+
+A 19ª edição do Prêmio São Paulo recebeu 372 romances publicados em 2025. Um júri de dez pessoas escolheu os vinte finalistas, anunciados em 16 de novembro, e a decisão final coube a cinco curadores: Claudia Abeling, Gênese Andrade, Rogério Pereira, Sandra Espilotro e Ubiratan Brasil. Um dos jurados da primeira etapa, Edimilson de Almeida Pereira, venceu o Oceanos de Poesia quatro dias antes da cerimônia.
+Os prêmios, de R$ 200 mil cada, foram entregues em 15 de dezembro, na Biblioteca Parque Villa-Lobos. Micheliny Verunschk ganhou o de romance do ano com Depois do trovão, ambientado na Guerra dos Bárbaros, as expedições que, nos séculos XVII e XVIII, dizimaram povos indígenas do sertão nordestino. Ela já tinha vencido em 2015, entre as estreias, com Nossa Teresa, e é a terceira pessoa a ganhar o prêmio duas vezes, depois de Ana Paula Maia e Mariana Salomão Carrara. O prêmio de estreia foi para Caderno de ossos, de Julia Codo, em que o caderno de uma tia leva a protagonista aos desaparecidos da ditadura e à vala clandestina de Perus.
+Os dois livros, ambos da Companhia das Letras, também tinham sido finalistas de prosa do Oceanos de 2026.
+Fontes: https://www.publishnews.com.br/materias/2026/12/16/premio-sao-paulo-de-literatura-2026/ ; https://www.publishnews.com.br/materias/2026/11/16/premio-sp-finalistas-26/ ; https://www.terra.com.br/diversao/micheliny-verunschk-e-julia-codo-vencem-o-premio-sao-paulo-de-literatura-2026-conheca-os-livros,8d71f266d014728db026e25782aa2173efgzqy7n.html ; https://www.dn.pt/cultura/portuguesa-judite-canha-fernandes-e-brasileiro-edimilson-pereira-vencem-prmio-oceanos
+
+- Melhor Romance de Estreia, 1º lugar: Caderno de ossos, de Julia Codo (Companhia das Letras)
+- Melhor Romance do Ano, 1º lugar: Depois do trovão, de Micheliny Verunschk (Companhia das Letras)
 
 ## Prêmio Biblioteca Nacional
 

@@ -26,7 +26,7 @@ export function htmlEdicao(premio, ano, { D, linhas, contexto }) {
   if (!p) return htmlSemLista(premio, ano, { D, ausente: contexto?.ausente });
   const nome = NOME_PREMIO[premio] ?? p.premio_nome ?? premio;
   const cat = (c) => D.categorias.find((x) => (x.premio ?? PREMIOS[0]) === premio && x.ano === ano && x.nome_original === c.nome_original);
-  const jurados = (c) => D.jurados.filter((j) => (j.premio ?? PREMIOS[0]) === premio && j.ano === ano && j.categoria === c.categoria)
+  const jurados = (c) => D.jurados.filter((j) => (j.premio ?? PREMIOS[0]) === premio && j.ano === ano && (j.nome_original ? j.nome_original === c.nome_original : j.categoria === c.categoria))
     .map((j) => ({ id: j.pessoa_id, nome: D.pessoas.find((x) => x.id === j.pessoa_id)?.nome ?? j.pessoa_id }));
   // Conjunto da obra do mesmo ano (RF-30, CA-30.4), à parte dos livros.
   const nomeDe = (id) => D.pessoas.find((x) => x.id === id)?.nome ?? id;

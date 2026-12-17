@@ -303,9 +303,12 @@ def exportar(con) -> dict:
                                           raca IN ('preta','parda','negra') AS negra, raca_evidencia, raca_fonte,
                                           raca_trecho, raca_busca, ano_nascimento, municipio_nascimento, uf_nascimento,
                                           pais_nascimento, nascimento_fonte FROM pessoa ORDER BY nome"""))),
-        "jurados": _sem_nulos(_linhas(con, f"""SELECT NULLIF(j.premio_id, ?) AS premio, j.ano, c.categoria, j.pessoa_id FROM jurado j
+        # nome_original só quando duas categorias da edição têm a mesma categoria geral (São Paulo: romance e estreia), CA-28.6.
+        "jurados": _sem_nulos(_linhas(con, f"""SELECT NULLIF(j.premio_id, ?) AS premio, j.ano, c.categoria,
+                                   CASE WHEN (SELECT COUNT(*) FROM categoria_edicao x WHERE x.premio_id = c.premio_id AND x.ano = c.ano
+                                              AND x.categoria = c.categoria) > 1 THEN nome_original END AS nome_original, j.pessoa_id FROM jurado j
                                    JOIN categoria_edicao c USING (premio_id, ano, nome_original) WHERE {LIVRO}
-                                   ORDER BY j.premio_id, j.ano, c.categoria, j.pessoa_id""", padrao)),
+                                   ORDER BY j.premio_id, j.ano, c.categoria, nome_original, j.pessoa_id""", padrao)),
         "categorias": _sem_nulos(_linhas(con, f"""SELECT NULLIF(premio_id, ?) AS premio, * EXCLUDE (premio_id, fonte) FROM categoria_edicao
                                                  WHERE {LIVRO} ORDER BY premio_id, ano, categoria, nome_original""", padrao)),
         # Conjunto da obra (RF-30, D36): fora de participacao; o júri vai junto de cada distinção.

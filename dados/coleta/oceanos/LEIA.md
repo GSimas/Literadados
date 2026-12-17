@@ -2,10 +2,10 @@
 
 Piloto do multi-prêmio (RF-26, DA-1, D31; tarefa T23.4). Esta pasta é a coleta bruta; `coleta.py normalizar` a leva para `dados/*.csv`. Integrado à base em out/2026 (T23.2, T23.3); as decisões da integração estão em "Integração", no fim.
 
-- **23 edições, 2003–2025, todas com lista completa.** 1.094 linhas de `lista_*.csv`: 1.085 indicações mais 9 linhas do Grande Prêmio 2012–2014. Cada linha tem `fonte_1`/`fonte_2` e `observacao`.
+- **24 edições, 2003–2026, todas com lista completa.** 1.142 linhas de `lista_*.csv`: 1.139 indicações mais 3 linhas do Grande Prêmio 2012–2014. Cada linha tem `fonte_1`/`fonte_2` e `observacao`.
 - **648 autores distintos**, dos quais **259 já estão na base** por nome; 3 deles casados apesar de grafia diferente. **137 jurados**, dos quais **50 já estão na base**. Ver `casamentos.csv`.
 - A contagem de cada lista bate com `categorias_edicao.csv`: obras, finalistas e premiadas, em todas as 35 categorias-edição.
-- **2026 fica fora.** Até agora só há semifinalistas (54: 26 de prosa e 28 de poesia; https://associacaooceanos.org/edicoes/2026/sobre).
+- **2026 integrado em 16/12/2026** (T41.4): ver "Edição 2026", no fim.
 
 ## Edições cobertas
 
@@ -30,6 +30,7 @@ Piloto do multi-prêmio (RF-26, DA-1, D31; tarefa T23.4). Esta pasta é a coleta
 | 2023 | Oceanos | Poesia / Prosa | 21 / 20 | 5 / 5 | 1 + 1 |
 | 2024 | Oceanos | Poesia / Prosa | 30 / 30 | 5 / 5 | 1 + 1 |
 | 2025 | Oceanos | Poesia / Prosa | 25 / 25 | 5 / 5 | 1 + 1 |
+| 2026 | Oceanos | Poesia / Prosa | 28 / 26 | 6 / 6 | 1 + 1 |
 
 ## Formato por período (`edicoes.csv`, coluna `regime`)
 
@@ -128,3 +129,10 @@ Os de 2003–2014 estão em `pt-scripts/`.
 - **Pessoas**: `casamentos.csv` ganhou Márcio de Souza, Paulliny Gualberto Tort, José Almino, Fernando Dusi Rocha e Mário Medeiros.
 - **Pendente (decisão humana)**: Luiz Bras é pseudônimo de Nelson de Oliveira (mesmo QID, Q4333755). Eles continuam como duas pessoas, e o build avisa.
 - **Fonte de 2017**: `portal-assets.icnetworks.org` dá 403. A `fonte_1` aponta para a cópia do Wayback.
+
+## Edição 2026 (dez/2026)
+
+- **Semifinalistas** (54): PDFs oficiais de prosa e poesia, ligados na página da edição, conferidos título a título contra o PublishNews de 25/08/2026. **Finalistas** (12, seis por categoria): página da edição e PublishNews de 29/10/2026. **Vencedores** (11/12/2026): DN/Lusa e PublishNews de 14/12/2026; em 16/12 a página oficial de vencedores ainda estava vazia.
+- **Júri**: sem `jurados_2026.csv`, como em 2025. O site só publica o júri da 1ª etapa e o intermediário (que escolheu os finalistas); o júri internacional que escolheu os vencedores não foi achado.
+- **Editoras**: "Cobalto Livros" → Cobalto, "Guerra e Paz Editores" → Guerra e Paz, "Ofícios Terrestres" → Ofícios Terrestres Edições (original em `observacao`). `editora_pais` vazio em Tinta-da-China, The Poets and Dragons Society, Inmensa e Mapeta, pela regra de sempre.
+- *Tudo Sobre Deus* está na lista de semifinalistas só com a Quetzal; na de finalistas, com Quetzal (Portugal) e Tusquets (Brasil). Vale a Quetzal.

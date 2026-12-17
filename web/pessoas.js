@@ -187,7 +187,7 @@ export function htmlPerfil(id, { D, midiaPorId }) {
           ...ls.map((l) => [l.ano, 0, `<li class="${l.premiada ? "premio" : ""}" style="--i:IDX"><span class="ano">${l.ano}</span>${selo(multi, l.premio)} · ${esc(l.categoria)}<br>
           <a href="#/obra/${esc(l.obra_id)}"><i>${esc(l.titulo)}</i></a>${l.editora ? ` <span class="muted">(${linkEditora(l.editora, D)})</span>` : ""}<br>
           <span class="${l.premiada ? "" : "muted"}">${l.vencedora ? "★ " : ""}${resultado(l)}${l.papel !== "autor" ? ` · ${esc(l.papel)}` : ""}</span></li>`]),
-          ...jur.map((j) => [j.ano, 1, `<li style="--i:IDX"><span class="ano">${j.ano}</span>${selo(multi, j.premio ?? PREMIOS[0])} · jurado(a) de ${esc(j.categoria)}</li>`]),
+          ...jur.map((j) => [j.ano, 1, `<li style="--i:IDX"><span class="ano">${j.ano}</span>${selo(multi, j.premio ?? PREMIOS[0])} · jurado(a) de ${esc(j.nome_original ?? j.categoria)}</li>`]),
           ...dist.map((d) => [d.ano, 0, `<li class="premio" style="--i:IDX"><span class="ano">${d.ano}</span>${selo(multi, d.premio ?? PREMIOS[0])}${multi && d.nome_original === NOME_PREMIO[d.premio ?? PREMIOS[0]] ? "" : ` · ${esc(d.nome_original)}`}<br>
           <span>★ distinção pelo conjunto da obra</span>${d.fonte ? fonte(d.fonte) : ""}</li>`]),
           ...jurDist.map((d) => [d.ano, 1, `<li style="--i:IDX"><span class="ano">${d.ano}</span>${selo(multi, d.premio ?? PREMIOS[0])} · jurado(a)${multi && d.nome_original === NOME_PREMIO[d.premio ?? PREMIOS[0]] ? "" : ` do ${esc(d.nome_original)}`} <span class="muted pequeno">(conjunto da obra)</span></li>`]),

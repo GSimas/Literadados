@@ -58,7 +58,7 @@ Regimes: `1959–1992 vencedor por categoria`, `1993–2009 pódio`, `2010–201
   "pessoas": [ { "id", "nome", "genero", "genero_evidencia"?, "raca", "negra", "raca_evidencia", "raca_fonte", "raca_trecho",
                  "raca_busca", "ano_nascimento", "municipio_nascimento", "uf_nascimento", "pais_nascimento"?, "genero_fonte",
                  "nascimento_fonte", "wikidata" } ],  // fonte igual à página do Wikidata da pessoa vira "wd"
-  "jurados": [ { "premio"?, "ano", "categoria", "pessoa_id" } ],
+  "jurados": [ { "premio"?, "ano", "categoria", "nome_original"?, "pessoa_id" } ],  // nome_original só quando a categoria geral se repete na edição (CA-28.6)
   "categorias": [ /* linhas de categoria_edicao, com etapa_lista */ ],
   "editoras": [ { "id", "nome", "grupo", "municipio_sede", "uf_sede" } ],
   "ufs": [ { "uf", "nome", "regiao", "populacao_2022" } ],

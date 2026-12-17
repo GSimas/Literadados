@@ -5,11 +5,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as M from "../web/metricas.js";
 import { htmlPerfil } from "../web/pessoas.js";
+import { htmlEdicao } from "../web/edicoes.js";
+import { definirDados } from "../web/ui.js";
 import { marcaEditora, iniciaisEditora, htmlEditora } from "../web/editoras.js";
 
 const D = JSON.parse(readFileSync(new URL("../web/dados.json", import.meta.url), "utf8"));
 M.juntar(D, (D.partes ?? []).map((p) => JSON.parse(readFileSync(new URL(`../web/${p}`, import.meta.url), "utf8"))));
 D.participacao = M.expandir(D);
+definirDados(D);
 const midiaPorId = new Map((D.midia ?? []).map((m) => [m.pessoa_id, m]));
 const anos = (html) => [...html.slice(html.indexOf('class="cronologia"')).matchAll(/<span class="ano">(\d{4})<\/span>/g)].map((m) => +m[1]);
 
@@ -49,5 +52,31 @@ test("cronologia do perfil em ordem de ano para todas as pessoas, júri incluíd
     if (a.some((x, i) => i && x < a[i - 1])) fora.push(`${p.id}: ${a.join(",")}`);
   }
   assert.ok(comJuri > 0, "nenhum perfil com júri: o teste não cobriria o caso");
+  assert.deepEqual(fora, []);
+});
+
+test("janela de cada edição e perfil de cada pessoa sem nome repetido na mesma lista (CA-28.6)", () => {
+  const repetidos = (xs) => xs.filter((x, i) => xs.indexOf(x) !== i);
+  const P0 = D.premios[0].id, fora = [];
+  let comJuri = 0;
+  for (const chave of new Set(D.participacao.map((l) => `${l.premio ?? P0}|${l.ano}`))) {
+    const [premio, ano] = chave.split("|");
+    const { html } = htmlEdicao(premio, +ano, { D, linhas: D.participacao });
+    for (const [, juri] of html.matchAll(/<b>Júri:<\/b>(.*?)<\/p>/gs)) {
+      comJuri++;
+      const r = repetidos([...juri.matchAll(/#\/pessoa\/([^"]+)/g)].map((m) => m[1]));
+      if (r.length) fora.push(`${chave} júri: ${r}`);
+    }
+    for (const [, item] of html.matchAll(/<li[^>]*>(.*?)<\/li>/gs)) {
+      const r = repetidos([...item.matchAll(/#\/pessoa\/([^"]+)/g)].map((m) => m[1]));
+      if (r.length) fora.push(`${chave} obra: ${r}`);
+    }
+  }
+  for (const p of D.pessoas) {
+    const html = htmlPerfil(p.id, { D, midiaPorId });
+    const r = repetidos([...(html ?? "").slice((html ?? "").indexOf('class="cronologia"')).matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map((m) => m[1]));
+    if (r.length) fora.push(`${p.id}: ${r[0].replace(/<[^>]+>/g, "")}`);
+  }
+  assert.ok(comJuri > 50);
   assert.deepEqual(fora, []);
 });

@@ -645,7 +645,7 @@ def pagina_pessoa(b, pid):
     if dist:
         partes.append("recebeu " + " e ".join(f"o {d['nome_original']} ({d['ano']})" for d in dist) + ", pelo conjunto da obra")
     if jur or jur_dist:
-        n = len(jur) + len(jur_dist)
+        n = len({(j["premio_id"], j["ano"]) for j in jur + jur_dist})  # por edição, não por categoria
         partes.append(f"integrou o júri {fmt(n)} vez{'' if n == 1 else 'es'}")
     lead = (f"<b>{e(p['nome'])}</b>{f' ({e(ident)})' if ident else ''} " + ", ".join(partes[:-1]) + (" e " if len(partes) > 1 else "") + partes[-1]
             + f" no {e(nomes_premios)}" + (f", entre {anos[0]} e {anos[-1]}" if len(anos) > 1 else f", em {anos[0]}") + ".") if partes else ""

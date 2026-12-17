@@ -239,7 +239,7 @@
 - [x] T30.1 Listas 2026 (61 semifinalistas, 30 finalistas, 6 vencedores e o Livro do Ano) do site oficial, conferidas título a título contra o PublishNews; júri das seis categorias (página `jurados-2026`). Romance Literário com 11 semifinalistas nas duas fontes (provável empate). Regime renomeado para "2019–2026 vencedor único" 🧪
 - [x] T30.2 Créditos: Daniel Kondo e Du Andrade passam a ilustradores (fonte em `observacao`); ilustradores de Infantil/Juvenil pela Martins Fontes; grafias corrigidas com o original em `observacao` (Ingrid Hass, Cláudio Moreno, Fernando A. Pires)
 - [x] T30.3 Pessoas novas pelo protocolo (`pessoas_2026_3..5.csv`, 3 agentes, ~105 buscas): 39 pessoas, gênero com fonte em 29, 9 atribuídos (`pessoas_zgenero_7.csv`), 1 autodeclaração (Amanda Lobos, ilustradora; trecho em inglês, conferir). Unificados: Alcir Pécora → `antonio-alcir-bernardez-pecora`, José Henrique de Freitas Santos → `henrique-freitas`; casamentos entre prêmios de DJ Dolores, Contardo Calligaris, Edson Cruz e Abáz. 19 editoras novas (8 com sede; Arquipélago, Elo e Palavras unificadas por `canonico`). Texto de contexto (`contexto/lote_11.csv`)
-- [ ] T30.4 Prêmio São Paulo 2026: rascunho em `dados/coleta/sao-paulo/rascunho_2026/` (finalistas e júri); integrar depois dos vencedores (15/12/2026). Oceanos 2026 também pendente
+- [x] T30.4 Prêmio São Paulo 2026 e Oceanos 2026: integrados em 16/12/2026 (T41.4 e T41.6)
 
 ## T31 LeYa, Saramago, ABL e Camões; conjunto da obra (nov/2026, CA-26.19 a CA-26.22, RF-30, D36)
 - [x] T31.1 Spec, design e schema: categoria `Conjunto da obra`, tabela `distincao`, `edicao.obras`, view `v_distincao`; checagens no build (distinção × vagas, sem livro na categoria) 🧪
@@ -337,9 +337,10 @@
 - [x] T41.1 `edicao_ausente` (schema, `checar`, `edicoes.json`) e testes 🧪
 - [x] T41.2 Fontes conferidas para LeYa 2010, 2016, 2019, 2020 e 2026, Saramago (bienal; 2021 adiado), Oceanos e São Paulo 2026 (aguardando resultado), ABL e Biblioteca Nacional
 - [x] T41.3 Faixa com todo ano clicável e perfil de ano sem lista (`metricas.situacaoAno`, `edicoes.htmlSemLista`) 🧪👁
-- [ ] T41.4 Oceanos 2026: cerimônia em 11/12/2026 às 19h30; o resultado não estava publicado às 19h41. Entrar com a lista de 2026 (semifinalistas, finalistas, vencedores) quando sair, e tirar a linha `aguardando_resultado`
+- [x] T41.4 Oceanos 2026 (16/12/2026): 54 semifinalistas, 12 finalistas e os vencedores *Porte Étoile* (Edimilson de Almeida Pereira, Poesia) e *O Mel sem Abelhas* (Judite Canha Fernandes, Prosa), conferidos contra o PublishNews; texto de contexto (lote 15). Júri final não publicado: sem `jurados_2026.csv`, como em 2025
 - [x] T41.5 Saramago 2026 integrado em 11/12/2026: Miguel d'Alte, *O lugar onde tudo se desvanece* (anunciado em 10/12/2026), júri de seis, texto de contexto (lote 14); gênero de Clara Rowland e Joana Matos Frias passa a ter fonte (DN)
-- [ ] T41.6 São Paulo 2026: cerimônia em 15/12/2026; entrar com a lista e tirar a linha `aguardando_resultado`
+- [x] T41.6 São Paulo 2026 (16/12/2026): 20 finalistas, vencedoras *Depois do trovão* (Micheliny Verunschk) e *Caderno de ossos* (Julia Codo), júri e curadoria; pessoas novas em `pessoas_2026_6..8.csv`, 25 capas (`capas_martins_fontes_5.csv`)
+- [x] T41.7 Júri repetido na janela da edição (São Paulo, 12 edições desde 2008): `jurados` traz `nome_original` quando a categoria geral se repete; perfil de pessoa e página estática também (CA-28.6) 🧪👁
 
 ## T42 Segurança e latência do navegador (dez/2026, RNF-10, D45)
 - [x] T42.0 Auditoria: `npm audit` limpo nas bibliotecas do navegador; Pillow 12.3.0 com ~60 avisos (OSV) → 13.0.0
