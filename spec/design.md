@@ -77,6 +77,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 - **Malha (RF-07):** `web/br-uf.json`, GeoJSON das 27 UFs (IBGE, malha mínima, coordenadas com 3 casas), gerado por `coleta.py malha` com a sigla em `properties.uf`. Fica fora de `dados.json`; o painel desenha com `d3.geoPath(d3.geoIdentity().reflectY(true))`, que não depende do sentido dos anéis.
 
 - **Participação compacta (D13):** cada linha guarda só as chaves e o que é da indicação. Gênero, raça, UF, título e editora ficam uma vez em `pessoas`, `obras` e `editoras`. Ao carregar, `metricas.expandir(D)` faz as junções e devolve linhas com as mesmas colunas, na mesma ordem, de `v_participacao`. O resto do painel não muda.
+- **Pessoa compacta (D13, RNF-06):** `build._compactar_pessoas` omite `raca` quando é `sem_declaracao`, `raca_busca` quando é `completa` (sem dado = `null` explícito) e `negra` quando é falso; fonte igual à página do Wikidata da pessoa vira `"wd"` e `nascimento_fonte` igual à do gênero vira `"="`. `metricas.expandir` repõe tudo em `D.pessoas`: ninguém lê `D.pessoas` antes dele. Editoras também saem sem chaves nulas.
 - **Regras ficam no SQL:** `regime`, `negra`, `premiada` e `vencedora` vêm prontos do banco (`regimes`, `pessoas.negra` e as colunas da participação). O JavaScript só faz junções e `idade_no_premio = ano - ano_nascimento`.
 - O teste `test_json_compacto_reconstroi_v_participacao` roda `expandir` no Node sobre o JSON do build e compara linha a linha com `v_participacao` no DuckDB.
 

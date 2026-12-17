@@ -208,13 +208,20 @@ def fontes(con) -> list[dict]:
     return sorted(por.values(), key=lambda r: (-r["registros"], r["dominio"]))
 
 
-def _fontes_wd(pessoas):
-    """Fonte igual à página do Wikidata da própria pessoa vira "wd" (RNF-06); metricas.expandir remonta a URL."""
+def _compactar_pessoas(pessoas):
+    """Tira o que metricas.expandir repõe (RNF-06, D13): raca sem_declaracao, raca_busca completa (sem dado = null explícito),
+    negra falso; fonte = página do Wikidata da pessoa vira "wd" e nascimento_fonte igual à do gênero vira "="."""
     for p in pessoas:
+        p.setdefault("raca_busca", None)
+        for k, padrao in (("raca", "sem_declaracao"), ("raca_busca", "completa"), ("negra", False)):
+            if p.get(k) == padrao:
+                del p[k]
         url = f"https://www.wikidata.org/wiki/{p.get('wikidata')}"
         for k in ("genero_fonte", "nascimento_fonte", "raca_fonte"):
             if p.get("wikidata") and p.get(k) == url:
                 p[k] = "wd"
+        if p.get("nascimento_fonte") not in (None, "wd") and p["nascimento_fonte"] == p.get("genero_fonte"):
+            p["nascimento_fonte"] = "="
     return pessoas
 
 
@@ -299,7 +306,7 @@ def exportar(con) -> dict:
                                         ORDER BY v.premio, v.ano, v.categoria, v.obra_id, v.papel, v.pessoa_id""", padrao)),
         "obras": _sem_nulos(_linhas(con, """SELECT id, titulo, ano_publicacao, editora_id FROM obra
                                  WHERE id IN (SELECT obra_id FROM indicacao) ORDER BY id""")),
-        "pessoas": _fontes_wd(_sem_nulos(_linhas(con, """SELECT id, nome, wikidata, genero, genero_fonte, genero_evidencia, raca,
+        "pessoas": _compactar_pessoas(_sem_nulos(_linhas(con, """SELECT id, nome, wikidata, genero, genero_fonte, genero_evidencia, raca,
                                           raca IN ('preta','parda','negra') AS negra, raca_evidencia, raca_fonte,
                                           raca_trecho, raca_busca, ano_nascimento, municipio_nascimento, uf_nascimento,
                                           pais_nascimento, nascimento_fonte FROM pessoa ORDER BY nome"""))),
@@ -318,7 +325,7 @@ def exportar(con) -> dict:
                               list(j.pessoa_id ORDER BY j.pessoa_id) FILTER (WHERE j.pessoa_id IS NOT NULL) AS juri
                        FROM distincao d LEFT JOIN jurado j USING (premio_id, ano, nome_original)
                        GROUP BY d.premio_id, d.ano, d.nome_original, d.pessoa_id, d.fonte ORDER BY d.premio_id, d.ano, d.pessoa_id""", padrao)],
-        "editoras": _linhas(con, "SELECT * FROM editora ORDER BY nome"),
+        "editoras": _sem_nulos(_linhas(con, "SELECT * FROM editora ORDER BY nome")),
         "ufs": _linhas(con, "SELECT * FROM uf ORDER BY uf"),
         "cobertura": _sem_nulos(_linhas(con, "SELECT NULLIF(premio, ?) AS premio, * EXCLUDE (premio) FROM v_cobertura ORDER BY v_cobertura.premio, ano", padrao)),
         # Só campos preenchidos; o crédito da foto aponta para a página do arquivo no Commons (licença e autoria completas lá).
