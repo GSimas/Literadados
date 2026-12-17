@@ -45,6 +45,7 @@ def test_csp_cobre_todo_script_inline():
     faltam = [h for h in scripts + handlers if h not in script_src]
     assert not faltam, f"rode python build.py: {len(faltam)} hashes fora do CSP"
     assert "'unsafe-inline'" not in script_src and "'unsafe-eval'" not in script_src
+    assert re.findall(r"https?://\S+", script_src) == ["https://cdn.jsdelivr.net", "https://static.cloudflareinsights.com/beacon.min.js/"]
     for d in ("object-src 'none'", "frame-ancestors 'none'", "connect-src 'self' https://cdn.jsdelivr.net https://extensions.duckdb.org https://openrouter.ai"):
         assert d in csp
 

@@ -250,10 +250,11 @@ def politica_csp(web: Path) -> str:
     """CSP do site (CA-RNF-10.2, D45). style-src e img-src abertos: estilos inline por toda parte e fotos e capas vindas da fonte (D34).
     DuckDB-WASM: 'wasm-unsafe-eval', worker em blob: que faz importScripts do jsDelivr e extensões baixadas de extensions.duckdb.org
     (sem elas a consulta falha com "function signature mismatch", e a violação, no worker, não aparece na página)."""
+    # Web Analytics: o Cloudflare insere a tag no domínio próprio e o script envia para /cdn-cgi/rum do próprio site ('self').
     scripts, handlers = hashes_inline(web)
     return "; ".join([
         "default-src 'self'",
-        "script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'unsafe-hashes' " + " ".join(scripts + handlers),
+        "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js/ 'wasm-unsafe-eval' 'unsafe-hashes' " + " ".join(scripts + handlers),
         "worker-src 'self' blob:",
         "connect-src 'self' https://cdn.jsdelivr.net https://extensions.duckdb.org https://openrouter.ai",
         "img-src * data: blob:",
