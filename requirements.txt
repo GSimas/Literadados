@@ -1,3 +1,4 @@
 duckdb==1.5.1
 pytest==9.0.3
 pillow==13.0.0  # coleta.py miniaturas/capas e o mosaico da abertura no build (D45)
+pdfplumber==0.11.11  # coleta.py editoras_novas: tabela do PDF do SNEL (D48)

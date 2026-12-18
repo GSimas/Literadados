@@ -95,7 +95,7 @@ Não há filtro global. O panorama, cada gráfico e a galeria de autores têm **
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # uma vez
 .venv/bin/python build.py      # CSVs → literadados.duckdb + web/dados.json + páginas estáticas (falha se o dado for inconsistente)
-.venv/bin/python server.py     # http://localhost:8000 (portal; prêmios em /premios.html, leitura em /leitura.html, mapeamento em /mapeamento.html)
+.venv/bin/python server.py     # http://localhost:8000 (portal; prêmios em /premios.html, leitura em /leitura.html, mapeamento em /mapeamento.html, editoras em /editoras.html)
 ```
 
 Coletas dos módulos novos (os downloads brutos ficam em `~/Library/Caches/literadados/`, fora do repositório):
@@ -107,6 +107,8 @@ Coletas dos módulos novos (os downloads brutos ficam em `~/Library/Caches/liter
 .venv/bin/python coleta.py leitura escolas_biblioteca  # microdados do Censo Escolar (INEP) baixados no cache
 .venv/bin/python coleta.py leitura cnpj                # estabelecimentos do CNPJ filtrados pelos CNAEs de livraria e editora
 .venv/bin/python coleta.py leitura retratos            # dados/coleta/leitura/retratos.csv (transcrição com página) → leitores e livros por ano
+.venv/bin/python coleta.py editoras_novas              # editoras novas no SNEL e no Wikidata → dados/coleta/editoras/novas.csv (candidatas a revisar)
+.venv/bin/python coleta.py editoras_wikidata           # sede, fundação e site das editoras conferidas (dados/coleta/editoras/wikidata.csv) → dados/editora_wikidata.csv
 .venv/bin/python coleta.py mapeamento                  # dados/coleta/mapeamento/<código>/livrarias.csv e clubes.csv → dados/livraria.csv e clube.csv
 ```
 
@@ -140,8 +142,8 @@ Toda mudança de comportamento segue a ordem `spec/spec.md` (requisito e critér
 | `coleta.py` | `normalizar`, `aplicar_pessoas`, `wikidata`, `verificar` (trechos de raça), `midia` (fotos livres), `miniaturas`, `capas`, `imagens` (fotos e capas com direitos reservados), `malha` (UFs), `contexto` (textos das edições) |
 | `server.py` | Servidor estático para desenvolvimento local (o site publicado não precisa dele) |
 | `api.py` | API estática `web/api/v1/`, `openapi.json` e a página `/api/` (chamado pelo build) |
-| `worker/index.js`, `wrangler.jsonc` | Cloudflare Workers: `web/` como arquivos estáticos e o servidor MCP em `/mcp` |
-| `netlify.toml` | Publicação de `web/` no Netlify até a troca de DNS (cabeçalhos em `web/_headers`, gravado pelo build) |
+| `worker/index.js`, `wrangler.jsonc` | Cloudflare Workers: `web/` como arquivos estáticos, o servidor MCP em `/mcp` e o envio do formulário da página Sobre em `/formulario` |
+| `netlify.toml` | Publicação de `web/` no Netlify, que guarda os pedidos do formulário (CA-34.11): não desligue (cabeçalhos em `web/_headers`, gravado pelo build) |
 | `web/` | Frontend sem etapa de build: Observable Plot e d3 via CDN, módulos ES. Páginas geradas em `web/premios/`, `web/pessoas/`, `web/editoras/`, `web/estados/`, `web/perguntas/` e `web/dados-abertos/` (não edite à mão) |
 | `docs/` | Logotipo em PNG para o README (temas claro e escuro) |
 | `tests/` | `pytest` (build, banco, páginas estáticas) e `node --test` (métricas, contraste, Diadorim) |

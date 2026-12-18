@@ -3,7 +3,7 @@ import json
 import os
 import re
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,10 +13,10 @@ import api
 import seo
 
 RAIZ = Path(__file__).parent
-TABELAS = ["territorio", "municipio_casamento", "indicador", "recorte", "indicador_valor", "premio", "edicao", "edicao_contexto", "edicao_ausente", "editora", "editora_logo", "pessoa", "pessoa_midia", "pessoa_foto", "obra", "obra_capa", "autoria",
+TABELAS = ["territorio", "municipio_casamento", "indicador", "recorte", "indicador_valor", "premio", "edicao", "edicao_contexto", "edicao_ausente", "editora", "editora_logo", "pessoa", "pessoa_midia", "pessoa_foto", "obra", "obra_capa", "obra_ano", "obra_audiolivro", "autoria",
            "categoria_edicao", "indicacao", "jurado", "distincao",
            "livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria",
-           "evento", "evento_edicao", "evento_homenageado"]  # ordem das FKs
+           "evento", "evento_edicao", "evento_homenageado", "editora_wikidata"]  # ordem das FKs
 
 
 class BuildError(Exception):
@@ -60,6 +60,8 @@ def checar(con):
     for r in _linhas(con, """SELECT e.premio_id, e.ano FROM edicao e JOIN premio p ON p.id = e.premio_id
                               WHERE e.ano < p.ano_inicio OR e.ano > ? ORDER BY ALL""", [datetime.now().year]):
         erros.append(f"{r['premio_id']} {r['ano']}: edição fora do período do prêmio")
+    for oid, ano in con.execute("SELECT obra_id, ano FROM obra_ano WHERE ano > ? ORDER BY 1", [datetime.now().year]).fetchall():
+        erros.append(f"obra_ano {oid}: ano {ano} no futuro")
     for r in _linhas(con, """
         SELECT c.premio_id, c.ano, c.nome_original, c.vagas_lista, c.vagas_curta, c.vagas_premio,
                COUNT(i.obra_id) AS n, SUM(i.lista_curta) AS n_curta, COUNT(i.colocacao) AS n_premio
@@ -160,6 +162,10 @@ def checar(con):
         for (n,) in con.execute(f"SELECT COUNT(*) FROM {t} WHERE verificado_em > ?::DATE", [datetime.now().date().isoformat()]).fetchall():
             if n:
                 erros.append(f"{t}: {n} registro(s) com verificado_em no futuro")
+    # Editoras do Wikidata (CA-38.1): ano no futuro não existe; UF da linha é a do município.
+    for r in _linhas(con, """SELECT w.wikidata, w.nome FROM editora_wikidata w LEFT JOIN territorio m ON m.codigo = w.municipio LEFT JOIN territorio u ON u.codigo = m.pai
+                             WHERE GREATEST(w.ano_fundacao, w.ano_encerramento) > year(current_date) OR (w.municipio IS NOT NULL AND u.sigla IS DISTINCT FROM w.uf) ORDER BY 1"""):
+        erros.append(f"editora_wikidata {r['wikidata']} ({r['nome']}): ano no futuro ou UF diferente da do município")
     # Colocação repetida é legítima (empates: Livro do Ano Não Ficção 2016, 3º lugar de Contos 2014);
     # o total de premiadas já é conferido contra vagas_premio acima.
     if erros:
@@ -383,8 +389,8 @@ def prompt_leitura(con) -> str:
     lista = "\n".join(f"- `{i['id']}` — {i['nome']} ({i['unidade']}; {i['tipo_fonte']}; até nível {i['nivel']}; anos {i['anos']}; recortes {i['dims']}). "
                       f"Fonte: {i['fonte_nome']}. Definição: {i['definicao']} Limitações: {i['limitacoes']}" for i in inds)
     return f"""Você responde sobre o Literadados, plataforma de dados sobre literatura e leitura no Brasil. Aqui, o módulo Leitura:
-indicadores agregados de leitura, alfabetização e acesso ao livro, por território (Brasil, região, UF, município), ano e recorte.
-Não há pessoas aqui: só números publicados por outras instituições.
+indicadores agregados de leitura, alfabetização e acesso ao livro, por território (Brasil, região, UF, município), ano e recorte,
+na aba Leitura no Brasil; e, na aba Livros, o mercado do livro (indicadores só do Brasil) e o catálogo das obras da base.
 
 Indicadores:
 {lista}
@@ -401,18 +407,25 @@ Regras:
 - `unidade = 'moeda'`: reais correntes do ano, sem correção pela inflação (não diga que o mercado "cresceu" só pelo valor nominal). `pontuacao`: escala da própria avaliação (Saeb e PISA não se comparam entre si).
 - `observacao` traz revisões e quebras de série da fonte (troca Fipe → Nielsen em 2019 no mercado do livro, por exemplo) e por que falta a amostra: leia antes de comparar anos.
 - Indicadores só do Brasil (INAF, PISA, mercado do livro) não têm valor por região, UF ou município. INAF (alfabetismo funcional, teste) ≠ PNAD/Censo (analfabetismo declarado).
-- Se a pergunta for sobre prêmios literários ou pessoas, diga que isso está no módulo Prêmios (premios.html).
+- Catálogo da aba Livros (RF-39): obras que concorreram a um prêmio da base (`indicacao`) ou estão no Cenário de Florianópolis (`obra_mapeada`),
+  NÃO todos os livros do Brasil (nenhuma base aberta reúne todos); diga esse recorte ao contar obras. Autoria: `autoria` e `mapeamento_autoria`
+  com `papel = 'autor'`. Ano de publicação: `obra.ano_publicacao` (lista do prêmio) ou `obra_ano.ano` (edição mais antiga no Google Books ou
+  na Open Library, com `pagina`); sem os dois, diga que o ano não foi conferido. "Gênero" do livro é a categoria em que concorreu
+  (`categoria_edicao.categoria`); não há gênero literário atribuído. Gênero de pessoa com `genero_evidencia = 'atribuicao'` foi atribuído
+  pelo primeiro nome, sem fonte: diga isso. `obra_audiolivro` = página do audiolivro conferida (não é o catálogo das plataformas).
+- Se a pergunta for sobre os prêmios em si (quem venceu, júri, edições), diga que isso está no módulo Prêmios (premios.html).
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
-{_ddl(["territorio", "indicador", "recorte", "indicador_valor", "v_indicador"])}"""
+{_ddl(["territorio", "indicador", "recorte", "indicador_valor", "v_indicador", "uf", "premio", "categoria_edicao", "editora", "pessoa", "obra",
+       "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria"])}"""
 
 
 def prompt_mapeamento(con) -> str:
     """Prompt da Diadorim no módulo Mapeamento (CA-31.7, D40): cadastro curado da cena literária de um município."""
     muns = ", ".join(f"{n} ({c})" for c, n in con.execute("""SELECT DISTINCT t.codigo, t.nome FROM territorio t WHERE t.codigo IN
         (SELECT municipio FROM livraria UNION SELECT municipio FROM obra_mapeada UNION SELECT municipio FROM pessoa_atuacao) ORDER BY 2""").fetchall())
-    return f"""Você responde sobre o Literadados, plataforma de dados sobre literatura e leitura no Brasil. Aqui, o módulo Mapeamento:
+    return f"""Você responde sobre o Literadados, plataforma de dados sobre literatura e leitura no Brasil. Aqui, o módulo Cenário de Florianópolis:
 cadastro curado da cena literária de um município — livrarias, clubes do livro, editoras, autoras e autores e obras. Municípios mapeados: {muns}.
 
 Regras:
@@ -453,7 +466,27 @@ Esquema (DuckDB):
 {_ddl(["territorio", "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao"])}"""
 
 
+def prompt_editoras(con) -> str:
+    """Prompt da Diadorim no módulo Editoras (CA-38.7, D49)."""
+    n, n_premio, n_uf, n_ano = con.execute("SELECT COUNT(*), COUNT(*) FILTER (WHERE indicacoes > 0), COUNT(uf), COUNT(ano_fundacao) FROM v_editora_brasil").fetchone()
+    return f"""Você responde sobre o Literadados, plataforma de dados sobre literatura e leitura no Brasil. Aqui, o módulo Editoras:
+cadastro de {n} editoras do Brasil, de várias épocas: {n_premio} com obra indicada a prêmio literário, {n_uf} com estado da sede e {n_ano} com ano de fundação.
+
+Regras:
+- Responda em português do Brasil. É CADASTRO, NÃO CENSO: "mapeadas até agora". Nunca diga que o Brasil tem {n} editoras.
+- Use `v_editora_brasil` (uma linha por editora). `grupo` nulo = independente ou grupo não informado.
+- Todo percentual vem com o n e só conta quem tem o dado: sede e fundação faltam em muitas editoras; diga quantas ficaram de fora.
+- Fundação, encerramento e site vêm do Wikidata; encerramento vazio não quer dizer que a editora esteja ativa.
+- Indicação = obra numa lista de prêmio, pela editora que concorreu. Detalhe por prêmio: `indicacao` com `editora_id`.
+- Não repita o SQL no texto (ele é mostrado à parte).
+
+Esquema (DuckDB):
+{_ddl(["territorio", "editora", "editora_wikidata", "obra", "premio", "indicacao", "v_editora_brasil"])}"""
+
+
 def prompt_sistema(con, modulo: str = "premios") -> str:
+    if modulo == "editoras":
+        return prompt_editoras(con)
     if modulo == "eventos":
         return prompt_eventos(con)
     if modulo == "leitura":
@@ -463,7 +496,7 @@ def prompt_sistema(con, modulo: str = "premios") -> str:
     ddl = _ddl([t for t in re.findall(r"CREATE (?:TABLE|VIEW) (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
                 if t not in ("indicador", "recorte", "indicador_valor", "v_indicador", "territorio", "municipio_casamento", "livraria", "clube",
                              "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria", "v_vinculo", "v_pessoa_mapeada",
-                             "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao")])
+                             "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "editora_wikidata", "v_editora_brasil")])
     premios = _linhas(con, """SELECT p.id, p.nome, p.organizador, p.abrangencia, p.obras, MIN(i.ano) AS de, MAX(i.ano) AS ate,
                                      COUNT(DISTINCT i.ano) AS edicoes, string_agg(DISTINCT c.categoria, ', ' ORDER BY c.categoria) AS cats
                               FROM premio p JOIN indicacao i ON i.premio_id = p.id
@@ -542,13 +575,16 @@ def modulos_banco(con) -> dict:
     """Tabelas e views de cada módulo no banco do navegador (CA-31.7, D37). Cada Parquet é um arquivo só em web/banco/;
     cada página carrega só o que é do seu módulo (<body data-modulo>)."""
     views = re.findall(r"CREATE VIEW (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
-    leitura = {"tabelas": ["territorio", "indicador", "recorte", "indicador_valor"], "views": ["v_indicador"]}
+    # Aba Livros (RF-39): o catálogo usa as tabelas de obra do módulo Prêmios, carregadas só quando a Diadorim pergunta.
+    leitura = {"tabelas": ["territorio", "indicador", "recorte", "indicador_valor", "uf", "premio", "categoria_edicao", "editora", "pessoa", "obra",
+                           "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria"], "views": ["v_indicador"]}
     mapa = {"tabelas": ["territorio", "municipio_casamento", "pessoa", "editora", "obra", "autoria", "indicacao", "livraria", "clube",
                         "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria"],
             "views": ["v_pessoa_municipio", "v_editora_municipio", "v_vinculo", "v_pessoa_mapeada"]}
-    so_outros = set(leitura["tabelas"][1:]) | set(leitura["views"]) | {"livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao",
+    so_outros = {"indicador", "recorte", "indicador_valor"} | set(leitura["views"]) | {"livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao",
                                                                        "mapeamento_autoria", "v_vinculo", "v_pessoa_mapeada",
-                                                                       "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao"}
+                                                                       "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao",
+                                                                       "editora_wikidata", "v_editora_brasil"}
     mods = {"premios": {"tabelas": ["uf", *[t for t in TABELAS if t not in so_outros]], "views": [v for v in views if v not in so_outros]}}
     if con is None or con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:
         mods["leitura"] = leitura
@@ -556,6 +592,9 @@ def modulos_banco(con) -> dict:
         mods["mapeamento"] = mapa
     if con is None or con.execute("SELECT COUNT(*) FROM evento_edicao").fetchone()[0]:
         mods["eventos"] = {"tabelas": ["territorio", "pessoa", "evento", "evento_edicao", "evento_homenageado"], "views": ["v_evento_edicao"]}
+    if con is None or con.execute("SELECT COUNT(*) FROM editora_wikidata").fetchone()[0]:
+        mods["editoras"] = {"tabelas": ["uf", "territorio", "municipio_casamento", "premio", "editora", "editora_mapeada", "editora_wikidata", "obra", "autoria", "indicacao"],
+                            "views": ["v_editora_municipio", "v_editora_brasil"]}
     return mods
 
 
@@ -716,10 +755,74 @@ def exportar_eventos(con, web: Path):
                               ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf-8")
 
 
+def exportar_editoras(con, web: Path):
+    """editoras.json (D49): o cadastro do módulo Editoras, os municípios das sedes e os CNPJ ativos por UF (indicador da Receita)."""
+    arq = web / "editoras.json"
+    if not con.execute("SELECT COUNT(*) FROM editora_wikidata").fetchone()[0]:
+        arq.unlink(missing_ok=True)
+        return
+    eds = _sem_nulos(_linhas(con, """SELECT editora_id AS id, nome, grupo, municipio AS mun, uf, ano_fundacao AS ini, ano_encerramento AS fim, site, wikidata AS wd,
+                                            NULLIF(indicacoes, 0) AS ind, NULLIF(premiadas, 0) AS pre, NULLIF(vencedoras, 0) AS ven, NULLIF(mapeada, FALSE) AS mapa
+                                     FROM v_editora_brasil ORDER BY nome, editora_id, wikidata"""))
+    muns = {c: [n, uf] for c, n, uf in con.execute("""SELECT t.codigo, t.nome, u.sigla FROM territorio t JOIN territorio u ON u.codigo = t.pai
+                                                      WHERE t.codigo IN (SELECT municipio FROM v_editora_brasil) ORDER BY 1""").fetchall()}
+    cnpj = _linhas(con, """SELECT v.ano, v.valor::INTEGER AS n, v.fonte_url, t.tipo, t.sigla, ROUND(1e5 * v.valor / t.populacao_2022, 1) AS por_100mil
+                           FROM indicador_valor v JOIN territorio t ON t.codigo = v.territorio
+                           WHERE v.indicador_id = 'editoras_cnpj' AND v.dimensao = 'total' AND v.valor IS NOT NULL AND t.tipo IN ('pais', 'uf')
+                             AND v.ano = (SELECT MAX(ano) FROM indicador_valor WHERE indicador_id = 'editoras_cnpj') ORDER BY t.codigo""")
+    br = next((x for x in cnpj if x["tipo"] == "pais"), None)
+    escreve = {"gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"), "editoras": eds, "municipios": muns,
+               "fora": con.execute("SELECT COUNT(*) FROM editora").fetchone()[0] - sum("id" in x for x in eds)}
+    if br:
+        escreve["cnpj"] = {"ano": br["ano"], "total": br["n"], "fonte": br["fonte_url"], "ufs": {x["sigla"]: [x["n"], x["por_100mil"]] for x in cnpj if x["tipo"] == "uf"}}
+    arq.write_text(json.dumps(escreve, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def exportar_livros(con, web: Path):
+    """livros.json (RF-39, D50): catálogo das obras da base (prêmios e Cenário de Florianópolis), lido só quando a aba Livros abre.
+    Compacto (teto de 400 KB): obras = [id, título, ano, fonte do ano, editora, [autores], [[prêmio, ano, categoria, colocação]], cenário].
+    Prêmio e categoria são índices de `premios` e `categorias`; colocação 0 = indicada. Ano sem fonte = ano da lista do prêmio;
+    fonte "ol:<chave>" (Open Library) ou "gb:<id>" (Google Books) = ano coletado (DB-16); sem ano, o painel usa o da indicação."""
+    obras = _sem_nulos(_linhas(con, """SELECT o.id, o.titulo AS t, COALESCE(o.ano_publicacao, a.ano) AS ano,
+                                              CASE WHEN o.ano_publicacao IS NULL THEN a.pagina END AS af, o.editora_id AS ed,
+                                              NULLIF(o.id IN (SELECT obra_id FROM obra_mapeada), FALSE) AS fl,
+                                              (SELECT list(DISTINCT x.pessoa_id ORDER BY x.pessoa_id) FROM
+                                                 (SELECT obra_id, pessoa_id FROM autoria WHERE papel = 'autor'
+                                                  UNION SELECT obra_id, pessoa_id FROM mapeamento_autoria WHERE papel = 'autor') x
+                                               WHERE x.obra_id = o.id) AS aut,
+                                              (SELECT list([i.premio_id, i.ano::VARCHAR, c.categoria, COALESCE(i.colocacao, 0)::VARCHAR] ORDER BY i.ano, i.premio_id)
+                                               FROM indicacao i JOIN categoria_edicao c USING (premio_id, ano, nome_original) WHERE i.obra_id = o.id) AS pr
+                                       FROM obra o LEFT JOIN obra_ano a ON a.obra_id = o.id
+                                       WHERE o.id IN (SELECT obra_id FROM indicacao UNION SELECT obra_id FROM obra_mapeada) ORDER BY o.id"""))
+    premios = con.execute("SELECT id, nome FROM premio ORDER BY ordem, id").fetchall()
+    pi = {p: k for k, (p, _) in enumerate(premios)}
+    cats = sorted({c for o in obras for _, _, c, _ in o.get("pr") or []})
+    ci = {c: k for k, c in enumerate(cats)}
+    def fonte(u):  # a página volta inteira no navegador (livros.js); o CSV aberto guarda a URL
+        if not u:
+            return None
+        ol = re.match(r"https://openlibrary\.org/works/(\w+)$", u)
+        gb = re.search(r"[?&]id=([\w-]+)", u)
+        return f"ol:{ol[1]}" if ol else f"gb:{gb[1]}" if gb else u
+    linhas = [[o["id"], o["t"], o.get("ano"), fonte(o.get("af")), o.get("ed"), o.get("aut") or [],
+               [[pi[p], int(a), ci[c], int(r)] for p, a, c, r in o.get("pr") or []], 1 if o.get("fl") else 0] for o in obras]
+    usadas = {p for o in obras for p in o.get("aut", [])}
+    pessoas = {pid: [n, g, int(bool(at)), uf] for pid, n, g, at, uf in con.execute(
+        "SELECT id, nome, genero, genero_evidencia = 'atribuicao', uf_nascimento FROM pessoa ORDER BY id").fetchall() if pid in usadas}
+    eds = {o["ed"] for o in obras if o.get("ed")}
+    editoras = {i: [n, g, uf] for i, n, g, uf in con.execute("SELECT id, nome, grupo, uf_sede FROM editora ORDER BY id").fetchall() if i in eds}
+    audio = {}
+    for oid, plat, url in con.execute("SELECT obra_id, plataforma, url FROM obra_audiolivro ORDER BY 1, 2").fetchall():
+        audio.setdefault(oid, []).append([plat, url])
+    (web / "livros.json").write_text(json.dumps({"gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"), "obras": linhas, "pessoas": pessoas,
+                                                 "editoras": editoras, "premios": [list(p) for p in premios], "categorias": cats,
+                                                 "regioes": dict(con.execute("SELECT uf, regiao FROM uf ORDER BY uf").fetchall()), "audio": audio}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def exportar_busca(con, web: Path):
     """Índice de busca para todas as páginas (CA-31.5, D37): o que não depende de dados.json. Hrefs relativos à raiz do site
     (todas as páginas ficam em web/). Compacto: {tipos, e: [[tipo, rótulo, detalhe, href, extra?]]}."""
-    tipos = ["Pessoa", "Editora", "Estado", "Município", "Indicador", "Livraria", "Clube", "Evento"]
+    tipos = ["Pessoa", "Editora", "Estado", "Município", "Indicador", "Livraria", "Clube", "Evento", "Página"]
     e = []
     for pid, nome, uf, ano, pais in con.execute("""SELECT id, nome, uf_nascimento, ano_nascimento, pais_nascimento FROM pessoa ORDER BY id""").fetchall():
         sub = " · ".join(str(x) for x in ((pais if uf == "EX" else uf), ano) if x)
@@ -727,6 +830,10 @@ def exportar_busca(con, web: Path):
     for eid, nome, mun, uf in con.execute("""SELECT id, nome, municipio_sede, uf_sede FROM editora
                                              WHERE id IN (SELECT editora_id FROM obra UNION SELECT editora_id FROM indicacao) ORDER BY id""").fetchall():
         e.append([1, nome, " · ".join(x for x in (mun, uf) if x and x != "EX"), f"/premios.html#/editora/{eid}"])
+    # Editora sem perfil nos prêmios abre o cadastro já filtrado pelo nome (CA-38.7).
+    for nome, mun, uf in con.execute("""SELECT v.nome, t.nome, v.uf FROM v_editora_brasil v LEFT JOIN territorio t ON t.codigo = v.municipio
+                                        WHERE v.editora_id IS NULL ORDER BY v.nome, v.wikidata""").fetchall():
+        e.append([1, nome, " · ".join(x for x in (mun, uf) if x), f"/editoras.html?{urlencode({'q': nome})}"])
     for uf, nome, regiao in con.execute("SELECT uf, nome, regiao FROM uf WHERE uf <> 'EX' ORDER BY uf").fetchall():
         e.append([2, nome, f"{uf} · {regiao}", f"/premios.html#/uf/{uf}", uf])
     if con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:
@@ -735,6 +842,7 @@ def exportar_busca(con, web: Path):
             e.append([3, nome, uf, f"/leitura.html#/municipio/{cod}"])
         for iid, nome, fonte in con.execute("SELECT id, nome, fonte_nome FROM indicador ORDER BY ordem").fetchall():
             e.append([4, nome, fonte, f"/leitura.html?i={iid}"])
+    e.append([8, "Livros: catálogo da base, mercado do livro e audiolivros", "Leitura · aba Livros", "/leitura.html?aba=livros", "catalogo obras audiolivro"])
     for lid, nome, tipo, bairro, mnome in con.execute("""SELECT l.id, l.nome, l.tipo, l.bairro, t.nome FROM livraria l JOIN territorio t ON t.codigo = l.municipio ORDER BY 1""").fetchall():
         e.append([5, nome, " · ".join(x for x in (bairro, mnome) if x), f"/mapeamento.html#/livraria/{lid}"])
     for cid, nome, mnome in con.execute("SELECT c.id, c.nome, t.nome FROM clube c JOIN territorio t ON t.codigo = c.municipio ORDER BY 1").fetchall():
@@ -796,6 +904,8 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         exportar_leitura(con, saida.parent)
         exportar_mapeamento(con, saida.parent)
         exportar_eventos(con, saida.parent)
+        exportar_editoras(con, saida.parent)
+        exportar_livros(con, saida.parent)
         saida.parent.mkdir(exist_ok=True)
         (saida.parent / "edicoes.json").write_text(json.dumps(contextos(con), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         seo.gerar(con, saida.parent)

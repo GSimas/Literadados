@@ -128,6 +128,23 @@ CREATE TABLE obra_capa (
   pagina    TEXT CHECK (pagina IS NULL OR pagina LIKE 'http%'),
   CHECK (fonte IN ('google_books', 'open_library') OR pagina IS NOT NULL)  -- crédito com link sempre
 );
+-- Ano de publicação coletado (RF-39, DB-16): edição mais antiga no Google Books ou na Open Library, com título e sobrenome
+-- conferidos; vale só para obra sem ano na lista do prêmio. Ano no futuro derruba o build (checar).
+CREATE TABLE obra_ano (
+  obra_id  TEXT PRIMARY KEY REFERENCES obra(id),
+  ano      INTEGER NOT NULL CHECK (ano >= 1500),
+  fonte    TEXT NOT NULL CHECK (fonte IN ('google_books', 'open_library')),
+  pagina   TEXT NOT NULL CHECK (pagina LIKE 'https://%')
+);
+-- Livro da base com edição em audiolivro (RF-39, CA-39.8): página do título na plataforma, conferida por agente
+-- (dados/coleta/audiolivros/PROTOCOLO.md). Sem cópia de catálogo.
+CREATE TABLE obra_audiolivro (
+  obra_id       TEXT NOT NULL REFERENCES obra(id),
+  plataforma    TEXT NOT NULL,
+  url           TEXT NOT NULL CHECK (url LIKE 'https://%'),
+  conferido_em  DATE NOT NULL,
+  PRIMARY KEY (obra_id, plataforma)
+);
 -- Foto com direitos reservados (CA-11.3, D34): exibida da própria fonte, com crédito; só para quem não tem foto livre.
 CREATE TABLE pessoa_foto (
   pessoa_id  TEXT PRIMARY KEY REFERENCES pessoa(id),
@@ -578,3 +595,41 @@ INSERT INTO uf (uf, nome, regiao) VALUES
   ('ES','Espírito Santo','Sudeste'), ('MG','Minas Gerais','Sudeste'), ('RJ','Rio de Janeiro','Sudeste'), ('SP','São Paulo','Sudeste'),
   ('PR','Paraná','Sul'), ('RS','Rio Grande do Sul','Sul'), ('SC','Santa Catarina','Sul'),
   ('EX','Exterior','Exterior');
+
+-- ========== Módulo Editoras (RF-38, D49) ==========
+-- Editoras do Brasil no Wikidata (CC0), conferidas uma a uma. editora_id = a mesma editora da base; o mesmo item pode estar em duas
+-- linhas quando a base tem a editora com duas grafias. Sem editora_id = editora que só está no Wikidata.
+CREATE TABLE editora_wikidata (
+  wikidata          TEXT NOT NULL CHECK (regexp_full_match(wikidata, 'Q[0-9]+')),
+  editora_id        TEXT UNIQUE REFERENCES editora(id),
+  nome              TEXT NOT NULL,
+  municipio         TEXT REFERENCES territorio(codigo),
+  uf                TEXT REFERENCES uf(uf),
+  ano_fundacao      INTEGER CHECK (ano_fundacao BETWEEN 1500 AND 2100),
+  ano_encerramento  INTEGER CHECK (ano_encerramento BETWEEN 1500 AND 2100),
+  site              TEXT CHECK (site LIKE 'http%'),
+  CHECK (ano_encerramento >= ano_fundacao)
+);
+
+-- Cadastro do módulo: editoras do Brasil da base e do Wikidata, uma linha por editora, com a presença nos prêmios.
+-- Estrangeiras (uf_sede = 'EX') e sem país informado ficam fora (DB-11). A sede da base vence a do Wikidata.
+CREATE VIEW v_editora_brasil AS
+WITH premiadas AS (
+  SELECT editora_id, COUNT(*) AS indicacoes, COUNT(*) FILTER (WHERE premiada) AS premiadas, COUNT(*) FILTER (WHERE vencedora) AS vencedoras
+  FROM (SELECT DISTINCT i.editora_id, i.premio_id, i.ano, i.nome_original, i.obra_id, i.colocacao IS NOT NULL AS premiada, COALESCE(i.colocacao = 1, FALSE) AS vencedora
+        FROM indicacao i JOIN autoria a ON a.obra_id = i.obra_id AND a.premio_id = i.premio_id AND a.papel = 'autor')
+  GROUP BY editora_id
+)
+SELECT e.id AS editora_id, w.wikidata, e.nome, e.grupo,
+       CASE WHEN e.uf_sede IS NOT NULL THEN m.codigo ELSE w.municipio END AS municipio, COALESCE(e.uf_sede, w.uf) AS uf,
+       w.ano_fundacao, w.ano_encerramento, w.site,
+       COALESCE(p.indicacoes, 0) AS indicacoes, COALESCE(p.premiadas, 0) AS premiadas, COALESCE(p.vencedoras, 0) AS vencedoras,
+       e.id IN (SELECT editora_id FROM editora_mapeada) AS mapeada
+FROM editora e
+LEFT JOIN editora_wikidata w ON w.editora_id = e.id
+LEFT JOIN v_editora_municipio m ON m.editora_id = e.id
+LEFT JOIN premiadas p ON p.editora_id = e.id
+WHERE COALESCE(e.uf_sede, '') <> 'EX' AND e.nome NOT LIKE '%(país não informado)'
+UNION ALL
+SELECT NULL, wikidata, nome, NULL, municipio, uf, ano_fundacao, ano_encerramento, site, 0, 0, 0, FALSE
+FROM editora_wikidata WHERE editora_id IS NULL;

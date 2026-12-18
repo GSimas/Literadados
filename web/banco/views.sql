@@ -125,3 +125,24 @@ SELECT d.evento_id AS evento, e.nome AS evento_nome, e.tipo, d.numero, d.ano, d.
        d.fonte, d.verificado_em
 FROM evento_edicao d JOIN evento e ON e.id = d.evento_id
 JOIN territorio t ON t.codigo = d.municipio JOIN territorio u ON u.codigo = t.pai;
+
+CREATE VIEW v_editora_brasil AS
+WITH premiadas AS (
+  SELECT editora_id, COUNT(*) AS indicacoes, COUNT(*) FILTER (WHERE premiada) AS premiadas, COUNT(*) FILTER (WHERE vencedora) AS vencedoras
+  FROM (SELECT DISTINCT i.editora_id, i.premio_id, i.ano, i.nome_original, i.obra_id, i.colocacao IS NOT NULL AS premiada, COALESCE(i.colocacao = 1, FALSE) AS vencedora
+        FROM indicacao i JOIN autoria a ON a.obra_id = i.obra_id AND a.premio_id = i.premio_id AND a.papel = 'autor')
+  GROUP BY editora_id
+)
+SELECT e.id AS editora_id, w.wikidata, e.nome, e.grupo,
+       CASE WHEN e.uf_sede IS NOT NULL THEN m.codigo ELSE w.municipio END AS municipio, COALESCE(e.uf_sede, w.uf) AS uf,
+       w.ano_fundacao, w.ano_encerramento, w.site,
+       COALESCE(p.indicacoes, 0) AS indicacoes, COALESCE(p.premiadas, 0) AS premiadas, COALESCE(p.vencedoras, 0) AS vencedoras,
+       e.id IN (SELECT editora_id FROM editora_mapeada) AS mapeada
+FROM editora e
+LEFT JOIN editora_wikidata w ON w.editora_id = e.id
+LEFT JOIN v_editora_municipio m ON m.editora_id = e.id
+LEFT JOIN premiadas p ON p.editora_id = e.id
+WHERE COALESCE(e.uf_sede, '') <> 'EX' AND e.nome NOT LIKE '%(país não informado)'
+UNION ALL
+SELECT NULL, wikidata, nome, NULL, municipio, uf, ano_fundacao, ano_encerramento, site, 0, 0, 0, FALSE
+FROM editora_wikidata WHERE editora_id IS NULL;

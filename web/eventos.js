@@ -1,6 +1,6 @@
 // Módulo Eventos (spec RF-35, design D41): eventos literários do Brasil, edições passadas e futuras. Dados em eventos.json.
 import * as M from "./metricas.js";
-import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, enxugar } from "./ui.js";
+import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, enxugar, cartaoKpi } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -23,10 +23,9 @@ const link = (u, t) => (u ? `<a href="${esc(u)}" rel="noopener" target="_blank">
 function renderNumeros() {
   if (!J) { $("#eventos-kpis").innerHTML = `<p class="vazio">Ainda não há eventos no cadastro.</p>`; return; }
   $("#eventos-verificado").textContent = `Mapeados até agora · conferido até ${new Date(`${R.verificadoAte}T12:00:00`).toLocaleDateString("pt-BR")}${R.aConferir ? ` · ${fmt(R.aConferir)} edição(ões) prevista(s) com data já passada, a conferir` : ""}.`;
-  const card = (rot, val, det) => `<div class="kpi"><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
-  $("#eventos-kpis").innerHTML = card("Eventos mapeados", fmt(R.eventos), `${fmt(R.ufs)} UFs`)
-    + card("Edições", fmt(R.edicoes), `${R.anos[0]}–${R.anos.at(-1)}`)
-    + card("Próximas edições", fmt(R.proximos), `a partir de ${new Date(`${HOJE}T12:00:00`).toLocaleDateString("pt-BR")}`);
+  $("#eventos-kpis").innerHTML = cartaoKpi("Eventos mapeados", fmt(R.eventos), `${fmt(R.ufs)} UFs`)
+    + cartaoKpi("Edições", fmt(R.edicoes), `${R.anos[0]}–${R.anos.at(-1)}`)
+    + cartaoKpi("Próximas edições", fmt(R.proximos), `a partir de ${new Date(`${HOJE}T12:00:00`).toLocaleDateString("pt-BR")}`);
 }
 
 function renderProximos() {

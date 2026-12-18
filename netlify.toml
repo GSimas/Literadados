@@ -1,4 +1,5 @@
-# Literadados no Netlify até a troca de DNS (D47): só publica web/, sem build (o build roda local e web/ vai versionado).
+# Literadados no Netlify (D47): o site é servido pelo Cloudflare, mas o Netlify Forms guarda os pedidos do formulário (CA-34.11); não desligue.
+# Só publica web/, sem build (o build roda local e web/ vai versionado).
 # Os cabeçalhos (CSP incluído) estão em web/_headers, gravado pelo build.py e lido também pelo Cloudflare.
 [build]
   publish = "web"

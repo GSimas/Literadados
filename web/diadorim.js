@@ -30,6 +30,12 @@ export const SUGESTOES_EVENTOS = [
   "Quais festas literárias homenagearam autoras que estão na base de prêmios?",
   "Quantas edições da FLIP estão no cadastro e quando foi a última?",
 ];
+export const SUGESTOES_EDITORAS = [
+  "Quantas editoras há no cadastro por região, e de quantas se sabe a sede?",
+  "Quais editoras de Minas Gerais mais levaram livros aos prêmios?",
+  "Quais são as editoras mais antigas do cadastro?",
+  "Que parcela das indicações fica com os grupos editoriais?",
+];
 export const SUGESTOES = [
   "Quantos autores pretos nascidos em São Paulo chegaram às listas em Contos, em cada prêmio?",
   "Quem chegou à lista de mais de um prêmio?",
@@ -102,7 +108,7 @@ quem lê não conhece o banco. Fale das coisas pelo nome comum (lista do Jabuti,
 
 const REGRAS_LINK_MAPEAMENTO = `Referências (obrigatório): termine toda resposta com uma linha "Fontes:" seguida de links Markdown.
 - Registros do mapeamento: [Livraria](#/livraria/<id>), [Clube](#/clube/<id>), [Pessoa](#/pessoa/<id>), [Livro](#/obra/<id>), [Editora](#/editora/<id>),
-  com o id exato vindo de uma consulta. Método: [Método do Mapeamento](sobre.html#mapeamento).
+  com o id exato vindo de uma consulta. Método: [Método do Cenário de Florianópolis](sobre.html#mapeamento).
 - Fontes externas: as URLs das colunas fonte e link que sustentam a resposta.
 Nunca invente URL nem id. Diga sempre que é cadastro ("mapeados até agora") e o critério de vínculo. Mostre o n junto de todo percentual.
 Nunca cite nomes de tabelas, views ou colunas no texto.`;
@@ -111,6 +117,12 @@ const REGRAS_LINK_EVENTOS = `Referências (obrigatório): termine toda resposta 
 - Eventos: [Nome do evento](#/evento/<id>), com o id exato vindo de uma consulta. Método: [Método dos Eventos](sobre.html#eventos).
 - Fontes externas: a URL da coluna fonte das edições que sustentam a resposta.
 Nunca invente URL nem id. Diga sempre a data de cada edição e que é cadastro ("mapeados até agora").
+Nunca cite nomes de tabelas, views ou colunas no texto.`;
+
+const REGRAS_LINK_EDITORAS = `Referências (obrigatório): termine toda resposta com uma linha "Fontes:" seguida de links Markdown.
+- Editora com indicação a prêmio: [Nome](#/editora/<editora_id>), com o editora_id exato vindo de uma consulta. Método: [Método das Editoras](sobre.html#editoras).
+- Fontes externas: https://www.wikidata.org/wiki/<wikidata> e o site da editora, quando vierem da consulta.
+Nunca invente URL nem id. Diga sempre que é cadastro ("mapeadas até agora") e o n de todo percentual.
 Nunca cite nomes de tabelas, views ou colunas no texto.`;
 
 const REGRAS_LINK_LEITURA = `Referências (obrigatório): termine toda resposta com uma linha "Fontes:" seguida de links Markdown.
@@ -194,6 +206,7 @@ export function hrefSeguro(u) {
   const h = String(u).trim();
   if (/^#\/(pessoa|obra)\/[\w-]+$/.test(h) || /^#\/municipio\/\d{7}$/.test(h)) return h;
   if (MODULO() === "mapeamento" && /^#\/(livraria|clube|editora)\/[\w-]+$/.test(h)) return h;
+  if (MODULO() === "editoras" && /^#\/editora\/[\w-]+$/.test(h)) return `premios.html${h}`;  // o perfil vive no painel de prêmios
   if (MODULO() === "eventos" && /^#\/evento\/[\w-]+$/.test(h)) return h;
   if (/^#\/uf\/[A-Z]{2}$/.test(h) || /^#\/regiao\/(Norte|Nordeste|Sudeste|Sul|Centro-Oeste)$/.test(h)) return h;
   if (/^#\/grafico\/([\w-]+)$/.test(h)) return JANELAS.includes(h.split("/")[2]) ? h : null;
@@ -297,7 +310,7 @@ async function prompt() {
   const { arquivoContexto } = await banco();
   const r = await fetch(arquivoContexto());
   if (!r.ok) throw new Error(`Não achei o contexto do Literadados (${arquivoContexto()}). Rode python build.py.`);
-  const regras = { leitura: REGRAS_LINK_LEITURA, mapeamento: REGRAS_LINK_MAPEAMENTO, eventos: REGRAS_LINK_EVENTOS }[MODULO()] ?? REGRAS_LINK;
+  const regras = { leitura: REGRAS_LINK_LEITURA, mapeamento: REGRAS_LINK_MAPEAMENTO, eventos: REGRAS_LINK_EVENTOS, editoras: REGRAS_LINK_EDITORAS }[MODULO()] ?? REGRAS_LINK;
   sistema = `${PERSONA}\n\n${regras}\n\n${(await r.json()).sistema}`;
   return sistema;
 }
@@ -447,7 +460,7 @@ export function montarDiadorim() {
     botao.focus();
   };
 
-  $("#diadorim-sugestoes").innerHTML = ({ leitura: SUGESTOES_LEITURA, mapeamento: SUGESTOES_MAPEAMENTO, eventos: SUGESTOES_EVENTOS }[MODULO()] ?? SUGESTOES).map((s) => `<button type="button">${esc(s)}</button>`).join("");
+  $("#diadorim-sugestoes").innerHTML = ({ leitura: SUGESTOES_LEITURA, mapeamento: SUGESTOES_MAPEAMENTO, eventos: SUGESTOES_EVENTOS, editoras: SUGESTOES_EDITORAS }[MODULO()] ?? SUGESTOES).map((s) => `<button type="button">${esc(s)}</button>`).join("");
   apresentar();
   mostrarModelo();
   estadoLogin();

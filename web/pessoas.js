@@ -224,7 +224,7 @@ export async function blocoMapeamento(raiz, tipo, id) {
   const muns = I?.[tipo]?.[id];
   const alvo = raiz.querySelector("article") ?? raiz;
   if (!muns?.length || raiz.querySelector(".bloco-mapeamento")) return;
-  alvo.insertAdjacentHTML("beforeend", `<section class="cartao bloco-mapeamento"><p class="sobretitulo">Mapeamento</p>
+  alvo.insertAdjacentHTML("beforeend", `<section class="cartao bloco-mapeamento"><p class="sobretitulo">Cenário de Florianópolis</p>
     ${muns.map((m) => `<h3>Em ${esc(I.municipios[m] ?? m)}</h3><p><a class="botao" href="mapeamento.html${m === "4205407" ? "" : `?m=${m}`}#/${tipo}/${encodeURIComponent(id)}">Ver no mapeamento literário →</a></p>`).join("")}</section>`);
 }
 

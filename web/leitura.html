@@ -42,7 +42,7 @@
 
 <header class="barra" id="barra">
   <a class="marca" href="/" aria-label="Literadados, início"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g class="lt-marca"><path class="lt-casco" d="M32 3.5 L56.68 17.75 L56.68 46.25 L32 60.5 L7.32 46.25 L7.32 17.75 Z"/><path class="lt-celula" style="--i:0" d="M32.00 24.64 L38.37 28.32 L38.37 35.68 L32.00 39.36 L25.63 35.68 L25.63 28.32 Z" fill-opacity="1"/><path class="lt-celula" style="--i:1" d="M17.74 24.64 L24.11 28.32 L24.11 35.68 L17.74 39.36 L11.37 35.68 L11.37 28.32 Z" fill-opacity="0.55"/><path class="lt-celula" style="--i:2" d="M24.87 12.29 L31.24 15.97 L31.24 23.33 L24.87 27.01 L18.50 23.33 L18.50 15.97 Z" fill-opacity="0.8"/><path class="lt-celula" style="--i:3" d="M39.13 12.29 L45.50 15.97 L45.50 23.33 L39.13 27.01 L32.76 23.33 L32.76 15.97 Z" fill-opacity="0.4"/><path class="lt-celula" style="--i:4" d="M46.26 24.64 L52.63 28.32 L52.63 35.68 L46.26 39.36 L39.89 35.68 L39.89 28.32 Z" fill-opacity="0.9"/><path class="lt-celula" style="--i:5" d="M39.13 36.99 L45.50 40.67 L45.50 48.03 L39.13 51.71 L32.76 48.03 L32.76 40.67 Z" fill-opacity="0.5"/><path class="lt-celula" style="--i:6" d="M24.87 36.99 L31.24 40.67 L31.24 48.03 L24.87 51.71 L18.50 48.03 L18.50 40.67 Z" fill-opacity="0.7"/></g></svg><span class="marca-texto">Litera<em>dados</em></span></a>
-  <nav class="nav" aria-label="Módulos"><a class="modulo" href="/premios.html">Prêmios</a><a class="modulo" href="/leitura.html" aria-current="page">Leitura</a><a class="modulo" href="/mapeamento.html">Mapeamento</a><a class="modulo" href="/eventos.html">Eventos</a><span class="sep" aria-hidden="true"></span><a href="/sobre.html">Sobre</a></nav>
+  <nav class="nav" aria-label="Módulos"><a class="modulo" href="/premios.html"><svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 14v4M8.5 20.5h7M10 18h4"/></svg>Prêmios</a><a class="modulo" href="/eventos.html"><svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v14H4zM4 11h16M8 3.5v5M16 3.5v5M8 15.5h3"/></svg>Eventos</a><a class="modulo" href="/editoras.html"><svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5v-17h9v17M14 9.5h5v11M3 20.5h18M8 7.5h3M8 11.5h3M8 15.5h3"/></svg>Editoras</a><a class="modulo" href="/leitura.html" aria-current="page"><svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 4.8 7 4.2 3.5 4.5v13.5c3.5-.3 6.5.3 8.5 2 2-1.7 5-2.3 8.5-2V4.5C17 4.2 14 4.8 12 6.5ZM12 6.5V20"/></svg>Leitura</a><a class="modulo" href="/mapeamento.html"><svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg>Cenário de Florianópolis</a><span class="sep" aria-hidden="true"></span><a href="/sobre.html"><svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 11v5.5M12 7.8v.1"/></svg>Sobre</a></nav>
   <div class="busca-global" role="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
     <label for="busca-global" class="sr">Buscar no Literadados</label>
@@ -63,8 +63,15 @@
   <section class="secao portal-abertura" aria-labelledby="h-leitura">
     <p class="sobretitulo">Leitura</p>
     <h1 id="h-leitura">Leitura e acesso ao livro no Brasil</h1>
-    <p class="hero-lead">Hábitos de leitura, alfabetização e alfabetismo, escola, mercado do livro e bibliotecas, do Brasil aos municípios. Cada número traz o ano, a fonte e o n.</p>
+    <p class="hero-lead">Hábitos de leitura, alfabetização e alfabetismo, escola e bibliotecas, do Brasil aos municípios; e, na aba Livros, o mercado do livro, o catálogo das obras da base e os audiolivros. Cada número traz o ano, a fonte e o n.</p>
   </section>
+
+  <!-- Sub-abas (RF-39, D50): padrão ARIA tablist; a aba fica na URL (?aba=livros). -->
+  <div class="segmentado abas" role="tablist" aria-label="Partes do módulo Leitura">
+    <button type="button" role="tab" id="aba-brasil" aria-controls="painel-brasil" aria-selected="true">Leitura no Brasil</button>
+    <button type="button" role="tab" id="aba-livros" aria-controls="painel-livros" aria-selected="false" tabindex="-1">Livros</button>
+  </div>
+  <div id="painel-brasil" role="tabpanel" aria-labelledby="aba-brasil">
 
   <!-- Panorama por tema (CA-33.10): último valor do Brasil e a série; o clique leva o indicador ao mapa e aos gráficos. -->
   <section id="panorama" class="secao" aria-labelledby="h-panorama">
@@ -106,6 +113,59 @@
     <header class="secao-cab"><p class="sobretitulo">Cobertura</p><h2 id="h-cobertura">O que há na base</h2></header>
     <div class="bloco" data-titulo="Cobertura da base" data-resumo="Anos, nível territorial e quantos territórios têm valor em cada indicador."><div id="t-cobertura"></div></div>
   </section>
+  </div>
+
+  <!-- Aba Livros (RF-39): mercado do livro (DB-14), catálogo das obras da base (CA-39.3) e audiolivros (DB-13). livros.js e livros.json só quando abre. -->
+  <div id="painel-livros" role="tabpanel" aria-labelledby="aba-livros" hidden>
+  <section id="mercado" class="secao" aria-labelledby="h-mercado">
+    <header class="secao-cab"><p class="sobretitulo">Mercado do livro</p><h2 id="h-mercado">Produção e vendas no Brasil</h2>
+      <p class="lead">Títulos editados, exemplares, faturamento e preço médio das editoras e do varejo. Clique num cartão para ver a série.</p></header>
+    <div id="mercado-panorama" class="panorama"></div>
+    <figure class="cartao"><h3 id="mercado-titulo">Série</h3><p class="muted pequeno" id="mercado-definicao"></p><div id="g-mercado" class="grafico"></div>
+      <details><summary>Ver dados em tabela</summary><div id="t-mercado"></div></details></figure>
+  </section>
+
+  <section id="catalogo" class="secao" aria-labelledby="h-catalogo">
+    <header class="secao-cab"><p class="sobretitulo">Catálogo do Literadados</p><h2 id="h-catalogo">Os livros da base</h2>
+      <p class="lead" id="liv-recorte">Livros que concorreram a um prêmio da base ou estão no Cenário de Florianópolis. Não são todos os livros do Brasil: nenhuma base aberta reúne todos.</p></header>
+    <div class="controles" role="group" aria-label="Filtros do catálogo">
+      <label>Busca <input id="liv-q" type="search" autocomplete="off" placeholder="Título ou autoria"></label>
+      <label>Ano <select id="liv-ano"></select></label>
+      <label>Editora <select id="liv-ed"></select></label>
+      <label>UF da sede <select id="liv-uf"></select></label>
+      <label>Prêmio <select id="liv-pr"></select></label>
+      <label>Categoria <select id="liv-cat"></select></label>
+      <button id="liv-limpar" class="chip-link" type="button" hidden>Limpar filtros</button>
+    </div>
+    <div id="liv-kpis" class="kpis" aria-live="polite"></div>
+    <div class="duas">
+      <figure class="cartao"><h3>Obras por ano</h3><div id="g-liv-anos" class="grafico"></div><figcaption id="liv-anos-nota"></figcaption>
+        <details><summary>Ver dados em tabela</summary><div id="t-liv-anos"></div></details></figure>
+      <figure class="cartao"><h3>UF da sede da editora</h3><div id="g-liv-ufs" class="grafico"></div><figcaption id="liv-ufs-nota"></figcaption>
+        <details><summary>Ver dados em tabela</summary><div id="t-liv-ufs"></div></details></figure>
+    </div>
+    <div class="duas">
+      <figure class="cartao"><h3>Gênero de quem escreveu</h3><div id="g-liv-genero" class="grafico"></div><figcaption id="liv-genero-nota"></figcaption>
+        <details><summary>Ver dados em tabela</summary><div id="t-liv-genero"></div></details></figure>
+      <figure class="cartao"><h3>Região de nascimento de quem escreveu</h3><div id="g-liv-regioes" class="grafico"></div><figcaption id="liv-regioes-nota"></figcaption>
+        <details><summary>Ver dados em tabela</summary><div id="t-liv-regioes"></div></details></figure>
+    </div>
+    <figure class="cartao"><h3>Grupos editoriais</h3><div id="g-liv-grupos" class="grafico"></div><figcaption id="liv-grupos-nota"></figcaption>
+      <details><summary>Ver dados em tabela</summary><div id="t-liv-grupos"></div></details></figure>
+  </section>
+
+  <section id="obras" class="secao" aria-labelledby="h-obras">
+    <header class="secao-cab"><p class="sobretitulo">Catálogo</p><h2 id="h-obras">Todas as obras</h2><p class="lead" id="liv-lista-n" aria-live="polite"></p></header>
+    <div class="controles"><label>Ordenar por <select id="liv-ordem"></select></label></div>
+    <div id="t-livros" class="cartao ed-lista"></div>
+  </section>
+
+  <section id="audiolivros" class="secao" aria-labelledby="h-audio">
+    <header class="secao-cab"><p class="sobretitulo">Audiolivros</p><h2 id="h-audio">Livros da base em audiolivro</h2>
+      <p class="lead">Não há série pública do mercado de audiolivros separada do e-book, e as plataformas não abrem seus catálogos. Aqui entram só livros da base com página de audiolivro conferida, com o link.</p></header>
+    <div id="liv-audio" class="cartao"></div>
+  </section>
+  </div>
   <div class="notas-pagina">
   <p id="gerado-em" class="muted"></p>
   <!-- build:fundo-creditos --><details class="creditos-fundo muted"><summary>Fotos do fundo</summary><p>Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_do_Brasil_-_Rio_de_Janeiro_-_20170627103244.jpg" rel="noopener">Biblioteca Nacional do Brasil - Rio de Janeiro - 20170627103244</a> (Donatas Dabravolskas, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_do_Brasil_-_Rio_de_Janeiro_-_20230921132243.jpg" rel="noopener">Biblioteca Nacional do Brasil - Rio de Janeiro - 20230921132243</a> (Donatas Dabravolskas, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Saguao_de_Entrada_Biblioteca_Mario_de_Andrade.jpg" rel="noopener">Saguao de Entrada Biblioteca Mario de Andrade</a> (OTAVIOLUIS, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Rio-Grandense,_Rio_Grande,_Brazil0000.JPG" rel="noopener">Biblioteca Rio-Grandense, Rio Grande, Brazil0000</a> (Eugenio Hansen, OFS, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="license noopener">CC BY-SA 3.0</a>); <a href="https://commons.wikimedia.org/wiki/File:MinC_entrega_restaura%C3%A7%C3%A3o_da_fachada_da_Biblioteca_Nacional_(43128594722).jpg" rel="noopener">MinC entrega restauração da fachada da Biblioteca Nacional (43128594722)</a> (Ministério da Cultura, <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener">CC BY 2.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_do_Brasil_-_Rio_de_Janeiro_-_20170627103337.jpg" rel="noopener">Biblioteca Nacional do Brasil - Rio de Janeiro - 20170627103337</a> (Donatas Dabravolskas, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_P%C3%BAblica_Estadual_Luiz_de_Bessa,_Belo_Horizonte,_Brasil_0.JPG" rel="noopener">Biblioteca Pública Estadual Luiz de Bessa, Belo Horizonte, Brasil 0</a> (Eugenio Hansen, OFS, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_do_Brasil_(n%C3%A3o_ao_imperialismo_lingu%C3%ADstico)_3.jpg" rel="noopener">Biblioteca Nacional do Brasil (não ao imperialismo linguístico) 3</a> (Eugenio Hansen, OFS, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_-_RJ.jpg" rel="noopener">Biblioteca Nacional - RJ</a> (Ricardo Deutsch Junior, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:At_Rio_de_Janeiro_2019_253.jpg" rel="noopener">At Rio de Janeiro 2019 253</a> (Photograph by Mike Peel (www.mikepeel.net)., <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Bibliotecapublica2.JPG" rel="noopener">Bibliotecapublica2</a> (Andrevruas, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_CJA_2021.jpg" rel="noopener">Biblioteca CJA 2021</a> (Raquel da Silva Santos, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:FIQ_2024_(crian%C3%A7as).jpg" rel="noopener">FIQ 2024 (crianças)</a> (Lucio Luiz, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Goethe-Institut,_S%C3%A3o_Paulo_(may_2022)_65.jpg" rel="noopener">Goethe-Institut, São Paulo (may 2022) 65</a> (Sturm, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:MinC_entrega_restaura%C3%A7%C3%A3o_da_fachada_da_Biblioteca_Nacional_(43178465411).jpg" rel="noopener">MinC entrega restauração da fachada da Biblioteca Nacional (43178465411)</a> (Ministério da Cultura, <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener">CC BY 2.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Goethe-Institut,_S%C3%A3o_Paulo_(may_2022)_64.jpg" rel="noopener">Goethe-Institut, São Paulo (may 2022) 64</a> (Sturm, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_escadas.jpg" rel="noopener">Biblioteca Nacional escadas</a> (Romarj, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Volante_da_Marinha_DPHDM_-_Rio_de_Janeiro_(52685926167).jpg" rel="noopener">Biblioteca Volante da Marinha DPHDM - Rio de Janeiro (52685926167)</a> (Marinha do Brasil, <a href="https://creativecommons.org/licenses/by-sa/2.0" rel="license noopener">CC BY-SA 2.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Nacional_do_Brasil_-_Rio_de_Janeiro_-_20190728132310.jpg" rel="noopener">Biblioteca Nacional do Brasil - Rio de Janeiro - 20190728132310</a> (Donatas Dabravolskas, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Bibliotecapublica7.JPG" rel="noopener">Bibliotecapublica7</a> (Andrevruas, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Real_Gabinete_Portugu%C3%AAs_Fachada.jpg" rel="noopener">Real Gabinete Português Fachada</a> (Nicolly Alves de Barros, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a>).</p></details><!-- /build:fundo-creditos -->

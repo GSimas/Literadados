@@ -172,7 +172,7 @@ export function foto(p, midia, { w = 320, classe = "foto" } = {}) {
 }
 export const credito = (m) => (m?.imagem
   ? `Foto: ${esc(m.imagem_autor)} · <a href="${esc(paginaArquivo(m.imagem))}" target="_blank" rel="noopener noreferrer">${esc(m.imagem_licenca)}, Wikimedia Commons</a>`
-  : m?.foto_url ? `Foto: <a href="${esc(m.foto_pagina)}" target="_blank" rel="noopener noreferrer">${esc(m.foto_fonte)}</a> · direitos reservados`
+  : m?.foto_url ? `Foto: <a href="${esc(m.foto_pagina)}" target="_blank" rel="noopener noreferrer">${esc(m.foto_fonte)}</a> · ${m.foto_fonte === "Wikimedia Commons" ? "autoria e licença na página do arquivo" : "direitos reservados"}`
   : "");
 
 // ---------- sistema visual próprio (RF-19, D17) ----------
@@ -213,6 +213,41 @@ export function contar(el, alvo, formatar, ms = 1200) {
   };
   requestAnimationFrame(passo);
 }
+
+// Ícones de traço dos blocos (CA-19.13): um por assunto; os cinco de módulo são os de seo.ICONES_MODULO.
+export const ICONES = {
+  trofeu: "M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 14v4M8.5 20.5h7M10 18h4",
+  calendario: "M4 6.5h16v14H4zM4 11h16M8 3.5v5M16 3.5v5M8 15.5h3",
+  predio: "M5 20.5v-17h9v17M14 9.5h5v11M3 20.5h18M8 7.5h3M8 11.5h3M8 15.5h3",
+  livro: "M12 6.5C10 4.8 7 4.2 3.5 4.5v13.5c3.5-.3 6.5.3 8.5 2 2-1.7 5-2.3 8.5-2V4.5C17 4.2 14 4.8 12 6.5ZM12 6.5V20",
+  local: "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  mapa: "M3.5 6 9 4l6 2 5.5-2v14L15 20l-6-2-5.5 2ZM9 4v14M15 6v14",
+  camadas: "M12 4l8 4-8 4-8-4ZM4 12l8 4 8-4M4 16l8 4 8-4",
+  relogio: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 7.5V12l3 2",
+  documento: "M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6",
+  loja: "M4 10v10.5h16V10M3 10l2-6h14l2 6ZM9.5 20.5v-6h5v6",
+  pessoas: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8",
+  lapis: "M4 20l1-4L16.5 4.5l3 3L8 19ZM14 7l3 3",
+  mulher: "M12 13.5a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 13.5v7M9 17.5h6",
+  fala: "M4 5h16v11H10l-4 4v-4H4ZM8 9h8M8 12h5",
+  barras: "M4 20.5h16M7 17v-5M12 17V6M17 17V9",
+  lista: "M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1",
+  grade: "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z",
+};
+export const ICONE_DO_ROTULO = {
+  "Eventos mapeados": "calendario", "Edições": "camadas", "Próximas edições": "relogio",
+  "Editoras": "predio", "Com obra indicada": "trofeu", "Cidades com sede": "local", "Em SP ou RJ": "mapa", "Ano mediano de fundação": "relogio", "CNPJ ativos no Brasil": "documento",
+  "Livrarias ativas mapeadas": "loja", "Clubes do livro": "pessoas", "Autoras e autores mapeados": "lapis", "Mulheres": "mulher", "Pessoas negras": "fala",
+  "Pessoas": "pessoas", "Pessoas-autoras": "pessoas", "Cobertura de raça": "barras", "Estados de nascimento": "mapa", "Nascidas no Sudeste": "mapa",
+  "Indicações": "lista", "Premiadas": "trofeu", "Por milhão de hab.": "barras", "Tipo de fonte": "documento",
+  "Módulos e princípios": "grade", "Como contribuir": "lapis", "Prêmios: fontes e definições": "trofeu", "Raça, gênero e fotos": "fala", "Cobertura e referências": "lista",
+  "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario",
+  "Obras": "livro", "De grupo editorial": "camadas", "Ano de publicação conferido": "relogio",
+};
+export const icone = (nome) => (ICONES[nome] ? `<svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[nome]}"/></svg>` : "");
+// Bloco de número: rótulo com ícone, valor e detalhe (HTML já escapado por quem chama).
+export const cartaoKpi = (rot, val, det = "", ic = ICONE_DO_ROTULO[rot]) =>
+  `<div class="kpi"><div class="rot">${icone(ic)}<span>${rot}</span></div><div class="val">${val}</div><div class="det">${det}</div></div>`;
 
 // Select próprio (CA-19.2): o <select> nativo fica escondido como fonte do valor e dos eventos "change";
 // por cima, um botão que abre uma listbox operável por teclado.
@@ -459,7 +494,7 @@ export function blocosEmJanelas(raiz = document) {
       botao.type = "button";
       botao.className = "bloco-botao";
       botao.setAttribute("aria-haspopup", "dialog");
-      botao.innerHTML = `<b>${esc(titulo)}</b><span>${esc(resumo(b))}</span><span class="bloco-abrir" aria-hidden="true">Ler →</span>`;
+      botao.innerHTML = `<b>${icone(ICONE_DO_ROTULO[titulo])}${esc(titulo)}</b><span>${esc(resumo(b))}</span>`;
       const dlg = document.createElement("dialog");
       dlg.className = "perfil janela-bloco";
       dlg.setAttribute("aria-labelledby", `${id}-t`);
@@ -470,6 +505,10 @@ export function blocosEmJanelas(raiz = document) {
       document.body.append(dlg);
       fecharPerfilAoClicarFora(dlg);
       botao.addEventListener("click", () => dlg.showModal());
+      dlg.addEventListener("click", (e) => { // link para fora da janela, na mesma página: fecha antes de rolar
+        const a = e.target.closest('a[href^="#"]');
+        if (a && !dlg.querySelector(a.getAttribute("href"))) dlg.close();
+      });
       grade.append(botao);
     }
   }

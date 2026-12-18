@@ -1,6 +1,6 @@
 # Literadados — texto completo
 
-> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.698 pessoas-autoras em 3.661 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
+> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.697 pessoas-autoras em 3.661 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
 
 Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, "pelo menos"; "sem declaração" não quer dizer branca); gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.
 
@@ -8,15 +8,15 @@ Regras para citar os números: raça só por autodeclaração pública (o númer
 
 ### Quantas pessoas chegaram aos prêmios literários reunidos no Literadados?
 
-1.698 pessoas-autoras, em 3.661 indicações: Prêmio Jabuti, 1959–2026 (68 edições); Prêmio Oceanos, 2003–2026 (24 edições); Prêmio São Paulo de Literatura, 2008–2026 (19 edições); Prêmio Biblioteca Nacional, 1995–2026 (31 edições); Prêmio Sesc de Literatura, 2004–2026 (23 edições); Prémio LeYa, 2008–2025 (14 edições); Prémio Literário José Saramago, 1999–2026 (14 edições); Prêmios da Academia Brasileira de Letras, 1999–2026 (18 edições). 439 delas passaram por mais de um prêmio.
+1.697 pessoas-autoras, em 3.661 indicações: Prêmio Jabuti, 1959–2026 (68 edições); Prêmio Oceanos, 2003–2026 (24 edições); Prêmio São Paulo de Literatura, 2008–2026 (19 edições); Prêmio Biblioteca Nacional, 1995–2026 (31 edições); Prêmio Sesc de Literatura, 2004–2026 (23 edições); Prémio LeYa, 2008–2025 (14 edições); Prémio Literário José Saramago, 1999–2026 (14 edições); Prêmios da Academia Brasileira de Letras, 1999–2026 (18 edições). 439 delas passaram por mais de um prêmio.
 
 ### Qual a participação de mulheres nos prêmios literários?
 
-Na base inteira, 36% das pessoas-autoras são mulheres (609 de 1.698). No Prêmio Jabuti: 36% na lista (381 de 1.054) e 34% no 1º lugar (94 de 280). No Prêmio Oceanos: 33% na lista (224 de 674) e 30% no 1º lugar (10 de 33). No Prêmio São Paulo de Literatura: 42% na lista (117 de 277) e 44% no 1º lugar (18 de 41). No Prêmio Biblioteca Nacional: 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116). No Prêmio Sesc de Literatura: 26% na lista (12 de 46) e 26% no 1º lugar (12 de 46). No Prémio LeYa: 24% na lista (9 de 37) e 14% no 1º lugar (2 de 14). No Prémio Literário José Saramago: 14% na lista (2 de 14) e 14% no 1º lugar (2 de 14). No Prêmios da Academia Brasileira de Letras: 27% na lista (16 de 59) e 27% no 1º lugar (16 de 59). Para 434 pessoas, o gênero foi atribuído pelo primeiro nome, sem fonte.
+Na base inteira, 36% das pessoas-autoras são mulheres (608 de 1.697). No Prêmio Jabuti: 36% na lista (380 de 1.053) e 34% no 1º lugar (94 de 280). No Prêmio Oceanos: 33% na lista (224 de 674) e 30% no 1º lugar (10 de 33). No Prêmio São Paulo de Literatura: 42% na lista (117 de 277) e 44% no 1º lugar (18 de 41). No Prêmio Biblioteca Nacional: 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116). No Prêmio Sesc de Literatura: 26% na lista (12 de 46) e 26% no 1º lugar (12 de 46). No Prémio LeYa: 24% na lista (9 de 37) e 14% no 1º lugar (2 de 14). No Prémio Literário José Saramago: 14% na lista (2 de 14) e 14% no 1º lugar (2 de 14). No Prêmios da Academia Brasileira de Letras: 27% na lista (16 de 59) e 27% no 1º lugar (16 de 59). Para 433 pessoas, o gênero foi atribuído pelo primeiro nome, sem fonte.
 
 ### Quantos autores negros chegaram aos prêmios literários?
 
-Pelo menos 35 das 1.698 pessoas-autoras (2,1%) se declararam publicamente negras, pretas ou pardas. É um piso: 1.649 pessoas não têm autodeclaração pública encontrada, e isso não quer dizer que sejam brancas. No Prêmio Jabuti: pelo menos 25 de 1.054. No Prêmio Oceanos: pelo menos 14 de 674. No Prêmio São Paulo de Literatura: pelo menos 9 de 277. No Prêmio Biblioteca Nacional: pelo menos 2 de 218. No Prêmio Sesc de Literatura: pelo menos 0 de 46. No Prémio LeYa: pelo menos 1 de 37. No Prémio Literário José Saramago: pelo menos 0 de 14. No Prêmios da Academia Brasileira de Letras: pelo menos 2 de 59.
+Pelo menos 35 das 1.697 pessoas-autoras (2,1%) se declararam publicamente negras, pretas ou pardas. É um piso: 1.648 pessoas não têm autodeclaração pública encontrada, e isso não quer dizer que sejam brancas. No Prêmio Jabuti: pelo menos 25 de 1.053. No Prêmio Oceanos: pelo menos 14 de 674. No Prêmio São Paulo de Literatura: pelo menos 9 de 277. No Prêmio Biblioteca Nacional: pelo menos 2 de 218. No Prêmio Sesc de Literatura: pelo menos 0 de 46. No Prémio LeYa: pelo menos 1 de 37. No Prémio Literário José Saramago: pelo menos 0 de 14. No Prêmios da Academia Brasileira de Letras: pelo menos 2 de 59.
 
 ### Quem mais venceu o Prêmio Jabuti?
 
@@ -76,7 +76,7 @@ No Prêmio São Paulo de Literatura 2026, venceram (1º lugar): Melhor Romance d
 
 ### Quais editoras mais ganham o Prêmio São Paulo de Literatura?
 
-Contando as obras premiadas no Prêmio São Paulo de Literatura com editora conhecida: Editora Record (11), Companhia das Letras (8), Editora Patuá (4), Cosac Naify (3), Todavia (3). Obras premiadas sem editora conhecida da época (comuns antes de 2000) ficam fora da conta.
+Contando as obras premiadas no Prêmio São Paulo de Literatura com editora conhecida: Editora Record (11), Companhia das Letras (9), Editora Patuá (4), Cosac Naify (3), Todavia (3). Obras premiadas sem editora conhecida da época (comuns antes de 2000) ficam fora da conta.
 
 ### Quem mais venceu o Prêmio Biblioteca Nacional?
 
@@ -96,7 +96,7 @@ No Prêmio Biblioteca Nacional 2026, venceram (1º lugar): Prêmio Machado de As
 
 ### Quais editoras mais ganham o Prêmio Biblioteca Nacional?
 
-Contando as obras premiadas no Prêmio Biblioteca Nacional com editora conhecida: Editora Record (23), Companhia das Letras (18), Editora 34 (8), Editora Companhia das Letras (8), Editora do Brasil (8). Obras premiadas sem editora conhecida da época (comuns antes de 2000) ficam fora da conta.
+Contando as obras premiadas no Prêmio Biblioteca Nacional com editora conhecida: Companhia das Letras (26), Editora Record (23), Editora 34 (9), 7Letras (8), Editora do Brasil (8). Obras premiadas sem editora conhecida da época (comuns antes de 2000) ficam fora da conta.
 
 ### Quem mais venceu o Prêmio Sesc de Literatura?
 
@@ -1716,7 +1716,7 @@ A pandemia de covid-19 levou a cerimônia para a internet: os três vencedores f
 Torto arado, romance de estreia de Itamar Vieira Junior, que já tinha vencido o Prémio LeYa em 2018, ficou em primeiro; no mesmo ano o livro também venceu a categoria Romance do Jabuti. Djaimilia Pereira de Almeida, vencedora de 2019, ficou em segundo com A visão das plantas, e Maria Valéria Rezende, nascida em Santos e radicada na Paraíba desde 1976, em terceiro com Carta à rainha louca. O júri final reunia, entre outros, o angolano Ondjaki e a são-tomense Inocência Mata.
 Fontes: https://associacaooceanos.org/edicoes/2020/sobre ; https://associacaooceanos.org/edicoes/2019/sobre ; https://pt.wikipedia.org/wiki/Prémio_Camões
 
-- Oceanos, 1º lugar: Torto arado, de Itamar Vieira Junior (Todavia (país não informado))
+- Oceanos, 1º lugar: Torto arado, de Itamar Vieira Junior (Todavia)
 - Oceanos, 2º lugar: A visão das plantas, de Djaimilia Pereira de Almeida (Relógio D’Água (PT))
 - Oceanos, 3º lugar: Carta à rainha louca, de Maria Valéria Rezende (Alfaguara)
 
@@ -1741,7 +1741,7 @@ A portuguesa Alexandra Lucas Coelho, repórter durante três décadas, venceu co
 Fontes: https://associacaooceanos.org/edicoes/2022/sobre ; https://pt.wikipedia.org/wiki/Prémio_Camões
 
 - Oceanos, 1º lugar: Líbano, labirinto, de Alexandra Lucas Coelho (Caminho (PT))
-- Oceanos, 2º lugar: Museu da revolução, de João Paulo Borges Coelho (Caminho (país não informado))
+- Oceanos, 2º lugar: Museu da revolução, de João Paulo Borges Coelho (Caminho (PT))
 - Oceanos, 3º lugar: O som do rugido da onça, de Micheliny Verunschk (Companhia das Letras)
 
 ### Prêmio Oceanos 2023
@@ -1994,7 +1994,7 @@ A 18ª edição começou com recuo. O edital de maio de 2025, com inscrições p
 Concorreram 323 obras. O júri, que teve entre seus nomes Guilherme Sobota, editor-chefe do PublishNews, e Rogério Pereira, finalista em 2024, escolheu os vinte finalistas, de doze selos, sete deles do Grupo Companhia das Letras; a decisão final ficou com cinco curadores. Entre os concorrentes havia ex-vencedoras, como Beatriz Bracher e Veronica Stigger. Na cerimônia de 24 de novembro, na Biblioteca Parque Villa-Lobos, conduzida por Bruna Lombardi, Mariana Salomão Carrara venceu pela segunda vez, com A árvore mais sozinha do mundo (Todavia), e igualou Ana Paula Maia, até então a única a vencer duas vezes. Marcílio França Castro, já premiado pela Biblioteca Nacional por outro livro, levou a estreia com O último dos copistas (Companhia das Letras).
 Fontes: https://www.publishnews.com.br/materias/2025/05/28/premio-sao-paulo-de-literatura-abre-inscricoes-ate-junho ; https://www.publishnews.com.br/materias/2025/05/28/premio-sao-paulo-de-literatura-reve-edital-apos-reclamacao-de-editores ; https://www.publishnews.com.br/materias/2025/06/25/premio-sao-paulo-de-literatura-anuncia-juri-da-sua-18-edicao ; https://www.publishnews.com.br/materias/2025/09/30/premio-sao-paulo-de-literatura-tem-finalistas-de-12-selos-editoriais ; https://www.publishnews.com.br/materias/2025/11/24/mariana-salomao-carrara-e-marcilio-franca-castro-vencem-premio-sao-paulo-de-literatura ; https://premiosaopaulodeliteratura.org.br/edicoes-anteriores/
 
-- Melhor Romance de Estreia, 1º lugar: O último dos copistas, de Marcílio França Castro (Editora Companhia das Letras)
+- Melhor Romance de Estreia, 1º lugar: O último dos copistas, de Marcílio França Castro (Companhia das Letras)
 - Melhor Romance do Ano, 1º lugar: A árvore mais sozinha do mundo, de Mariana Salomão Carrara (Todavia)
 
 ### Prêmio São Paulo de Literatura 2026
@@ -2037,7 +2037,7 @@ Fontes: https://www1.folha.uol.com.br/fsp/1996/12/11/ilustrada/34.html ; https:/
 
 - Prêmio Machado de Assis, 1º lugar: O Equilibrista do Arame Farpado, de Flávio Moreira da Costa (Editora Record)
 - Prêmio Artur Azevedo, 1º lugar: Keith Jarrett no Blue Note, de Silviano Santiago (Rocco)
-- Prêmio Alphonsus de Guimaraens, 1º lugar: Algaravias – Câmara de Ecos, de Waly Salomão (Ed. 34)
+- Prêmio Alphonsus de Guimaraens, 1º lugar: Algaravias – Câmara de Ecos, de Waly Salomão (Editora 34)
 - Prêmio Alphonsus de Guimaraens, 1º lugar: Livro sobre nada, de Manoel de Barros (Editora Record)
 
 ### Prêmio Biblioteca Nacional 1997
@@ -2200,7 +2200,7 @@ Fontes: https://www1.folha.uol.com.br/folha/livrariadafolha/ult10082u666811.shtm
 - Prêmio Clarice Lispector, 3º lugar: Cine Privê, de Antonio Carlos Viana (Companhia das Letras)
 - Prêmio Alphonsus de Guimaraens, 1º lugar: Passageira em Trânsito, de Marina Colasanti (Editora Record)
 - Prêmio Alphonsus de Guimaraens, 2º lugar: Horas perplexas, de Reynaldo Damazio (Editora 34)
-- Prêmio Alphonsus de Guimaraens, 3º lugar: Venho de um país selvagem, de Rodrigo Petronio (Top Books)
+- Prêmio Alphonsus de Guimaraens, 3º lugar: Venho de um país selvagem, de Rodrigo Petronio (TopBooks)
 - Prêmio Glória Pondé, 1º lugar: Tempo de Voo, de Bartolomeu Campos de Queirós (Comboio de Corda)
 - Prêmio Glória Pondé, 2º lugar: Bichos, de Ronaldo Simões Coelho (Aletria)
 - Prêmio Glória Pondé, 3º lugar: O Lobo, de Graziela Bozano Hetzel (Manati Produções Editoriais)
@@ -2214,18 +2214,18 @@ No Prêmio Machado de Assis, de romance, Joca Reiners Terron venceu com Do fundo
 No conto, o Prêmio Clarice Lispector foi para As certezas e as palavras, de Carlos Henrique Schroeder (Editora da Casa), seguido de livros de Luís Henrique Pellanda e Ronaldo Correia de Brito. O Glória Pondé, criado em 2007, ainda reunia literatura infantil e juvenil numa só categoria: venceu Um sujeito sem qualidades, de Jean-Claude Alphen (Scipione), com Eucanaã Ferraz e Tino Freitas em segundo e terceiro.
 Fontes: https://www.estadao.com.br/cultura/literatura/biblioteca-nacional-anuncia-vencedores-de-premios-literarios/ ; https://web.archive.org/web/20111102205935/http://www.bn.br/portal/arquivos/pdf/Portaria16ResultadoPremiosLiterarios2010.pdf ; https://vitruvius.com.br/index.php/jornal/news/read/1158
 
-- Prêmio Machado de Assis, 1º lugar: Do fundo do poço se vê a lua, de Joca Reiners Terron (Editora Companhia das Letras)
-- Prêmio Machado de Assis, 2º lugar: Ribamar, de José Castello (Editora Bertrand Brasil)
-- Prêmio Machado de Assis, 3º lugar: Lugar, de Reni Adriano (Tinta Negra Bazar Editorial)
+- Prêmio Machado de Assis, 1º lugar: Do fundo do poço se vê a lua, de Joca Reiners Terron (Companhia das Letras)
+- Prêmio Machado de Assis, 2º lugar: Ribamar, de José Castello (Bertrand Brasil)
+- Prêmio Machado de Assis, 3º lugar: Lugar, de Reni Adriano (Tinta Negra)
 - Prêmio Clarice Lispector, 1º lugar: As certezas e as palavras, de Carlos Henrique Schroeder (Editora da Casa)
-- Prêmio Clarice Lispector, 2º lugar: O macaco ornamental, de Luís Henrique Pellanda (Editora Bertrand Brasil)
-- Prêmio Clarice Lispector, 3º lugar: Retratos Imorais, de Ronaldo Correia de Brito (Editora Alfaguara Brasil)
+- Prêmio Clarice Lispector, 2º lugar: O macaco ornamental, de Luís Henrique Pellanda (Bertrand Brasil)
+- Prêmio Clarice Lispector, 3º lugar: Retratos Imorais, de Ronaldo Correia de Brito (Alfaguara)
 - Prêmio Alphonsus de Guimaraens, 1º lugar: A Duração do Dia, de Adélia Prado (Editora Record)
-- Prêmio Alphonsus de Guimaraens, 2º lugar: Aleijão, de Eduardo Sterzi (Editora 7 Letras)
-- Prêmio Alphonsus de Guimaraens, 3º lugar: Os acasos persistentes, de Cláudio Neves (Editora 7 Letras)
+- Prêmio Alphonsus de Guimaraens, 2º lugar: Aleijão, de Eduardo Sterzi (7Letras)
+- Prêmio Alphonsus de Guimaraens, 3º lugar: Os acasos persistentes, de Cláudio Neves (7Letras)
 - Prêmio Glória Pondé, 1º lugar: Um sujeito sem qualidades, de Jean-Claude Alphen (Scipione)
-- Prêmio Glória Pondé, 2º lugar: Bicho de Sete Cabeças e Outros Seres Fantásticos, de Eucanaã Ferraz (Editora Companhia das Letras)
-- Prêmio Glória Pondé, 3º lugar: Controle Remoto, de Tino Freitas (Editora Manati)
+- Prêmio Glória Pondé, 2º lugar: Bicho de Sete Cabeças e Outros Seres Fantásticos, de Eucanaã Ferraz (Companhia das Letras)
+- Prêmio Glória Pondé, 3º lugar: Controle Remoto, de Tino Freitas (Manati Produções Editoriais)
 
 ### Prêmio Biblioteca Nacional 2011
 
@@ -2237,15 +2237,15 @@ A poesia trouxe a história mais curiosa do ano. Poemas, de Daniel Lima, reunia 
 Fontes: https://vitruvius.com.br/index.php/jornal/news/read/1158 ; https://web.archive.org/web/20140407055611/http://www.bn.br/portal/arquivos/pdf/portaria%20vencedores%20Premio%20literario%202011.pdf ; https://pt.wikipedia.org/wiki/Moacyr_Scliar
 
 - Prêmio Machado de Assis, 1º lugar: O senhor do lado esquerdo, de Alberto Mussa (Editora Record)
-- Prêmio Machado de Assis, 2º lugar: Eu vos abraço, milhões, de Moacyr Scliar (Editora Companhia das Letras)
-- Prêmio Machado de Assis, 3º lugar: Passageiro do Fim do Dia, de Rubens Figueiredo (Editora Companhia das Letras)
-- Prêmio Clarice Lispector, 1º lugar: O Livro de Praga, de Sérgio Sant'Anna (Editora Companhia das Letras)
+- Prêmio Machado de Assis, 2º lugar: Eu vos abraço, milhões, de Moacyr Scliar (Companhia das Letras)
+- Prêmio Machado de Assis, 3º lugar: Passageiro do Fim do Dia, de Rubens Figueiredo (Companhia das Letras)
+- Prêmio Clarice Lispector, 1º lugar: O Livro de Praga, de Sérgio Sant'Anna (Companhia das Letras)
 - Prêmio Clarice Lispector, 2º lugar: A Sordidez das Pequenas Coisas, de Alessandro Garcia (Não Editora)
 - Prêmio Clarice Lispector, 3º lugar: A vida naquela hora, de João Anzanello Carrascoza (Scipione)
-- Prêmio Alphonsus de Guimaraens, 1º lugar: Poemas, de Daniel Lima (Companhia Editora de Pernambuco)
+- Prêmio Alphonsus de Guimaraens, 1º lugar: Poemas, de Daniel Lima (Cepe)
 - Prêmio Alphonsus de Guimaraens, 2º lugar: Gullar Gullar, de Marcus Vinicius Quiroga (Editora Clara Comunicação)
-- Prêmio Alphonsus de Guimaraens, 3º lugar: Leia-me toda, de Cláudia Schroeder (Editora Dublinense)
-- Prêmio Glória Pondé, 1º lugar: Alice no Telhado, de Nelson Cruz (Editora Comboio de Corda)
+- Prêmio Alphonsus de Guimaraens, 3º lugar: Leia-me toda, de Cláudia Schroeder (Dublinense)
+- Prêmio Glória Pondé, 1º lugar: Alice no Telhado, de Nelson Cruz (Comboio de Corda)
 - Prêmio Glória Pondé, 2º lugar: Meu tio lobisomem, de Manu Maltez (Editora Peirópolis)
 - Prêmio Glória Pondé, 3º lugar: O Estalo, de Luís Dill (Editora Positivo)
 
@@ -2258,11 +2258,11 @@ Paulo Scott venceu o Machado de Assis com Habitante irreal (Objetiva), e Marcíl
 A poesia virou polêmica. O prêmio foi primeiro para Carlos Drummond de Andrade: Poesia 1930-62 (Cosac Naify), edição crítica de um poeta morto em 1987, recebido pelo diretor da editora. Poetas, o Coletivo Quatati e a União Brasileira de Escritores recorreram, a FBN admitiu o erro e, em janeiro de 2013, indicou Da arte das armadilhas, de Ana Martins Marques (Companhia das Letras). Naquele ano, quase todos os títulos do grupo Record foram inabilitados por problemas no cadastro do ISBN.
 Fontes: https://web.archive.org/web/20130730063126/http://www.bn.br/portal/arquivos/pdf/Edital%20Premio%20Literario%20FBN%202012.pdf ; https://www1.folha.uol.com.br/ilustrada/1205099-romance-habitante-irreal-de-paulo-scott-vence-premio-da-biblioteca-nacional.shtml ; https://valor.globo.com/eu-e/noticia/2013/01/25/ana-martins-marques-vence-o-premio-alphonsus-de-guimaraens-da-fbn.ghtml ; https://web.archive.org/web/20130730062904/http://www.bn.br/portal/arquivos/pdf/vencedoresPremioFBN2012.pdf ; https://www1.folha.uol.com.br/ilustrada/2013/12/1385126-veronica-stigger-e-cintia-moscovich-vencem-premios-literarios-da-biblioteca-nacional.shtml
 
-- Prêmio Machado de Assis, 1º lugar: Habitante Irreal, de Paulo Scott (Editora Objetiva)
-- Prêmio Clarice Lispector, 1º lugar: Breve cartografia de lugares sem nenhum interesse, de Marcílio França Castro (Editora 7 Letras)
-- Prêmio Alphonsus de Guimaraens, 1º lugar: Da arte das armadilhas, de Ana Martins Marques (Editora Companhia das Letras)
+- Prêmio Machado de Assis, 1º lugar: Habitante Irreal, de Paulo Scott (Objetiva)
+- Prêmio Clarice Lispector, 1º lugar: Breve cartografia de lugares sem nenhum interesse, de Marcílio França Castro (7Letras)
+- Prêmio Alphonsus de Guimaraens, 1º lugar: Da arte das armadilhas, de Ana Martins Marques (Companhia das Letras)
 - Prêmio Sylvia Orthof, 1º lugar: A deusa, o herói, o centauro e a justa medida, de Fábio Tubenchlak (Editora Livre Galeria)
-- Prêmio Glória Pondé, 1º lugar: Árvore do medo, de Marco Túlio Costa (Editora Formato)
+- Prêmio Glória Pondé, 1º lugar: Árvore do medo, de Marco Túlio Costa (Formato)
 
 ### Prêmio Biblioteca Nacional 2013
 
@@ -2273,9 +2273,9 @@ No romance, Veronica Stigger venceu com Opisanie Świata (Cosac Naify), que no a
 Na literatura para crianças, Haicais para filhos e pais, de Leo Cunha, com ilustrações de Salmo Dansa (Galerinha Record), venceu o Sylvia Orthof; o Diário Oficial publicou o título invertido, Haicais para pais e filhos. Marcéu, de Marcos Bagno (Positivo), levou o Glória Pondé. A entrega demorou: os premiados de 2013 só receberam o prêmio em 15 de dezembro de 2014, numa cerimônia conjunta com a edição seguinte.
 Fontes: https://www1.folha.uol.com.br/ilustrada/2013/12/1385126-veronica-stigger-e-cintia-moscovich-vencem-premios-literarios-da-biblioteca-nacional.shtml ; https://web.archive.org/web/20181110052956/https://bn.gov.br/sites/default/files/documentos/editais/2013/1004-premio-literario-fundacao-biblioteca-nacional-2013/resultado-premio-literario-fundacao-biblioteca-nacional-2013_0.pdf ; https://web.archive.org/web/2017/http://bn.gov.br/acontece/noticias/2014/12/cerimonia-entrega-premio-literario-biblioteca-nacional
 
-- Prêmio Machado de Assis, 1º lugar: Opisanie Świata, de Veronica Stigger (Editora Cosac Naify)
+- Prêmio Machado de Assis, 1º lugar: Opisanie Świata, de Veronica Stigger (Cosac Naify)
 - Prêmio Clarice Lispector, 1º lugar: Essa Coisa Brilhante que É a Chuva, de Cíntia Moscovich (Editora Record)
-- Prêmio Alphonsus de Guimaraens, 1º lugar: Dever, de Armando Freitas Filho (Editora Companhia das Letras)
+- Prêmio Alphonsus de Guimaraens, 1º lugar: Dever, de Armando Freitas Filho (Companhia das Letras)
 - Prêmio Sylvia Orthof, 1º lugar: Haicais para filhos e pais, de Leo Cunha (Galerinha Record)
 - Prêmio Glória Pondé, 1º lugar: Marcéu, de Marcos Bagno (Editora Positivo)
 
@@ -2289,9 +2289,9 @@ A entrega aconteceu em 15 de dezembro, no Auditório Machado de Assis, numa ceri
 Fontes: https://g1.globo.com/pop-arte/noticia/2014/09/premio-biblioteca-nacional-anuncia-os-vencedores-da-edicao-2014.html ; https://web.archive.org/web/2017/http://bn.gov.br/acontece/noticias/2014/12/cerimonia-entrega-premio-literario-biblioteca-nacional ; https://web.archive.org/web/20140910035642/http://www.bn.br/portal/arquivos/pdf/vencedoresdoPrmioFBN2014Myriam.pdf ; https://web.archive.org/web/20130730063126/http://www.bn.br/portal/arquivos/pdf/Edital%20Premio%20Literario%20FBN%202012.pdf
 
 - Prêmio Machado de Assis, 1º lugar: Nossos Ossos, de Marcelino Freire (Editora Record)
-- Prêmio Clarice Lispector, 1º lugar: Você vai voltar pra mim, de Bernardo Kucinski (Editora Cosac Naify)
+- Prêmio Clarice Lispector, 1º lugar: Você vai voltar pra mim, de Bernardo Kucinski (Cosac Naify)
 - Prêmio Alphonsus de Guimaraens, 1º lugar: O aquário desenterrado, de Samarone Lima (Confraria do Vento)
-- Prêmio Sylvia Orthof, 1º lugar: Pelo nariz, de Arthur Nestrovski (Editora Cosac Naify)
+- Prêmio Sylvia Orthof, 1º lugar: Pelo nariz, de Arthur Nestrovski (Cosac Naify)
 - Prêmio Glória Pondé, 1º lugar: Morada das lembranças, de Daniella Bauer (Editora Biruta)
 
 ### Prêmio Biblioteca Nacional 2015
@@ -2303,10 +2303,10 @@ Na poesia, Dimensão necessária, de João Filho, saiu pela Mondrongo, de Itabun
 Hortência das tranças, de Lelis (Abacate), venceu o Sylvia Orthof; Lelis contou na cerimônia que foi o primeiro livro que escreveu. No juvenil, A linha negra, de Mario Teixeira (Scipione), repetiu a vitória no Jabuti Juvenil do mesmo ano. Na entrega, a FBN informou que mais de 1.100 obras tinham sido avaliadas por 27 jurados; Tércia Montenegro não pôde comparecer e foi representada.
 Fontes: https://oglobo.globo.com/cultura/livros/editoras-independentes-se-destacam-em-premio-da-biblioteca-nacional-17962880 ; https://web.archive.org/web/20181110003521/https://bn.gov.br/acontece/noticias/2015/11/premio-bn-2015-lista-vencedores-divulgada ; https://web.archive.org/web/2018/https://bn.gov.br/acontece/noticias/2015/12/premio-biblioteca-nacional-destaca-talentos-literatura
 
-- Prêmio Machado de Assis, 1º lugar: Turismo para cegos, de Tércia Montenegro (Editora Companhia das Letras)
-- Prêmio Clarice Lispector, 1º lugar: Sem Vista para o Mar – Contos de Fuga, de Carol Rodrigues (Editora Edith)
-- Prêmio Alphonsus de Guimaraens, 1º lugar: Dimensão necessária, de João Filho (Editora Mondrongo)
-- Prêmio Sylvia Orthof, 1º lugar: Hortência das Tranças, de Lelis (Editora Abacate)
+- Prêmio Machado de Assis, 1º lugar: Turismo para cegos, de Tércia Montenegro (Companhia das Letras)
+- Prêmio Clarice Lispector, 1º lugar: Sem Vista para o Mar – Contos de Fuga, de Carol Rodrigues (Edith)
+- Prêmio Alphonsus de Guimaraens, 1º lugar: Dimensão necessária, de João Filho (Mondrongo)
+- Prêmio Sylvia Orthof, 1º lugar: Hortência das Tranças, de Lelis (Abacatte Editorial)
 - Prêmio Glória Pondé, 1º lugar: A Linha Negra, de Mario Teixeira (Scipione)
 
 ### Prêmio Biblioteca Nacional 2016
@@ -2322,7 +2322,7 @@ Fontes: https://istoe.com.br/mulheres-dominam-no-premio-literario-da-biblioteca-
 - Prêmio Clarice Lispector, 1º lugar: Antes que seque, de Marta Barcellos (Editora Record)
 - Prêmio Alphonsus de Guimaraens, 1º lugar: Poesia reunida, de Adélia Prado (Editora Record)
 - Prêmio Sylvia Orthof, 1º lugar: Roupa de Brincar, de Eliandro Rocha (Editora Pulo do Gato)
-- Prêmio Glória Pondé, 1º lugar: Canto do Uirapuru, de Érica Bombardi (Escrita Fina Edições)
+- Prêmio Glória Pondé, 1º lugar: Canto do Uirapuru, de Érica Bombardi (Escrita Fina)
 
 ### Prêmio Biblioteca Nacional 2017
 
@@ -2351,7 +2351,7 @@ Fontes: https://web.archive.org/web/2019/https://www.bn.gov.br/edital/2018/edita
 - Prêmio Machado de Assis, 1º lugar: Nunca houve tanto fim como agora, de Evandro Affonso Ferreira (Editora Record)
 - Prêmio Machado de Assis, 2º lugar: A jaca do cemitério é mais doce, de Manoel Herzog (Alfaguara)
 - Prêmio Machado de Assis, 3º lugar: Outro lugar, de Luis S. Krausz (Cepe)
-- Prêmio Clarice Lispector, 1º lugar: Alguns humanos, de Gustavo Pacheco (Tinta-da-China)
+- Prêmio Clarice Lispector, 1º lugar: Alguns humanos, de Gustavo Pacheco (Tinta-da-china Brasil)
 - Prêmio Clarice Lispector, 2º lugar: Zoografia: zooalgia, de Pedro de Souza (Nankin Editorial)
 - Prêmio Clarice Lispector, 3º lugar: Não está mais aqui quem falou, de Noemi Jaffe (Companhia das Letras)
 - Prêmio Alphonsus de Guimaraens, 1º lugar: Etiópia, de Francesca Angiolillo (7Letras)
@@ -2362,7 +2362,7 @@ Fontes: https://web.archive.org/web/2019/https://www.bn.gov.br/edital/2018/edita
 - Prêmio Sylvia Orthof, 3º lugar: Olga, de Helena Lima (Lago de Histórias)
 - Prêmio Glória Pondé, 1º lugar: Os filhos do deserto combatem na solidão, de Lourenço Cazarré (Cepe)
 - Prêmio Glória Pondé, 2º lugar: Mendax, o ladrão de histórias, de Breno Fernandes (FB Publicações)
-- Prêmio Glória Pondé, 3º lugar: Os 12 trabalhos de Severino, de Alexandre de Castro Gomes (SESI-SP)
+- Prêmio Glória Pondé, 3º lugar: Os 12 trabalhos de Severino, de Alexandre de Castro Gomes (Sesi-SP Editora)
 
 ### Prêmio Biblioteca Nacional 2019
 
@@ -2384,7 +2384,7 @@ Fontes: https://web.archive.org/web/2020/https://www.bn.gov.br/edital/2019/edita
 - Prêmio Alphonsus de Guimaraens, 3º lugar: Haverá festa com o que restar, de Francisco Mallmann (Urutau)
 - Prêmio Sylvia Orthof, 1º lugar: Enreduana, de Roger Mello (Companhia das Letrinhas)
 - Prêmio Sylvia Orthof, 2º lugar: Donana e Titonho, de Ninfa Parreiras (Paulinas)
-- Prêmio Sylvia Orthof, 3º lugar: Se eu abrir esta porta agora..., de Alexandre Rampazo (SESI-SP)
+- Prêmio Sylvia Orthof, 3º lugar: Se eu abrir esta porta agora..., de Alexandre Rampazo (Sesi-SP Editora)
 - Prêmio Glória Pondé, 1º lugar: Minha vida não é cor-de-rosa, de Penélope Martins (Editora do Brasil)
 - Prêmio Glória Pondé, 2º lugar: Clarice, de Roger Mello (Global)
 - Prêmio Glória Pondé, 3º lugar: Layla, a menina síria, de Cassiana Pizaia, Rima Awada Zahra, Rosi Vilas Boas (Editora do Brasil)
@@ -2423,7 +2423,7 @@ Marcelo Labes, segundo colocado de 2019 e vencedor do Prêmio São Paulo de 2020
 No infantil, a Editora do Brasil ficou com os dois primeiros lugares: Tanta chuva no céu, de Volnei Canônica, que em 2014 integrara o júri do mesmo prêmio, e Sona, de Rogério Andrade Barbosa. O Glória Pondé foi para Ex Libris, de Fabio Brust (Avec), com Júlia, de B. Kucinski, em terceiro.
 Fontes: https://web.archive.org/web/2022/https://www.bn.gov.br/edital/2021/edital-publico-premio-literario-biblioteca-nacional-2021 ; https://www1.folha.uol.com.br/ilustrada/2021/11/marcelo-labes-e-carrascoza-vencem-premio-da-biblioteca-nacional-veja-lista-completa.shtml ; https://www.in.gov.br/web/dou/-/portaria-fbn-n-59-de-25-de-novembro-de-2021-362786534 ; https://web.archive.org/web/2017/http://bn.gov.br/acontece/noticias/2014/12/cerimonia-entrega-premio-literario-biblioteca-nacional
 
-- Prêmio Machado de Assis, 1º lugar: Três porcos, de Marcelo Labes (Caiaponte Edições)
+- Prêmio Machado de Assis, 1º lugar: Três porcos, de Marcelo Labes (Caiaponte)
 - Prêmio Machado de Assis, 2º lugar: Fé no inferno, de Santiago Nazarian (Companhia das Letras)
 - Prêmio Machado de Assis, 3º lugar: Depois de tudo tem uma vírgula, de Elizabeth Cardoso (Editora Patuá)
 - Prêmio Clarice Lispector, 1º lugar: Tramas de meninos, de João Anzanello Carrascoza (Alfaguara)
@@ -2511,7 +2511,7 @@ Fontes: https://www.publishnews.com.br/materias/2024/11/08/maria-valeria-rezende
 - Prêmio Sylvia Orthof, 2º lugar: Quando as coisas desacontecem, de Alessandra Roscoe (Gaivota)
 - Prêmio Sylvia Orthof, 3º lugar: Fogo, gente!, de Cristino Wapichana (Leiturinha)
 - Prêmio Glória Pondé, 1º lugar: Pequenos objetos mágicos, de Fábio Yabu (Editora Melhoramentos)
-- Prêmio Glória Pondé, 2º lugar: Tempo de colher flores, de André Zamboni (SM Educação)
+- Prêmio Glória Pondé, 2º lugar: Tempo de colher flores, de André Zamboni (Edições SM)
 - Prêmio Glória Pondé, 3º lugar: Pés descalços, de Penélope Martins (Editora do Brasil)
 
 ### Prêmio Biblioteca Nacional 2025
