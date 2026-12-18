@@ -362,5 +362,6 @@
 - [x] T43.7 Workers Builds ligado ao repositório: push em `main` roda `npx wrangler deploy`, sem comando de build
 - [ ] T43.8 DNS de gustavosimas.com no Cloudflare e `literadados.` no Worker (`proposta-api-mcp.md` §9): zona criada com os 25 registros do Netlify DNS (sites do Netlify em CNAME só DNS, e-mail da Hostinger igual) e domínio próprio ligado ao Worker. Falta trocar os nameservers no registrador para `adelaide`/`dante.ns.cloudflare.com` (só o responsável) e testar e-mail no mesmo dia
 - [x] T43.11 Web Analytics do Cloudflare liberado no CSP (CA-RNF-10.2), só pelo caminho do script; `connect-src` não muda 🧪👁
+- [x] T43.12 `dados.json` de 994 KB para ~900 KB (RNF-06, CA-RNF-06.2): valores padrão e fontes repetidas das pessoas fora do arquivo 🧪👁
 - [ ] T43.9 Cliente MCP real no endereço publicado (CA-36.8) e registro no MCP Registry — depois do T43.8
 - [ ] T43.10 Uma semana depois: tirar o site e a zona de DNS do Netlify

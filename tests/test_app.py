@@ -77,7 +77,7 @@ def test_build_gera_banco_e_json(mini):  # CA-01.1, CA-01.4
 COMPACTA = {"premio", "editora_id", "ano", "nome_original", "obra_id", "pessoa_id", "papel", "lista_curta", "colocacao", "premiada", "vencedora"}
 
 
-def _expandir_no_node(json_path: Path) -> list[dict]:
+def _expandir_no_node(json_path: Path, alvo: str = "linhas") -> list[dict]:
     """Roda metricas.expandir (o mesmo código do navegador) sobre o JSON gerado pelo build."""
     node = shutil.which("node")
     if not node:
@@ -87,7 +87,8 @@ def _expandir_no_node(json_path: Path) -> list[dict]:
           f"const ler = (a) => JSON.parse(readFileSync(a, 'utf8'));"
           f"const D = ler({json.dumps(str(json_path))});"
           f"const partes = (D.partes ?? []).map((n) => ler({json.dumps(str(json_path.parent))} + '/' + n));"  # CA-26.14
-          f"process.stdout.write(JSON.stringify(M.expandir(M.juntar(D, partes))));")
+          f"const linhas = M.expandir(M.juntar(D, partes)), pessoas = D.pessoas;"
+          f"process.stdout.write(JSON.stringify({alvo}));")
     r = subprocess.run([node, "--input-type=module", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(r.stdout)
 
@@ -101,6 +102,11 @@ def test_json_compacto_reconstroi_v_participacao(base, mini, tmp_path):  # CA-RN
     assert all(set(l) <= COMPACTA for l in j["participacao"]), "participação deve ser compacta"  # campos nulos saem do JSON (RNF-06)
     con = duckdb.connect(str(db), read_only=True)
     esperado = json.loads(json.dumps(build._linhas(con, "SELECT * FROM v_participacao ORDER BY premio, ano, categoria, obra_id, papel, pessoa_id"), default=str))
+    # Cada pessoa volta igual ao banco, campo a campo: padrões e fontes repetidas saem do JSON (_compactar_pessoas).
+    ps = {p["id"]: p for p in _expandir_no_node(saida, "pessoas")}
+    banco = {p["id"]: p for p in build._linhas(con, """SELECT id, nome, wikidata, genero, genero_fonte, genero_evidencia, raca, raca IN ('preta','parda','negra') AS negra,
+        raca_evidencia, raca_fonte, raca_trecho, raca_busca, ano_nascimento, municipio_nascimento, uf_nascimento, pais_nascimento, nascimento_fonte FROM pessoa""")}
+    assert ps and all({k: ps[i].get(k) for k in banco[i]} == banco[i] for i in ps)
     con.close()
     chave = lambda l: (l["premio"], l["ano"], l["categoria"], l["obra_id"], l["papel"], l["pessoa_id"])
     obtido = sorted(_expandir_no_node(saida), key=chave)  # o JSON segue a ordem dos prêmios (premio.ordem); a view, a alfabética

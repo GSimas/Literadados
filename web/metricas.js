@@ -97,8 +97,14 @@ export function juntar(D, partes = []) {
 // Remonta as linhas de v_participacao a partir do dados.json compacto (design D13).
 // Só junções: as regras (regime, negra, premiada, vencedora) já vêm do SQL. A ordem das chaves é a da view.
 export function expandir(D) {
-  // Fonte "wd" no dados.json = página do Wikidata da própria pessoa (build._fontes_wd, RNF-06).
-  for (const p of D.pessoas) for (const k of ["genero_fonte", "nascimento_fonte", "raca_fonte"]) if (p[k] === "wd") p[k] = `https://www.wikidata.org/wiki/${p.wikidata}`;
+  // Repõe o que build._compactar_pessoas tirou (RNF-06): padrões ausentes, "wd" = página do Wikidata, "=" = fonte do gênero.
+  for (const p of D.pessoas) {
+    if (p.raca === undefined) p.raca = "sem_declaracao";
+    if (p.raca_busca === undefined) p.raca_busca = "completa";
+    p.negra ??= false;
+    for (const k of ["genero_fonte", "nascimento_fonte", "raca_fonte"]) if (p[k] === "wd") p[k] = `https://www.wikidata.org/wiki/${p.wikidata}`;
+    if (p.nascimento_fonte === "=") p.nascimento_fonte = p.genero_fonte;
+  }
   const por = (arr, chave) => new Map(arr.map((x) => [chave(x), x]));
   // `premio` fica fora do JSON quando é o 1º de D.premios, só por economia (design D31; o painel abre com todos, DA-4).
   const padrao = D.premios?.[0]?.id ?? null, pr = (x) => x.premio ?? padrao;
