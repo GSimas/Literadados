@@ -364,4 +364,34 @@
 - [x] T43.11 Web Analytics do Cloudflare liberado no CSP (CA-RNF-10.2), só pelo caminho do script; `connect-src` não muda 🧪👁
 - [x] T43.12 `dados.json` de 994 KB para ~900 KB (RNF-06, CA-RNF-06.2): valores padrão e fontes repetidas das pessoas fora do arquivo 🧪👁
 - [ ] T43.9 Cliente MCP real no endereço publicado (CA-36.8) e registro no MCP Registry — depois do T43.8
-- [ ] T43.10 Uma semana depois: tirar o site e a zona de DNS do Netlify
+- [ ] T43.10 Uma semana depois: tirar a zona de DNS do Netlify. O site do Netlify fica: ele guarda os pedidos do formulário (T45.12, CA-34.11)
+
+## T44 Novas editoras todo mês (dez/2026, RF-37, D48)
+- [x] T44.1 `coleta.py editoras_novas` (SNEL e Wikidata), com a base do que já foi visto (CA-37.1 a 37.4) 🧪
+- [x] T44.2 Passo no `atualizar-dados.yml` (CA-37.5)
+- [ ] T44.3 Primeira execução no GitHub depois do merge em `main` ("Run workflow") 👁
+- [ ] T44.4 Autorização do SNEL para usar a lista inteira no site (decisão do mantenedor)
+
+## T45 Módulo Editoras (dez/2026, RF-38, D49)
+- [x] T45.1 Sede de 47 editoras pelo Guia do SNEL, com fonte (CA-38.8)
+- [x] T45.2 Lista conferida do Wikidata, `coleta.py editoras_wikidata` e tabela `editora_wikidata` (CA-38.1) 🧪
+- [x] T45.3 `editoras.json`, busca, portal, cabeçalho, sitemap, dados abertos e Diadorim (CA-38.2, CA-38.7) 🧪
+- [x] T45.4 `editoras.html` e `editoras-painel.js` (CA-38.3 a 38.6) 🧪👁
+- [x] T45.6 Caiaponte e Caiaponte Edições em `caiaponte`, Ed. 34 em `editora-34`, Urutau (país não informado) em `urutau` (`canonico`, decisão do mantenedor, 2026-12-17)
+- [x] T45.7 Portal e cabeçalho na ordem Prêmios, Eventos, Editoras, Leitura, Cenário de Florianópolis (antigo Mapeamento), com ícones nos cartões (CA-31.2, CA-31.4) 🧪👁
+- [x] T45.10 Ana Rapha e Ana Rapha Nunes em `ana-rapha-nunes` (`jabuti/casamentos.csv`, decisão do mantenedor, 2026-12-17)
+- [x] T45.11 Formulário "Sugerir, corrigir ou sair" do Cenário de Florianópolis para o fim da página Sobre; links e endereço antigo ajustados (CA-34.11) 👁
+- [ ] T45.12 `/formulario` no Worker, repassando ao Netlify Forms (CA-34.11) 🧪. Repasse conferido em 18/12/2026: um envio de teste pelo código do Worker entrou no formulário `mapeamento` do Netlify. Falta um envio no site publicado 👁
+- [x] T45.9 Ícones nos blocos de números e nos cartões de Sobre, por uma função só (`cartaoKpi`, CA-19.13) 🧪👁
+- [x] T45.8 Terceira busca de imagens que faltam: fotos de autores, capas e logotipos, com crédito (CA-11.3, CA-24.2, CA-29.4, D34)
+- [x] T45.5 Unificar as outras editoras repetidas com grafias diferentes: 40 ids (`canonico`, decisão do mantenedor, 2026-12-17). Seguem à parte Companhia das Letras, Leya e Tinta da China "(país não informado)", que podem ser a casa do Brasil ou a de Portugal
+
+## T46 Leitura em sub-abas (proposta de dez/2026, RF-39, D50) — DB-13, DB-14 e DB-16 decididas; DB-15 aberta, sem travar
+- [~] T46.1 Decisões do mantenedor: DB-13 (audiolivros como bloco em Livros) e DB-14 (mercado do livro vai para Livros) e DB-16 (ano de publicação completado com fonte) decididas em 18/12/2026; falta DB-15 (pedir dados à CBL e à Biblioteca Nacional), que não trava a implementação
+- [x] T46.2 Abas em `leitura.html` com estado na URL e carga sob demanda (CA-39.1) 🧪👁
+- [x] T46.3 Mercado do livro sai de Leitura no Brasil e vai para a aba Livros; indicador do mercado na URL abre Livros (CA-39.2) 🧪👁
+- [x] T46.4 `livros.json`, funções puras e testes (CA-39.3, CA-39.4) 🧪
+- [x] T46.5 Painel Livros: filtros, indicadores, gráficos, tabela e texto do recorte (CA-39.3 a 39.6) 👁
+- [~] T46.6 `coleta.py anos`: ano de publicação pelo Google Books e Open Library, com fonte por obra e conferência de título e sobrenome (CA-39.4, DB-16) 🧪 — código e testes prontos; 1ª rodada em 18/12/2026 só com a Open Library (o Google Books respondeu 429); rodar de novo para completar pelo Google
+- [~] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos; falta a coleta pelos agentes e série de mercado que separe o audiolivro
+- [x] T46.8 Busca, dados abertos, Diadorim e sitemap (CA-39.9) 🧪

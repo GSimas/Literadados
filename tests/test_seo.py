@@ -187,7 +187,7 @@ def test_numeros_iguais_ao_painel(site):  # CA-27.4, CA-28.2
 def test_sitemap_estavel_e_textos_para_ias(site):  # CA-27.5
     mapa = (site / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", mapa)
-    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios.html", f"{seo.SITE}/leitura.html", f"{seo.SITE}/mapeamento.html", *([f"{seo.SITE}/eventos.html"] if (site / "eventos.json").exists() else []), f"{seo.SITE}/sobre.html", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site))}
+    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios.html", f"{seo.SITE}/leitura.html", *([f"{seo.SITE}/leitura.html?aba=livros"] if (site / "livros.json").exists() else []), f"{seo.SITE}/mapeamento.html", *([f"{seo.SITE}/eventos.html"] if (site / "eventos.json").exists() else []), f"{seo.SITE}/editoras.html", f"{seo.SITE}/sobre.html", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site))}
     antes = {p: p.stat().st_mtime_ns for p in site.rglob("*.html")}
     con = duckdb.connect(str(site.parent / "s.duckdb"), read_only=True)
     # Página que não mudou não é regravada e mantém o lastmod; página que mudou ganha a data de hoje.
@@ -288,6 +288,6 @@ def test_portal_numeros_do_build(site):  # CA-31.2, D37
     com_leitura = con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0] > 0
     com_mapa = any((site / "mapeamento").glob("[0-9]*.json"))
     com_eventos = con.execute("SELECT COUNT(*) FROM evento_edicao").fetchone()[0] > 0
-    assert idx.count('class="cartao-grafico"') == 1 + com_leitura + com_mapa + com_eventos  # módulo sem dado não ganha cartão
+    assert idx.count('class="cartao-grafico"') == 1 + com_leitura + com_mapa + com_eventos + (site / "editoras.json").exists()  # módulo sem dado não ganha cartão
     assert ('href="leitura.html"' in idx) == com_leitura
     assert "dados.json" not in idx and 'href="premios.html"' in idx

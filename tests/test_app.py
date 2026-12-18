@@ -1020,3 +1020,105 @@ def test_rodape_igual_em_todas_as_paginas():  # CA-31.11
         txt = (web / arq).read_text(encoding="utf-8")
         assert re.search(r'<footer class="rodape">.*?</footer>', txt, re.S).group(0) == seo.RODAPE, arq
     assert "gustavosimas.com" in seo.RODAPE and "Método" not in seo.RODAPE
+
+
+# ---------- módulo Editoras (RF-38, D49) ----------
+WD = {"wikidata": "Q1", "editora_id": "", "nome": "Só Wikidata", "municipio": "4205407", "uf": "SC", "ano_fundacao": "1990", "ano_encerramento": "", "site": "http://x"}
+
+
+def _base_editoras(mini, linhas):
+    _territorio_mini(mini)
+    _csv(mini / "editora.csv", [{"id": "ed", "nome": "Ed", "grupo": "", "municipio_sede": "São Paulo", "uf_sede": "SP"},
+                                {"id": "fora", "nome": "Fora", "grupo": "", "municipio_sede": "Lisboa", "uf_sede": "EX"},
+                                {"id": "quem", "nome": "Quem (país não informado)", "grupo": "", "municipio_sede": "", "uf_sede": ""}])
+    _csv(mini / "editora_wikidata.csv", linhas)
+
+
+def test_editoras_json(mini):  # CA-38.1, CA-38.2, CA-38.7
+    _base_editoras(mini, [WD, {**WD, "wikidata": "Q2", "editora_id": "ed", "nome": "Ed no Wikidata", "ano_fundacao": "1950"}])
+    _build(mini)
+    web = mini.parent
+    J = json.loads((web / "editoras.json").read_text(encoding="utf-8"))
+    por = {e["nome"]: e for e in J["editoras"]}
+    assert set(por) == {"Ed", "Só Wikidata"} and J["fora"] == 2  # estrangeira e sem país ficam fora; a que está nas duas fontes não repete
+    assert (por["Ed"]["uf"], por["Ed"]["ini"], por["Ed"]["wd"], por["Ed"]["ind"], por["Ed"]["pre"], por["Ed"]["ven"]) == ("SP", 1950, "Q2", 2, 1, 1)  # a sede da base vence
+    assert por["Só Wikidata"]["mun"] == "4205407" and "id" not in por["Só Wikidata"] and "ind" not in por["Só Wikidata"]
+    assert "/editoras.html?q=S%C3%B3+Wikidata" in (web / "busca.json").read_text(encoding="utf-8")
+    ctx = json.loads((web / "contexto-editoras.json").read_text(encoding="utf-8"))
+    assert "v_editora_brasil" in json.dumps(ctx, ensure_ascii=False)
+
+
+@pytest.mark.parametrize("muda, erro", [
+    ({"ano_encerramento": "1980"}, "editora_wikidata"),   # fecha antes de abrir
+    ({"ano_fundacao": "2099"}, "ano no futuro"),
+    ({"site": "x.com"}, "editora_wikidata"),
+    ({"municipio": "9999999"}, "editora_wikidata"),
+    ({"uf": "SP"}, "UF diferente"),                        # município de SC
+    ({"editora_id": "nao-existe"}, "editora_wikidata"),
+])
+def test_build_falha_editora_wikidata(mini, muda, erro):  # CA-38.1
+    _base_editoras(mini, [{**WD, **muda}])
+    with pytest.raises(build.BuildError, match=erro):
+        _build(mini)
+
+
+def test_editoras_iguais_ao_ranking_e_sem_lista_do_snel(tmp_path):  # CA-38.2, CA-38.8
+    import seo
+    build.build(RAIZ / "dados", tmp_path / "e.duckdb", tmp_path / "dados.json")
+    con = duckdb.connect(str(tmp_path / "e.duckdb"), read_only=True)
+    _, cont, _ = seo.ranking_editoras(seo.Base(con))
+    eds = {i: (n, p, v) for i, n, p, v in con.execute("SELECT editora_id, indicacoes, premiadas, vencedoras FROM v_editora_brasil WHERE indicacoes > 0").fetchall()}
+    for i, v in eds.items():
+        assert v == (cont[i]["indicacoes"], cont[i]["premiadas"], cont[i]["vencedoras"]), i
+    enr = {r["id"]: r for r in csv.DictReader((RAIZ / "dados/coleta/editoras_enriquecidas.csv").open(encoding="utf-8"))}
+    snel = [r for r in enr.values() if "Guia de Editoras do SNEL" in (r["observacao"] or "")]
+    ids = {r[0] for r in con.execute("SELECT id FROM editora").fetchall()}
+    assert len(snel) == 47 and all("snel.org.br" in r["fonte"] and (r["canonico"] or r["id"]) in ids for r in snel)
+
+
+def test_icones_dos_blocos():  # CA-19.13
+    """Todo bloco de número e todo cartão de Sobre tem ícone conhecido; os ícones de módulo são os mesmos do cabeçalho."""
+    import seo
+    web = RAIZ / "web"
+    ui = (web / "ui.js").read_text(encoding="utf-8")
+    parte = lambda nome: re.search(rf"export const {nome} = \{{(.*?)\n\}};", ui, re.S).group(1)
+    icones = dict(re.findall(r'(\w+): "(M[^"]+)"', parte("ICONES")))
+    rotulos = dict(re.findall(r'"([^"]+)": "(\w+)"', parte("ICONE_DO_ROTULO")))
+    assert set(rotulos.values()) <= set(icones)
+    for pag, nome in {"premios.html": "trofeu", "eventos.html": "calendario", "editoras.html": "predio", "leitura.html": "livro", "mapeamento.html": "local"}.items():
+        assert icones[nome] == seo.ICONES_MODULO[pag], pag
+    usados = {r for p in web.glob("*.js") for r in re.findall(r'cartaoKpi\("([^"]+)"', p.read_text(encoding="utf-8"))}
+    usados |= set(re.findall(r'data-titulo="([^"]+)"', (web / "sobre.html").read_text(encoding="utf-8")))
+    assert len(usados) > 20 and usados <= set(rotulos), usados - set(rotulos)
+
+
+# ---------- RF-39: aba Livros da Leitura ----------
+
+def test_livros_json(mini):  # CA-39.3, CA-39.4, CA-39.8, CA-39.9
+    _csv(mini / "obra.csv", [{"id": "o1", "titulo": "O1", "editora_id": "ed", "ano_publicacao": "2015"},
+                             {"id": "o2", "titulo": "O2", "editora_id": "ed", "ano_publicacao": ""}])
+    _csv(mini / "obra_ano.csv", [{"obra_id": "o2", "ano": "2014", "fonte": "open_library", "pagina": "https://openlibrary.org/works/OL9W"}])
+    _csv(mini / "obra_audiolivro.csv", [{"obra_id": "o1", "plataforma": "Audible", "url": "https://www.audible.com.br/pd/x", "conferido_em": "2026-12-18"}])
+    _build(mini)
+    web = mini.parent
+    J = json.loads((web / "livros.json").read_text(encoding="utf-8"))
+    o = {x[0]: x for x in J["obras"]}
+    assert J["premios"] == [["jabuti", "Prêmio Jabuti"]] and J["categorias"] == ["Contos"]
+    assert o["o1"][2:5] == [2015, None, "ed"] and o["o1"][5] == ["a"] and o["o1"][6] == [[0, 2016, 0, 1]]  # ano da lista, sem fonte coletada
+    assert o["o2"][2:4] == [2014, "ol:OL9W"] and o["o2"][6] == [[0, 2016, 0, 0]]                          # ano coletado, com a página
+    assert J["pessoas"]["a"] == ["A", "mulher", 0, "SP"] and J["editoras"]["ed"] == ["Ed", None, "SP"]
+    assert J["audio"] == {"o1": [["Audible", "https://www.audible.com.br/pd/x"]]} and J["regioes"]["SC"] == "Sul"
+    assert "/leitura.html?aba=livros" in (web / "busca.json").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("tabela, linha, erro", [
+    ("obra_ano", {"obra_id": "o1", "ano": "2999", "fonte": "open_library", "pagina": "https://openlibrary.org/works/OL9W"}, "no futuro"),
+    ("obra_ano", {"obra_id": "o1", "ano": "1400", "fonte": "open_library", "pagina": "https://openlibrary.org/works/OL9W"}, "obra_ano"),
+    ("obra_ano", {"obra_id": "o1", "ano": "2010", "fonte": "open_library", "pagina": ""}, "obra_ano"),          # ano sem fonte
+    ("obra_audiolivro", {"obra_id": "o1", "plataforma": "X", "url": "http://x", "conferido_em": "2026-12-18"}, "obra_audiolivro"),
+    ("obra_audiolivro", {"obra_id": "nao-existe", "plataforma": "X", "url": "https://x", "conferido_em": "2026-12-18"}, "obra_audiolivro"),
+])
+def test_build_falha_ano_e_audiolivro(mini, tabela, linha, erro):  # CA-39.4, CA-39.8, DB-16
+    _csv(mini / f"{tabela}.csv", [linha])
+    with pytest.raises(build.BuildError, match=erro):
+        _build(mini)

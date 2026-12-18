@@ -1,6 +1,6 @@
 // Explorador: panorama e análises (RF-03 a RF-10). Cada função recebe as linhas filtradas e o contexto do painel.
 import * as M from "./metricas.js";
-import { $, fmt, fmtPct, nPequeno, esc, rotulo, css, largura, estilo, cores, textoSobre, tabela, desenhar, vazio, dica, larguraTexto, FOLGA_PAINEL, fyPaineis, alturaPaineis, nomesPaineis, CATEGORIAS, PREMIOS, NOME_PREMIO, nomesPremios, nomePais, avisoPremios, astGenero, botaoExportarGrafico, BOTAO_TABELA } from "./ui.js";
+import { $, fmt, fmtPct, nPequeno, esc, rotulo, css, largura, estilo, cores, textoSobre, tabela, desenhar, vazio, dica, larguraTexto, FOLGA_PAINEL, fyPaineis, alturaPaineis, nomesPaineis, CATEGORIAS, PREMIOS, NOME_PREMIO, nomesPremios, nomePais, avisoPremios, astGenero, botaoExportarGrafico, BOTAO_TABELA, cartaoKpi } from "./ui.js";
 
 // Vários prêmios no recorte (CA-26.9): cada prêmio vira uma faceta (fy = nome do prêmio), com o próprio n.
 // Taxas de prêmios diferentes nunca se somam. Com um prêmio só, os gráficos ficam como eram.
@@ -11,17 +11,16 @@ const colPremio = (multi) => (multi ? [{ rot: "Prêmio", k: "premio_nome" }] : [
 
 export function renderPanorama(L) {
   const k = M.kpis(L);
-  const cartao = (rot, val, det = "") => `<div class="kpi"><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
   $("#kpis").innerHTML = [
-    cartao("Pessoas", fmt(k.pessoas), `${fmt(k.indicacoes)} indicações · ${fmt(k.obras)} obras` +
+    cartaoKpi("Pessoas", fmt(k.pessoas), `${fmt(k.indicacoes)} indicações · ${fmt(k.obras)} obras` +
       (k.premios > 1 ? ` · ${fmt(k.premios)} prêmios (${esc(nomesPremios(premiosDe(L)))}); pessoas contadas uma vez` : "")),
-    cartao("Mulheres", fmtPct(k.pctMulheres) + astGenero(k.generoAtribuido), `${fmt(k.mulheres)} de ${fmt(k.pessoas)} pessoas`),
-    cartao("Pessoas negras", k.pessoas ? `≥ ${fmtPct(k.pctNegrasPiso)}` : "–", `pelo menos ${fmt(k.negras)}; piso por autodeclaração`),
-    cartao("Cobertura de raça", fmtPct(k.pctCoberturaRaca), `${fmt(k.comRaca)} com declaração pública` +
+    cartaoKpi("Mulheres", fmtPct(k.pctMulheres) + astGenero(k.generoAtribuido), `${fmt(k.mulheres)} de ${fmt(k.pessoas)} pessoas`),
+    cartaoKpi("Pessoas negras", k.pessoas ? `≥ ${fmtPct(k.pctNegrasPiso)}` : "–", `pelo menos ${fmt(k.negras)}; piso por autodeclaração`),
+    cartaoKpi("Cobertura de raça", fmtPct(k.pctCoberturaRaca), `${fmt(k.comRaca)} com declaração pública` +
       (k.buscaParcial ? `; busca incompleta para ${fmt(k.buscaParcial)} (o piso pode subir)` : "")),
-    cartao("Estados de nascimento", `${fmt(k.ufs)} <small>de 27</small>`, "UFs distintas" +
+    cartaoKpi("Estados de nascimento", `${fmt(k.ufs)} <small>de 27</small>`, "UFs distintas" +
       (k.exterior ? ` · ${fmt(k.exterior)} nascida${k.exterior > 1 ? "s" : ""} fora do Brasil${k.paises ? ` (${fmt(k.paises)} país${k.paises > 1 ? "es" : ""})` : ""}` : "")),
-    cartao("Editoras", fmt(k.editoras), "com obras no recorte"),
+    cartaoKpi("Editoras", fmt(k.editoras), "com obras no recorte"),
   ].join("");
 }
 

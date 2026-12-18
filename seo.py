@@ -130,19 +130,34 @@ COD_UF_IBGE = {"RO": "11", "AC": "12", "AM": "13", "RR": "14", "PA": "15", "AP":
                "RS": "43", "MS": "50", "MT": "51", "GO": "52", "DF": "53"}
 LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g class="lt-marca"><path class="lt-casco" d="M32 3.5 L56.68 17.75 L56.68 46.25 L32 60.5 L7.32 46.25 L7.32 17.75 Z"/><path class="lt-celula" style="--i:0" d="M32.00 24.64 L38.37 28.32 L38.37 35.68 L32.00 39.36 L25.63 35.68 L25.63 28.32 Z" fill-opacity="1"/><path class="lt-celula" style="--i:1" d="M17.74 24.64 L24.11 28.32 L24.11 35.68 L17.74 39.36 L11.37 35.68 L11.37 28.32 Z" fill-opacity="0.55"/><path class="lt-celula" style="--i:2" d="M24.87 12.29 L31.24 15.97 L31.24 23.33 L24.87 27.01 L18.50 23.33 L18.50 15.97 Z" fill-opacity="0.8"/><path class="lt-celula" style="--i:3" d="M39.13 12.29 L45.50 15.97 L45.50 23.33 L39.13 27.01 L32.76 23.33 L32.76 15.97 Z" fill-opacity="0.4"/><path class="lt-celula" style="--i:4" d="M46.26 24.64 L52.63 28.32 L52.63 35.68 L46.26 39.36 L39.89 35.68 L39.89 28.32 Z" fill-opacity="0.9"/><path class="lt-celula" style="--i:5" d="M39.13 36.99 L45.50 40.67 L45.50 48.03 L39.13 51.71 L32.76 48.03 L32.76 40.67 Z" fill-opacity="0.5"/><path class="lt-celula" style="--i:6" d="M24.87 36.99 L31.24 40.67 L31.24 48.03 L24.87 51.71 L18.50 48.03 L18.50 40.67 Z" fill-opacity="0.7"/></g></svg>'
 # Módulos (D37): os mesmos links, na mesma ordem, no cabeçalho de toda página (test_cabecalho_igual_em_todas_as_paginas).
-MODULOS = [("/premios.html", "Prêmios"), ("/leitura.html", "Leitura"), ("/mapeamento.html", "Mapeamento"), ("/eventos.html", "Eventos")]
+MODULOS = [("/premios.html", "Prêmios"), ("/eventos.html", "Eventos"), ("/editoras.html", "Editoras"), ("/leitura.html", "Leitura"), ("/mapeamento.html", "Cenário de Florianópolis")]
 NAV = [("/premios/", "Edições"), ("/pessoas/", "Pessoas"), ("/editoras/", "Editoras"), ("/estados/", "Estados"), ("/perguntas/", "Perguntas"),
-       ("/leitura/", "Leitura"), ("/mapeamento/", "Mapeamento"), ("/eventos/", "Eventos")]  # páginas de consulta: no rodapé das páginas estáticas
+       ("/eventos/", "Eventos"), ("/leitura/", "Leitura"), ("/mapeamento/", "Cenário de Florianópolis")]  # páginas de consulta: no rodapé das páginas estáticas
 # Página escrita à mão → item marcado no cabeçalho (CA-31.4). "/" marca o logotipo (portal).
 PAGINAS_CABECALHO = {"index.html": "/", "premios.html": "/premios.html", "leitura.html": "/leitura.html", "mapeamento.html": "/mapeamento.html",
-                     "mapeamento-obrigado.html": "/mapeamento.html", "eventos.html": "/eventos.html", "sobre.html": "/sobre.html", "404.html": None}
+                     "mapeamento-obrigado.html": "/sobre.html", "eventos.html": "/eventos.html", "editoras.html": "/editoras.html", "sobre.html": "/sobre.html", "404.html": None}
+
+
+# Ícone de cada módulo no cabeçalho e no portal (CA-31.2, CA-31.4): taça, calendário, prédio, livro aberto e alfinete de mapa, em traço.
+ICONES_MODULO = {
+    "premios.html": "M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 14v4M8.5 20.5h7M10 18h4",
+    "eventos.html": "M4 6.5h16v14H4zM4 11h16M8 3.5v5M16 3.5v5M8 15.5h3",
+    "editoras.html": "M5 20.5v-17h9v17M14 9.5h5v11M3 20.5h18M8 7.5h3M8 11.5h3M8 15.5h3",
+    "leitura.html": "M12 6.5C10 4.8 7 4.2 3.5 4.5v13.5c3.5-.3 6.5.3 8.5 2 2-1.7 5-2.3 8.5-2V4.5C17 4.2 14 4.8 12 6.5ZM12 6.5V20",
+    "mapeamento.html": "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+    "sobre.html": "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 11v5.5M12 7.8v.1",
+}
+
+
+def icone_modulo(pag: str) -> str:
+    return f'<svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="{ICONES_MODULO[pag]}"/></svg>'
 
 
 def cabecalho(atual=None) -> str:
     """Cabeçalho único de todas as páginas (CA-31.4, D37): logotipo, módulos, Método, busca e tema; muda só o destaque."""
     cur = lambda c: ' aria-current="page"' if c == atual else ""
-    itens = ("".join(f'<a class="modulo" href="{c}"{cur(c)}>{r}</a>' for c, r in MODULOS)
-             + f'<span class="sep" aria-hidden="true"></span><a href="/sobre.html"{cur("/sobre.html")}>Sobre</a>')
+    itens = ("".join(f'<a class="modulo" href="{c}"{cur(c)}>{icone_modulo(c[1:])}{r}</a>' for c, r in MODULOS)
+             + f'<span class="sep" aria-hidden="true"></span><a href="/sobre.html"{cur("/sobre.html")}>{icone_modulo("sobre.html")}Sobre</a>')
     return f"""<header class="barra" id="barra">
   <a class="marca" href="/" aria-label="Literadados, início"{cur("/")}>{LOGO}<span class="marca-texto">Litera<em>dados</em></span></a>
   <nav class="nav" aria-label="Módulos">{itens}</nav>
@@ -191,7 +206,7 @@ def gravar_cabecalhos(web: Path):
 
 
 # Dados lidos logo na abertura de cada página de módulo (CA-RNF-10.4). As partes por prêmio do painel vêm do dados.json.
-DADOS_ABERTURA = {"premios.html": ["dados.json", "br-uf.json"], "leitura.html": ["leitura.json"], "eventos.html": ["eventos.json"]}
+DADOS_ABERTURA = {"premios.html": ["dados.json", "br-uf.json"], "leitura.html": ["leitura.json"], "eventos.html": ["eventos.json"], "editoras.html": ["editoras.json", "br-uf.json"]}
 _IMPORT = re.compile(r'^\s*(?:import|export)\b[^;]*?["\']\./([\w.-]+\.js)["\']', re.M)
 
 
@@ -313,10 +328,10 @@ def ler_headers(arq: Path) -> list[tuple[str, dict]]:
     return regras
 
 def modulo_do_caminho(caminho: str):
-    for pref, mod in (("/leitura/", "/leitura.html"), ("/mapeamento/", "/mapeamento.html"), ("/eventos/", "/eventos.html")):
+    for pref, mod in (("/leitura/", "/leitura.html"), ("/mapeamento/", "/mapeamento.html"), ("/eventos/", "/eventos.html"), ("/editoras/", "/editoras.html")):
         if caminho.startswith(pref):
             return mod
-    return "/premios.html"  # prêmios, edições, pessoas, editoras, estados, perguntas, dados abertos
+    return "/premios.html"  # prêmios, edições, pessoas, estados, perguntas, dados abertos
 
 
 def _ld(obj) -> str:
@@ -675,7 +690,7 @@ def pagina_pessoa(b, pid):
                 f'<figcaption class="credito">Foto: {e(m["imagem_autor"])}, {e(m["imagem_licenca"])} · <a href="{e(arquivo)}" rel="noopener">Wikimedia Commons</a></figcaption></figure>')
     elif not m.get("imagem") and (f := b.fotos.get(pid)):  # exibida da fonte, sem cópia no site (CA-11.3)
         foto = (f'<figure class="foto-estatica"><img src="{e(f["foto_url"])}" alt="{e(p["nome"])}" width="240" height="276" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
-                f'<figcaption class="credito">Foto: <a href="{e(f["pagina"])}" rel="noopener">{e(f["fonte"])}</a> · direitos reservados</figcaption></figure>')
+                f'<figcaption class="credito">Foto: <a href="{e(f["pagina"])}" rel="noopener">{e(f["fonte"])}</a> · {"autoria e licença na página do arquivo" if f["fonte"] == "Wikimedia Commons" else "direitos reservados"}</figcaption></figure>')
     papel_rot = {"autor": "", "ilustrador": " (ilustração)", "organizador": " (organização)"}
     linhas_t = "".join(
         f'<tr><td><a href="/premios/{o["premio"]}/{o["ano"]}/">{o["ano"]}</a></td><td>{e(b.nome_premio[o["premio"]])}</td><td>{e(o["nome_original"])}</td>'
@@ -893,7 +908,8 @@ def pagina_editoras(b, ids, cont, pos):
                      f'<td class="num">{fmt(cont[i]["indicacoes"])}</td><td class="num">{fmt(cont[i]["premiadas"])}</td><td class="num">{fmt(cont[i]["vencedoras"])}</td></tr>' for i in ids)
     sem = len({(l["premio"], l["ano"], l["nome_original"], l["obra_id"]) for l in b.autores if not l["editora"]})
     corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Editoras</p><h1>Editoras nos prêmios literários</h1>
-<p class="lead">As {fmt(len(ids))} editoras com obras indicadas, em ordem de indicações. {fmt(sem)} indicações não têm editora conhecida da época (comuns antes de 2000) e ficam fora.</p></header>
+<p class="lead">As {fmt(len(ids))} editoras com obras indicadas, em ordem de indicações. {fmt(sem)} indicações não têm editora conhecida da época (comuns antes de 2000) e ficam fora.</p>
+<p class="links-externos"><a class="chip-link" href="/editoras.html">Abrir o cadastro de editoras, com mapa e gráficos</a></p></header>
 <div class="rolagem"><table class="tabela"><thead><tr><th class="num" scope="col">#</th><th scope="col">Editora</th><th scope="col">Grupo</th><th scope="col">Sede</th><th class="num" scope="col">Indicações</th><th class="num" scope="col">Premiadas</th><th class="num" scope="col">1º lugar</th></tr></thead>
 <tbody>{linhas}</tbody></table></div></article>"""
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Editoras nos prêmios literários", "url": f"{SITE}/editoras/", "inLanguage": "pt-BR",
@@ -994,7 +1010,9 @@ TABELAS_DOC = {
     "jurado": "júri divulgado por edição e categoria", "pessoa_midia": "fotos livres do Wikimedia Commons e verbete da Wikipédia",
     "pessoa_foto": "fotos com direitos reservados, exibidas da fonte (site e página do crédito)",
     "editora_logo": "logotipos oficiais das editoras, exibidos da fonte com crédito e alternativa tipográfica",
-    "obra_capa": "capas (Open Library, Google Books, lojas e editoras), com a página de origem", "uf": "unidades da federação, região e população (Censo 2022)",
+    "obra_capa": "capas (Open Library, Google Books, lojas e editoras), com a página de origem",
+    "obra_ano": "ano de publicação coletado (edição mais antiga no Google Books ou na Open Library, título e sobrenome conferidos), com a página",
+    "obra_audiolivro": "livros da base com edição em audiolivro: plataforma, página do título e data da conferência", "uf": "unidades da federação, região e população (Censo 2022)",
     "territorio": "Brasil, regiões, UFs e municípios com os códigos do IBGE e a população do Censo 2022",
     "indicador": "indicadores de leitura: definição, unidade, tipo de fonte, nível territorial, limitações",
     "recorte": "vocabulário de recortes dos indicadores (sexo, cor ou raça, faixa etária, escolaridade, rede)",
@@ -1005,6 +1023,7 @@ TABELAS_DOC = {
     "pessoa_atuacao": "mapeamento: vínculo de atuação na cidade, com fonte", "mapeamento_autoria": "mapeamento: crédito das obras registradas",
     "evento": "eventos literários (tipo, cidade-sede, organizador, site, fonte)", "evento_edicao": "edições dos eventos (datas, cidade, local, tema, situação, público com fonte)",
     "evento_homenageado": "homenageados de cada edição (com link para a pessoa quando está na base)",
+    "editora_wikidata": "editoras do Brasil no Wikidata, conferidas (sede, fundação, encerramento, site), com a editora da base quando é a mesma",
 }
 
 
@@ -1067,6 +1086,7 @@ def llms(b, qs):
           f"- [Pessoas de A a Z]({SITE}/pessoas/): perfil de cada pessoa, com fontes",
           f"- [Estados]({SITE}/estados/): onde nasceram as pessoas-autoras",
           f"- [Editoras]({SITE}/editoras/): cada editora, com indicações, premiadas e autores publicados",
+          f"- [Cadastro de editoras]({SITE}/editoras.html): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios",
           f"- [Leitura]({SITE}/leitura/): indicadores de alfabetização, leitores, escolas com biblioteca, livrarias e editoras por território",
           f"- [Eventos]({SITE}/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições",
           f"- [Dados abertos]({SITE}/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar",
@@ -1188,7 +1208,7 @@ def paginas_mapeamento(con, web: Path) -> dict:
         ativas = [l for l in M["livrarias"] if l["situacao"] == "ativa"]
         nasc = sum(1 for p in M["pessoas"] if p.get("nasceu")); atua = sum(1 for p in M["pessoas"] if p.get("atua"))
         li = lambda href, txt, det="": f'<li><a href="{href}">{e(txt)}</a>{f" <span class=\"muted\">{e(det)}</span>" if det else ""}</li>'
-        corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Mapeamento literário</p><h1>A cena literária de {e(M["nome"])}</h1>
+        corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Cenário de Florianópolis</p><h1>A cena literária de {e(M["nome"])}</h1>
 <p class="lead">Cadastro curado, não censo: mapeados até agora (conferido até {e(M.get("verificado_ate") or "–")}). {fmt(len(ativas))} livrarias ativas, {fmt(len(M["clubes"]))} clubes do livro,
 {fmt(len(M["editoras"]))} editoras e {fmt(len(M["pessoas"]))} autoras e autores ({fmt(nasc)} nascidos na cidade, {fmt(atua)} que vivem ou trabalham nela).</p>
 <p class="links-externos"><a class="chip-link" href="/mapeamento.html">Abrir o painel, com mapa e filtros</a></p></header>
@@ -1201,7 +1221,7 @@ def paginas_mapeamento(con, web: Path) -> dict:
                "about": {"@type": "City", "name": M["nome"]}}]
         paginas[f"mapeamento/{cid}/index.html"] = pagina(base, f"Livrarias, clubes do livro, editoras e escritores de {M['nome']} | Literadados",
                                                          f"Cena literária de {M['nome']}: {len(ativas)} livrarias ativas, {len(M['clubes'])} clubes do livro, {len(M['editoras'])} editoras e {len(M['pessoas'])} autoras e autores mapeados, com fonte.",
-                                                         corpo, ld, [("Mapeamento", "/mapeamento/"), (M["nome"], base)], "/mapeamento/")
+                                                         corpo, ld, [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], base)], "/mapeamento/")
         for l in M["livrarias"]:
             end = ", ".join(x for x in (l.get("endereco"), l.get("bairro"), M["nome"]) if x)
             osm = f' · <a href="https://www.openstreetmap.org/?mlat={l["lat"]}&mlon={l["lon"]}">OpenStreetMap</a>' if l.get("lat") is not None else ""
@@ -1216,7 +1236,7 @@ def paginas_mapeamento(con, web: Path) -> dict:
                 ldl["geo"] = {"@type": "GeoCoordinates", "latitude": l["lat"], "longitude": l["lon"]}
             paginas[f"mapeamento/{cid}/livrarias/{l['id']}/index.html"] = pagina(f"{base}livrarias/{l['id']}/", f"{l['nome']} ({TIPO_LIV_M[l['tipo']].lower()}, {M['nome']}) | Literadados",
                 f"{l['nome']}: {TIPO_LIV_M[l['tipo']].lower()} em {M['nome']}, {SIT_M[l['situacao']]}. Endereço, site e fonte no mapeamento literário do Literadados.",
-                corpo, [ldl], [("Mapeamento", "/mapeamento/"), (M["nome"], base), (l["nome"], f"{base}livrarias/{l['id']}/")], "/mapeamento/")
+                corpo, [ldl], [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], base), (l["nome"], f"{base}livrarias/{l['id']}/")], "/mapeamento/")
         for p in M["pessoas"]:
             if not p.get("nos_premios"):  # quem está nos prêmios já tem /pessoas/<id>/, com o bloco do mapeamento
                 paginas[f"mapeamento/{cid}/pessoas/{p['id']}/index.html"] = pagina_pessoa_mapeada(M, cid, p)
@@ -1229,15 +1249,15 @@ def paginas_mapeamento(con, web: Path) -> dict:
             ldc = {"@context": "https://schema.org", "@type": "Organization", "name": c["nome"], "url": f"{SITE}{base}clubes/{c['id']}/", "sameAs": c["link"]}
             paginas[f"mapeamento/{cid}/clubes/{c['id']}/index.html"] = pagina(f"{base}clubes/{c['id']}/", f"{c['nome']} (clube do livro, {M['nome']}) | Literadados",
                 f"{c['nome']}: clube do livro de {M['nome']}, {c['formato']}, {SIT_M[c['situacao']]}. Canal público e fonte no mapeamento literário do Literadados.",
-                corpo, [ldc], [("Mapeamento", "/mapeamento/"), (M["nome"], base), (c["nome"], f"{base}clubes/{c['id']}/")], "/mapeamento/")
+                corpo, [ldc], [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], base), (c["nome"], f"{base}clubes/{c['id']}/")], "/mapeamento/")
     if cidades:
-        corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Mapeamento literário</p><h1>Municípios mapeados</h1>
+        corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Cenário de Florianópolis</p><h1>Municípios mapeados</h1>
 <p class="lead">Cadastros curados da cena literária de cada município: livrarias, clubes do livro, editoras, autoras, autores e obras.</p></header>
 <ul>{"".join(f'<li><a href="/mapeamento/{cid}/">{e(M["nome"])}</a></li>' for cid, M in cidades)}</ul></article>"""
         paginas["mapeamento/index.html"] = pagina("/mapeamento/", "Mapeamento literário de municípios | Literadados",
                                                   "Cadastros curados da cena literária de municípios brasileiros: livrarias, clubes do livro, editoras e escritores, com fonte.",
                                                   corpo, [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Mapeamento literário", "url": f"{SITE}/mapeamento/"}],
-                                                  [("Mapeamento", "/mapeamento/")], "/mapeamento/")
+                                                  [("Cenário de Florianópolis", "/mapeamento/")], "/mapeamento/")
     return paginas
 
 
@@ -1250,7 +1270,7 @@ def bloco_mapeamento_pessoa(b, pid) -> str:
                         JOIN v_vinculo v ON v.entidade = 'pessoa' AND v.entidade_id = m.pessoa_id AND v.municipio = m.municipio
                         JOIN territorio t ON t.codigo = v.municipio WHERE m.pessoa_id = ? GROUP BY ALL ORDER BY 2""", [pid]).fetchall()
     rot = {"nascimento": "nasceu na cidade", "atuacao": "vive ou trabalha na cidade"}
-    return "".join(f'<h2>Mapeamento literário</h2><p><a href="/mapeamento/{slug_cidade(n)}/">{e(n)}</a>: {e(" · ".join(rot[x] for x in tipos))}. '
+    return "".join(f'<h2>Cenário de Florianópolis</h2><p><a href="/mapeamento/{slug_cidade(n)}/">{e(n)}</a>: {e(" · ".join(rot[x] for x in tipos))}. '
                    f'<a href="/mapeamento.html#/pessoa/{quote(pid)}">Abrir no mapeamento</a>.</p>' for _, n, tipos in rs)
 
 
@@ -1263,15 +1283,15 @@ def pagina_pessoa_mapeada(M, cid, p) -> str:
     raca = (f'{e(p["raca"])}: “{e(p.get("raca_trecho") or "")}” {link_fonte(p.get("raca_fonte"))}' if p.get("raca") not in (None, "sem_declaracao")
             else "sem declaração pública (não quer dizer branca)")
     genero = {"mulher": "Mulher", "homem": "Homem", "nao_binario": "Não binária"}.get(p.get("genero"), "Não identificado") + (" *" if p.get("genero_evidencia") == "atribuicao" else "")
-    corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Mapeamento literário · {e(M["nome"])}</p><h1>{e(p["nome"])}</h1>
+    corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Cenário de Florianópolis</p><h1>{e(p["nome"])}</h1>
 <p class="lead">{" · ".join(vinc)}.</p>
 <p class="links-externos"><a class="chip-link" href="/mapeamento.html#/pessoa/{quote(p['id'])}">Abrir no painel</a></p></header>
 <dl class="ficha"><dt>Gênero</dt><dd>{genero}</dd><dt>Raça declarada</dt><dd>{raca}</dd>{f"<dt>Nascimento</dt><dd>{p['ano_nascimento']}</dd>" if p.get("ano_nascimento") else ""}</dl>
 <h2>Obras no cadastro</h2><ul>{"".join(f'<li>{e(o["titulo"])}{f" ({o["ano_publicacao"]})" if o.get("ano_publicacao") else ""}{f" · {e(o["editora"])}" if o.get("editora") else ""}</li>' for o in obras)}</ul>
-<p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado (*). Encontrou um erro ou quer sair do mapeamento? Use o formulário em <a href="/mapeamento.html#sugerir">Sugerir</a>.</p></article>"""
+<p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado (*). Encontrou um erro ou quer sair do mapeamento? Use o formulário em <a href="/sobre.html#sugerir">Sobre</a>.</p></article>"""
     ld = [{"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{SITE}{base}", "mainEntity": {"@type": "Person", "name": p["nome"], "url": f"{SITE}{base}"}}]
     return pagina(base, f"{p['nome']} ({M['nome']}) | Literadados", f"{p['nome']}: autora ou autor ligado a {M['nome']} no mapeamento literário do Literadados, com obras e fonte.",
-                  corpo, ld, [("Mapeamento", "/mapeamento/"), (M["nome"], f"/mapeamento/{cid}/"), (p["nome"], base)], "/mapeamento/")
+                  corpo, ld, [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], f"/mapeamento/{cid}/"), (p["nome"], base)], "/mapeamento/")
 
 
 TIPOS_EV = {"festival": "Festival", "feira": "Feira do livro", "bienal": "Bienal", "festa_literaria": "Festa literária", "encontro": "Encontro",
@@ -1364,42 +1384,30 @@ def _portal(web: Path, b, r: dict, con):
         return
     n_premios = sum(1 for p in b.premios if b.anos(p["id"]))
     cartoes = []
-    if r["pessoas"]:
+
+    def cartao(href, titulo, desc, num):
         cartoes.append(
-            '      <a class="cartao-grafico" href="premios.html">\n'
-            '        <span class="cg-titulo">Prêmios literários</span>\n'
-            '        <span class="cg-desc">Gênero, raça e origem de indicados e premiados</span>\n'
-            f'        <span class="cg-num"><b>{fmt(r["pessoas"])}</b> pessoas-autoras · <b>{fmt(n_premios)}</b> prêmios</span>\n'
-            '        <span class="cg-abrir">Abrir <span aria-hidden="true">→</span></span>\n'
+            f'      <a class="cartao-grafico" href="{href}">\n'
+            f'        <span class="cg-titulo">{icone_modulo(href)}{titulo}</span>\n'
+            f'        <span class="cg-desc">{desc}</span>\n'
+            f'        <span class="cg-num">{num}</span>\n'
             '      </a>')
+
+    cartao("premios.html", "Prêmios literários", "Gênero, raça e origem de indicados e premiados",
+           f'<b>{fmt(r["pessoas"])}</b> pessoas-autoras · <b>{fmt(n_premios)}</b> prêmios')
+    n_ev, n_ed = con.execute("SELECT COUNT(DISTINCT evento_id), COUNT(*) FROM evento_edicao").fetchone()
+    if n_ed:
+        cartao("eventos.html", "Eventos", "Festivais, feiras e bienais literárias do Brasil", f"<b>{fmt(n_ev)}</b> eventos · <b>{fmt(n_ed)}</b> edições")
+    n_edit, n_uf = con.execute("SELECT COUNT(*), COUNT(DISTINCT uf) FROM v_editora_brasil").fetchone()
+    if (web / "editoras.json").exists():
+        cartao("editoras.html", "Editoras", "Sede, grupo, fundação e presença nos prêmios", f"<b>{fmt(n_edit)}</b> editoras · <b>{fmt(n_uf)}</b> estados")
     n_ind, n_mun = con.execute("SELECT COUNT(DISTINCT indicador_id), COUNT(DISTINCT territorio) FILTER (WHERE length(territorio) = 7) FROM indicador_valor").fetchone()
     if n_ind:
-        cartoes.append(
-            '      <a class="cartao-grafico" href="leitura.html">\n'
-            '        <span class="cg-titulo">Leitura</span>\n'
-            '        <span class="cg-desc">Alfabetização, leitores, bibliotecas e livrarias por território</span>\n'
-            f'        <span class="cg-num"><b>{fmt(n_ind)}</b> indicadores · <b>{fmt(n_mun)}</b> municípios</span>\n'
-            '        <span class="cg-abrir">Abrir <span aria-hidden="true">→</span></span>\n'
-            '      </a>')
+        cartao("leitura.html", "Leitura", "Alfabetização, leitores, bibliotecas e livrarias por território", f"<b>{fmt(n_ind)}</b> indicadores · <b>{fmt(n_mun)}</b> municípios")
     n_liv, n_pes = con.execute("""SELECT (SELECT COUNT(*) FROM livraria WHERE situacao = 'ativa'),
                                          (SELECT COUNT(DISTINCT pessoa_id) FROM v_pessoa_mapeada)""").fetchone()
     if (web / "mapeamento").exists() and any((web / "mapeamento").glob("[0-9]*.json")):
-        cartoes.append(
-            '      <a class="cartao-grafico" href="mapeamento.html">\n'
-            '        <span class="cg-titulo">Mapeamento</span>\n'
-            '        <span class="cg-desc">Florianópolis: livrarias, clubes, editoras e autores</span>\n'
-            f'        <span class="cg-num"><b>{fmt(n_liv)}</b> livrarias · <b>{fmt(n_pes)}</b> autores</span>\n'
-            '        <span class="cg-abrir">Abrir <span aria-hidden="true">→</span></span>\n'
-            '      </a>')
-    n_ev, n_ed = con.execute("SELECT COUNT(DISTINCT evento_id), COUNT(*) FROM evento_edicao").fetchone()
-    if n_ed:
-        cartoes.append(
-            '      <a class="cartao-grafico" href="eventos.html">\n'
-            '        <span class="cg-titulo">Eventos</span>\n'
-            '        <span class="cg-desc">Festivais, feiras e bienais literárias do Brasil</span>\n'
-            f'        <span class="cg-num"><b>{fmt(n_ev)}</b> eventos · <b>{fmt(n_ed)}</b> edições</span>\n'
-            '        <span class="cg-abrir">Abrir <span aria-hidden="true">→</span></span>\n'
-            '      </a>')
+        cartao("mapeamento.html", "Cenário de Florianópolis", "Livrarias, clubes do livro, editoras e autores da cidade", f"<b>{fmt(n_liv)}</b> livrarias · <b>{fmt(n_pes)}</b> autores")
     trecho = "<!-- build:portal -->\n" + "\n".join(cartoes) + "\n      <!-- /build:portal -->"
     s = idx.read_text(encoding="utf-8")
     novo = re.sub(r"<!-- build:portal -->.*?<!-- /build:portal -->", lambda _: trecho, s, flags=re.S)
@@ -1428,10 +1436,12 @@ def _mosaico_portal(web: Path, con):
         f'<div class="hero-faixa" style="--dur:{120 + i * 35}s"{" data-rev" if i % 2 else ""}>{"".join(f + f)}</div>' for i, f in enumerate(faixas))
         + '<script type="application/json" id="capas-fundo">' + json.dumps([mini(u) for _, u, _ in todas]) + "</script>"
         + "<!-- /build:mosaico -->")
-    s = idx.read_text(encoding="utf-8")
-    novo = re.sub(r"<!-- build:mosaico -->.*?<!-- /build:mosaico -->", lambda _: trecho, s, flags=re.S)
-    if novo != s:
-        idx.write_text(novo, encoding="utf-8")
+    for pag in (idx, web / "editoras.html"):  # o módulo Editoras usa as mesmas capas no fundo da abertura (CA-31.12)
+        if pag.exists():
+            s = pag.read_text(encoding="utf-8")
+            novo = re.sub(r"<!-- build:mosaico -->.*?<!-- /build:mosaico -->", lambda _: trecho, s, flags=re.S)
+            if novo != s:
+                pag.write_text(novo, encoding="utf-8")
 
 
 def _fundo_modulos(web: Path):
@@ -1516,7 +1526,9 @@ def gerar(con, web: Path) -> dict:
             elif arq.is_dir() and not any(arq.iterdir()):
                 arq.rmdir()
 
-    urls = [(f"{SITE}/", None), (f"{SITE}/premios.html", None), *([(f"{SITE}/leitura.html", None)] if inds else []), *([(f"{SITE}/mapeamento.html", None)] if "mapeamento/index.html" in paginas else []), *([(f"{SITE}/eventos.html", None)] if "eventos/index.html" in paginas else []), (f"{SITE}/sobre.html", None)]
+    urls = [(f"{SITE}/", None), (f"{SITE}/premios.html", None), *([(f"{SITE}/leitura.html", None)] if inds else []),
+            *([(f"{SITE}/leitura.html?aba=livros", None)] if (web / "livros.json").exists() else []), *([(f"{SITE}/mapeamento.html", None)] if "mapeamento/index.html" in paginas else []), *([(f"{SITE}/eventos.html", None)] if "eventos/index.html" in paginas else []),
+            *([(f"{SITE}/editoras.html", None)] if (web / "editoras.json").exists() else []), (f"{SITE}/sobre.html", None)]
     for rel in sorted(paginas):
         loc = f"{SITE}/{rel.removesuffix('index.html')}"
         urls.append((loc, hoje if rel in mudou or loc not in antigo else antigo[loc]))

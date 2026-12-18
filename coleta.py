@@ -4,11 +4,14 @@
   python coleta.py aplicar_pessoas  # incorpora dados/coleta/pessoas_*.csv (pesquisa de nascimento e raça)
   python coleta.py verificar    # confere se cada raca_trecho aparece na página de raca_fonte
   python coleta.py midia        # foto (Commons, licença livre) e verbete da pt.wikipedia das pessoas com QID → dados/pessoa_midia.csv
+  python coleta.py anos         # ano de publicação das obras sem ano: Google Books e Open Library, com fonte (RF-39, DB-16) → dados/obra_ano.csv
   python coleta.py imagens      # fotos e capas com direitos reservados (dados/coleta/imagens/*, D34) → dados/pessoa_foto.csv, dados/obra_capa.csv
+  python coleta.py editoras_novas  # editoras que apareceram no SNEL e no Wikidata → dados/coleta/editoras/novas.csv (RF-37)
   python coleta.py malha        # limites das UFs (IBGE, malha mínima) → web/br-uf.json
 """
 import csv
 import glob
+import hashlib
 import html
 import json
 import re
@@ -33,7 +36,9 @@ CAMPOS = {
     "pessoa": ["id", "nome", "wikidata", "genero", "genero_fonte", "genero_evidencia", "raca", "raca_evidencia", "raca_fonte", "raca_trecho", "raca_busca",
                "ano_nascimento", "municipio_nascimento", "uf_nascimento", "pais_nascimento", "nascimento_fonte", "revisado_em"],
     "editora": ["id", "nome", "grupo", "municipio_sede", "uf_sede"],
+    "editora_wikidata": ["wikidata", "editora_id", "nome", "municipio", "uf", "ano_fundacao", "ano_encerramento", "site"],
     "obra": ["id", "titulo", "editora_id", "ano_publicacao"],
+    "obra_ano": ["obra_id", "ano", "fonte", "pagina"],
     "autoria": ["premio_id", "obra_id", "pessoa_id", "papel"],
     "edicao": ["premio_id", "ano", "regime", "obras", "fonte"],
     "edicao_contexto": ["premio_id", "ano", "texto", "fontes", "revisar"],
@@ -327,6 +332,9 @@ def normalizar():
     if enr_arq.exists():
         enr = {e["id"]: e for e in csv.DictReader(enr_arq.open(encoding="utf-8"))}
         alias = {i: e["canonico"] for i, e in enr.items() if e.get("canonico") and e["canonico"] != i}
+        for i in alias:  # grafia → grafia → canônica: vai até o fim da cadeia
+            for _ in alias:
+                alias[i] = alias.get(alias[i], alias[i])
         for o in obras.values():
             o["editora_id"] = alias.get(o["editora_id"], o["editora_id"])
         editoras = {i: {**e, **{k: enr[i][k] for k in ("nome", "grupo", "municipio_sede", "uf_sede")}} if i in enr else e
@@ -782,6 +790,82 @@ def capas():
         time.sleep(0.5)
 
 
+# ---------- ano de publicação (RF-39, DB-16) ----------
+SEM_ANO = DADOS / "coleta" / "anos_sem_resultado.txt"  # obras já procuradas sem ano que bata (não repete a busca)
+
+
+def escolher_ano(cands: list[dict], limite: int | None, hoje: int) -> dict | None:
+    """Ano da edição mais antiga entre os candidatos que batem; ano depois de `limite` (1ª indicação de livro já publicado)
+    é reedição ou outro livro e não vale; nem ano antes de 1500 ou no futuro."""
+    ok = [c for c in cands if 1500 <= c["ano"] <= hoje and (limite is None or c["ano"] <= limite)]
+    return min(ok, key=lambda c: c["ano"]) if ok else None
+
+
+def _anos_google(titulo: str, sobrenomes: list[str]) -> list[dict]:
+    q = urllib.parse.quote(f'intitle:"{titulo}"' + (f" inauthor:{sobrenomes[0]}" if sobrenomes else ""))
+    r = _json(f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=20&printType=books&langRestrict=pt")
+    out = []
+    for it in r.get("items", []):
+        v = it.get("volumeInfo", {})
+        m = re.match(r"(\d{4})", v.get("publishedDate") or "")
+        if m and casa_capa(titulo, sobrenomes, " ".join(filter(None, [v.get("title"), v.get("subtitle")])), v.get("authors", [])):
+            out.append({"ano": int(m[1]), "fonte": "google_books",
+                        "pagina": (v.get("canonicalVolumeLink") or v.get("infoLink") or "").replace("http://", "https://")})
+    return [c for c in out if c["pagina"].startswith("https://")]
+
+
+def _anos_openlibrary(titulo: str, sobrenomes: list[str]) -> list[dict]:
+    q = urllib.parse.urlencode({"title": titulo, "author": sobrenomes[0] if sobrenomes else "", "fields": "key,title,author_name,first_publish_year", "limit": 10})
+    return [{"ano": d["first_publish_year"], "fonte": "open_library", "pagina": f"https://openlibrary.org{d['key']}"}
+            for d in _json(f"https://openlibrary.org/search.json?{q}").get("docs", [])
+            if d.get("first_publish_year") and casa_capa(titulo, sobrenomes, d.get("title", ""), d.get("author_name", []))]
+
+
+def anos():
+    """Ano de publicação das obras sem ano (DB-16): Google Books e Open Library, só quando título e sobrenome batem (como as
+    capas); fica a edição mais antiga, e ano depois da 1ª indicação de livro publicado é descartado. Retoma de onde parou."""
+    pessoa = {p["id"]: p["nome"] for p in ler("pessoa")}
+    autores: dict[str, list[str]] = {}
+    for a in ler("autoria") + ler("mapeamento_autoria"):
+        if a["papel"] == "autor":
+            autores.setdefault(a["obra_id"], []).append(sobrenome(pessoa.get(a["pessoa_id"], "")))
+    ineditas = {p["id"] for p in ler("premio") if p["obras"] == "ineditas"}
+    ed_obras = {(e["premio_id"], e["ano"]): e["obras"] for e in ler("edicao") if e.get("obras")}
+    limite: dict[str, int] = {}
+    for i in ler("indicacao"):
+        if ed_obras.get((i["premio_id"], i["ano"]), "ineditas" if i["premio_id"] in ineditas else "publicadas") == "publicadas":
+            limite[i["obra_id"]] = min(limite.get(i["obra_id"], 9999), int(i["ano"]))
+    obras = {o["id"]: o for o in ler("obra")}
+    feitas = {a["obra_id"]: a for a in ler("obra_ano")}
+    sem = set(SEM_ANO.read_text(encoding="utf-8").split()) if SEM_ANO.exists() else set()
+    fila = sorted(oid for oid, o in obras.items() if not o.get("ano_publicacao") and oid not in feitas and oid not in sem)
+    hoje, google = time.localtime().tm_year, True
+    print(f"{len(fila)} obras a procurar")
+    for k, oid in enumerate(fila, 1):
+        o, sob, cands = obras[oid], [s for s in autores.get(oid, []) if s], []
+        if google:
+            try:
+                cands += _anos_google(o["titulo"], sob)
+            except RuntimeError as e:
+                print(f"  Google Books parou ({e}); seguindo só com a Open Library")
+                google = False
+        try:
+            cands += _anos_openlibrary(o["titulo"], sob)
+        except RuntimeError as e:
+            print(f"  {oid}: {e}")
+            continue  # erro de rede: tenta de novo na próxima execução
+        achou = escolher_ano(cands, limite.get(oid), hoje)
+        if achou:
+            feitas[oid] = {"obra_id": oid, **achou}
+        elif google:  # só marca "sem ano" se as duas fontes responderam
+            sem.add(oid)
+        if k % 25 == 0 or k == len(fila):  # grava aos poucos: dá para interromper e retomar
+            gravar("obra_ano", sorted(feitas.values(), key=lambda a: a["obra_id"]))
+            SEM_ANO.write_text("\n".join(sorted(sem)) + "\n", encoding="utf-8")
+            print(f"  {k}/{len(fila)}: {len(feitas)} com ano, {len(sem)} sem")
+        time.sleep(0.5)
+
+
 def imagens():
     """Junta dados/coleta/imagens/fotos_*.csv e capas_*.csv (PROTOCOLO.md da pasta, D34): foto com direitos reservados só para
     quem não tem foto livre (→ pessoa_foto.csv) e capa só para obra sem capa (→ obra_capa.csv). O primeiro arquivo em ordem
@@ -795,7 +879,10 @@ def imagens():
         for l in csv.DictReader(arq.open(encoding="utf-8")):
             pid = l["pessoa_id"]
             if pid in pessoas and pid not in livres and pid not in fotos and ok(l["imagem_url"]) and l["pagina"].startswith("http") and l["fonte"].strip():
-                fotos[pid] = {"pessoa_id": pid, "foto_url": l["imagem_url"], "pagina": l["pagina"], "fonte": l["fonte"].strip()}
+                # Arquivo do Commons não é "direitos reservados": o crédito aponta para a página do arquivo, com autoria e licença (CA-11.3).
+                commons = re.search(r"/wikipedia/commons/(?:thumb/)?\w/\w\w/([^/?]+)", l["imagem_url"])
+                pagina, fonte = (f"https://commons.wikimedia.org/wiki/File:{commons[1]}", "Wikimedia Commons") if commons else (l["pagina"], l["fonte"].strip())
+                fotos[pid] = {"pessoa_id": pid, "foto_url": l["imagem_url"], "pagina": pagina, "fonte": fonte}
     gravar("pessoa_foto", [fotos[k] for k in sorted(fotos)])
     capas = {c["obra_id"]: c for c in ler("obra_capa")}
     antes = len(capas)
@@ -1276,7 +1363,131 @@ def leitura():
      "cnpj": _leitura_cnpj, "retratos": _leitura_retratos, "pnad": _leitura_pnad, "arquivo": _leitura_arquivo}[sys.argv[2]]()
 
 
+# ---------- novas editoras (RF-37, design D48) ----------
+
+CAMPOS_NOVAS = ["encontrada_em", "fonte", "nome", "cidade", "uf", "subsetor", "site", "pagina", "editora_id"]
+
+
+def _celulas(chars: list[dict]) -> list[str]:
+    """Células de uma linha do PDF, pela ordem em que o texto é desenhado: nome comprido invade a coluna da UF, e pela posição as letras se misturam."""
+    cels, ult = [], None
+    for c in chars:
+        if ult is None or c["x0"] < ult["x0"] - 1 or c["x0"] - ult["x1"] > 3:
+            cels.append("")
+        cels[-1] += c["text"]
+        ult = c
+    cels = [re.sub(r"\s+", " ", c).strip() for c in cels if c.strip()]
+    if len(cels) == 3 and (m := re.fullmatch(r"(.+?)\s*([A-Z]{2})", cels[0])):  # o nome termina encostado na UF
+        cels[:1] = m.groups()
+    return cels
+
+
+def _lista_snel(pdf: bytes) -> list[dict]:
+    """Linhas da tabela Editora/Estado/Cidade/Subsetor; [] se o PDF for outro documento."""
+    import io
+    import pdfplumber  # só esta coleta usa
+    linhas = []
+    with pdfplumber.open(io.BytesIO(pdf)) as doc:
+        for pg in doc.pages:
+            tabelas = pg.find_tables()
+            if not linhas and (not tabelas or "Subsetor" not in (pg.extract_text() or "")):
+                return []
+            for rw in (r for t in tabelas for r in t.rows):
+                cels = _celulas([c for c in pg.chars if rw.bbox[1] <= (c["top"] + c["bottom"]) / 2 < rw.bbox[3]])
+                if not cels or cels[0] == "Editora":
+                    continue
+                if len(cels) != 4 or not re.fullmatch(r"[A-Z]{2}", cels[1]):
+                    raise RuntimeError(f"lista do SNEL: linha fora do formato: {cels}")
+                linhas.append(dict(zip(("nome", "uf", "cidade", "subsetor"), cels)))
+    return linhas
+
+
+def _editoras_snel() -> list[dict]:
+    posts = _json("https://snel.org.br/wp-json/wp/v2/posts?search=guia%20editoras&per_page=20&orderby=date&order=desc&_fields=link,content")
+    for post in posts:
+        for url in dict.fromkeys(re.findall(r"https://snel\.org\.br/[^\"'<> ]+\.pdf", post["content"]["rendered"])):
+            if linhas := _lista_snel(_baixar(url)):
+                return [{**l, "pagina": post["link"], "id": "snel:" + hashlib.sha256(slug(f"{l['nome']} {l['uf']}").encode()).hexdigest()[:12]}
+                        for l in linhas]
+    raise RuntimeError("lista de editoras do SNEL não encontrada nas notícias do site")
+
+
+def _editoras_wikidata() -> list[dict]:
+    q = """SELECT ?e ?eLabel (SAMPLE(?s) AS ?site) (SAMPLE(?cl) AS ?cidade) WHERE {
+      VALUES ?t { wd:Q2085381 wd:Q1320047 wd:Q479716 } ?e wdt:P31 ?t; wdt:P17 wd:Q155.
+      OPTIONAL { ?e wdt:P856 ?s } OPTIONAL { ?e wdt:P159 ?c. ?c rdfs:label ?cl. FILTER(lang(?cl) = "pt") }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "pt-br,pt,mul,en". } } GROUP BY ?e ?eLabel"""
+    v = lambda b, k: b.get(k, {}).get("value", "")
+    linhas = _json("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"}))["results"]["bindings"]
+    return [{"nome": v(b, "eLabel"), "cidade": v(b, "cidade"), "site": v(b, "site"), "pagina": v(b, "e").replace("http://", "https://"),
+             "id": "wikidata:" + v(b, "e").rsplit("/", 1)[-1]} for b in linhas]
+
+
+def editoras_novas():
+    """Editoras que ainda não tinham aparecido no SNEL ou no Wikidata → dados/coleta/editoras/novas.csv, para revisão humana. Não mexe em editora.csv."""
+    pasta = BRUTO / "editoras"
+    arq_vistas, arq_novas = pasta / "vistas.txt", pasta / "novas.csv"
+    vistas = set(arq_vistas.read_text(encoding="utf-8").split()) if arq_vistas.exists() else set()
+    chave = lambda nome: slug(re.sub(r"\b(editora|editorial|edições|livros)\b", " ", nome, flags=re.I)) or slug(nome)
+    do_site = {chave(e["nome"]): e["id"] for e in ler("editora")}
+    novas, ids = [], set(vistas)
+    for fonte, coletar in (("snel", _editoras_snel), ("wikidata", _editoras_wikidata)):
+        achadas = {e["id"]: e for e in coletar()}
+        antes = {i for i in vistas if i.startswith(fonte + ":")}
+        if not achadas or len(antes & set(achadas)) < 0.8 * len(antes):
+            raise RuntimeError(f"{fonte}: só {len(antes & set(achadas))} das {len(antes)} editoras já vistas; a fonte mudou de formato?")
+        da_fonte = [e for i, e in achadas.items() if i not in antes] if antes else []  # 1ª vez: só registra
+        novas += [{**e, "fonte": fonte, "encontrada_em": time.strftime("%Y-%m-%d"), "editora_id": do_site.get(chave(e["nome"]), "")} for e in da_fonte]
+        ids |= set(achadas)
+        print(f"{fonte}: {len(achadas)} editoras, {len(da_fonte)} novas" + ("" if antes else " (primeira execução: só registro)"))
+    # Só grava depois que todas as fontes responderam: falha no meio não deixa metade marcada como vista.
+    pasta.mkdir(parents=True, exist_ok=True)
+    if novas:
+        existe = arq_novas.exists()
+        with arq_novas.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=CAMPOS_NOVAS, extrasaction="ignore")
+            if not existe:
+                w.writeheader()
+            w.writerows(novas)
+    if ids != vistas:
+        arq_vistas.write_text("\n".join(sorted(ids)) + "\n", encoding="utf-8")
+
+
+def editoras_wikidata():
+    """Atributos das editoras conferidas (dados/coleta/editoras/wikidata.csv) → dados/editora_wikidata.csv (CA-38.1, D49). Item fora da lista não entra."""
+    with (BRUTO / "editoras" / "wikidata.csv").open(encoding="utf-8", newline="") as f:
+        conferidas = list(csv.DictReader(f))
+    qids = sorted({c["wikidata"] for c in conferidas}, key=lambda q: int(q[1:]))
+    # Sede: P159, senão P131; o lugar (bairro, prédio, distrito) sobe por P131 até o município (P1585) ou a UF (P300).
+    q = f"""SELECT ?e ?eLabel (MIN(YEAR(?f)) AS ?ini) (MIN(YEAR(?d)) AS ?fim) (SAMPLE(?s) AS ?site)
+        (GROUP_CONCAT(DISTINCT ?m1) AS ?sede) (GROUP_CONCAT(DISTINCT ?m2) AS ?lugar) (GROUP_CONCAT(DISTINCT ?u1) AS ?ufsede) (GROUP_CONCAT(DISTINCT ?u2) AS ?uflugar) WHERE {{
+      VALUES ?e {{ {" ".join("wd:" + x for x in qids)} }}
+      OPTIONAL {{ ?e wdt:P571 ?f }} OPTIONAL {{ ?e wdt:P576 ?d }} OPTIONAL {{ ?e wdt:P856 ?s }}
+      OPTIONAL {{ ?e wdt:P159/wdt:P131*/wdt:P1585 ?m1 }} OPTIONAL {{ ?e wdt:P131/wdt:P131*/wdt:P1585 ?m2 }}
+      OPTIONAL {{ ?e wdt:P159/wdt:P131*/wdt:P300 ?u1 }} OPTIONAL {{ ?e wdt:P131/wdt:P131*/wdt:P300 ?u2 }}
+      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "pt-br,pt,mul,en". }} }} GROUP BY ?e ?eLabel"""
+    pedido = urllib.request.Request("https://query.wikidata.org/sparql", urllib.parse.urlencode({"query": q, "format": "json"}).encode(), {"User-Agent": UA})
+    with urllib.request.urlopen(pedido, timeout=120) as r:
+        achados = {b["e"]["value"].rsplit("/", 1)[-1]: {k: v["value"] for k, v in b.items()} for b in json.load(r)["results"]["bindings"]}
+    if len(achados) < len(qids):
+        raise RuntimeError(f"Wikidata: vieram {len(achados)} de {len(qids)} editoras")
+    cods = {t["codigo"]: t for t in ler("territorio")}
+    siglas = {t["sigla"] for t in cods.values() if t["tipo"] == "uf"}
+    linhas = []
+    for c in conferidas:
+        a = achados[c["wikidata"]]
+        # Só vale lugar único: com duas sedes, o item não diz qual; fica vazio.
+        muns = next((m for m in ([x for x in a.get(k, "").split() if len(x) == 7 and x in cods] for k in ("sede", "lugar")) if m), [])
+        mun = muns[0] if len(muns) == 1 else ""
+        ufs = next((u for u in ([x[3:] for x in a.get(k, "").split() if x[3:] in siglas] for k in ("ufsede", "uflugar")) if u), [])
+        linhas.append({"wikidata": c["wikidata"], "editora_id": c["editora_id"], "nome": re.sub(r"\s*\(editora\)$", "", a["eLabel"]), "municipio": mun,
+                       "uf": cods[cods[mun]["pai"]]["sigla"] if mun else ufs[0] if len(ufs) == 1 else "",
+                       "ano_fundacao": a.get("ini", ""), "ano_encerramento": a.get("fim", ""), "site": a.get("site", "")})
+    gravar("editora_wikidata", linhas)
+    print(f"{len(qids)} itens, {sum(bool(l['editora_id']) for l in linhas)} já na base, {sum(bool(l['uf']) for l in linhas)} com UF, {sum(bool(l['ano_fundacao']) for l in linhas)} com fundação")
+
+
 if __name__ == "__main__":
     {"leitura": leitura, "mapeamento": mapeamento, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
      "aplicar_pessoas": aplicar_pessoas, "verificar": verificar, "midia": midia, "malha": malha, "miniaturas": miniaturas, "capas": capas, "imagens": imagens, "contexto": contexto,
-     "territorio": territorio, "malha_municipios": malha_municipios, "malha_cidade": malha_cidade}[sys.argv[1]]()
+     "territorio": territorio, "malha_municipios": malha_municipios, "malha_cidade": malha_cidade, "editoras_novas": editoras_novas, "editoras_wikidata": editoras_wikidata, "anos": anos}[sys.argv[1]]()

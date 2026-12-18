@@ -135,7 +135,7 @@ button:disabled { opacity: .5; cursor: wait; }
 .marca:hover .marca-texto::after, .marca:focus-visible .marca-texto::after { opacity: 1; animation: varre 1.1s var(--curva) both; }
 @keyframes acende { 0% { fill: var(--superficie); } 45% { fill: var(--brilho); fill-opacity: 1; } 100% { fill: color-mix(in srgb, var(--brilho) 45%, var(--superficie)); } }
 @keyframes varre { from { background-position: -150% 0; } to { background-position: 250% 0; } }
-.nav { display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; flex: 1; justify-content: center; }
+.nav { display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; flex: 1; justify-content: safe center; }
 .nav::-webkit-scrollbar { display: none; }
 .nav a { color: var(--tinta-2); text-decoration: none; background: none; font-size: .9rem; font-weight: 500; padding: .4rem .65rem; border-radius: 999px; white-space: nowrap;
   transition: color var(--dur-2), background-color var(--dur-2) var(--curva); }
@@ -256,7 +256,10 @@ select { max-width: 100%; }
 .segmentado button { border: 0; background: transparent; color: var(--tinta-2); padding: .3rem .85rem; border-radius: 999px; font-size: .85rem; font-weight: 500;
   transition: background-color var(--dur-2) var(--curva), color var(--dur-2), box-shadow var(--dur-2), transform var(--dur-2); }
 .segmentado button:hover { color: var(--tinta); }
-.segmentado button[aria-checked="true"] { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.segmentado button[aria-checked="true"], .segmentado button[aria-selected="true"] { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+/* Sub-abas da Leitura (RF-39): o mesmo controle segmentado, maior, centrado abaixo da abertura. */
+.abas { display: flex; width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto 1.5rem; }
+.abas button { font-size: 1rem; padding: .45rem 1.2rem; }
 .duas { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 @media (min-width: 900px) { .duas { grid-template-columns: 3fr 2fr; } .mapa-duas { grid-template-columns: 3fr 2fr; } }
 .grafico { width: 100%; min-height: 120px; overflow-x: auto; }
@@ -282,6 +285,8 @@ details[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px)
 .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
 .kpi { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: .9rem 1rem; box-shadow: var(--sombra); }
 .kpi .rot { font-size: .82rem; color: var(--tinta-2); font-weight: 500; }
+:is(.kpi .rot, .bloco-botao b):has(> .ic-modulo) { display: flex; align-items: flex-start; gap: .4rem; }
+:is(.kpi .rot, .bloco-botao b) > .ic-modulo { width: 1.25em; height: 1.25em; margin-top: .05em; }
 .kpi .val { font-family: var(--fonte-titulo); font-size: 2.1rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .kpi .val small { font-family: var(--fonte); font-size: .9rem; font-weight: 500; color: var(--tinta-2); }
 .kpi .det { font-size: .8rem; color: var(--tinta-2); }
@@ -553,9 +558,6 @@ html.trocando-tema, html.trocando-tema *, html.trocando-tema *::before, html.tro
 .cg-sobre { font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--link); }
 .cg-titulo { font-family: var(--fonte-titulo); font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
 .cg-desc { font-size: .88rem; color: var(--tinta-2); }
-.cg-abrir { margin-top: auto; padding-top: .5rem; font-size: .85rem; font-weight: 600; color: var(--link); }
-.cg-abrir span { display: inline-block; transition: transform var(--dur-2) var(--curva); }
-.cartao-grafico:hover .cg-abrir span { transform: translateX(4px); }
 
 .janela { width: min(1240px, 96vw); max-width: none; max-height: 92vh; overflow: hidden; }
 .janela[open] { display: flex; flex-direction: column; }
@@ -736,7 +738,7 @@ html.trocando-tema, html.trocando-tema *, html.trocando-tema *::before, html.tro
 .busca-txt small { color: var(--tinta-2); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .busca-txt mark { background: color-mix(in srgb, var(--brilho) 45%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 .busca-vazio { color: var(--tinta-2); cursor: default !important; }
-@media (max-width: 860px) {
+@media (max-width: 1180px) {
   .busca-global { flex: 0 0 2.4rem; }
   .busca-global input { padding-right: .5rem; color: transparent; }
   .busca-global input::placeholder { color: transparent; }
@@ -983,6 +985,11 @@ html.trocando-tema, html.trocando-tema *, html.trocando-tema *::before, html.tro
 /* Cabeçalho comum (CA-31.4, D37): os módulos abrem a navegação, separados das seções da página. */
 .nav a.modulo { color: var(--tinta); font-weight: 600; }
 .nav a.modulo[aria-current="page"], .nav a[aria-current="page"] { color: var(--link); background: var(--marca-suave); }
+/* Ícone do módulo (cabeçalho e cartões do portal); entre o menu que rola e a tela larga, o cabeçalho fica só com o texto. */
+.ic-modulo { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: var(--link); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav a { display: inline-flex; align-items: center; gap: .35rem; }
+@media (min-width: 861px) { .nav { flex-shrink: 0; flex-basis: auto; } }  /* a busca encolhe antes do menu */
+@media (min-width: 861px) and (max-width: 1040px) { .nav .ic-modulo { display: none; } .nav a { padding-inline: .45rem; } }
 .nav .sep { flex: none; width: 1px; margin: .45rem .35rem; background: var(--borda); }
 /* Módulo Leitura (D39) */
 .kpi .val.kpi-texto { font-size: 1.25rem; line-height: 1.3; }
@@ -1030,15 +1037,17 @@ body.pagina-portal { min-height: 100svh; display: flex; flex-direction: column; 
 .portal .portal-abertura { padding: 0; }
 .portal-abertura h1 { max-width: 22ch; font-size: clamp(1.75rem, 2.4vw + 2.2vh, 4rem); }
 .portal-abertura .hero-lead { margin: .6rem 0 0; font-size: clamp(.95rem, .6vw + 1vh, 1.2rem); max-width: 60ch; }
-.portal-modulos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.6rem, 1.4vw, 1.25rem); }
+.portal-modulos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.6rem, 1.4vw, 1.25rem); }
 .portal-modulos .cartao-grafico { padding: clamp(.8rem, 2vh, 1.4rem) clamp(.8rem, 1.4vw, 1.3rem); gap: .3rem; }
 .portal-modulos .cg-titulo { font-size: clamp(1.1rem, .9vw + 1vh, 1.6rem); }
+.portal-modulos .cg-titulo { display: flex; align-items: center; gap: .55rem; }
 .portal-modulos .cg-desc { font-size: clamp(.8rem, .4vw + .6vh, .95rem); }
 .portal-modulos .cg-num { font-size: clamp(.8rem, .4vw + .6vh, .95rem); margin-top: .35rem; }
 .pagina-portal .rodape { padding: .6rem 16px; margin: 0; }
 .pagina-portal .rodape p { margin: 0; font-size: .85rem; }
-@media (max-width: 900px) { .portal-modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .portal-modulos .cg-abrir { display: none; } .portal-modulos .cg-desc { display: none; } }
+@media (max-width: 900px) { .portal-modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .portal-modulos > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 1100px) { .portal-modulos .cg-titulo { font-size: 1rem; gap: .4rem; } }
+@media (max-width: 520px) { .portal-modulos .cg-desc { display: none; } }
 @media (max-height: 640px) { .portal-modulos .cg-desc { display: none; } }
 .notas-pagina { max-width: 1200px; margin: 0 auto; padding: 0 16px 1.5rem; }
 .notas-pagina p { margin: .4rem 0; }
@@ -1075,14 +1084,13 @@ body.pagina-portal { min-height: 100svh; display: flex; flex-direction: column; 
 .pc-serie svg { display: block; max-width: 100%; height: auto; background: transparent; }
 @media (prefers-reduced-motion: reduce) { .panorama-cartao { transition: none; } .panorama-cartao:hover { transform: none; } }
 
-/* Página Sobre em blocos: grade de botões (título, resumo, "Ler →"); o conteúdo abre numa janela. */
+/* Página Sobre em blocos: grade de botões (título com ícone e resumo); o conteúdo abre numa janela. */
 .blocos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; }
 .bloco-botao { display: grid; gap: .35rem; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer;
   padding: .9rem 1rem; border-radius: 14px; border: 1px solid var(--borda); background: var(--superficie); transition: border-color .15s, transform .15s; }
 .bloco-botao:hover, .bloco-botao:focus-visible { border-color: var(--marca); transform: translateY(-1px); }
 .bloco-botao b { font-family: var(--fonte-titulo); font-size: 1.05rem; line-height: 1.2; }
 .bloco-botao span { font-size: .82rem; color: var(--tinta-2); line-height: 1.4; }
-.bloco-botao .bloco-abrir { color: var(--marca); font-weight: 600; margin-top: .2rem; }
 .janela-bloco { width: min(820px, 96vw); }
 .bloco-corpo { padding: 0 clamp(1rem, 3vw, 1.6rem) 1.4rem; line-height: 1.6; }
 .bloco-corpo > :first-child { margin-top: 0; }
@@ -1143,3 +1151,10 @@ main:has(> .modulo-fundo) { position: relative; isolation: isolate; }
 .modulo-fundo img { width: clamp(120px, 13vw, 200px); aspect-ratio: 3 / 2; }
 .creditos-fundo summary { cursor: pointer; }
 .creditos-fundo p { font-size: .85rem; }
+
+/* Módulo Editoras (RF-38): capas em retrato no fundo e lista longa com rolagem própria e cabeçalho fixo. */
+[data-modulo="editoras"] .modulo-fundo img { width: clamp(72px, 7.5vw, 110px); aspect-ratio: 2 / 3; }
+[data-modulo="editoras"] .duas + .duas { margin-top: 1rem; }
+.ed-lista .rolagem { max-height: min(70vh, 640px); overflow: auto; }
+.ed-lista thead th { position: sticky; top: 0; z-index: 1; background: var(--superficie); }
+.ed-lista td:last-child { white-space: nowrap; }

@@ -42,6 +42,11 @@ jobs:
         run: python coleta.py leitura pnad
       - name: Malha de Florianópolis (OpenStreetMap)
         run: python coleta.py malha_cidade 4205407
+      # Só propõe candidatas em dados/coleta/editoras/novas.csv (RF-37, D48). Falha aqui não segura os dados do IBGE: o último passo acusa.
+      - name: Novas editoras (SNEL e Wikidata)
+        id: editoras
+        continue-on-error: true
+        run: python coleta.py editoras_novas
 
       # O build carimba gerado_em em vários JSON: sem mudança nas fontes, não há PR.
       - name: Ver se as fontes mudaram
@@ -60,12 +65,21 @@ jobs:
         with:
           branch: atualizar-dados
           delete-branch: true
-          commit-message: "Atualiza dados públicos (IBGE, OpenStreetMap)"
+          commit-message: "Atualiza dados públicos (IBGE, OpenStreetMap, novas editoras)"
           title: "Atualização mensal dos dados públicos"
           body: |
             Gerado pela ação `atualizar-dados` (design D42). Nada foi publicado: o deploy só acontece no merge para `main`.
 
-            Coletas: `territorio`, `leitura alfabetizacao`, `leitura pnad`, `malha_cidade 4205407`; depois `build.py` (passou nas checagens).
+            Coletas: `territorio`, `leitura alfabetizacao`, `leitura pnad`, `malha_cidade 4205407`, `editoras_novas`; depois `build.py` (passou nas checagens).
+
+            Novas editoras: se `dados/coleta/editoras/novas.csv` mudou, são candidatas a revisar (nada entrou no site). Apague a linha depois de decidir.
+            Verificação de editoras nesta execução: `${{ steps.editoras.outcome }}` (`failure` = veja o log).
 
             Antes do merge: confira o diff de `dados/` e `web/malha/` (valores novos, linhas sumidas, contornos) e a prévia de deploy do Netlify.
             As mudanças em `gerado_em` dos JSON são só o carimbo do build.
+
+      - name: Acusar falha na verificação de editoras
+        if: steps.editoras.outcome == 'failure'
+        run: |
+          echo "::error::coleta.py editoras_novas falhou; as outras coletas seguiram normalmente."
+          exit 1

@@ -977,3 +977,95 @@ export function eventosParaTexto(f, anoPadrao) {
   if (f.ano && f.ano !== anoPadrao) q.set("ano", f.ano);
   return q.toString();
 }
+
+// ---------- módulo Editoras (RF-38, D49) ----------
+export const ORIGENS_EDITORA = { premio: "Com obra indicada a prêmio", mapa: "Mapeadas em Florianópolis", wikidata: "Só no Wikidata" };
+export const SEM_SEDE = "sem";  // valor do filtro de UF para editora sem estado informado
+export function filtrarEditoras(J, f = {}) {
+  const q = normalizar(f.q);
+  return J.editoras.filter((e) => (!q || normalizar(e.nome).includes(q)) && (!f.uf || (f.uf === SEM_SEDE ? !e.uf : e.uf === f.uf))
+    && (!f.cidade || e.mun === f.cidade) && (!f.grupo || e.grupo === f.grupo)
+    && (!f.origem || (f.origem === "premio" ? e.ind > 0 : f.origem === "mapa" ? !!e.mapa : !e.id)));
+}
+// Fundação vem do item do Wikidata: a editora que a base tem com duas grafias conta uma vez só.
+const fundacoes = (eds) => [...new Map(eds.filter((e) => e.ini != null).map((e) => [e.wd, e.ini])).values()];
+export function resumoCadastro(eds) {
+  const comUf = eds.filter((e) => e.uf), anos = fundacoes(eds);
+  return { n: eds.length, premio: eds.filter((e) => e.ind > 0).length, comUf: comUf.length, ufs: new Set(comUf.map((e) => e.uf)).size,
+    cidades: new Set(eds.map((e) => e.mun).filter(Boolean)).size, eixo: comUf.filter((e) => e.uf === "SP" || e.uf === "RJ").length,
+    comAno: anos.length, anoMediano: anos.length ? Math.round(mediana(anos)) : null };
+}
+// Décadas sem fundação entram com zero: o buraco na história é parte do dado.
+export function decadasEditoras(eds) {
+  const por = contar(fundacoes(eds), (a) => Math.floor(a / 10) * 10), ds = [...por.keys()];
+  if (!ds.length) return [];
+  const out = [];
+  for (let d = Math.min(...ds); d <= Math.max(...ds); d += 10) out.push({ decada: d, n: por.get(d) ?? 0 });
+  return out;
+}
+export function gruposEditoras(eds) {
+  return [...groupBy(eds.filter((e) => e.grupo), (e) => e.grupo)]
+    .map(([grupo, xs]) => ({ grupo, selos: xs.length, ind: xs.reduce((s, e) => s + (e.ind ?? 0), 0), pre: xs.reduce((s, e) => s + (e.pre ?? 0), 0) }))
+    .sort((a, b) => b.selos - a.selos || b.ind - a.ind || a.grupo.localeCompare(b.grupo, "pt-BR"));
+}
+export function editorasDeTexto(texto, J) {
+  const q = new URLSearchParams(texto ?? ""), uf = q.get("uf") ?? "", cidade = q.get("cidade") ?? "", grupo = q.get("grupo") ?? "", origem = q.get("origem") ?? "";
+  return { q: (q.get("q") ?? "").slice(0, 80), uf: uf === SEM_SEDE || J.editoras.some((e) => e.uf === uf) ? uf : "", cidade: J.municipios[cidade] ? cidade : "",
+    grupo: J.editoras.some((e) => e.grupo && e.grupo === grupo) ? grupo : "", origem: ORIGENS_EDITORA[origem] ? origem : "" };
+}
+export function editorasParaTexto(f) {
+  const q = new URLSearchParams();
+  for (const k of ["q", "uf", "cidade", "grupo", "origem"]) if (f[k]) q.set(k, f[k]);
+  return q.toString();
+}
+
+// ---------- Livros: catálogo das obras da base (RF-39, D50) ----------
+// livros.json guarda as obras em listas (build.exportar_livros); aqui viram objetos. Sem ano de publicação, vale o da 1ª indicação,
+// marcado (anoIndicacao), CA-39.4. Ano sem fonte e não marcado = ano da lista do prêmio.
+export function expandirObras(J) {
+  return J.obras.map(([id, t, ano, af, ed, aut, pr, fl]) => {
+    const p = pr.map(([i, a, c, col]) => ({ premio: J.premios[i][0], premio_nome: J.premios[i][1], ano: a, categoria: J.categorias[c], colocacao: col }));
+    const anoInd = p.length ? Math.min(...p.map((x) => x.ano)) : null;
+    return { id, t, ano: ano ?? anoInd, anoIndicacao: ano == null && anoInd != null, af, ed, aut, pr: p, fl: !!fl };
+  });
+}
+// Fonte do ano coletado (DB-16): [nome, página].
+export const fonteAno = (af) => (!af ? null : af.startsWith("ol:") ? ["Open Library", `https://openlibrary.org/works/${af.slice(3)}`]
+  : af.startsWith("gb:") ? ["Google Books", `https://books.google.com/books?id=${af.slice(3)}`] : ["fonte", af]);
+export const VAZIO_OBRAS = { q: "", ano: "", ed: "", uf: "", pr: "", cat: "" };
+export function filtrarObras(J, obras, f = {}) {
+  const q = normalizar(f.q), ano = f.ano ? +f.ano : null, uf = (o) => J.editoras[o.ed]?.[2];
+  return obras.filter((o) => (!q || normalizar(o.t).includes(q) || o.aut.some((p) => normalizar(J.pessoas[p]?.[0]).includes(q)))
+    && (ano == null || o.ano === ano) && (!f.ed || o.ed === f.ed) && (!f.uf || (f.uf === SEM_SEDE ? !uf(o) : uf(o) === f.uf))
+    && (!f.pr && !f.cat || o.pr.some((p) => (!f.pr || p.premio === f.pr) && (!f.cat || p.categoria === f.cat))));
+}
+// Indicadores e séries do catálogo (CA-39.5), cada um com o seu n. Pessoas contam uma vez, mesmo com várias obras.
+export function resumoObras(J, obras) {
+  const lista = (m) => [...m].map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n || String(a.k).localeCompare(String(b.k), "pt-BR"));
+  const pes = [...new Set(obras.flatMap((o) => o.aut))].map((p) => J.pessoas[p]).filter(Boolean);
+  const comEd = obras.filter((o) => J.editoras[o.ed]), comUf = comEd.filter((o) => J.editoras[o.ed][2]);
+  const comNasc = pes.filter((p) => p[3]);
+  return {
+    n: obras.length, pessoas: pes.length, editoras: distintos(comEd, (o) => o.ed), comEditora: comEd.length,
+    deGrupo: comEd.filter((o) => J.editoras[o.ed][1]).length,
+    comAnoPub: obras.filter((o) => o.ano != null && !o.anoIndicacao).length, anoIndicacao: obras.filter((o) => o.anoIndicacao).length,
+    anos: lista(contar(obras.filter((o) => o.ano != null), (o) => o.ano)).sort((a, b) => a.k - b.k),
+    ufs: lista(contar(comUf, (o) => J.editoras[o.ed][2])), comUf: comUf.length,
+    grupos: lista(contar(comEd.filter((o) => J.editoras[o.ed][1]), (o) => J.editoras[o.ed][1])),
+    genero: ORDEM.genero.map((g) => ({ k: g, n: pes.filter((p) => p[1] === g).length, atribuido: pes.filter((p) => p[1] === g && p[2]).length })).filter((x) => x.n),
+    regioes: ORDEM.regiao.slice(0, -1).map((r) => ({ k: r, n: comNasc.filter((p) => J.regioes[p[3]] === r).length })).filter((x) => x.n),
+    comNascimento: comNasc.length,
+  };
+}
+export function obrasDeTexto(texto, J) {
+  const q = new URLSearchParams(texto ?? ""), v = (k) => q.get(k) ?? "";
+  const ufs = new Set(Object.values(J.editoras).map((e) => e[2]).filter(Boolean));
+  return { q: v("q").slice(0, 80), ano: /^\d{4}$/.test(v("ano")) ? v("ano") : "", ed: J.editoras[v("ed")] ? v("ed") : "",
+    uf: v("uf") === SEM_SEDE || ufs.has(v("uf")) ? v("uf") : "", pr: J.premios.some((p) => p[0] === v("pr")) ? v("pr") : "",
+    cat: J.categorias.includes(v("cat")) ? v("cat") : "" };
+}
+export function obrasParaTexto(f) {
+  const q = new URLSearchParams();
+  for (const k of Object.keys(VAZIO_OBRAS)) if (f[k]) q.set(k, f[k]);
+  return q.toString();
+}

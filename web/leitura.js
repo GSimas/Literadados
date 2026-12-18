@@ -1,7 +1,7 @@
 // Módulo Leitura (spec RF-33, design D39): indicadores por território, ano e recorte. Dados em leitura.json (Brasil, regiões,
 // UFs) e leitura/<indicador>/<UF>.json + leitura/municipios/<UF>.json (municípios), carregados quando a UF é escolhida.
 import * as M from "./metricas.js";
-import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, info, enxugar, blocosEmJanelas } from "./ui.js";
+import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, info, enxugar, blocosEmJanelas, icone } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -12,10 +12,19 @@ const IND = new Map(J.indicadores.map((i) => [i.id, i]));
 const UFS = J.territorios.filter((t) => t.tipo === "uf").sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 const SIGLA = new Map(UFS.map((u) => [u.codigo, u.sigla])), COD_UF = new Map(UFS.map((u) => [u.sigla, u.codigo]));
 const DIMS = { total: "Sem recorte", sexo: "Sexo", cor_raca: "Cor ou raça", faixa_etaria: "Faixa etária", escolaridade: "Escolaridade", rede: "Rede (escolas)", situacao: "Situação do domicílio", canal: "Canal de venda" };
-const TEMAS = { habitos: "Hábitos de leitura", alfabetizacao: "Alfabetização e alfabetismo", escola: "Escola", mercado: "Mercado do livro", bibliotecas: "Bibliotecas" };
+const TEMAS = { habitos: "Hábitos de leitura", alfabetizacao: "Alfabetização e alfabetismo", escola: "Escola", mercado: "Livrarias e editoras", bibliotecas: "Bibliotecas" };
 const nacional = (ind) => ind.nivel === "brasil";
+// Mercado do livro (produção, vendas, varejo; CA-39.2, DB-14): só Brasil, fica na aba Livros e sai da primeira aba.
+const deLivros = (ind) => ind.tema === "mercado" && nacional(ind);
+const MERCADO = J.indicadores.filter(deLivros);
+const JA = { ...J, indicadores: J.indicadores.filter((i) => !deLivros(i)) };  // a primeira aba nunca escolhe indicador do mercado
+const DA_ABA = JA.indicadores;
 
-let estado = M.leituraDeTexto(location.search, J);
+// Aba (CA-39.1): ?aba=livros, ou um indicador do mercado na URL (links antigos), abre Livros.
+const q0 = new URLSearchParams(location.search);
+let mercadoI = MERCADO.some((i) => i.id === q0.get("i")) ? q0.get("i") : MERCADO[0]?.id;
+let aba = q0.get("aba") === "livros" || MERCADO.some((i) => i.id === q0.get("i")) ? "livros" : "brasil";
+let estado = M.leituraDeTexto(aba === "livros" ? "" : location.search, JA);
 let linhas = M.expandirLeitura(J);
 const carregadas = new Set(), municipios = new Map();  // "ind/UF" já expandidos; UF → lista de municípios
 let malhaBR = null;
@@ -89,8 +98,8 @@ function dimensoesDe(i) {
 }
 function montarControles() {
   const ind = IND.get(estado.i);
-  opcoes($("#leitura-tema"), Object.entries(TEMAS).filter(([t]) => J.indicadores.some((x) => x.tema === t)), ind.tema);
-  opcoes($("#leitura-indicador"), J.indicadores.filter((x) => x.tema === ind.tema).map((x) => [x.id, x.nome]), estado.i);
+  opcoes($("#leitura-tema"), Object.entries(TEMAS).filter(([t]) => DA_ABA.some((x) => x.tema === t)), ind.tema);
+  opcoes($("#leitura-indicador"), DA_ABA.filter((x) => x.tema === ind.tema).map((x) => [x.id, x.nome]), estado.i);
   opcoes($("#leitura-ano"), M.anosLeitura(J, estado.i).slice().reverse().map((a) => [a, a]), estado.a);
   opcoes($("#leitura-recorte"), dimensoesDe(estado.i).map((d) => [d, DIMS[d]]), estado.r);
   // Indicador de Brasil e regiões (Retratos) não desce a UF: território fica no Brasil.
@@ -100,13 +109,13 @@ function montarControles() {
 }
 function mudar(novo) {
   estado = { ...estado, ...novo };
-  if (novo.i) estado = { ...M.leituraDeTexto(M.leituraParaTexto({ ...estado, a: undefined }, J), J), r: dimensoesDe(estado.i).includes(estado.r) ? estado.r : "total" };
-  const q = M.leituraParaTexto(estado, J);
+  if (novo.i) estado = { ...M.leituraDeTexto(M.leituraParaTexto({ ...estado, a: undefined }, JA), JA), r: dimensoesDe(estado.i).includes(estado.r) ? estado.r : "total" };
+  const q = M.leituraParaTexto(estado, JA);
   history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
   renderTudo();
 }
 $("#leitura-indicador").addEventListener("change", (e) => mudar({ i: e.target.value }));
-$("#leitura-tema").addEventListener("change", (e) => mudar({ i: J.indicadores.find((x) => x.tema === e.target.value).id }));
+$("#leitura-tema").addEventListener("change", (e) => mudar({ i: DA_ABA.find((x) => x.tema === e.target.value).id }));
 $("#leitura-ano").addEventListener("change", (e) => mudar({ a: +e.target.value }));
 $("#leitura-recorte").addEventListener("change", (e) => mudar({ r: e.target.value }));
 $("#leitura-territorio").addEventListener("change", (e) => mudar({ t: e.target.value }));
@@ -131,10 +140,10 @@ async function renderTudo() {
 function renderKpis(ind) {
   const aqui = M.serieLeitura(linhas, { indicador: ind.id, territorio: estado.t }).find((l) => l.ano === estado.a);
   const br = M.serieLeitura(linhas, { indicador: ind.id, territorio: "BR" }).find((l) => l.ano === estado.a);
-  const card = (rot, l, extra = "") => `<div class="kpi"><div class="rot">${esc(rot)}</div><div class="val" title="${esc(fmtValor(l))}">${fmtCurto(l)}</div><div class="det">${esc(fmtN(l))} ${fonteLink(l)}${extra}</div></div>`;
+  const card = (rot, l, extra = "") => `<div class="kpi"><div class="rot">${icone("local")}<span>${esc(rot)}</span></div><div class="val" title="${esc(fmtValor(l))}">${fmtCurto(l)}</div><div class="det">${esc(fmtN(l))} ${fonteLink(l)}${extra}</div></div>`;
   $("#leitura-kpis").innerHTML = card(`${nomeTerr(estado.t)}, ${estado.a}`, aqui)
     + (estado.t !== "BR" && br ? card(`Brasil, ${estado.a}`, br) : "")
-    + `<div class="kpi"><div class="rot">Tipo de fonte</div><div class="val kpi-texto">${esc({ censo: "Censo", registro_administrativo: "Registro administrativo", pesquisa_amostral: "Pesquisa por amostra" }[ind.tipo_fonte])}</div><div class="det">${esc(ind.fonte_nome)}</div></div>`;
+    + `<div class="kpi"><div class="rot">${icone("documento")}<span>Tipo de fonte</span></div><div class="val kpi-texto">${esc({ censo: "Censo", registro_administrativo: "Registro administrativo", pesquisa_amostral: "Pesquisa por amostra" }[ind.tipo_fonte])}</div><div class="det">${esc(ind.fonte_nome)}</div></div>`;
 }
 
 async function renderMapa(ind) {
@@ -220,6 +229,9 @@ function renderSerie(ind) {
   const el = $("#g-leitura-serie");
   const s = M.serieLeitura(linhas, { indicador: ind.id, territorio: estado.t }).filter((l) => !l.suprimido);
   $("#leitura-serie-titulo").textContent = `${ind.nome} em ${nomeTerr(estado.t)}, por ano`;
+  desenharSerie(el, ind, s);
+}
+function desenharSerie(el, ind, s) {
   if (s.length < 2) return vazio(el, s.length ? `Um ano só (${s[0].ano}): não há série.` : "Sem valores para este território.");
   const comMargem = s.filter((l) => l.margem != null);
   desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 280, marginLeft: 48, x: { label: null, tickFormat: "d" },
@@ -247,22 +259,18 @@ function renderRecorte(ind) {
 }
 
 // ---------- panorama por tema (CA-33.10) ----------
-function renderPanorama() {
-  const el = $("#leitura-panorama");
-  el.innerHTML = Object.entries(TEMAS).map(([t, rot]) => {
-    const inds = J.indicadores.filter((i) => i.tema === t);
-    if (!inds.length) return "";
-    // Tema recolhe e expande pelo título (CA-33.10a): <details> nativo, abre expandido.
-    return `<details class="panorama-tema" open><summary><h3>${esc(rot)}</h3><span class="muted pequeno">${inds.length} ${inds.length > 1 ? "indicadores" : "indicador"}</span></summary><div class="panorama-cartoes">${inds.map((ind) => {
+function cartoes(inds, acao = "Abrir no mapa e nos gráficos") {
+  return inds.map((ind) => {
       const s = M.serieLeitura(linhas, { indicador: ind.id, territorio: "BR" }).filter((l) => !l.suprimido);
       const ult = s.at(-1);
       if (!ult) return "";
-      return `<button type="button" class="panorama-cartao" data-i="${esc(ind.id)}" title="${esc(ind.fonte_nome)}" aria-label="${esc(`${ind.nome}: ${fmtValor(ult)} em ${ult.ano}. Abrir no mapa e nos gráficos`)}">
+      return `<button type="button" class="panorama-cartao" data-i="${esc(ind.id)}" title="${esc(ind.fonte_nome)}" aria-label="${esc(`${ind.nome}: ${fmtValor(ult)} em ${ult.ano}. ${acao}`)}">
         <span class="pc-nome">${esc(ind.nome)}</span><span class="pc-val">${fmtCurto(ult)}</span>
         <span class="pc-det">${esc([`Brasil, ${ult.ano}`, fmtN(ult)].filter(Boolean).join(" · "))}</span><span class="pc-serie" data-serie="${esc(ind.id)}"></span>
 </button>`;
-    }).join("")}</div></details>`;
   }).join("");
+}
+function miniSeries(el) {
   el.querySelectorAll("[data-serie]").forEach((sp) => {
     const s = M.serieLeitura(linhas, { indicador: sp.dataset.serie, territorio: "BR" }).filter((l) => !l.suprimido);
     if (s.length < 2) { sp.textContent = s.length ? "um ano só" : ""; sp.classList.add("muted"); return; }
@@ -270,6 +278,16 @@ function renderPanorama() {
       marks: [Plot.line(s, { x: "ano", y: "valor", stroke: css("--marca"), strokeWidth: 1.6 }), Plot.dot(s.slice(-1), { x: "ano", y: "valor", fill: css("--marca"), r: 2.5 })] }));
     sp.querySelector("svg")?.setAttribute("aria-hidden", "true");
   });
+}
+function renderPanorama() {
+  const el = $("#leitura-panorama");
+  el.innerHTML = Object.entries(TEMAS).map(([t, rot]) => {
+    const inds = DA_ABA.filter((i) => i.tema === t);
+    if (!inds.length) return "";
+    // Tema recolhe e expande pelo título (CA-33.10a): <details> nativo, abre expandido.
+    return `<details class="panorama-tema" open><summary><h3>${esc(rot)}</h3><span class="muted pequeno">${inds.length} ${inds.length > 1 ? "indicadores" : "indicador"}</span></summary><div class="panorama-cartoes">${cartoes(inds)}</div></details>`;
+  }).join("");
+  miniSeries(el);
   el.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-i]");
     if (!b) return;
@@ -291,6 +309,72 @@ function renderCobertura() {
     { rot: "Territórios com valor", f: (c) => fmt(c.territorios), num: true }, { rot: "Municípios", f: (c) => fmt(c.municipios), num: true },
   ]);
 }
+
+// ---------- mercado do livro, na aba Livros (CA-39.2, DB-14): cartões, série e canal de venda ----------
+function renderMercado() {
+  const el = $("#mercado-panorama");
+  if (!MERCADO.length) return;
+  if (!el.dataset.pronto) {
+    el.dataset.pronto = "1";
+    el.innerHTML = `<div class="panorama-cartoes">${cartoes(MERCADO, "Ver a série")}</div>`;
+    miniSeries(el);
+    el.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-i]");
+      if (!b) return;
+      mercadoI = b.dataset.i;
+      const q = new URLSearchParams(location.search);
+      if (mercadoI === MERCADO[0].id) q.delete("i"); else q.set("i", mercadoI);
+      history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
+      renderMercado();
+    });
+  }
+  $$("#mercado-panorama [data-i]").forEach((b) => b.setAttribute("aria-current", b.dataset.i === mercadoI ? "true" : "false"));
+  const ind = IND.get(mercadoI), s = M.serieLeitura(linhas, { indicador: ind.id, territorio: "BR" }).filter((l) => !l.suprimido);
+  $("#mercado-titulo").textContent = `${ind.nome} no Brasil, por ano`;
+  $("#mercado-definicao").innerHTML = `${esc(ind.definicao)} ${info(`<b>Fonte:</b> ${esc(ind.fonte_nome)}<br><b>Limitações:</b> ${esc(ind.limitacoes)}`, "Fonte e limitações")}`;
+  desenharSerie($("#g-mercado"), ind, s);
+  // Canal de venda (vendas e faturamento): o último ano com recorte, em tabela junto da série.
+  const anoCanal = [...new Set(linhas.filter((l) => l.indicador === ind.id && l.dimensao === "canal").map((l) => l.ano))].sort().at(-1);
+  const canais = anoCanal ? M.recortesLeitura(linhas, J, { indicador: ind.id, territorio: "BR", ano: anoCanal, dimensao: "canal" }) : [];
+  $("#t-mercado").innerHTML = `<div id="t-mercado-serie"></div>${canais.length ? `<h4>Por canal de venda, ${anoCanal}</h4><div id="t-mercado-canal"></div>` : ""}`;
+  tabela($("#t-mercado-serie"), s, [{ rot: "Ano", k: "ano" }, { rot: ind.nome, f: fmtValor, num: true }, { rot: "Fonte", f: () => ind.fonte_nome }]);
+  if (canais.length) tabela($("#t-mercado-canal"), canais, [{ rot: "Canal", k: "categoria_rotulo" }, { rot: ind.nome, f: fmtValor, num: true }]);
+}
+
+// ---------- abas (CA-39.1, D50): padrão ARIA tablist; Livros importa livros.js e baixa livros.json só quando abre ----------
+const ABAS = [$("#aba-brasil"), $("#aba-livros")];
+let livros = null;
+async function abrirAba(nova, foco = false) {
+  aba = nova;
+  for (const b of ABAS) {
+    const sel = b.id === `aba-${aba}`;
+    b.setAttribute("aria-selected", String(sel));
+    b.tabIndex = sel ? 0 : -1;
+    $(`#${b.getAttribute("aria-controls")}`).hidden = !sel;
+  }
+  if (foco) $(`#aba-${aba}`).focus();
+  if (aba === "brasil") {
+    const q = M.leituraParaTexto(estado, JA);
+    history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
+    return renderTudo();  // gráfico desenhado com a aba escondida fica sem largura
+  }
+  const q = new URLSearchParams({ aba: "livros" });
+  if (mercadoI !== MERCADO[0]?.id) q.set("i", mercadoI);
+  history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
+  await carregarGraficos();
+  renderMercado();
+  livros ??= import("./livros.js").then((m) => m.montar());
+  (await livros)?.mostrar();
+}
+ABAS.forEach((b, k) => {
+  b.addEventListener("click", () => abrirAba(b.id.slice(4)));
+  b.addEventListener("keydown", (ev) => {
+    const alvo = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: ABAS.length - 1 }[ev.key];
+    if (alvo == null) return;
+    ev.preventDefault();
+    abrirAba(ABAS[(alvo + ABAS.length) % ABAS.length].id.slice(4), true);
+  });
+});
 
 // ---------- perfis de município e de UF (CA-32.4, D38) ----------
 async function perfilTerritorio(codigo) {
@@ -317,7 +401,7 @@ async function perfilTerritorio(codigo) {
   let blocoMapa = "";
   if (ehMun) {
     const m = await fetch(`mapeamento/${cod}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    if (m) blocoMapa = `<section class="cartao"><p class="sobretitulo">Mapeamento</p><h3>Cena literária mapeada</h3>
+    if (m) blocoMapa = `<section class="cartao"><p class="sobretitulo">Cenário de Florianópolis</p><h3>Cena literária mapeada</h3>
       <p>${fmt(m.livrarias.filter((x) => x.situacao === "ativa").length)} livrarias ativas · ${fmt(m.editoras.length)} editoras · ${fmt(m.pessoas.length)} autoras e autores mapeados</p>
       <p><a class="botao" href="mapeamento.html">Abrir o mapeamento →</a></p></section>`;
   }
@@ -350,7 +434,7 @@ fecharPerfilAoClicarFora($("#perfil"));
 
 // ---------- início ----------
 montarFundo(document.querySelector(".modulo-fundo .portal-fundo"));
-montarTema(() => renderTudo());
+montarTema(() => (aba === "brasil" ? renderTudo() : abrirAba("livros")));
 montarControles();
 $$(".leitura-controles select").forEach(melhorarSelect);  // menus próprios (CA-19.2); o MutationObserver refaz as opções
 montarBusca(null, "/premios.html");
@@ -362,7 +446,7 @@ enxugar();
 await carregarGraficos();
 renderPanorama();
 $("#gerado-em").textContent = `Dados gerados em ${new Date(J.gerado_em).toLocaleString("pt-BR")}.`;
-await renderTudo();
+await abrirAba(aba);
 rota();
 luzNosBlocos();
-addEventListener("resize", () => { clearTimeout(window._rs); window._rs = setTimeout(renderTudo, 200); });
+addEventListener("resize", () => { clearTimeout(window._rs); window._rs = setTimeout(() => (aba === "brasil" ? renderTudo() : renderMercado()), 200); });

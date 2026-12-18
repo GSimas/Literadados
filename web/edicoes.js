@@ -3,7 +3,7 @@
 // primeiro perfil de edição abre. Gráficos desenhados depois de o diálogo abrir, com a largura conhecida.
 import * as M from "./metricas.js";
 import { linkEditora } from "./editoras.js";
-import { esc, fmt, fmtPct, css, largura, estilo, desenhar, astGenero, nPequeno, cores, rotulo, tabela, PREMIOS, NOME_PREMIO } from "./ui.js";
+import { esc, fmt, fmtPct, css, largura, estilo, desenhar, astGenero, nPequeno, cores, rotulo, tabela, PREMIOS, NOME_PREMIO, cartaoKpi } from "./ui.js";
 
 let contextos = null;
 export async function carregarContextos() {
@@ -32,7 +32,6 @@ export function htmlEdicao(premio, ano, { D, linhas, contexto }) {
   const nomeDe = (id) => D.pessoas.find((x) => x.id === id)?.nome ?? id;
   const dist = (D.distincoes ?? []).filter((d) => (d.premio ?? PREMIOS[0]) === premio && d.ano === ano);
   const resultado = (o, c) => (o.colocacao ? `${o.colocacao}º lugar` : o.lista_curta === 1 ? "finalista" : ROT_ETAPA[cat(c)?.etapa_lista] ?? "lista");
-  const kpi = (rot, val, det = "") => `<div class="kpi"><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
   const a = p.antes;
   const paragrafos = (contexto?.texto ?? "").split(/\n\s*\n/).filter(Boolean);
   const fontes = contexto?.fontes ?? [];
@@ -55,10 +54,10 @@ export function htmlEdicao(premio, ano, { D, linhas, contexto }) {
         <p class="muted pequeno">Fontes do texto: ${fontes.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(dominio(u))}</a>`).join(" · ")}</p>
       </section>` : ""}
       <div class="kpis">
-        ${kpi("Pessoas-autoras", fmt(p.pessoas), a ? `${fmt(a.pessoas)} na edição anterior` : "")}
-        ${kpi("Mulheres", fmtPct(p.pctMulheres) + astGenero(p.generoAtribuido), `${fmt(p.mulheres)} de ${fmt(p.pessoas)}${nPequeno(p.pessoas)}${a ? `; ${variacao(p.pctMulheres, a.pctMulheres)}` : ""}`)}
-        ${kpi("Pessoas negras", p.pessoas ? `≥ ${fmtPct(p.pctNegras)}` : "–", `pelo menos ${fmt(p.negras)}; piso por autodeclaração (${fmt(p.semDeclaracao)} sem declaração)`)}
-        ${kpi("Nascidas no Sudeste", fmtPct(p.pctSudeste), `${fmt(p.sudeste)} de ${fmt(p.comUF)} com UF no Brasil${nPequeno(p.comUF)}`)}
+        ${cartaoKpi("Pessoas-autoras", fmt(p.pessoas), a ? `${fmt(a.pessoas)} na edição anterior` : "")}
+        ${cartaoKpi("Mulheres", fmtPct(p.pctMulheres) + astGenero(p.generoAtribuido), `${fmt(p.mulheres)} de ${fmt(p.pessoas)}${nPequeno(p.pessoas)}${a ? `; ${variacao(p.pctMulheres, a.pctMulheres)}` : ""}`)}
+        ${cartaoKpi("Pessoas negras", p.pessoas ? `≥ ${fmtPct(p.pctNegras)}` : "–", `pelo menos ${fmt(p.negras)}; piso por autodeclaração (${fmt(p.semDeclaracao)} sem declaração)`)}
+        ${cartaoKpi("Nascidas no Sudeste", fmtPct(p.pctSudeste), `${fmt(p.sudeste)} de ${fmt(p.comUF)} com UF no Brasil${nPequeno(p.comUF)}`)}
       </div>
       <section><h3>Quem chegou e quem foi premiado</h3>
         <div id="edicao-composicao" class="edicao-comp">${DIMS.map(([k, r]) => `<h4>${r}</h4><div class="grafico" id="edicao-comp-${k}"></div>`).join("")}</div>

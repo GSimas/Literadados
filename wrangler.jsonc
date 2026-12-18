@@ -1,4 +1,4 @@
-// Literadados no Cloudflare Workers (RNF-07, D47). web/ vai como arquivos estáticos; o script (worker/index.js) só atende /mcp (RF-36, D46).
+// Literadados no Cloudflare Workers (RNF-07, D47). web/ vai como arquivos estáticos; o script (worker/index.js) só atende /mcp (RF-36, D46) e /formulario (CA-34.11).
 // Cabeçalhos das páginas: web/_headers (gravado pelo build.py). Deploy: Workers Builds ligado ao repositório, comando `npx wrangler deploy`.
 {
   "name": "literadados",
@@ -9,10 +9,14 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/mcp"]
+    "run_worker_first": ["/mcp", "/formulario"]
   },
   // 60 chamadas por minuto por IP no MCP (CA-36.7). namespace_id: inteiro único na conta.
-  "ratelimits": [{ "name": "LIMITE", "namespace_id": "4301", "simple": { "limit": 60, "period": 60 } }],
+  // 5 envios por minuto por IP no formulário (CA-34.11).
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "4301", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LIMITE_FORM", "namespace_id": "4302", "simple": { "limit": 5, "period": 60 } }
+  ],
   "observability": { "enabled": true },
   // Domínio próprio na zona gustavosimas.com do Cloudflare (proposta-api-mcp.md §9); workers.dev fica para conferência.
   "routes": [{ "pattern": "literadados.gustavosimas.com", "custom_domain": true }],

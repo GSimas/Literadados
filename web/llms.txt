@@ -1,13 +1,13 @@
 # Literadados
 
-> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.698 pessoas-autoras em 3.661 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
+> Dados abertos sobre literatura e leitura no Brasil, em módulos. Módulo Prêmios: quem chega aos prêmios literários de língua portuguesa (Prêmio Jabuti, Prêmio Oceanos, Prêmio São Paulo de Literatura, Prêmio Biblioteca Nacional, Prêmio Sesc de Literatura, Prémio LeYa, Prémio Literário José Saramago, Prêmios da Academia Brasileira de Letras): gênero, raça autodeclarada e UF de nascimento de 1.697 pessoas-autoras em 3.661 indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.
 
 Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, "pelo menos"; "sem declaração" não quer dizer branca); gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.
 
 ## Números principais
 
-- Base inteira: 1.698 pessoas-autoras; 36% mulheres (609); pelo menos 35 pessoas negras (2,1%).
-- Prêmio Jabuti (1959–2026, 68 edições): 1.054 pessoas-autoras; mulheres 36% na lista (381 de 1.054) e 34% no 1º lugar (94 de 280); pelo menos 25 pessoas negras.
+- Base inteira: 1.697 pessoas-autoras; 36% mulheres (608); pelo menos 35 pessoas negras (2,1%).
+- Prêmio Jabuti (1959–2026, 68 edições): 1.053 pessoas-autoras; mulheres 36% na lista (380 de 1.053) e 34% no 1º lugar (94 de 280); pelo menos 25 pessoas negras.
 - Prêmio Oceanos (2003–2026, 24 edições): 674 pessoas-autoras; mulheres 33% na lista (224 de 674) e 30% no 1º lugar (10 de 33); pelo menos 14 pessoas negras.
 - Prêmio São Paulo de Literatura (2008–2026, 19 edições): 277 pessoas-autoras; mulheres 42% na lista (117 de 277) e 44% no 1º lugar (18 de 41); pelo menos 9 pessoas negras.
 - Prêmio Biblioteca Nacional (1995–2026, 31 edições): 218 pessoas-autoras; mulheres 33% na lista (71 de 218) e 28% no 1º lugar (33 de 116); pelo menos 2 pessoas negras.
@@ -23,6 +23,7 @@ Regras para citar os números: raça só por autodeclaração pública (o númer
 - [Pessoas de A a Z](https://literadados.gustavosimas.com/pessoas/): perfil de cada pessoa, com fontes
 - [Estados](https://literadados.gustavosimas.com/estados/): onde nasceram as pessoas-autoras
 - [Editoras](https://literadados.gustavosimas.com/editoras/): cada editora, com indicações, premiadas e autores publicados
+- [Cadastro de editoras](https://literadados.gustavosimas.com/editoras.html): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios
 - [Leitura](https://literadados.gustavosimas.com/leitura/): indicadores de alfabetização, leitores, escolas com biblioteca, livrarias e editoras por território
 - [Eventos](https://literadados.gustavosimas.com/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições
 - [Dados abertos](https://literadados.gustavosimas.com/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar

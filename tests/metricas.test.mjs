@@ -643,3 +643,66 @@ test("situacaoAno: ano sem lista diz o que houve, com fonte, e nunca inventa (CA
   assert.equal(M.situacaoAno(undefined).tipo, "fora_da_base");
   assert.doesNotMatch(M.situacaoAno(null).titulo + M.situacaoAno(null, 2).titulo, /Não houve/);
 });
+
+// ---------- módulo Editoras (CA-38.3 a CA-38.5) ----------
+const JED = {
+  municipios: { "3550308": ["São Paulo", "SP"], "4205407": ["Florianópolis", "SC"] },
+  editoras: [
+    { id: "patua", nome: "Patuá", uf: "SP", mun: "3550308", ind: 10, pre: 2, ini: 2011, wd: "Q1" },
+    { id: "patua-2", nome: "Editora Patuá", uf: "SP", ind: 1, ini: 2011, wd: "Q1" },
+    { id: "selo", nome: "Selo", grupo: "G", uf: "RJ", ind: 3, pre: 1 },
+    { id: "ilha", nome: "Ilha", uf: "SC", mun: "4205407", mapa: true },
+    { nome: "Velha", ini: 1985, wd: "Q2" },
+  ],
+};
+test("editoras: filtro, resumo, décadas, grupos e URL (CA-38.3 a CA-38.5)", () => {
+  const nomes = (f) => M.filtrarEditoras(JED, f).map((e) => e.nome);
+  assert.deepEqual(nomes({ q: "patua" }), ["Patuá", "Editora Patuá"]);  // sem acento
+  assert.deepEqual([nomes({ uf: "sem" }), nomes({ origem: "wikidata" }), nomes({ origem: "mapa" }), nomes({ cidade: "3550308" })], [["Velha"], ["Velha"], ["Ilha"], ["Patuá"]]);
+  const r = M.resumoCadastro(JED.editoras);
+  assert.deepEqual([r.n, r.premio, r.comUf, r.ufs, r.cidades, r.eixo, r.comAno, r.anoMediano], [5, 3, 4, 3, 2, 3, 2, 1998]);  // Q1 conta uma fundação só
+  assert.deepEqual(M.decadasEditoras(JED.editoras).map((d) => [d.decada, d.n]), [[1980, 1], [1990, 0], [2000, 0], [2010, 1]]);
+  assert.deepEqual(M.decadasEditoras([]), []);
+  assert.deepEqual(M.gruposEditoras(JED.editoras), [{ grupo: "G", selos: 1, ind: 3, pre: 1 }]);
+  const f = { q: "pa", uf: "SP", cidade: "3550308", grupo: "G", origem: "premio" };
+  assert.deepEqual(M.editorasDeTexto(M.editorasParaTexto(f), JED), f);
+  assert.equal(M.editorasParaTexto({ q: "", uf: "" }), "");
+  assert.deepEqual(M.editorasDeTexto("uf=XX&origem=zz&grupo=n&cidade=1", JED), { q: "", uf: "", cidade: "", grupo: "", origem: "" });
+});
+
+// ---------- Livros (RF-39, D50) ----------
+const JLIV = {
+  premios: [["jabuti", "Prêmio Jabuti"], ["oceanos", "Prêmio Oceanos"]], categorias: ["Poesia", "Romance"], regioes: { SP: "Sudeste", BA: "Nordeste", EX: "Exterior" },
+  pessoas: { ana: ["Ana Souza", "mulher", 0, "BA"], bia: ["Bia Lima", "mulher", 1, null], caio: ["Caio Reis", "homem", 0, "SP"] },
+  editoras: { cia: ["Companhia", "Grupo X", "SP"], indie: ["Indie", null, null] },
+  obras: [["o1", "Torto", 2019, "ol:OL1W", "cia", ["ana", "caio"], [[0, 2020, 1, 1]], 0],
+    ["o2", "Versos", null, null, "indie", ["bia"], [[1, 2021, 0, 0], [0, 2022, 0, 2]], 0],
+    ["o3", "Ilha", 2015, null, null, ["ana"], [], 1]],
+};
+test("livros: obra sem ano de publicação usa o da 1ª indicação, marcado (CA-39.4)", () => {
+  const [o1, o2, o3] = M.expandirObras(JLIV);
+  assert.deepEqual([o1.ano, o1.anoIndicacao, o2.ano, o2.anoIndicacao, o3.ano, o3.anoIndicacao], [2019, false, 2021, true, 2015, false]);
+  assert.equal(o2.pr[1].premio_nome, "Prêmio Jabuti");
+  assert.deepEqual(M.fonteAno(o1.af), ["Open Library", "https://openlibrary.org/works/OL1W"]);
+  assert.equal(M.fonteAno(null), null);
+});
+test("livros: filtros por busca de autoria, prêmio e categoria na mesma indicação, UF da sede", () => {
+  const os = M.expandirObras(JLIV), ids = (f) => M.filtrarObras(JLIV, os, f).map((o) => o.id);
+  assert.deepEqual(ids({ q: "souza" }), ["o1", "o3"]);
+  assert.deepEqual(ids({ pr: "jabuti", cat: "Poesia" }), ["o2"]);
+  assert.deepEqual(ids({ pr: "oceanos", cat: "Romance" }), []);
+  assert.deepEqual(ids({ uf: M.SEM_SEDE }), ["o2", "o3"]);
+  assert.deepEqual(ids({ ano: "2021" }), ["o2"]);
+});
+test("livros: resumo conta pessoa uma vez e dá o n de cada recorte (CA-39.5)", () => {
+  const r = M.resumoObras(JLIV, M.expandirObras(JLIV));
+  assert.deepEqual([r.n, r.pessoas, r.editoras, r.comEditora, r.deGrupo, r.comAnoPub, r.anoIndicacao, r.comUf, r.comNascimento], [3, 3, 2, 2, 1, 2, 1, 1, 2]);
+  assert.deepEqual(r.genero, [{ k: "mulher", n: 2, atribuido: 1 }, { k: "homem", n: 1, atribuido: 0 }]);
+  assert.deepEqual(r.regioes, [{ k: "Nordeste", n: 1 }, { k: "Sudeste", n: 1 }]);
+  assert.deepEqual(r.anos.map((a) => a.k), [2015, 2019, 2021]);
+});
+test("livros: filtro vai e volta pela URL e descarta valor desconhecido", () => {
+  const f = { q: "torto", ano: "2019", ed: "cia", uf: "SP", pr: "jabuti", cat: "Romance" };
+  assert.deepEqual(M.obrasDeTexto(M.obrasParaTexto(f), JLIV), f);
+  assert.deepEqual(M.obrasDeTexto("ano=19&ed=x&uf=ZZ&pr=y&cat=z", JLIV), M.VAZIO_OBRAS);
+});

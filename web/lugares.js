@@ -1,7 +1,7 @@
 // Perfis de estados e regiões (RF-22, D23): #/uf/<UF> e #/regiao/<Região>, no mesmo <dialog> dos perfis de pessoas.
 // Números de metricas.perfilLugar (testada) sobre o recorte completo de autores; gráficos desenhados depois de o diálogo abrir.
 import * as M from "./metricas.js";
-import { esc, fmt, fmtPct, css, largura, estilo, desenhar, astGenero, nPequeno, nomesPremios } from "./ui.js";
+import { esc, fmt, fmtPct, css, largura, estilo, desenhar, astGenero, nPequeno, nomesPremios, cartaoKpi } from "./ui.js";
 import { obterMalha } from "./mapa.js";
 
 const ehBR = (u) => u.uf !== "EX";
@@ -45,7 +45,6 @@ export function htmlLugar(tipo, chave, { D, linhas }) {
   const pessoas = M.resumoPessoas(linhas.filter(pred), D.pessoas)
     .sort((a, b) => b.vitorias - a.vitorias || b.premios - a.premios || b.participacoes - a.participacoes || a.nome.localeCompare(b.nome, "pt-BR"));
   const nome = uf ? uf.nome : chave;
-  const cartao = (rot, val, det = "") => `<div class="kpi"><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
   const comparacao = porMilhao == null || mediaBR == null ? "" : porMilhao > mediaBR * 1.1 ? "acima" : porMilhao < mediaBR * 0.9 ? "abaixo" : "perto";
 
   const html = `<article class="lugar">
@@ -62,12 +61,12 @@ export function htmlLugar(tipo, chave, { D, linhas }) {
     </header>
     <div class="lugar-corpo">
       <div class="kpis">
-        ${cartao("Pessoas-autoras", fmt(p.pessoas), `${fmtPct(p.parcela)} do Brasil`)}
-        ${cartao("Indicações", fmt(p.indicacoes), "obras na lista com autoria daqui")}
-        ${cartao("Premiadas", fmt(p.premiadas), `pessoas; ${fmt(p.vencedoras)} venceram (1º lugar)`)}
-        ${cartao("Mulheres", fmtPct(p.pctMulheres) + astGenero(p.generoAtribuido), `${fmt(p.mulheres)} de ${fmt(p.pessoas)}${nPequeno(p.pessoas)}`)}
-        ${cartao("Pessoas negras", p.pessoas ? `≥ ${fmtPct(p.pctNegrasPiso)}` : "–", `pelo menos ${fmt(p.negras)}; piso por autodeclaração`)}
-        ${cartao("Por milhão de hab.", fmt(porMilhao, 1), `média do Brasil: ${fmt(mediaBR, 1)}${comparacao ? ` (${comparacao} da média)` : ""}`)}
+        ${cartaoKpi("Pessoas-autoras", fmt(p.pessoas), `${fmtPct(p.parcela)} do Brasil`)}
+        ${cartaoKpi("Indicações", fmt(p.indicacoes), "obras na lista com autoria daqui")}
+        ${cartaoKpi("Premiadas", fmt(p.premiadas), `pessoas; ${fmt(p.vencedoras)} venceram (1º lugar)`)}
+        ${cartaoKpi("Mulheres", fmtPct(p.pctMulheres) + astGenero(p.generoAtribuido), `${fmt(p.mulheres)} de ${fmt(p.pessoas)}${nPequeno(p.pessoas)}`)}
+        ${cartaoKpi("Pessoas negras", p.pessoas ? `≥ ${fmtPct(p.pctNegrasPiso)}` : "–", `pelo menos ${fmt(p.negras)}; piso por autodeclaração`)}
+        ${cartaoKpi("Por milhão de hab.", fmt(porMilhao, 1), `média do Brasil: ${fmt(mediaBR, 1)}${comparacao ? ` (${comparacao} da média)` : ""}`)}
       </div>
       <section><h3>Parcela das participações na lista, por edição</h3><div class="grafico" id="lugar-anos"></div>
         <p class="muted pequeno">Participações de pessoas nascidas ${uf ? "no estado" : "na região"} sobre as participações com UF conhecida no Brasil. Passe o mouse para ver o n.</p></section>

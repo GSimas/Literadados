@@ -322,3 +322,52 @@ def test_mapeamento_casas_e_livrarias(bruto):  # CA-34.4, CA-34.8 (privacidade)
     assert cl["clube-na-loja"]["livraria_id"] == "livraria-a"
     assert (cl["clube-da-sala"]["bairro"], cl["clube-da-sala"]["lat"], cl["clube-da-sala"]["local_nome"]) == ("", "", "")  # casa: sem endereço
     assert _ler(dados / "livraria.csv")[0]["rede"] == "false"
+
+
+# ---------- novas editoras (RF-37, design D48) ----------
+def _chars(*celulas):
+    """Texto desenhado célula a célula: (x inicial, texto), 5 pontos por letra."""
+    return [{"text": c, "x0": x + 5 * i, "x1": x + 5 * i + 5} for x, txt in celulas for i, c in enumerate(txt)]
+
+
+def test_celulas_do_pdf_com_nome_que_invade_a_uf():
+    assert coleta._celulas(_chars((0, "Aboio"), (100, "SP"), (120, "Cotia"), (200, "OG"))) == ["Aboio", "SP", "Cotia", "OG"]
+    longo = "Editora da Universidade X"  # 125 pontos: passa por cima da coluna da UF
+    assert coleta._celulas(_chars((0, longo), (100, "PR"), (120, "Londrina"), (200, "CTP"))) == [longo, "PR", "Londrina", "CTP"]
+    assert coleta._celulas(_chars((0, "Editora Grande DouradosMS"), (130, "Dourados"), (200, "CTP"))) == ["Editora Grande Dourados", "MS", "Dourados", "CTP"]
+
+
+def test_editoras_novas(tmp_path, monkeypatch):
+    monkeypatch.setattr(coleta, "DADOS", tmp_path)
+    monkeypatch.setattr(coleta, "BRUTO", tmp_path / "coleta")
+    _csv(tmp_path / "editora.csv", ["id", "nome"], [{"id": "aboio", "nome": "Aboio"}])
+    snel = [{"id": f"snel:{i}", "nome": f"Casa {i}", "uf": "SP"} for i in range(10)]
+    wiki = [{"id": "wikidata:Q1", "nome": "Um"}]
+    monkeypatch.setattr(coleta, "_editoras_snel", lambda: snel)
+    monkeypatch.setattr(coleta, "_editoras_wikidata", lambda: wiki)
+    vistas, novas = tmp_path / "coleta/editoras/vistas.txt", tmp_path / "coleta/editoras/novas.csv"
+
+    coleta.editoras_novas()  # 1ª vez: só registra (CA-37.1)
+    assert len(vistas.read_text().split()) == 11 and not novas.exists()
+    assert "Casa" not in vistas.read_text()  # a lista do SNEL não é republicada (CA-37.4)
+
+    snel.append({"id": "snel:x", "nome": "Editora Aboio", "uf": "SP"})
+    coleta.editoras_novas()
+    coleta.editoras_novas()  # sem mudança na fonte: nada duplica
+    assert [(n["fonte"], n["nome"], n["editora_id"]) for n in _ler(novas)] == [("snel", "Editora Aboio", "aboio")]
+    assert _ler(tmp_path / "editora.csv") == [{"id": "aboio", "nome": "Aboio"}]  # o site não muda (CA-37.2)
+
+    antes = vistas.read_text()
+    wiki.append({"id": "wikidata:Q2", "nome": "Dois"})
+    del snel[2:]  # fonte encolheu: erro, sem gravar (CA-37.3)
+    with pytest.raises(RuntimeError, match="snel"):
+        coleta.editoras_novas()
+    assert vistas.read_text() == antes and len(_ler(novas)) == 1
+
+
+def test_escolher_ano_fica_a_edicao_mais_antiga_antes_da_indicacao():  # CA-39.4, DB-16
+    c = lambda a: {"ano": a, "fonte": "open_library", "pagina": f"https://openlibrary.org/works/OL{a}W"}
+    assert coleta.escolher_ano([c(2019), c(2023), c(1200)], 2020, 2026)["ano"] == 2019  # reedição e ano impossível ficam fora
+    assert coleta.escolher_ano([c(2023)], 2020, 2026) is None                            # só reedição: sem ano
+    assert coleta.escolher_ano([c(2030)], None, 2026) is None                            # futuro
+    assert coleta.escolher_ano([c(2024), c(2022)], None, 2026)["ano"] == 2022             # prêmio de inéditos: sem limite pela indicação

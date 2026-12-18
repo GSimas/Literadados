@@ -1,5 +1,5 @@
 // Página de método e referências (RF-13, RF-18, design D18): cobertura por edição e fontes agrupadas por domínio.
-import { $, $$, fmt, fmtPct, esc, tabela, movimentoReduzido, luzNosBlocos, carregarDados, blocosEmJanelas, enxugar } from "./ui.js";
+import { $, $$, fmt, fmtPct, esc, tabela, movimentoReduzido, luzNosBlocos, carregarDados, blocosEmJanelas, enxugar, melhorarSelect } from "./ui.js";
 import * as M from "./metricas.js";
 import { montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
@@ -9,6 +9,9 @@ montarTema();
 blocosEmJanelas();
 luzNosBlocos();
 enxugar();
+// Formulário (CA-34.11, CA-19.2): menus próprios; o <select> nativo continua no formulário, como fonte do valor enviado.
+$$(".form-sugerir select").forEach(melhorarSelect);
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) $("#form-local").hidden = false;
 
 const D = await carregarDados(); // dados.json + partes de outros prêmios (CA-26.14)
 const ANOS = d3.range(D.anos[0], D.anos[1] + 1);

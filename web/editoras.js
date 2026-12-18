@@ -1,7 +1,7 @@
 // Perfil de editora (RF-29, D33): #/editora/<id>, no mesmo <dialog> dos perfis. Números de metricas.perfilEditora (testada).
 // A participação expandida traz o nome da editora; o id vem de D.editoras (nomes únicos).
 import * as M from "./metricas.js";
-import { esc, fmt, fmtPct, css, largura, estilo, desenhar, astGenero, nPequeno, tabela, PREMIOS, FOLGA_PAINEL, fyPaineis, alturaPaineis, nomesPaineis } from "./ui.js";
+import { esc, fmt, fmtPct, css, largura, estilo, desenhar, astGenero, nPequeno, tabela, PREMIOS, FOLGA_PAINEL, fyPaineis, alturaPaineis, nomesPaineis, cartaoKpi } from "./ui.js";
 
 const ROT_ETAPA = { indicados: "indicada", semifinalistas: "semifinalista", finalistas: "finalista", premiados: "premiada" };
 let idPorNome = null;
@@ -40,7 +40,6 @@ export function htmlEditora(id, { D, linhas, logos: L = {} }) {
   const etapaDe = new Map(D.categorias.map((c) => [`${c.premio ?? PREMIOS[0]}|${c.ano}|${c.nome_original}`, c.etapa_lista]));
   const resultado = (o) => (o.colocacao ? `${o.colocacao}º lugar` : o.lista_curta === 1 ? "finalista" : ROT_ETAPA[etapaDe.get(`${o.premio}|${o.ano}|${o.nome_original}`)] ?? "lista");
   const multi = p.porPremio.length > 1;
-  const kpi = (rot, val, det = "") => `<div class="kpi"><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
   const sede = [ed.municipio_sede, ed.uf_sede].filter(Boolean).map(esc).join("/");
   const pessoa = (x) => `<a href="#/pessoa/${esc(x.id)}">${esc(x.nome)}</a>`;
   const html = `<article class="editora">
@@ -56,10 +55,10 @@ export function htmlEditora(id, { D, linhas, logos: L = {} }) {
     </header>
     <div class="perfil-corpo edicao-corpo">
       <div class="kpis">
-        ${p.porPremio.map((x) => kpi(esc(x.premio_nome), fmt(x.indicacoes), `indicações (${x.de === x.ate ? x.de : `${x.de}–${x.ate}`}); ${fmt(x.premiadas)} premiadas, ${fmt(x.vencedoras)} em 1º lugar`)).join("")}
-        ${kpi("Pessoas-autoras", fmt(p.pessoas), "publicadas nas obras indicadas")}
-        ${kpi("Mulheres", fmtPct(p.pctMulheres) + astGenero(p.generoAtribuido), `${fmt(p.mulheres)} de ${fmt(p.pessoas)}${nPequeno(p.pessoas)}`)}
-        ${kpi("Pessoas negras", `≥ ${fmtPct(p.pctNegras)}`, `pelo menos ${fmt(p.negras)}; piso por autodeclaração (${fmt(p.semDeclaracao)} sem declaração)`)}
+        ${p.porPremio.map((x) => cartaoKpi(esc(x.premio_nome), fmt(x.indicacoes), `indicações (${x.de === x.ate ? x.de : `${x.de}–${x.ate}`}); ${fmt(x.premiadas)} premiadas, ${fmt(x.vencedoras)} em 1º lugar`, "trofeu")).join("")}
+        ${cartaoKpi("Pessoas-autoras", fmt(p.pessoas), "publicadas nas obras indicadas")}
+        ${cartaoKpi("Mulheres", fmtPct(p.pctMulheres) + astGenero(p.generoAtribuido), `${fmt(p.mulheres)} de ${fmt(p.pessoas)}${nPequeno(p.pessoas)}`)}
+        ${cartaoKpi("Pessoas negras", `≥ ${fmtPct(p.pctNegras)}`, `pelo menos ${fmt(p.negras)}; piso por autodeclaração (${fmt(p.semDeclaracao)} sem declaração)`)}
       </div>
       <section><h3>Indicações por edição</h3><div class="grafico" id="editora-anos"></div>
         <p class="muted pequeno">Obras com autoria publicadas por ${esc(ed.nome)} na lista de cada edição; a cor separa as premiadas. Editora = a edição que concorreu.</p>

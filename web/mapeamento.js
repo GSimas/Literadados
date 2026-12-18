@@ -1,12 +1,13 @@
 // Módulo Mapeamento (spec RF-34, design D40): cadastro curado da cena literária de um município (hoje Florianópolis).
 // Dados em mapeamento/<código>.json; contorno do município em malha/<UF>.json; sem mapa de fundo de terceiros (RNF-09).
 import * as M from "./metricas.js";
-import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar } from "./ui.js";
+import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar, cartaoKpi } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
 
+if (location.hash === "#sugerir") location.replace("sobre.html#sugerir"); // o formulário mudou de página (CA-34.11)
 const MUN = new URLSearchParams(location.search).get("m") || "4205407";
 const MP = await fetch(`mapeamento/${MUN}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const R = MP ? M.resumoMapeamento(MP) : null;
@@ -25,15 +26,14 @@ function renderNumeros() {
   if (!MP) { $("#mapa-kpis").innerHTML = `<p class="vazio">O mapeamento desta cidade ainda não tem registros.</p>`; return; }
   $("#mapa-cidade").textContent = MP.nome;
   $("#mapa-verificado").textContent = `Mapeados até agora · conferido até ${data(R.verificadoAte)}${R.aConferir ? ` · ${fmt(R.aConferir)} registro(s) a conferir (mais de 12 meses)` : ""}.`;
-  const card = (rot, val, det) => `<div class="kpi"><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
   const PLURAL = { geral: "livrarias", sebo: "sebos", especializada: "livrarias especializadas", cafe_livraria: "cafés-livraria", online: "livrarias on-line" };
   const tipos = Object.entries(R.livrariasPorTipo).map(([t, n]) => `${fmt(n)} ${n > 1 ? PLURAL[t] : TIPO_LIV[t].toLowerCase()}`).join(" · ");
-  $("#mapa-kpis").innerHTML = card("Livrarias ativas mapeadas", fmt(R.livrariasAtivas), tipos || "–")
-    + card("Clubes do livro", fmt(R.clubesAtivos), `ativos; ${fmt(R.clubes)} no cadastro`)
-    + card("Editoras", fmt(R.editorasAtivas), `ativas; ${fmt(R.editoras)} no cadastro`)
-    + card("Autoras e autores mapeados", fmt(R.pessoas), `${fmt(R.nasceram)} nascidos na cidade · ${fmt(R.atuam)} vivem ou trabalham nela · ${fmt(R.ambos)} nos dois`)
-    + card("Mulheres", R.pessoas ? fmtPct(R.pctMulheres) + astGenero(R.generoAtribuido) : "–", `${fmt(R.mulheres)} de ${fmt(R.pessoas)}`)
-    + card("Pessoas negras", R.pessoas ? `≥ ${fmtPct(R.pctNegrasPiso)}` : "–", `pelo menos ${fmt(R.negras)} de ${fmt(R.pessoas)}; piso por autodeclaração`);
+  $("#mapa-kpis").innerHTML = cartaoKpi("Livrarias ativas mapeadas", fmt(R.livrariasAtivas), tipos || "–")
+    + cartaoKpi("Clubes do livro", fmt(R.clubesAtivos), `ativos; ${fmt(R.clubes)} no cadastro`)
+    + cartaoKpi("Editoras", fmt(R.editorasAtivas), `ativas; ${fmt(R.editoras)} no cadastro`)
+    + cartaoKpi("Autoras e autores mapeados", fmt(R.pessoas), `${fmt(R.nasceram)} nascidos na cidade · ${fmt(R.atuam)} vivem ou trabalham nela · ${fmt(R.ambos)} nos dois`)
+    + cartaoKpi("Mulheres", R.pessoas ? fmtPct(R.pctMulheres) + astGenero(R.generoAtribuido) : "–", `${fmt(R.mulheres)} de ${fmt(R.pessoas)}`)
+    + cartaoKpi("Pessoas negras", R.pessoas ? `≥ ${fmtPct(R.pctNegrasPiso)}` : "–", `pelo menos ${fmt(R.negras)} de ${fmt(R.pessoas)}; piso por autodeclaração`);
   $("#mapa-nota").innerHTML = `Como contamos ${info(`Pessoa entra com vínculo (nasceu na cidade ou vive e trabalha nela, dito numa fonte) e ao menos um livro na base.
     ${R.generoAtribuido ? `* Inclui ${fmt(R.generoAtribuido)} pessoa(s) com gênero atribuído pelo primeiro nome, que pode estar errado; correções: ${CONTATO}. ` : ""}
     Raça só por autodeclaração pública: "sem declaração" não quer dizer branca.`, "Como contamos")}`;
@@ -238,14 +238,11 @@ montarFundo(document.querySelector(".modulo-fundo .portal-fundo"));
 montarTema(() => renderMapa());
 $$("#mapa .controles select").forEach(melhorarSelect);
 melhorarSelect($("#mapa-vinculo"));
-// Formulário (CA-19.2): menus próprios também aqui; o <select> nativo continua no formulário, como fonte do valor enviado.
-$$(".form-sugerir select").forEach(melhorarSelect);
 ["#mapa-tipo", "#mapa-situacao"].forEach((s) => $(s).addEventListener("change", renderMapa));
 $("#mapa-busca").addEventListener("input", renderCadastro);
 $("#mapa-vinculo").addEventListener("change", renderCadastro);
 $("#mapa-abas").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; aba = b.dataset.v;
   $$("#mapa-abas button").forEach((x) => x.setAttribute("aria-checked", String(x === b))); renderCadastro(); });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) $("#form-local").hidden = false;
 montarBusca(null, "/premios.html");
 montarDiadorim();
 montarExportacao();

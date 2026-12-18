@@ -1,5 +1,5 @@
 // Literadados no Cloudflare Workers (RNF-07, D47). Os arquivos de web/ são servidos pelo Cloudflare sem passar por aqui
-// (run_worker_first só em /mcp); este script é o servidor MCP (RF-36, D46): Streamable HTTP sem estado, JSON-RPC escrito à mão,
+// (run_worker_first só em /mcp e /formulario); este script recebe o formulário da página Sobre (CA-34.11) e é o servidor MCP (RF-36, D46): Streamable HTTP sem estado, JSON-RPC escrito à mão,
 // só leitura. Os dados vêm do próprio site (binding ASSETS) e ficam na memória do isolate; as contas são as do painel (metricas.js).
 import * as M from "../web/metricas.js";
 
@@ -17,7 +17,7 @@ const UFS = { AC: "12", AL: "27", AM: "13", AP: "16", BA: "29", CE: "23", DF: "5
   PB: "25", PE: "26", PI: "22", PR: "41", RJ: "33", RN: "24", RO: "11", RR: "14", RS: "43", SC: "42", SE: "28", SP: "35", TO: "17" };
 const SIGLA = Object.fromEntries(Object.entries(UFS).map(([s, c]) => [c, s]));
 
-export const METODO = `Literadados: dados sobre quem chega aos prêmios literários de língua portuguesa e sobre leitura no Brasil (${SITE}).
+const METODO = `Literadados: dados sobre quem chega aos prêmios literários de língua portuguesa e sobre leitura no Brasil (${SITE}).
 Regras para usar os números:
 - Raça só por autodeclaração pública (ou fonte curada), com fonte e trecho; nunca inferida. O número de pessoas negras é um PISO ("pelo menos"); "sem_declaracao" não quer dizer branca, e "% de brancos" não é calculável.
 - Gênero com fonte; sem fonte, atribuído pelo primeiro nome e marcado (genero_atribuido / generoAtribuido).
@@ -272,9 +272,36 @@ export async function responder(msg, env) {
 const json = (obj, status = 200, extra = {}) =>
   new Response(JSON.stringify(obj), { status, headers: { ...CABECALHOS, "Content-Type": "application/json; charset=utf-8", ...extra } });
 
+// ---------- formulário "Sugerir, corrigir ou sair" (CA-34.11) ----------
+// O Cloudflare não processa Netlify Forms: o pedido é conferido aqui e repassado ao site do Netlify, que guarda e avisa por e-mail.
+const NETLIFY = "https://literadados.netlify.app/";
+const CAMPOS_FORM = { pedido: 20, tipo: 20, registro: 200, descricao: 2000, fonte: 500, contato: 200, "campo-isca": 200 }; // nome: tamanho máximo
+const OBRIGATORIOS = ["pedido", "tipo", "registro", "descricao"];
+const recusa = (motivo, status) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pedido não recebido — Literadados</title>
+<h1>O pedido não foi recebido</h1><p>${motivo} Você também pode escrever para <a href="mailto:contato@gustavosimas.com">contato@gustavosimas.com</a>.</p><p><a href="/sobre.html#sugerir">Voltar ao formulário</a></p></html>`,
+  { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" } });
+
+async function formulario(req, env) {
+  if (req.method !== "POST") return Response.redirect(new URL("/sobre.html#sugerir", req.url).href, 303);
+  if (env.LIMITE_FORM && !(await env.LIMITE_FORM.limit({ key: req.headers.get("cf-connecting-ip") ?? "sem-ip" })).success) return recusa("Foram muitos envios em pouco tempo: tente de novo em 1 minuto.", 429);
+  if (+(req.headers.get("content-length") ?? 0) > MAX_CORPO) return recusa("O texto é longo demais.", 413);
+  const veio = new URLSearchParams(await req.text()), vai = new URLSearchParams({ "form-name": "mapeamento" });
+  for (const [k, max] of Object.entries(CAMPOS_FORM)) vai.set(k, (veio.get(k) ?? "").trim().slice(0, max));
+  if (OBRIGATORIOS.some((k) => !vai.get(k))) return recusa("Faltou preencher um campo obrigatório.", 400);
+  try {
+    const r = await fetch(NETLIFY, { method: "POST", body: vai, redirect: "manual", signal: AbortSignal.timeout(10000) });
+    if (r.status >= 400) throw new Error(`Netlify respondeu ${r.status}`);
+  } catch (e) {
+    console.error("formulário não repassado:", e.message); // sem os dados do pedido
+    return recusa("Houve uma falha no envio: tente de novo mais tarde.", 502);
+  }
+  return Response.redirect(new URL("/mapeamento-obrigado.html", req.url).href, 303);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === "/formulario") return formulario(req, env);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CABECALHOS });
     if (req.method !== "POST") return new Response("MCP do Literadados: use POST com JSON-RPC (Streamable HTTP, sem estado). Documentação: " + SITE + "/api/",

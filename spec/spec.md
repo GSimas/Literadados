@@ -23,6 +23,7 @@ O Literadados reúne esses dados numa plataforma de **módulos** que compartilha
 | **Leitura** (RF-33) | Indicadores agregados de leitura, alfabetização e acesso ao livro (bibliotecas escolares, livrarias, editoras) por município, UF, região e Brasil, com recorte por sexo, cor ou raça, idade e escolaridade quando a fonte publica | Microdados sem divulgação pública; indicadores por país |
 | **Mapeamento** (RF-34) | Florianópolis: livrarias e sebos, clubes do livro, editoras, autoras e autores e obras, cada registro com o seu vínculo com a cidade | Outros municípios; bibliotecas, feiras, saraus e eventos; vendas e preços |
 | **Eventos** (RF-35) | Festivais, feiras, bienais, festas e encontros literários no Brasil todo: edições passadas e futuras, com datas, cidade, local e fonte | Eventos de uma escola só, lançamentos de livro, saraus semanais; países fora do Brasil |
+| **Editoras** (RF-38) | Editoras do Brasil de todas as épocas: as que aparecem nos prêmios, as mapeadas e as do Wikidata conferidas, com sede, grupo, fundação e presença nos prêmios | Editoras estrangeiras ou sem país informado (ficam no módulo Prêmios); subsetor e a lista completa do SNEL, enquanto não houver autorização |
 | Plataforma (RF-31, RF-32) | Portal, território comum (códigos do IBGE), busca, Diadorim, páginas estáticas e dados abertos de todos os módulos | Países como território de indicador ou de mapeamento (DB-7) |
 
 **Módulo Prêmios**
@@ -50,7 +51,7 @@ O Literadados reúne esses dados numa plataforma de **módulos** que compartilha
 
 Cada requisito tem critérios de aceitação (CA) verificáveis. Os marcados com 🧪 têm teste automatizado em `tests/`; os marcados com 👁 são verificados no navegador.
 
-RF-01 a RF-30 formam o **módulo Prêmios**. RF-31 (portal) e RF-32 (território) valem para a plataforma inteira; RF-33 (Leitura), RF-34 (Mapeamento) e RF-35 (Eventos) são os módulos novos e ficam no fim desta seção.
+RF-01 a RF-30 formam o **módulo Prêmios**. RF-31 (portal) e RF-32 (território) valem para a plataforma inteira; RF-33 (Leitura), RF-34 (Mapeamento), RF-35 (Eventos) e RF-38 (Editoras) são os módulos novos (RF-39 divide a Leitura em sub-abas) e ficam no fim desta seção.
 
 ### RF-01 Base de dados
 Os CSVs em `dados/` são a fonte da verdade e seguem `schema.sql`. Um comando gera o banco e os dados do app.
@@ -103,7 +104,7 @@ Os CSVs em `dados/` são a fonte da verdade e seguem `schema.sql`. Um comando ge
 - **CA-11.7 🧪👁** Em tela de toque (`pointer: coarse`), todo controle tem alvo de pelo menos 44 × 44 px; links dentro de texto corrido (fonte, crédito), pelo menos 24 px. O anel mostra por página só as pessoas que cabem com retratos de 44 px ou mais (`metricas.capacidadeAnel`).
 - **CA-11.2 🧪👁** O perfil de cada pessoa tem endereço próprio (`#/pessoa/<id>`, link compartilhável), lista as participações em linha do tempo **em ordem de ano** (indicações, júri e organização juntos) e a **fonte de cada atributo**. Raça mostra o trecho literal e o link. Há links para Wikidata e Wikipédia quando existem.
 - **CA-11.4 🧪👁** Gênero sem fonte pode ser **atribuído pelo primeiro nome** (`genero_evidencia = 'atribuicao'`, sem `genero_fonte`). O build falha se a atribuição vier com fonte ou sem gênero definido. Todo número de gênero (abertura, panorama, história) leva um asterisco quando o recorte inclui pessoas com gênero atribuído. A nota de rodapé diz quantas são, que o dado pode estar errado e como pedir correção (contato@gustavosimas.com). O perfil e a tabela de pessoas marcam o gênero atribuído com o mesmo asterisco.
-- **CA-11.3 🧪👁** Foto, em ordem de preferência: (1) arquivo do Wikimedia Commons com licença livre (CC BY, CC BY-SA, CC0, "Attribution" do Commons ou domínio público), com autoria e licença visíveis e link para a página do arquivo; (2) foto publicada na web com direitos reservados (decisão do responsável pelo projeto, out/2026), exibida da própria fonte, sem cópia no site, sempre com o crédito "Foto: <site>" ligado à página onde ela está e a indicação "direitos reservados". A identidade é conferida pela página (nome e livro da base). Sem foto, um avatar com as iniciais, cuja cor **não** depende de gênero, raça ou região. O carrossel da abertura (CA-19.4) usa só fotos livres.
+- **CA-11.3 🧪👁** Foto, em ordem de preferência: (1) arquivo do Wikimedia Commons com licença livre (CC BY, CC BY-SA, CC0, "Attribution" do Commons ou domínio público), com autoria e licença visíveis e link para a página do arquivo; (2) foto publicada na web com direitos reservados (decisão do responsável pelo projeto, out/2026), exibida da própria fonte, sem cópia no site, sempre com o crédito "Foto: <site>" ligado à página onde ela está e a indicação "direitos reservados"; se o arquivo for do Commons, o crédito leva à página do arquivo, onde estão autoria e licença, sem dizer "direitos reservados". A identidade é conferida pela página (nome e livro da base). Sem foto, um avatar com as iniciais, cuja cor **não** depende de gênero, raça ou região. O carrossel da abertura (CA-19.4) usa só fotos livres.
 
 ### RF-15 Página, navegação e tema
 - **CA-15.1 👁** Abertura com título, pergunta central e três números do recorte completo de **todos os prêmios da base** (pessoas distintas, % mulheres, piso de % negras), calculados dos dados. Nem o título nem a descrição se referem a um prêmio só: os prêmios e períodos vêm dos dados (DA-5).
@@ -136,6 +137,7 @@ Os CSVs em `dados/` são a fonte da verdade e seguem `schema.sql`. Um comando ge
 - **CA-19.11 👁** Tabela com mais de 10 linhas não fica toda aberta na página: mostra cerca de 10 linhas, com barra de rolagem própria (no estilo do Literadados) e o cabeçalho da tabela fixo no topo enquanto rola. Vale para o painel, as janelas, os perfis, o Método e as páginas estáticas; a exportação leva todas as linhas.
 - **CA-19.12 👁** Mostrar só o necessário (pedido de 2026-11-21): a página mostra o essencial, e o detalhe fica a um clique. Texto de abertura longo mostra a 1ª frase, e o resto vai para um botão "i" (nota que abre ao lado do botão e fecha com Esc, clique fora ou rolagem). Definição e limitações de indicador, critérios de contagem e notas de método ficam em "i". Conteúdo extenso (método, cobertura, fichas) fica em blocos com título e resumo que abrem numa janela, com poucos blocos por página. Nenhum texto ou número ultrapassa o limite do seu bloco.
 - **CA-19.7 🧪👁** Contraste AA (≥ 4,5:1) nos dois temas, para texto sobre página, superfície, chips e botões, conferido por teste sobre os tokens de `style.css`. Dicas dos gráficos usam fundo e texto do tema.
+- **CA-19.13 🧪👁** Nos módulos e nos perfis, cada bloco de número tem um ícone de traço à esquerda do rótulo; os cartões da página Sobre também. O ícone é decorativo (`aria-hidden`), segue o rótulo e é o mesmo em todas as páginas. Raça usa um balão de fala (autodeclaração), nunca um desenho de pessoa.
 
 ### RF-20 Gráficos em janelas
 - **CA-20.1 👁** Da Linha do tempo em diante (linha do tempo, mapa e Sankey, evolução, funil, categorias, idade, editoras, júri), os gráficos ficam **fora do fluxo da página**. A página mostra uma grade de cartões-botão ("Gráficos"), cada um com título, pergunta e ícone, e o clique abre uma **janela modal** grande com o bloco completo (controles, gráfico, legenda, tabela). Autores e Pergunte continuam na página.
@@ -278,11 +280,11 @@ Sobre (o que é o Literadados), Como contribuir, Método e Referências (RF-18) 
 
 O Literadados deixa de ser um painel de prêmios e vira um portal com módulos. O painel de prêmios continua igual, como um dos módulos.
 - **CA-31.1 🧪** **Etapa 0:** depois da reestruturação em portal, `v_participacao`, o `dados.json` remontado, as páginas estáticas e todos os testes do módulo Prêmios dão os mesmos números de antes. Só então entra o primeiro dado dos módulos novos.
-- **CA-31.2 👁** Abertura do portal: nome e descrição da plataforma (literatura e leitura no Brasil) e um cartão por módulo com o **nome do módulo** como título (sem pergunta), uma linha curta e um número de destaque calculado dos dados, com link para o módulo. Módulo ainda sem dado não aparece. A página ocupa a largura toda e cabe na tela **sem barra de rolagem** em telas de 360 × 640 px para cima (quatro cartões numa linha na tela larga, em grade 2 × 2 na estreita). Ao fundo, faixas que correm devagar só com capas reais de livros vencedores (miniaturas exibidas da fonte, sem cópia, como em D34), com o crédito dos sites logo abaixo dos cartões. Com `prefers-reduced-motion`, as faixas param.
+- **CA-31.2 👁** Abertura do portal: nome e descrição da plataforma (literatura e leitura no Brasil) e um cartão por módulo com o **nome do módulo** como título (sem pergunta), um ícone de traço à esquerda dele, uma linha curta e um número de destaque calculado dos dados, com link para o módulo. Módulo ainda sem dado não aparece. A página ocupa a largura toda e cabe na tela **sem barra de rolagem** em telas de 360 × 640 px para cima (cinco cartões, nesta ordem: Prêmios literários, Eventos, Editoras, Leitura e Cenário de Florianópolis, nome do antigo Mapeamento desde 2026-12-17; numa linha na tela larga; na estreita, duas colunas, com o primeiro ocupando a linha toda). Ao fundo, faixas que correm devagar só com capas reais de livros vencedores (miniaturas exibidas da fonte, sem cópia, como em D34), com o crédito dos sites logo abaixo dos cartões. Com `prefers-reduced-motion`, as faixas param.
 - **CA-31.3 🧪👁** Cada módulo tem endereço próprio e as próprias seções. Links já compartilhados do módulo Prêmios (`/#/pessoa/<id>`, `/#/grafico/<id>`, `/#/edicao/...`, `?panorama=...` e as demais rotas e filtros) continuam abrindo o mesmo conteúdo. Um teste percorre as rotas antigas.
-- **CA-31.4 🧪👁** Cabeçalho **idêntico** em todas as páginas (portal, módulos, Método e páginas estáticas): logotipo, os módulos, Método, busca e tema, na mesma ordem e disposição; muda só o destaque do módulo atual. Atalhos de seção e páginas de consulta não entram no cabeçalho (ficam na página e no rodapé).
+- **CA-31.4 🧪👁** Cabeçalho **idêntico** em todas as páginas (portal, módulos, Método e páginas estáticas): logotipo, os módulos e Sobre (cada um com ícone à esquerda do nome), busca e tema, na mesma ordem e disposição; muda só o destaque do módulo atual. Atalhos de seção e páginas de consulta não entram no cabeçalho (ficam na página e no rodapé).
 - **CA-31.11 🧪** Rodapé **idêntico** em todas as páginas, só com "Literadados" e o crédito "Plataforma desenvolvida por Gustavo Simas" (link para gustavosimas.com). Notas da página (gênero atribuído, data de geração) ficam no fim do conteúdo, não no rodapé; links de consulta, contato e créditos de fotos e malhas ficam na página Sobre.
-- **CA-31.12 👁** Leitura, Mapeamento e Eventos abrem com fundo animado como o do portal e o da abertura dos prêmios: faixas de fotos que correm devagar atrás do título, relacionadas ao módulo (bibliotecas e leitura; Florianópolis; feiras, bienais e festas literárias). Só fotos de licença livre, exibidas da fonte, com autor e licença numa nota da página. O fundo é decorativo (`aria-hidden`, nenhum dado codificado), para com `prefers-reduced-motion` e não tira o contraste do texto.
+- **CA-31.12 👁** Leitura, Mapeamento e Eventos abrem com fundo animado como o do portal e o da abertura dos prêmios: faixas de fotos que correm devagar atrás do título, relacionadas ao módulo (bibliotecas e leitura; Florianópolis; feiras, bienais e festas literárias). Só fotos de licença livre, exibidas da fonte, com autor e licença numa nota da página. O fundo é decorativo (`aria-hidden`, nenhum dado codificado), para com `prefers-reduced-motion` e não tira o contraste do texto. Editoras usa as capas de livros vencedores do fundo do portal, com o mesmo crédito.
 - **CA-31.5 🧪** Busca do cabeçalho (RF-21) sobre todos os módulos: municípios, indicadores, livrarias e clubes entram no índice, com o tipo no resultado e o mesmo critério determinístico de ordem.
 - **CA-31.6 🧪** Plataforma, não um módulo (amplia CA-26.15): título, descrição, README, `llms.txt` e prompt da Diadorim descrevem a plataforma inteira. Texto de um módulo só aparece no módulo. O teste de textos de plataforma passa a recusar também frases que reduzem o Literadados a prêmios ("plataforma de prêmios literários").
 - **CA-31.7 🧪** Diadorim sobre todos os módulos: uma view por módulo no banco do navegador, e o prompt traz as regras de cada um (não comparar pesquisa amostral com censo sem dizer; mapeamento é cadastro incompleto; endereço só de lugar público).
@@ -349,7 +351,7 @@ Cadastro curado da cena literária de um município. É um cadastro, não um cen
 **Painel**
 - **CA-34.9 👁** O módulo abre com um mapa da cidade com livrarias e clubes presenciais, com filtros por tipo e situação. O mapa é detalhado: contorno do município (na capital, parte insular e continental), distritos com nome, lagoas e municípios vizinhos, com zoom por botões, arraste, pinça e Ctrl + roda (a roda sozinha rola a página). Os rótulos não se sobrepõem, e pontos e textos mantêm o tamanho na tela. Há e uma lista equivalente (o mapa nunca é o único acesso, RNF-05). Abaixo, editoras, autoras e autores e obras em listas com busca e filtros (tipo, vínculo, situação). Livraria (`#/livraria/<id>`), clube (`#/clube/<id>`), pessoa, obra e editora têm perfil no módulo, com o vínculo e a fonte. Quem também está nos prêmios ganha link para o perfil de lá, e o perfil dos prêmios ganha o bloco "Em Florianópolis", com link de volta.
 - **CA-34.10 🧪👁** Os números do módulo dizem o critério e o caráter de cadastro: "autoras e autores mapeados: X nascidos em Florianópolis, Y que atuam na cidade, Z nos dois", "livrarias ativas mapeadas", com a data da última conferência. Percentuais (gênero, piso de pessoas negras) mostram o n e seguem as regras do módulo Prêmios. Números de uma função pura testada.
-- **CA-34.11 👁** Sugerir, corrigir ou sair: um formulário público, sem login, para sugerir um registro, corrigir um dado (com fonte) ou pedir a remoção de dados sobre si. Nada entra no site sem revisão humana. O que é aceito vai para os CSVs em `dados/` (a fonte da verdade continua sendo o CSV). Pedido de remoção de pessoa é atendido. O formulário pede só o necessário, e o contato é opcional.
+- **CA-34.11 👁** Sugerir, corrigir ou sair: no fim da página Sobre (`sobre.html#sugerir`; o endereço antigo, `mapeamento.html#sugerir`, leva até lá), um formulário público, sem login, para sugerir um registro, corrigir um dado (com fonte) ou pedir a remoção de dados sobre si. Nada entra no site sem revisão humana. O que é aceito vai para os CSVs em `dados/` (a fonte da verdade continua sendo o CSV). Pedido de remoção de pessoa é atendido. O formulário pede só o necessário, e o contato é opcional. 🧪 Se o envio falhar ou faltar campo obrigatório, a resposta diz que o pedido não foi recebido e dá o e-mail de contato; nunca agradece por um pedido perdido.
 - **CA-34.12 🧪** Páginas estáticas (RF-27): a página do mapeamento da cidade, com as listas, e uma página por livraria e por clube, com JSON-LD (`BookStore`, `Organization`). Os registros saem em CSV na página de dados abertos, sem nenhum campo além dos que o painel mostra.
 
 **Decisões** (fechadas em 2026-11-20 pelo mantenedor; o desenho está em D37 a D40)
@@ -413,6 +415,73 @@ Os mesmos dados e as mesmas regras do painel, para programas (API) e para assist
 - **CA-36.7 🧪** Limites: 60 chamadas por minuto por IP (binding de rate limiting; 429), corpo acima de 64 KB → 413, listas com até 200 itens.
 - **CA-36.8 👁** Um cliente MCP de verdade (MCP Inspector ou Claude) lista e chama as ferramentas no endereço publicado.
 
+### RF-37 Aviso mensal de novas editoras
+Todo mês, o projeto verifica se apareceram editoras novas na lista do Guia de Editoras (SNEL e NielsenIQ BookData) e no Wikidata, e propõe as candidatas para revisão humana.
+- **CA-37.1 🧪** Só sai como nova a editora que nunca apareceu naquela fonte. Rodar de novo sem mudança na fonte não altera arquivo. A primeira execução de uma fonte só registra o que já existe, sem candidatas.
+- **CA-37.2 🧪** A rotina não cria editora no site: grava candidatas em `dados/coleta/editoras/novas.csv`, com a fonte, a página e a editora do site que tem o mesmo nome, se houver.
+- **CA-37.3 🧪** Fonte fora do ar, com formato diferente ou com menos de 80% do que já tinha é erro, não "nenhuma novidade", e não altera arquivo.
+- **CA-37.4 🧪** A lista do SNEL não é republicada no repositório (não há licença declarada): do que já foi visto fica só um resumo (hash); só as candidatas novas saem com nome.
+- **CA-37.5 👁** Falha nesta verificação não impede a atualização dos outros dados do mês, mas deixa a execução vermelha.
+
+### RF-38 Módulo Editoras (Brasil)
+> Pedido do mantenedor em 2026-12-17. Desenho: D49. Decisões DB-11 e DB-12 no fim desta seção.
+
+Cadastro das editoras do Brasil com indicadores, mapa, gráficos e tabelas. É cadastro, não censo: diz o que foi mapeado até agora.
+
+**Base e build**
+- **CA-38.1 🧪** Tabela `editora_wikidata`: item do Wikidata, nome, município ou UF da sede, ano de fundação e de encerramento, site e, quando é a mesma, a editora da base. Só entra item conferido por uma pessoa (`dados/coleta/editoras/wikidata.csv`). O build falha com município ou editora inexistente, encerramento antes da fundação, ano no futuro ou site que não é link.
+- **CA-38.2 🧪** `editoras.json` reúne as editoras do Brasil da base e as do Wikidata, sem repetir a que está nas duas. Estrangeiras e sem país informado ficam fora, e a página diz quantas são. Indicações, premiadas e 1º lugares são iguais aos do ranking de `/editoras/`. Sede da base vence a do Wikidata.
+
+**Painel (`editoras.html`)**
+- **CA-38.3 🧪👁** Uma linha de filtros (busca por nome, UF, cidade, grupo, origem) vale para todos os números, gráficos e a tabela, e fica na URL.
+- **CA-38.4 👁** Indicadores: editoras no filtro, com obra indicada a prêmio, cidades e UFs com sede, concentração em São Paulo e Rio de Janeiro e ano mediano de fundação, cada um com o n; e, como contexto, os estabelecimentos editoriais com CNPJ ativo (indicador da Receita, RF-33).
+- **CA-38.5 👁** Gráficos, cada um com tabela equivalente e n: mapa por UF (editoras do cadastro, CNPJ ativos ou CNPJ por 100 mil habitantes), cidades com mais editoras, fundação por década, editoras com mais indicações (premiadas e não premiadas) e grupos editoriais.
+- **CA-38.6 👁** Tabela de todas as editoras do filtro, ordenável por nome, indicações ou fundação e exportável, com link para o perfil nos prêmios, o site e a fonte.
+
+**Plataforma**
+- **CA-38.7 🧪** Cabeçalho, portal, busca (inclusive editoras fora dos prêmios), `sitemap.xml`, dados abertos e Diadorim (`contexto-editoras.json`) incluem o módulo.
+- **CA-38.8 🧪** Sede preenchida pelo Guia do SNEL leva o link da fonte em `editoras_enriquecidas.csv` e crédito na página e no método. Editora que só está na lista do SNEL não aparece no site.
+
+**Decisões**
+- **DB-11 Recorte:** editora de qualquer época com sede no Brasil. Sai o que o Wikidata classifica como editora mas é outra coisa (jornal, universidade, biblioteca, empresa estrangeira).
+- **DB-12 Subsetor:** só existe na lista do SNEL, que não declara licença; entra depois da autorização (T44.4).
+
+### RF-39 Leitura em sub-abas: Leitura no Brasil e Livros, com audiolivros
+> **Proposta de 2026-12-18, aprovada no mesmo dia (DB-13, DB-14 e DB-16).** Pedido do mantenedor: dividir o módulo Leitura em abas, com uma de livros ("todos os livros que existem no Brasil", com autor, editora, lançamento, gênero e origem) e uma de audiolivros. Desenho: D50 (rascunho). DB-13, DB-14 e DB-16 decididas pelo mantenedor em 2026-12-18; DB-15 (pedir dados à CBL e à Biblioteca Nacional) aberta e sem travar nada, no fim desta seção.
+
+**O que a pesquisa achou (2026-12-18).** Nenhuma base aberta reúne todos os livros do Brasil:
+- a Agência Brasileira do ISBN (CBL, desde 2020) só tem consulta título a título, sem download nem API pública, e ISBN emitido não é livro publicado (catálogos de exposição, anais e softwares também recebem ISBN);
+- o catálogo da Biblioteca Nacional (MARC 21, depósito legal) não tem download em lote; o acesso por Z39.50 acertado em abril de 2026 é do SNEL, e nem todo livro chega ao depósito legal;
+- a Metabooks (MVB Brasil), a base de metadados mais completa (ONIX), é comercial e só tem o que as editoras cadastram;
+- Wikidata, Open Library e Google Books cobrem pouco do livro brasileiro, e o Google Books não permite copiar a base.
+
+Gênero e origem de quem escreveu não existem em nenhum catálogo: no Literadados vêm da pesquisa pessoa por pessoa, com fonte (RF-01), o que não escala para todos os livros do país. Audiolivros: só há números de mercado (relatórios de uma distribuidora, a Bookwire; e pesquisas da CBL e da Nielsen que somam e-book e audiolivro) e catálogos fechados das plataformas.
+
+Por isso a aba Livros mostra **o que o Literadados tem e diz o recorte**: os números do mercado do livro e o catálogo dos livros que já estão na base. O catálogo do país só entra com dados cedidos (DB-15).
+
+**Abas**
+- **CA-39.1 👁** `leitura.html` ganha duas abas (padrão ARIA `tablist`, teclado incluído): **Leitura no Brasil** (o módulo de hoje, sem mudança de número, menos o tema que vai para Livros) e **Livros**, que tem um bloco de audiolivros (DB-13). A aba fica na URL (`?aba=livros`) e é compartilhável; sem `aba`, abre Leitura no Brasil, e os links antigos continuam valendo. Cabe em 360 px sem rolagem lateral. Uma aba só baixa os dados quando é aberta.
+
+**Livros**
+- **CA-39.2 🧪** O tema "Mercado do livro" (títulos editados, exemplares produzidos e vendidos, faturamento, preço médio, varejo) passa a ficar na aba Livros (DB-14), com os mesmos dados e as mesmas regras do CA-33.3, incluindo o recorte por canal de venda. Nenhuma fonte nova. Os indicadores que descem ao município (CNPJ de livrarias e de editoras, municípios com livraria) ficam na primeira aba, no tema "Livrarias e editoras".
+- **CA-39.3 🧪👁** Catálogo do Literadados: todas as obras da base (prêmios e Cenário de Florianópolis), com título, autoria (link para a pessoa), editora, grupo, sede, ano de publicação, prêmios e categorias e capa. Filtros numa linha (busca, ano, editora, UF da sede, prêmio, categoria), na URL. Tabela ordenável e exportável; o clique abre o perfil do livro (RF-24).
+- **CA-39.4 🧪** "Gênero" do livro é a **categoria em que concorreu** (romance, poesia, infantil…), com esse nome; não há gênero literário atribuído pelo Literadados. Ano de publicação só com fonte: hoje só 83 de 3.142 obras têm; o resto vem da coleta do DB-16, e a obra sem ano conferido usa o ano da indicação, com aviso.
+- **CA-39.5 👁** Indicadores, cada um com o n: obras, pessoas-autoras distintas, editoras, obras de editora de grupo × independente, autoria por gênero (com fonte; atribuído marcado, RNF-02) e UF ou região de nascimento de quem escreveu (só quem tem o dado). Gráficos, cada um com tabela equivalente: obras por ano, por UF da sede da editora, por grupo editorial, por gênero de autoria e por região de nascimento.
+- **CA-39.6 👁** O texto de abertura diz o recorte: livros que concorreram a um prêmio da base ou estão no Cenário de Florianópolis, **não** todos os livros do Brasil. O número de títulos editados no país (Produção e Vendas) aparece ao lado como contexto, sem razão entre os dois (universos diferentes).
+
+**Audiolivros (bloco da aba Livros, DB-13)**
+- **CA-39.7 🧪** Números de mercado só com fonte e com o recorte dela: série da CBL/Nielsen quando separar audiolivro de e-book; dado de uma empresa (Bookwire, plataformas) aparece como "dado da empresa", nunca como "o mercado".
+- **CA-39.8 🧪** Livros da base com edição em audiolivro: tabela `obra_audiolivro` (obra, plataforma, URL da página do título, data da conferência), coletada por agentes com protocolo (como `dados/coleta/imagens/PROTOCOLO.md`): só entra a página que mostra título e autoria batendo com a base. Sem cópia de catálogo de plataforma. O build falha com obra inexistente ou URL sem https.
+
+**Plataforma**
+- **CA-39.9 🧪** Busca, dados abertos (catálogo e `obra_audiolivro` em CSV), Diadorim (contexto do catálogo) e sitemap incluem as abas novas.
+
+**Decisões**
+- **DB-13 Audiolivros (decidido em 2026-12-18):** um bloco dentro da aba Livros. Vira aba própria só quando houver série de mercado separada do e-book ou catálogo com fonte.
+- **DB-14 Mercado do livro (decidido em 2026-12-18):** sai de Leitura no Brasil e vai para a aba Livros, sem aparecer duas vezes.
+- **DB-15 Catálogo do país (aberta):** pedir à CBL estatísticas do ISBN (títulos por ano, tipo e UF da editora) e à Biblioteca Nacional acesso ao catálogo, junto com a autorização pendente do SNEL (T44.4). Sem acordo e licença que permita publicar, não entra. Metabooks fica fora (licença comercial).
+- **DB-16 Ano de publicação (decidido em 2026-12-18):** completar pelo Google Books e pela Open Library, como as capas (CA-24.2): só vale quando título e sobrenome de quem escreveu batem, e cada ano guarda a fonte (link). Sem ano conferido, o painel usa o ano da indicação e diz isso.
+
 ## 5. Requisitos não funcionais
 
 - **RNF-01 Simplicidade:** sem etapa de build no frontend. Bibliotecas com versão fixa via CDN. O backend usa apenas `duckdb`. A IA roda no navegador, pelo OpenRouter, com a chave de quem entrou.
@@ -454,3 +523,4 @@ Os mesmos dados e as mesmas regras do painel, para programas (API) e para assist
 | Páginas estáticas por município (5.570) | Depois que o perfil de município (CA-32.4) se mostrar útil |
 | Outras fontes de indicadores (Sistema Nacional de Bibliotecas Públicas, MUNIC, PNAD Contínua, SAEB, INAF, Produção e Vendas do Setor Editorial) | Entram uma a uma, cada uma com o seu CA, como os prêmios no RF-26 |
 | Vendas, preços e tiragens de livros | Sem fonte aberta por território |
+| Catálogo de todos os livros do Brasil (ISBN, depósito legal) e de todos os audiolivros | Nenhuma base aberta para publicar: ISBN (CBL) e Biblioteca Nacional só com consulta título a título; Metabooks é comercial; plataformas de áudio têm catálogo fechado (RF-39, DB-15) |

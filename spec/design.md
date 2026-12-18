@@ -358,7 +358,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   - Perfis no `<dialog>` do módulo: `#/livraria/<id>`, `#/clube/<id>`, `#/pessoa/<id>`, `#/obra/<id>`, `#/editora/<id>`, cada um com o vínculo, a fonte, `verificado_em` e o selo "a conferir" quando for o caso. Pessoa, obra e editora que estão nos prêmios ganham o link `premios.html#/pessoa/<id>` (ou `obra`, `editora`). No `premios.html`, o perfil de pessoa, obra e editora com vínculo ganha o bloco "Em Florianópolis", com link para `mapeamento.html#/…`, a partir de `mapeamento/indice.json` (`{pessoa|obra|editora: {id: [códigos]}}`), carregado só quando um perfil abre: o `dados.json` está perto de 1 MB.
   - Os textos de número sempre dizem o critério e "mapeados até agora · conferido até <data>" (CA-34.10).
 
-  **Sugerir, corrigir, sair (CA-34.11, DB-5).** Netlify Forms: `<form name="mapeamento" method="POST" data-netlify="true" netlify-honeypot="campo-isca">` no HTML estático de `mapeamento.html`. Campos: pedido (`sugerir`, `corrigir`, `remover`), tipo de registro, nome do registro, descrição, fonte (URL) e contato (opcional, com o aviso de para que serve). O envio vai para uma página estática de agradecimento. Os envios ficam no painel do Netlify, com aviso por e-mail ao mantenedor, que revisa e edita os CSVs. Nada é publicado sozinho. Exige ligar a detecção de formulários no Netlify (tarefa do mantenedor). No `server.py` local o formulário não envia, e a página diz isso quando aberta em `localhost`. Pedido de remoção de pessoa: as linhas saem de `pessoas.csv`, `obras.csv` (ou só o crédito) e `pessoas_floripa_*.csv`, e o id vai para `dados/coleta/mapeamento/<código>/remocoes.csv`, que o `normalizar` respeita, para a pessoa não voltar numa coleta futura.
+  **Sugerir, corrigir, sair (CA-34.11, DB-5).** Netlify Forms: `<form name="mapeamento" method="POST" data-netlify="true" netlify-honeypot="campo-isca">` no HTML estático de `sobre.html` (até 2026-12-17, em `mapeamento.html`). Campos: pedido (`sugerir`, `corrigir`, `remover`), tipo de registro, nome do registro, descrição, fonte (URL) e contato (opcional, com o aviso de para que serve). O formulário envia para `/formulario`, no Worker (2026-12-17: o Cloudflare não processa Netlify Forms). O script confere os campos obrigatórios, corta cada campo no tamanho máximo, limita a 5 envios por minuto por IP (`LIMITE_FORM`) e repassa só os campos conhecidos ao site do Netlify (`literadados.netlify.app`), que continua publicado só para isso e registra o formulário pelo atributo `data-netlify` do HTML. Deu certo: 303 para a página estática de agradecimento. Falhou: 502 com o e-mail de contato. **Desligar o site do Netlify desliga o formulário.** Os envios ficam no painel do Netlify, com aviso por e-mail ao mantenedor, que revisa e edita os CSVs. Nada é publicado sozinho. Exige ligar a detecção de formulários no Netlify (tarefa do mantenedor). No `server.py` local o formulário não envia, e a página diz isso quando aberta em `localhost`. Pedido de remoção de pessoa: as linhas saem de `pessoas.csv`, `obras.csv` (ou só o crédito) e `pessoas_floripa_*.csv`, e o id vai para `dados/coleta/mapeamento/<código>/remocoes.csv`, que o `normalizar` respeita, para a pessoa não voltar numa coleta futura.
 
   **Páginas estáticas (CA-34.12).** `seo.py` gera `/mapeamento/` (municípios mapeados, hoje só um), `/mapeamento/florianopolis/` (as listas, com o critério e a data), `/mapeamento/florianopolis/livrarias/<id>/` (JSON-LD `BookStore`, com endereço só de estabelecimento) e `/mapeamento/florianopolis/clubes/<id>/` (JSON-LD `Organization`, sem endereço de casa). `PASTAS` ganha `mapeamento`. As páginas de pessoa existentes (`/pessoas/<id>/`) ganham o vínculo. Quem só está no mapeamento ganha página em `/mapeamento/<cidade>/pessoas/<id>/` (fora de `/pessoas/`, que é a lista de quem chegou aos prêmios), com as mesmas regras de raça e gênero (CA-27.3). `/dados-abertos/` lista `livraria.csv`, `clube.csv` e um CSV de pessoas e obras mapeadas, só com os campos que o painel mostra.
 
@@ -410,7 +410,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   `estatisticas`, `comparar_premios` e `buscar` importam `web/metricas.js` (o wrangler empacota). Versões do protocolo aceitas:
   2025-11-25, 2025-06-18 e 2025-03-26 (devolve a pedida, senão a mais nova).
 - **D47** Cloudflare Workers no lugar do Netlify (RNF-07, 2026-12-11). `wrangler.jsonc` na raiz: `assets.directory = web`,
-  `not_found_handling = 404-page`, `run_worker_first = ["/mcp"]` (página estática não invoca o script), binding `LIMITE` de rate
+  `not_found_handling = 404-page`, `run_worker_first = ["/mcp", "/formulario"]` (página estática não invoca o script), binding `LIMITE` de rate
   limiting (60/60 s). Cabeçalhos em `web/_headers`, gravado pelo build (`seo.gravar_headers`), que o Netlify também lê: o mesmo arquivo
   serve aos dois durante a troca, e o `netlify.toml` fica só com `[build]`. O `_headers` não vale para respostas do script: o Worker
   põe os cabeçalhos de `/mcp`. `server.py` lê o `_headers`. Deploy por Workers Builds ligado ao repositório (comando
@@ -439,3 +439,70 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 - **D43** Fundo animado dos módulos (CA-31.12). Lista curada em `dados/coleta/fundo/imagens.csv` (`modulo, arquivo, imagem_url, pagina, autor, licenca, licenca_url`), só Wikimedia Commons com licença CC ou domínio público, miniatura de 320 px exibida de `upload.wikimedia.org` (sem cópia em `web/`). É decoração, não dado: fica fora do banco, do Parquet e dos dados abertos. `seo._fundo_modulos` grava as faixas (mesmas classes `.portal-fundo`/`.hero-faixa` do portal) entre `<!-- build:fundo -->` na abertura de cada página e os créditos entre `<!-- build:fundo-creditos -->` em `.notas-pagina`; `tema.sortearFaixas` sorteia ordem e ponto de partida.
 - **D44** Anos sem lista na faixa de edições (CA-28.5, 2026-12-11). Tabela `edicao_ausente` (`premio_id` FK para `premio`, `ano`, `situacao`, `motivo`, `fontes` com URLs separadas por ` ; `, `conferido_em` DATE), carregada como as outras (`TABELAS`), e por isso também no banco da Diadorim. Não tem FK para `edicao`: é justamente o ano que não está lá; `checar` recusa ano com edição e ano fora de `premio.ano_inicio`..ano corrente. Vai para `web/edicoes.json` junto dos textos de contexto, na chave `"<prêmio>|<ano>"` com `{ausente: {...}}` (o ano sem edição nunca tem texto, então as chaves não colidem), carregado só quando um perfil de edição abre: nada muda no `dados.json`. Na faixa, `celulaEdicao` dá link a todo ano; o cinza continua dizendo "sem lista na base". `htmlEdicao` cai em `htmlSemLista` quando `metricas.perfilEdicao` não acha linhas: ausência registrada, distinção do ano (RF-30) ou o aviso de que o ano não está na base. O texto da situação sai de `metricas.situacaoAno` (pura, testada). Sem página estática para ano sem lista (RF-27 segue só com edições).
 - **D45** Segurança e latência do navegador (RNF-10, 2026-12-11). Tudo o que depende do conteúdo final de `web/` roda no fim do `build.py`, depois de escrever os JSON: `seo.gravar_preloads` lê o módulo de entrada de cada página (`<script type="module" src>`), segue os `import ... from "./x.js"` estáticos e grava `<link rel="modulepreload">` + `<link rel="preload" as="fetch" crossorigin>` dos dados entre `<!-- build:preload -->`; `seo.gravar_csp` junta os hashes SHA-256 de todo `<script>` inline executável e dos handlers `on*=` de `web/` (HTML e JS) e regrava a linha `Content-Security-Policy` do `netlify.toml` entre `# build:csp`. `style-src` e `img-src` ficam abertos (estilos inline por toda parte; fotos e capas vêm da fonte, D34). DuckDB-WASM precisa de `'wasm-unsafe-eval'`, de `worker-src blob:` (o worker é um blob que faz `importScripts` do jsDelivr) e de `connect-src https://extensions.duckdb.org` (baixa extensão na primeira consulta; bloqueada, a consulta falha com "function signature mismatch", e a violação fica no worker, invisível para a página). Handlers inline (`onerror="this.remove()"`) ficam por `'unsafe-hashes'` em vez de reescrever ~220 ocorrências. O mosaico (`build.mosaico`) usa o Pillow no build: 60 quadrados de 128 px numa grade 10×6 em WebP; sem miniaturas, lista vazia. `server.py` lê os `[[headers]]` do `netlify.toml` (tomllib) para o desenvolvimento ver o mesmo CSP.
+- **D48** Novas editoras no workflow mensal (RF-37, 2026-12-17). `coleta.py editoras_novas`, depois das coletas do D42, no mesmo PR.
+
+  **Fontes.** (1) SNEL: a API do WordPress (`snel.org.br/wp-json/wp/v2/posts?search=guia editoras`) dá as notícias com os PDFs, da mais nova para a mais
+  antiga; vale o primeiro PDF com a tabela Editora/Estado/Cidade/Subsetor. O endereço do PDF muda a cada versão, por isso não é fixo. Nome comprido invade a
+  coluna da UF, então as células saem da ordem em que o PDF as desenha (`_celulas`), não da posição. Usa `pdfplumber`, importado só ali. (2) Wikidata: itens do
+  Brasil com `P31` direto em editora, editora de livros ou editora universitária; com as subclasses (`P279*`) entram jornais e faculdades (997 contra 385).
+
+  **Estado.** `dados/coleta/editoras/vistas.txt`, um id por linha: `wikidata:Q…` ou `snel:<hash de nome + UF>`. Só cresce. Se o PR não for aceito, `main` não
+  muda e as candidatas voltam no mês seguinte. Nome corrigido pela fonte reaparece como novo: preferimos um falso aviso a uma editora perdida.
+
+  **Revisão.** `novas.csv` acumula; quem revisa apaga a linha depois de decidir. Fica fora do banco e do site.
+
+  **Falhas.** O passo usa `continue-on-error`, e um passo final depois do PR deixa o job vermelho. O CNPJ fica de fora: são GB de download e a maioria dos
+  registros recentes não é editora de catálogo.
+- **D49** Módulo Editoras (RF-38, 2026-12-17).
+
+  **Nomes.** `web/editoras.js` (perfil), `web/editoras/` (páginas estáticas) e `editoras-logos.json` já existiam: a página é `editoras.html`, com
+  `editoras-painel.js` e `editoras.json`. `/editoras/` continua sendo o ranking dos prêmios e passa a marcar o módulo Editoras no cabeçalho.
+
+  **Wikidata (CC0).** `dados/coleta/editoras/wikidata.csv` (`wikidata, editora_id, nome_conferido`) é a lista conferida; item fora dela não entra.
+  `coleta.py editoras_wikidata` busca os atributos só desses itens e grava `dados/editora_wikidata.csv`. Sede: `P159`, senão `P131`, subindo por `P131` até
+  o município (código IBGE `P1585`) ou, sem ele, até a UF (`P300`). Uma linha por `(wikidata, editora_id)`: a base tem editoras repetidas com grafias
+  diferentes, e as duas apontam para o mesmo item. `editora_id` único; sem chave primária, porque ele pode ser nulo. Para aceitar uma candidata do RF-37,
+  acrescente o QID à lista e rode o comando.
+
+  **Base.** Tabela `editora_wikidata` e view `v_editora_brasil` (uma linha por editora, com sede, fundação e contagens), lida pelo JSON, pela busca e
+  pela Diadorim.
+
+  **`editoras.json`.** `{gerado_em, editoras: [{id?, nome, grupo, mun, uf, ini, fim, site, wd, ind, pre, ven, mapa}], municipios, cnpj, fora}`, sem chaves nulas.
+  Contagens de prêmio no SQL (obra distinta por prêmio, ano e categoria, só autoria), conferidas contra `seo.ranking_editoras` num teste.
+
+  **Painel.** Funções puras em `metricas.js` (`filtrarEditoras`, `resumoCadastro`, `decadasEditoras`, `gruposEditoras`, `editorasDeTexto`/`editorasParaTexto`; URL
+  `?q=&uf=&cidade=&grupo=&origem=`). Cor: sequencial azul no mapa; uma cor só nas barras; premiadas e não premiadas com as cores do perfil de editora.
+  Sem janela própria: a editora com prêmio abre o perfil que já existe em `premios.html#/editora/<id>`. Fundo: as capas do portal (`_mosaico_portal`).
+
+- **D50** Sub-abas da Leitura (RF-39, implementado em 2026-12-18; DB-13, DB-14 e DB-16 decididas; DB-15 aberta).
+
+  **Abas.** Em `leitura.html`, um `div[role=tablist]` com dois `button[role=tab]` e dois `section[role=tabpanel]`; o painel de hoje vira o primeiro sem
+  mudar de id. `leitura.js` lê `?aba=` e só importa `livros.js` e baixa `livros.json` quando a aba abre. Setas e Home/End entre as abas.
+
+  **`livros.json`.** Gerado pelo build (`exportar_livros`) a partir de `obra`, `obra_ano`, `autoria` e `mapeamento_autoria` (só autor), `pessoa`,
+  `editora`, `indicacao`, `categoria_edicao` e `obra_audiolivro`. Obras em listas, para caber: `[id, título, ano, fonte do ano, editora, [autores],
+  [[prêmio, ano, categoria, colocação]], cenário]`, com prêmio e categoria como índices de `premios` e `categorias`, colocação 0 = indicada e fonte do
+  ano `ol:<chave>` ou `gb:<id>` (a página volta inteira no navegador). Mais `pessoas: {pid: [nome, gênero, atribuído, UF]}`, `editoras: {id: [nome,
+  grupo, UF]}`, `regioes: {UF: região}` e `audio: {obra: [[plataforma, url]]}`. Medido: ~480 KB (~150 KB com gzip) para 3.142 obras; fica abaixo
+  do teto de 1 MB por módulo do RNF-06 e só baixa quando a aba abre. A capa e o detalhe ficam no perfil do livro (`premios.html#/obra/<id>`).
+
+  **Ano de publicação (DB-16).** `coleta.py anos` consulta o Google Books e a Open Library só para obras sem ano, com a mesma conferência de título
+  e sobrenome das capas, e grava `dados/obra_ano.csv` (`obra_id, ano, fonte, pagina`, como `obra_capa`). Fica o ano da edição mais antiga
+  encontrada; ano depois da 1ª indicação de livro publicado é reedição e é descartado na coleta (prêmio de inéditos não limita). Tabela própria
+  `obra_ano`, em vez de copiar para `obra`: o `normalizar` reescreve `obra.csv`, e o ano coletado não se perde nem se confunde com o da lista.
+  O `CHECK` da tabela barra ano antes de 1500 e ano sem fonte ou página https; o `checar` do build barra ano no futuro. Retoma de onde parou;
+  obra que as duas fontes responderam sem ano vai para `dados/coleta/anos_sem_resultado.txt`. Sem a cota do Google Books (429), segue só
+  com a Open Library e não marca nada como "sem ano".
+
+  **Painel.** Funções puras em `metricas.js` (`filtrarObras`, `resumoObras`, `obrasDeTexto`/`obrasParaTexto` para a URL), testadas no Node. Reuso:
+  `tabela()`, `cartaoKpi()`, `melhorarSelect()`, exportação e o perfil `premios.html#/obra/<id>`. Cores: as do perfil de editora e do módulo Prêmios
+  para gênero; uma cor só nas barras.
+
+  **Mercado do livro.** Os indicadores do tema `mercado` que só existem para o Brasil (títulos, exemplares, faturamento, preço, varejo) saem
+  da primeira aba e são desenhados na aba Livros com o mesmo código de cartões (`cartoes`, `miniSeries`) e de série (`desenharSerie`), mais a
+  tabela por canal de venda. CNPJ de livrarias e editoras e municípios com livraria descem ao município e ficam na primeira aba, no tema
+  renomeado "Livrarias e editoras". Indicador do mercado na URL (`?i=livros_titulos`, links antigos e páginas de consulta) abre a aba Livros.
+
+  **Audiolivros (bloco da aba Livros).** `dados/obra_audiolivro.csv` (`obra_id, plataforma, url, conferido_em`) pela coleta de agentes, com protocolo em
+  `dados/coleta/audiolivros/PROTOCOLO.md`; tabela no `schema.sql` com `CHECK (url LIKE 'https://%')`. Mercado: novos indicadores em `indicador`
+  só quando a fonte separar o audiolivro (CA-39.7).
