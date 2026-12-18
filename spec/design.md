@@ -488,7 +488,10 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Ano de publicação (DB-16).** `coleta.py anos` consulta o Google Books e a Open Library só para obras sem ano, com a mesma conferência de título
   e sobrenome das capas, e grava `dados/obra_ano.csv` (`obra_id, ano, fonte, pagina`, como `obra_capa`). Fica o ano da edição mais antiga
-  encontrada; ano depois da 1ª indicação de livro publicado é reedição e é descartado na coleta (prêmio de inéditos não limita). Tabela própria
+  encontrada; ano depois da 1ª indicação de livro publicado é reedição e é descartado na coleta (prêmio de inéditos não limita).
+  Mais estrito que as capas (`casa_ano`): o mesmo autor do candidato traz primeiro nome e sobrenome de uma pessoa da base, e o ano não fica
+  mais de 5 anos antes da 1ª indicação. A 1ª rodada (18/12/2026), só com título e sobrenome, achou homônimos ("Ó", de Nuno Ramos, com 1960) e
+  erro da própria Open Library ("Nunca houve um castelo", de 2018, com 2000); `coleta.py anos conferir` refaz a busca do que já tem ano. Tabela própria
   `obra_ano`, em vez de copiar para `obra`: o `normalizar` reescreve `obra.csv`, e o ano coletado não se perde nem se confunde com o da lista.
   O `CHECK` da tabela barra ano antes de 1500 e ano sem fonte ou página https; o `checar` do build barra ano no futuro. Retoma de onde parou;
   obra que as duas fontes responderam sem ano vai para `dados/coleta/anos_sem_resultado.txt`. Sem a cota do Google Books (429), segue só

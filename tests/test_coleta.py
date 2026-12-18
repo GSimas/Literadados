@@ -371,3 +371,5 @@ def test_escolher_ano_fica_a_edicao_mais_antiga_antes_da_indicacao():  # CA-39.4
     assert coleta.escolher_ano([c(2023)], 2020, 2026) is None                            # só reedição: sem ano
     assert coleta.escolher_ano([c(2030)], None, 2026) is None                            # futuro
     assert coleta.escolher_ano([c(2024), c(2022)], None, 2026)["ano"] == 2022             # prêmio de inéditos: sem limite pela indicação
+    assert coleta.escolher_ano([c(2000), c(2018)], 2019, 2026)["ano"] == 2018             # mais de 5 anos antes: homônimo ou erro da fonte
+    assert coleta.casa_ano("Ó", ["Nuno Ramos"], "Ó", ["Nuno Ramos"]) and not coleta.casa_ano("Ó", ["Nuno Ramos"], "Ó", ["Graciliano Ramos"])

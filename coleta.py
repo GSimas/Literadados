@@ -794,41 +794,53 @@ def capas():
 SEM_ANO = DADOS / "coleta" / "anos_sem_resultado.txt"  # obras já procuradas sem ano que bata (não repete a busca)
 
 
+def casa_ano(titulo: str, nomes: list[str], cand_titulo: str, cand_autores: list[str]) -> bool:
+    """Como casa_capa, mais estrito: ano de homônimo passa fácil (título curto, sobrenome comum), então um mesmo autor do
+    candidato tem de trazer o primeiro nome e o sobrenome de uma pessoa da base ("Ó", Nuno Ramos ≠ "Ó", Graciliano Ramos)."""
+    if not casa_capa(titulo, [sobrenome(n) for n in nomes], cand_titulo, cand_autores):
+        return False
+    pares = [(_norm(re.sub(r"\(.*?\)", "", n)).split(" ")[0], sobrenome(n)) for n in nomes if sobrenome(n)]
+    return any(f" {p} " in f" {_norm(c)} " and f" {s} " in f" {_norm(c)} " for p, s in pares for c in cand_autores)
+
+
 def escolher_ano(cands: list[dict], limite: int | None, hoje: int) -> dict | None:
     """Ano da edição mais antiga entre os candidatos que batem; ano depois de `limite` (1ª indicação de livro já publicado)
-    é reedição ou outro livro e não vale; nem ano antes de 1500 ou no futuro."""
-    ok = [c for c in cands if 1500 <= c["ano"] <= hoje and (limite is None or c["ano"] <= limite)]
+    é reedição ou outro livro e não vale; nem ano antes de 1500 ou no futuro. Os prêmios da base julgam livros recentes: ano
+    mais de 5 anos antes da indicação foi quase sempre homônimo ou erro da fonte (1ª coleta, 18/12/2026), então também não vale
+    e a obra fica com o ano da indicação, marcado."""
+    ok = [c for c in cands if 1500 <= c["ano"] <= hoje and (limite is None or limite - 5 <= c["ano"] <= limite)]
     return min(ok, key=lambda c: c["ano"]) if ok else None
 
 
-def _anos_google(titulo: str, sobrenomes: list[str]) -> list[dict]:
-    q = urllib.parse.quote(f'intitle:"{titulo}"' + (f" inauthor:{sobrenomes[0]}" if sobrenomes else ""))
+def _anos_google(titulo: str, nomes: list[str]) -> list[dict]:
+    q = urllib.parse.quote(f'intitle:"{titulo}"' + (f" inauthor:{sobrenome(nomes[0])}" if nomes else ""))
     r = _json(f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=20&printType=books&langRestrict=pt")
     out = []
     for it in r.get("items", []):
         v = it.get("volumeInfo", {})
         m = re.match(r"(\d{4})", v.get("publishedDate") or "")
-        if m and casa_capa(titulo, sobrenomes, " ".join(filter(None, [v.get("title"), v.get("subtitle")])), v.get("authors", [])):
+        if m and casa_ano(titulo, nomes, " ".join(filter(None, [v.get("title"), v.get("subtitle")])), v.get("authors", [])):
             out.append({"ano": int(m[1]), "fonte": "google_books",
                         "pagina": (v.get("canonicalVolumeLink") or v.get("infoLink") or "").replace("http://", "https://")})
     return [c for c in out if c["pagina"].startswith("https://")]
 
 
-def _anos_openlibrary(titulo: str, sobrenomes: list[str]) -> list[dict]:
-    q = urllib.parse.urlencode({"title": titulo, "author": sobrenomes[0] if sobrenomes else "", "fields": "key,title,author_name,first_publish_year", "limit": 10})
+def _anos_openlibrary(titulo: str, nomes: list[str]) -> list[dict]:
+    q = urllib.parse.urlencode({"title": titulo, "author": sobrenome(nomes[0]) if nomes else "", "fields": "key,title,author_name,first_publish_year", "limit": 10})
     return [{"ano": d["first_publish_year"], "fonte": "open_library", "pagina": f"https://openlibrary.org{d['key']}"}
             for d in _json(f"https://openlibrary.org/search.json?{q}").get("docs", [])
-            if d.get("first_publish_year") and casa_capa(titulo, sobrenomes, d.get("title", ""), d.get("author_name", []))]
+            if d.get("first_publish_year") and casa_ano(titulo, nomes, d.get("title", ""), d.get("author_name", []))]
 
 
 def anos():
     """Ano de publicação das obras sem ano (DB-16): Google Books e Open Library, só quando título e sobrenome batem (como as
-    capas); fica a edição mais antiga, e ano depois da 1ª indicação de livro publicado é descartado. Retoma de onde parou."""
+    capas, e com o primeiro nome: casa_ano); fica a edição mais antiga, e ano depois da 1ª indicação de livro publicado é descartado.
+    Retoma de onde parou. `coleta.py anos conferir` refaz a busca das obras que já têm ano e tira o que não passa mais na regra."""
     pessoa = {p["id"]: p["nome"] for p in ler("pessoa")}
     autores: dict[str, list[str]] = {}
     for a in ler("autoria") + ler("mapeamento_autoria"):
         if a["papel"] == "autor":
-            autores.setdefault(a["obra_id"], []).append(sobrenome(pessoa.get(a["pessoa_id"], "")))
+            autores.setdefault(a["obra_id"], []).append(pessoa.get(a["pessoa_id"], ""))
     ineditas = {p["id"] for p in ler("premio") if p["obras"] == "ineditas"}
     ed_obras = {(e["premio_id"], e["ano"]): e["obras"] for e in ler("edicao") if e.get("obras")}
     limite: dict[str, int] = {}
@@ -838,11 +850,12 @@ def anos():
     obras = {o["id"]: o for o in ler("obra")}
     feitas = {a["obra_id"]: a for a in ler("obra_ano")}
     sem = set(SEM_ANO.read_text(encoding="utf-8").split()) if SEM_ANO.exists() else set()
-    fila = sorted(oid for oid, o in obras.items() if not o.get("ano_publicacao") and oid not in feitas and oid not in sem)
+    conferir = sys.argv[2:3] == ["conferir"]
+    fila = sorted(feitas) if conferir else sorted(oid for oid, o in obras.items() if not o.get("ano_publicacao") and oid not in feitas and oid not in sem)
     hoje, google = time.localtime().tm_year, True
     print(f"{len(fila)} obras a procurar")
     for k, oid in enumerate(fila, 1):
-        o, sob, cands = obras[oid], [s for s in autores.get(oid, []) if s], []
+        o, sob, cands = obras[oid], [n for n in autores.get(oid, []) if sobrenome(n)], []
         if google:
             try:
                 cands += _anos_google(o["titulo"], sob)
@@ -857,6 +870,8 @@ def anos():
         achou = escolher_ano(cands, limite.get(oid), hoje)
         if achou:
             feitas[oid] = {"obra_id": oid, **achou}
+        elif conferir:
+            feitas.pop(oid, None)
         elif google:  # só marca "sem ano" se as duas fontes responderam
             sem.add(oid)
         if k % 25 == 0 or k == len(fila):  # grava aos poucos: dá para interromper e retomar

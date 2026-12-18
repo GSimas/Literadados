@@ -480,7 +480,7 @@ Por isso a aba Livros mostra **o que o Literadados tem e diz o recorte**: os nú
 - **DB-13 Audiolivros (decidido em 2026-12-18):** um bloco dentro da aba Livros. Vira aba própria só quando houver série de mercado separada do e-book ou catálogo com fonte.
 - **DB-14 Mercado do livro (decidido em 2026-12-18):** sai de Leitura no Brasil e vai para a aba Livros, sem aparecer duas vezes.
 - **DB-15 Catálogo do país (aberta):** pedir à CBL estatísticas do ISBN (títulos por ano, tipo e UF da editora) e à Biblioteca Nacional acesso ao catálogo, junto com a autorização pendente do SNEL (T44.4). Sem acordo e licença que permita publicar, não entra. Metabooks fica fora (licença comercial).
-- **DB-16 Ano de publicação (decidido em 2026-12-18):** completar pelo Google Books e pela Open Library, como as capas (CA-24.2): só vale quando título e sobrenome de quem escreveu batem, e cada ano guarda a fonte (link). Sem ano conferido, o painel usa o ano da indicação e diz isso.
+- **DB-16 Ano de publicação (decidido em 2026-12-18):** completar pelo Google Books e pela Open Library, como as capas (CA-24.2): só vale quando título, primeiro nome e sobrenome de quem escreveu batem e o ano fica até 5 anos antes da 1ª indicação, e cada ano guarda a fonte (link). Sem ano conferido, o painel usa o ano da indicação e diz isso.
 
 ## 5. Requisitos não funcionais
 
