@@ -553,6 +553,9 @@ test("entradasBusca: busca.json vira entradas do índice; o painel pula o que j�
   assert.equal(M.buscar(todas, "desterro")[0].rotulo, "Florianópolis");  // termo extra acha o município
   assert.deepEqual(M.entradasBusca(J, "/premios.html").map((x) => x.tipo), ["Município"]);
   assert.equal(M.buscar(todas, "flor")[0].tipo, "Município");
+  const livros = M.entradasBusca({ tipos: ["Livro"], e: [[0, "Farrapos de Ideias", "Antonieta de Barros", "/mapeamento.html#/obra/farrapos-de-ideias"]] }, "/premios.html");
+  assert.equal(M.buscar(livros, "farrapos de idéias")[0].href, "/mapeamento.html#/obra/farrapos-de-ideias"); // sem acento, e o painel não pula
+  assert.equal(M.buscar(livros, "antonieta farrapos").length, 1); // autoria também acha o livro
 });
 
 // ---------- módulo Leitura (CA-33.5, CA-33.7) ----------
@@ -705,4 +708,51 @@ test("livros: filtro vai e volta pela URL e descarta valor desconhecido", () => 
   const f = { q: "torto", ano: "2019", ed: "cia", uf: "SP", pr: "jabuti", cat: "Romance" };
   assert.deepEqual(M.obrasDeTexto(M.obrasParaTexto(f), JLIV), f);
   assert.deepEqual(M.obrasDeTexto("ano=19&ed=x&uf=ZZ&pr=y&cat=z", JLIV), M.VAZIO_OBRAS);
+});
+
+// ---------- módulo Livrarias (RF-40, D52) ----------
+const JLV = {
+  municipios: { 1: { nome: "A", uf: "SC", conf: "2026-12-01" }, 2: { nome: "B", uf: "SP" }, 3: { nome: "C", uf: "SP" } },
+  livrarias: [{ id: "a", nome: "Sebo Açaí", mun: "1", tipo: "sebo", bairro: "Centro" }, { id: "b", nome: "Rede B", mun: "2", tipo: "geral", rede: true },
+    { id: "c", nome: "Loja C", mun: "2", tipo: "geral", sit: "encerrada" }, { id: "d", nome: "Rede D", mun: "3", tipo: "geral", rede: true, sit: "incerta" }],
+  cnpj: { ufs: { BR: [9, 1], SC: [4, 1], SP: [5, 1], AC: [0, 0] } }, cnpj_ano: { SC: [[2015, 1, 2, 30], [2014, 1, 0, 0]], SP: [[2015, 3, 4, 50]] },
+};
+test("livrarias: filtros por nome ou bairro sem acento, UF, cidade, tipo, rede e situação (CA-40.8)", () => {
+  const ids = (f) => M.filtrarLivrarias(JLV, f).map((l) => l.id).join("");
+  assert.deepEqual([ids({}), ids({ q: "acai" }), ids({ q: "centro" }), ids({ uf: "SP" }), ids({ cidade: "2" }), ids({ tipo: "sebo" }), ids({ rede: "sim" }), ids({ rede: "nao" }), ids({ sit: "ativa" }), ids({ sit: "incerta" })],
+    ["abcd", "a", "a", "bcd", "bc", "a", "bd", "ac", "ab", "d"]);
+});
+test("livrarias: resumo conta rede e independentes só entre as ativas (CA-40.5)", () => {
+  assert.deepEqual(M.resumoLivrarias(JLV, JLV.livrarias), { n: 4, ativas: 2, rede: 1, independentes: 1, sebos: 1, cidades: 3, ufs: 2, conferidas: 1 });
+  assert.equal(M.resumoLivrarias(JLV, []).cidades, 0);
+});
+test("livrarias: cidade sem registro é 'ainda não conferida', nunca zero (CA-40.2)", () => {
+  assert.deepEqual(["1", "2", "9"].map((m) => M.coberturaCidade(JLV, m)), ["conferida", "parcial", "nao"]);
+});
+test("livrarias: série do CNPJ soma as UFs, em ordem, com a baixa em massa à parte (CA-40.3)", () => {
+  assert.deepEqual(M.serieCnpjLivrarias(JLV), [{ ano: 2014, aberturas: 1, baixas: 0, lote: 0 }, { ano: 2015, aberturas: 4, baixas: 6, lote: 80 }]);
+  assert.deepEqual(M.serieCnpjLivrarias(JLV, "SP"), [{ ano: 2015, aberturas: 3, baixas: 4, lote: 50 }]);
+});
+test("livrarias: filtro vai e volta pela URL, a cidade impõe a UF e valor desconhecido cai (CA-40.8)", () => {
+  const f = { q: "sebo", uf: "SC", cidade: "1", tipo: "sebo", rede: "nao", sit: "ativa" };
+  assert.deepEqual(M.livrariasDeTexto(M.livrariasParaTexto(f), JLV), f);
+  assert.equal(M.livrariasDeTexto("cidade=2&uf=SC", JLV).uf, "SP");
+  assert.equal(M.livrariasDeTexto("uf=AC", JLV).uf, "AC");
+  assert.deepEqual(M.livrariasDeTexto("uf=BR&cidade=constructor&tipo=x&rede=1&sit=toString", JLV), { q: "", uf: "", cidade: "", tipo: "", rede: "", sit: "" });
+});
+
+// ---------- perfil de município em qualquer página (RF-41) ----------
+test("codigoMunicipio: só endereço de perfil de município, novo ou antigo (CA-41.4)", () => {
+  assert.equal(M.codigoMunicipio("/leitura.html#/municipio/4205407"), "4205407");
+  assert.equal(M.codigoMunicipio("#/cidade/2611606"), "2611606");
+  for (const h of ["#/municipio/42", "#/uf/SC", "#/pessoa/municipio", "/livrarias/pe/recife/", "", null, undefined]) assert.equal(M.codigoMunicipio(h), null);
+  assert.deepEqual(["4205407", "5300108", "9900000"].map(M.ufDoMunicipio), ["SC", "DF", null]);
+});
+test("registrosDoMunicipio: livrarias, editoras e eventos do lugar; edição itinerante conta (CA-41.1)", () => {
+  const L = { livrarias: [{ id: "b", nome: "Beta", mun: "1" }, { id: "a", nome: "Alfa", mun: "1" }, { id: "c", nome: "Gama", mun: "2" }] };
+  const E = { editoras: [{ id: "x", nome: "Xis", mun: "1" }, { id: "z", nome: "Zê", mun: "1", ind: 3 }] };
+  const V = { eventos: [{ id: "f", nome: "Feira", municipio: "2" }, { id: "g", nome: "Gira", municipio: "3" }], edicoes: [{ evento: "g", municipio: "1" }] };
+  const r = M.registrosDoMunicipio("1", { L, E, V });
+  assert.deepEqual([r.livrarias, r.editoras, r.eventos].map((xs) => xs.map((x) => x.id)), [["a", "b"], ["z", "x"], ["g"]]);
+  assert.deepEqual(M.registrosDoMunicipio("9", { L: null, E: null, V: null }), { livrarias: [], editoras: [], eventos: [] }); // arquivo que não carregou
 });

@@ -276,7 +276,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Cabeçalho (CA-31.4).** Uma fonte só: `seo.cabecalho(atual)` gera o bloco (logotipo, módulos, Método, busca, tema e a barra de progresso), as páginas estáticas o usam no molde e `seo.gravar_cabecalhos` o grava nas páginas escritas à mão a cada build (troca o `<header class="barra">` inteiro; `PAGINAS_CABECALHO` diz o item atual de cada uma). Links e `busca.json` usam caminhos absolutos, para valer em qualquer pasta; as páginas estáticas ganham o módulo de tema e busca. `test_cabecalho_igual_em_todas_as_paginas` exige o mesmo bloco em todas, fora o `aria-current`.
 
-  **Busca (CA-31.5).** O build grava `web/busca.json` com as entradas que não dependem de `dados.json` (`{tipo, rotulo, sub, href}`, `href` absoluto para a página do módulo): municípios, indicadores, livrarias, clubes, pessoas e editoras (nome e UF · ano, para o portal e os outros módulos acharem gente da base). `busca.js` carrega o arquivo no primeiro foco do campo e pontua com o mesmo `metricas.buscar`. Em `premios.html`, o índice rico de `metricas.indiceBusca(D)` continua, e as entradas de `busca.json` com o mesmo `href` são descartadas.
+  **Busca (CA-31.5).** O build grava `web/busca.json` com as entradas que não dependem de `dados.json` (`{tipo, rotulo, sub, href}`, `href` absoluto para a página do módulo): municípios, indicadores, livrarias, clubes, pessoas e editoras (nome e UF · ano, para o portal e os outros módulos acharem gente da base). `busca.js` carrega o arquivo no primeiro foco do campo e pontua com o mesmo `metricas.buscar`. Em `premios.html`, o índice rico de `metricas.indiceBusca(D)` continua, e as entradas de `busca.json` com o mesmo `href` são descartadas. O build escolhe o `href` pelo que `dividir()` manda ao painel: quem não está lá aponta para `mapeamento.html`. As rotas `#/pessoa`, `#/obra` e `#/editora` das duas páginas se redirecionam quando o perfil só existe na outra (`pessoas.perfilNoMapeamento`).
 
   **Diadorim por módulo (CA-31.7).** `<body data-modulo="premios|leitura|mapeamento">`. O build grava `web/contexto-<módulo>.json` (`{tabelas, views, sistema}`, de `build.modulos_banco` e `build.prompt_sistema(con, modulo)`: regras gerais, regras do módulo e DDL só das tabelas dele); cada Parquet continua um arquivo só em `web/banco/`, e `views.sql` tem todas as views (o navegador cria só as do módulo). `banco.js` carrega só as tabelas do módulo da página, cria só as views dele e trava a configuração como hoje (D26). O portal não tem Diadorim. Perguntas que cruzam módulos ficam para depois (o território comum já permite).
 
@@ -353,7 +353,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   **`mapeamento/<código>.json`.** `municipio`, `livrarias`, `clubes`, `editoras` (com tipo e situação), `pessoas` (só as que têm vínculo: id, nome, gênero e evidência, raça e evidência, ano de nascimento, vínculos com fonte, se está nos prêmios), `obras` (título, ano, editora, ISBN, autoria, vínculos, capa quando houver em `capas.json`) e `verificado_ate` (a data mais recente). Sem campo que o painel não mostre (CA-34.12). `metricas.resumoMapeamento(M)` é pura e testada: contagens por critério de vínculo (nascimento, atuação, os dois), livrarias ativas por tipo, % de mulheres e piso de pessoas negras com n, "a conferir" (verificação com mais de 12 meses, a partir da data de geração, para o número não mudar sozinho no navegador).
 
   **Painel (`mapeamento.html`, `mapeamento.js`).**
-  - Mapa da cidade sem mapa de fundo de terceiros: `coleta.py malha_cidade <código>` grava `web/malha/<código>.json` (~110 KB) com o contorno do município, os distritos (`admin_level=9`), as lagoas e os municípios vizinhos do OpenStreetMap. O Overpass acha as relações, e o Nominatim devolve a geometria já simplificada (`polygon_threshold=0.0002`). O arquivo fica em `web/malha/` porque o build limpa `web/mapeamento/*.json`. Sem esse arquivo, o mapa volta ao polígono mínimo do IBGE. O desenho é `d3.geoIdentity().reflectY(true)`, nunca `geoMercator`: a projeção esférica lia o contorno do IBGE ao avesso. O zoom é `d3.zoom` (1–12×). Raio, fonte e espessura são divididos por k em estilo em linha, porque o CSS dos gráficos venceria o atributo. Rótulo de distrito aparece quando cabe e não colide com o de um distrito maior. Os pontos são livrarias e clubes presenciais, por cor de tipo e com dica; cada um leva ao perfil, que traz o link "ver no OpenStreetMap". Cumpre o RNF-09 sem chave, sem biblioteca nova e sem pedido a servidor de terceiros durante a navegação. ponytail: sem ruas no mapa; se a falta de ruas atrapalhar, trocar por Leaflet 1.9.4 com tiles do OSM, respeitando a política de uso dos tiles.
+  - Mapa da cidade sem mapa de fundo de terceiros: `coleta.py malha_cidade <código>` grava `web/malha/<código>.json` (~110 KB) com o contorno do município, a terra firme (`terra_da_costa`: linhas `natural=coastline` emendadas em polígonos, que recortam o preenchimento com `clipPath`), os distritos (`admin_level=9`), as lagoas e os municípios vizinhos do OpenStreetMap. O Overpass acha as relações, e o Nominatim devolve a geometria já simplificada (`polygon_threshold=0.0002`). O arquivo fica em `web/malha/` porque o build limpa `web/mapeamento/*.json`. Sem esse arquivo, o mapa volta ao polígono mínimo do IBGE. O desenho é `d3.geoIdentity().reflectY(true)`, nunca `geoMercator`: a projeção esférica lia o contorno do IBGE ao avesso. O zoom é `d3.zoom` (1–12×). Raio, fonte e espessura são divididos por k em estilo em linha, porque o CSS dos gráficos venceria o atributo. Rótulo de distrito aparece quando cabe e não colide com o de um distrito maior. Os pontos são livrarias e clubes presenciais, por cor de tipo e com dica; cada um leva ao perfil, que traz o link "ver no OpenStreetMap". Cumpre o RNF-09 sem chave, sem biblioteca nova e sem pedido a servidor de terceiros durante a navegação. ponytail: sem ruas no mapa; se a falta de ruas atrapalhar, trocar por Leaflet 1.9.4 com tiles do OSM, respeitando a política de uso dos tiles.
   - A lista equivalente fica ao lado do mapa (RNF-05): livrarias e clubes com os mesmos filtros (tipo, situação, formato). Abaixo, abas Editoras, Autoras e autores e Obras, com busca e filtros (vínculo, tipo, situação), pela mesma `ui.tabela` com exportação.
   - Perfis no `<dialog>` do módulo: `#/livraria/<id>`, `#/clube/<id>`, `#/pessoa/<id>`, `#/obra/<id>`, `#/editora/<id>`, cada um com o vínculo, a fonte, `verificado_em` e o selo "a conferir" quando for o caso. Pessoa, obra e editora que estão nos prêmios ganham o link `premios.html#/pessoa/<id>` (ou `obra`, `editora`). No `premios.html`, o perfil de pessoa, obra e editora com vínculo ganha o bloco "Em Florianópolis", com link para `mapeamento.html#/…`, a partir de `mapeamento/indice.json` (`{pessoa|obra|editora: {id: [códigos]}}`), carregado só quando um perfil abre: o `dados.json` está perto de 1 MB.
   - Os textos de número sempre dizem o critério e "mapeados até agora · conferido até <data>" (CA-34.10).
@@ -393,7 +393,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Páginas estáticas.** `/eventos/` (próximos e por UF) e `/eventos/<id>/` com JSON-LD `Event` por edição (`eventStatus`
   `EventScheduled`, `EventCancelled`, `EventPostponed`; `location` `Place` com cidade e UF). `PASTAS` ganha `eventos`.
-  Busca (`busca.json`), cartão do portal, cabeçalho (`MODULOS`), dados abertos e Diadorim (`contexto-eventos.json`) como nos outros módulos.
+  Busca (`busca.json`), cartão do portal, cabeçalho (`MENUS`), dados abertos e Diadorim (`contexto-eventos.json`) como nos outros módulos.
 
   **Segunda leva e panorama (CA-33.9, CA-33.10, 2026-11-21).** `indicador` ganha `tema` (`habitos`, `alfabetizacao`, `escola`, `mercado`,
   `bibliotecas`) e a unidade aceita `moeda` (R$ correntes do ano) e `pontuacao` (escala da avaliação). Fontes transcritas de PDF ou
@@ -474,6 +474,25 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   `?q=&uf=&cidade=&grupo=&origem=`). Cor: sequencial azul no mapa; uma cor só nas barras; premiadas e não premiadas com as cores do perfil de editora.
   Sem janela própria: a editora com prêmio abre o perfil que já existe em `premios.html#/editora/<id>`. Fundo: as capas do portal (`_mosaico_portal`).
 
+- **D51** Estética Guma por tema (CA-19.14, CA-19.5, CA-31.2; escolha do mantenedor entre três esboços, 2026-12-21): "papel cortado" no claro,
+  "riso noturno" no escuro.
+
+  **Um HTML, dois desenhos.** O que muda entre os temas é token de `style.css`, não seletor: o claro é o valor padrão, e o escuro só preenche
+  tokens (`var(--mod-lista, repeat(5, …))` vale cinco colunas no claro e `1fr` no escuro). Assim o bloco automático e o `data-theme="dark"`
+  continuam sendo só uma lista de tokens, e o teste confere que os dois são iguais.
+
+  **Cores.** Marca roxa `#8500ee` no claro e lima `#7ed957` no escuro. Lima sobre branco dá 1,6:1 e sobre azul 2,8:1: no claro, lima, limão e
+  mostarda são só fundo, com texto `#161616`. Módulos: prêmios lima, eventos azul, editoras mostarda, leitura roxo, Florianópolis limão.
+  Gráficos: seis cores por tema, escolhidas por busca com o validador da skill dataviz (pior par ΔE 13 em daltonismo, inclusive s1/s3/s5,
+  que dividem o mapa da cidade, e s1 a s3, que dividem as linhas do tempo).
+
+  **Corte do papel.** `clip-path` no próprio elemento cortaria o contorno de foco; em link e botão o corte fica no `::before`.
+
+  **Fontes.** Outfit (OFL) em `web/fontes/`, pesos 400 e 700, no lugar de Inter e Fraunces (substitui a parte de fontes de D27).
+
+  **Imagem.** `web/recortes/riso.webp`, textura de risografia da Guma, só na abertura de Prêmios no escuro. O portal não leva painel nem
+  colagem: o título fica direto sobre as capas (pedido do mantenedor, 2026-12-21).
+
 - **D50** Sub-abas da Leitura (RF-39, implementado em 2026-12-18; DB-13, DB-14 e DB-16 decididas; DB-15 aberta).
 
   **Abas.** Em `leitura.html`, um `div[role=tablist]` com dois `button[role=tab]` e dois `section[role=tabpanel]`; o painel de hoje vira o primeiro sem
@@ -509,3 +528,54 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   **Audiolivros (bloco da aba Livros).** `dados/obra_audiolivro.csv` (`obra_id, plataforma, url, conferido_em`) pela coleta de agentes, com protocolo em
   `dados/coleta/audiolivros/PROTOCOLO.md`; tabela no `schema.sql` com `CHECK (url LIKE 'https://%')`. Mercado: novos indicadores em `indicador`
   só quando a fonte separar o audiolivro (CA-39.7).
+
+- **D52** Módulo Livrarias (RF-40, DB-17 a DB-20). Aprovado em 2026-12-21.
+
+  **Base.** `livraria` não muda de colunas. Um CHECK muda: fora do tipo `online`, basta `bairro` ou `endereco` (cidade pequena nem sempre tem bairro na
+  fonte). Tabela nova `livraria_cidade (municipio PK → territorio, candidatas, descartadas, sem_sinal, conferido_em, observacao)`, sem coluna de estado: ter linha
+  é estar `conferida`, ter livraria sem linha é `parcial`, não ter nenhuma das duas é "ainda não conferida". Data e contagens são obrigatórias. Confirmadas
+  não é coluna: sai de `livraria`. O build confere que confirmadas + descartadas + sem_sinal = candidatas. View `v_livraria_cidade` calcula o estado (com a volta a `parcial` da DB-20) e junta
+  confirmadas, CNPJ ativo e população.
+
+  **Candidatas.** `coleta.py livrarias candidatas <código>` generaliza o comando do mapeamento (D40): cruza `CACHE/cnpj/estab_*.csv`, que já está no
+  computador, com `shop=books` do OpenStreetMap e grava em `CACHE/livrarias/<código>.csv`, fora do repositório (CA-40.4). A ordem ajuda quem confere: nome com
+  termo de livro, filial de rede, presença no OSM, depois o resto. A decisão de cada linha fica no mesmo arquivo; `coleta.py livrarias fechar <código>`
+  grava só as contagens em `dados/livraria_cidade.csv`. Decisões: entrou, descartada, sem sinal ou repetida (a mesma loja vinda de duas fontes, que não conta).
+  Redes: `dados/coleta/livrarias/redes.csv` diz de onde veio a lista de cada uma, e `lojas_<rede>.csv` traz as lojas; `coleta.py mapeamento` junta tudo em
+  `dados/livraria.csv`, com a cidade no id, e para se a loja se repetir.
+
+  **Indicadores.** `cnpj_por_ano` tira do mesmo cache, sem novo download, as aberturas (coluna 10, início de atividade) e as baixas (situação `08`, coluna 6)
+  por UF e ano, em `livraria_cnpj_ano (uf, ano, aberturas, baixas, baixas_lote)`. Tabela própria, e não indicador da Leitura, porque são três números por
+  linha e o lote não é valor a comparar; Brasil é a soma das UFs. Dia com mais de 1.000 baixas no país vai para `baixas_lote` (CA-40.3). Resposta da MUNIC por município exigiria baixar os microdados do
+  IBGE: fica para depois, com autorização.
+
+  **O que muda no que existe (CA-40.13).** Quatro pontos contavam livraria sem olhar a cidade e mudaram antes da primeira linha nova, todos para a view `v_cenario` (lista explícita):
+  - `build.exportar_mapeamento` cria `mapeamento/<código>.json` para todo município com livraria: passa a usar `v_cenario`;
+  - o texto da Diadorim lista esses municípios pela mesma consulta;
+  - `seo.py` soma todas as livrarias ativas no cartão do Cenário de Florianópolis, e `cobertura_modulos` faz o mesmo no Sobre;
+  - `v_pessoa_mapeada` aceitava qualquer município com livraria.
+  Um teste congela os números e os arquivos do cenário de hoje.
+
+  **Arquivos.** `livrarias.html`, `livrarias.js` e `livrarias.json` (`{gerado_em, livrarias, municipios, ufs, cenario, cnpj, munic, cnpj_ano}`, 112 KB; o teto é 1 MB). Endereço estático único por
+  livraria: as de Florianópolis ficam em `/mapeamento/florianopolis/livrarias/<id>/`; as outras, em `/livrarias/<uf>/<cidade>/<id>/`.
+
+  **Painel.** Reuso: mapa por UF e município da Leitura, `ui.tabela`, `cartaoKpi`, `melhorarSelect`, filtros na URL como em `editoras-painel.js` e o perfil de
+  livraria de `mapeamento.js`, que vai para um arquivo comum. Funções puras em `metricas.js`: `filtrarLivrarias`, `resumoLivrarias`, `livrariasDeTexto`/`livrariasParaTexto`.
+  Cidade não conferida usa hachura, não só cor (RNF-05). No portal, a sétima linha só cabe em 360 × 640 px com o espaçamento das linhas revisto.
+
+- **D53** Perfil de município em qualquer página (RF-41). Aprovado em 2026-12-21, no pedido.
+
+  **Uma janela só.** `web/municipio.js` cria o próprio `<dialog id="municipio">` e substitui os dois perfis que havia (`perfilTerritorio` da Leitura, na parte de município, e
+  `perfilCidade` das Livrarias). `busca.js`, que toda página já carrega, importa o módulo: nenhuma página ganha script novo e o CSP não muda. A janela é outra, e não o `#perfil`, porque
+  precisa abrir por cima dele e deixá-lo como estava.
+
+  **Quem abre.** Um ouvinte de clique no documento, na fase de captura: link que termina em `#/municipio/<código>` ou `#/cidade/<código>`, ou elemento com `data-municipio`, abre a janela. Clique com
+  Ctrl, ⌘, Shift ou botão do meio segue o link. `data-municipio` serve ao link estático que já leva à página da cidade (`/livrarias/pe/recife/`): o buscador continua
+  achando a página e quem clica vê o perfil. `ui.linkMunicipio(código, texto)` e `seo.lnk_mun` montam o link; `ui.tabela` aceita coluna `h`, com HTML já escapado.
+
+  **Endereço.** O clique não mexe no hash: cada painel tem a sua rota, e trocar o hash fecharia o perfil de baixo. Quem chega por um link com `#/municipio/…` vê a janela, e o módulo devolve o
+  endereço anterior antes que a rota da página o veja (`stopImmediatePropagation`). O módulo é avaliado antes do corpo da página, então o ouvinte dele é o primeiro.
+
+  **Dados.** Nenhum arquivo por município: seriam mais 5.571, perto do teto de arquivos do Workers. A janela lê o que já existe por UF (`leitura/municipios/`, `leitura/<indicador>/`) e os índices dos
+  módulos (`livrarias.json`, `editoras.json`, `eventos.json`), só ao abrir, e guarda em memória. Primeiro sai o cabeçalho com os cadastros; os indicadores, mais pesados, entram depois.
+  A sede das editoras do painel de prêmios só tinha nome: `editora-municipio.json` traz o código, como `pessoa-municipio.json` faz com as pessoas.

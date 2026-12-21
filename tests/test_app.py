@@ -7,6 +7,7 @@ import subprocess
 import threading
 import urllib.error
 import urllib.request
+from datetime import date
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -553,7 +554,7 @@ def test_build_exporta_fontes_por_dominio(mini):  # CA-18.1
     _csv(mini / "indicacao.csv", linhas)
     f = {r["dominio"]: r for r in _build(mini)["fontes"]}
     assert f["premiojabuti.com.br"]["registros"] == 2 and f["premiojabuti.com.br"]["grupo"] == "Prêmio Jabuti e CBL"
-    assert f["web.archive.org"]["grupo"] == "Arquivo da web (Wayback Machine)"  # as duas URLs da célula contam
+    assert f["web.archive.org"]["grupo"] == "Arquivos da web (Wayback Machine e Arquivo.pt)"  # as duas URLs da célula contam
     assert f["publishnews.com.br"]["grupo"] == "Imprensa"
     assert "www.premiojabuti.com.br" not in f
 
@@ -704,6 +705,10 @@ def test_cabecalho_igual_em_todas_as_paginas():  # CA-31.4, D37
         h = re.search(r'<header class="barra".*?</header>', txt, re.S).group(0)
         assert "#historia" not in h and "Edições" not in h, arq  # nada de atalho de seção no cabeçalho
         blocos[arq] = tirar(h)
+        assert "montarTema()" in txt or "montarTema(" in "".join((web / m).read_text(encoding="utf-8") for m in re.findall(r'<script type="module" src="/?([\w.-]+)"', txt)), arq  # sem isso, os menus não abrem
+    assert re.findall(r'aria-controls="nav-\d">([^<]+)<', blocos["index.html"]) == ["Prêmios", "Circuito", "Dados"]
+    assert re.search(r'</div><a href="/sobre.html"[^>]*><svg.*?</svg>Sobre</a></nav>', blocos["index.html"])  # link próprio, fora dos menus
+    assert all((web / c.strip("/")).exists() for c in re.findall(r'<li><a href="([^"]+)"', blocos["index.html"]))
     assert len(set(blocos.values())) == 1, [k for k, v in blocos.items() if v != blocos["index.html"]]
     for arq, atual in seo.PAGINAS_CABECALHO.items():
         h = re.search(r'<header class="barra".*?</header>', (web / arq).read_text(encoding="utf-8"), re.S).group(0)
@@ -726,7 +731,19 @@ def test_busca_json():  # CA-31.5, D37
             assert rota.removeprefix("/pessoa/") in pessoas, href
         if rota.startswith("/editora/"):
             assert rota.removeprefix("/editora/") in editoras, href
-    assert {J["tipos"][x[0]] for x in J["e"]} >= {"Pessoa", "Editora", "Estado"}
+    assert {J["tipos"][x[0]] for x in J["e"]} >= {"Pessoa", "Editora", "Estado", "Livro"}
+    # Todo resultado abre um perfil que existe na página de destino, e toda obra da base é achada.
+    base = json.loads((web / "dados.json").read_text(encoding="utf-8"))
+    arqs = [base, *(json.loads((web / p).read_text(encoding="utf-8")) for p in base["partes"])]
+    M = json.loads((web / "mapeamento" / "4205407.json").read_text(encoding="utf-8"))
+    tem = {f"/premios.html#/{t}/{x['id']}" for t in ("pessoa", "obra", "editora") for a in arqs for x in a.get(t + "s", [])}
+    tem |= {f"/mapeamento.html#/{t}/{x['id']}" for t in ("pessoa", "obra", "editora") for x in M[t + "s"]}
+    tem |= {f"/mapeamento.html#/pessoa/{a[0]}" for o in M["obras"] for a in o.get("autoria", [])}
+    tem |= {f"/mapeamento.html#/editora/{o['editora_id']}" for o in M["obras"] if "editora_id" in o}
+    alvos = {x[3] for x in J["e"] if re.search(r"#/(pessoa|obra|editora)/", x[3])}
+    assert not alvos - tem, sorted(alvos - tem)[:10]
+    assert {h.rpartition("/")[2] for h in alvos if "#/obra/" in h} == {r[0] for r in con.execute("SELECT id FROM obra").fetchall()}
+    assert [x for x in J["e"] if x[1] == "Farrapos de Ideias"] == [[J["tipos"].index("Livro"), "Farrapos de Ideias", "Antonieta de Barros", "/mapeamento.html#/obra/farrapos-de-ideias"]]
 
 
 def test_contexto_e_banco_por_modulo():  # CA-31.7, D37
@@ -1085,7 +1102,7 @@ def test_icones_dos_blocos():  # CA-19.13
     icones = dict(re.findall(r'(\w+): "(M[^"]+)"', parte("ICONES")))
     rotulos = dict(re.findall(r'"([^"]+)": "(\w+)"', parte("ICONE_DO_ROTULO")))
     assert set(rotulos.values()) <= set(icones)
-    for pag, nome in {"premios.html": "trofeu", "eventos.html": "calendario", "editoras.html": "predio", "leitura.html": "livro", "mapeamento.html": "local"}.items():
+    for pag, nome in {"premios.html": "trofeu", "eventos.html": "calendario", "editoras.html": "predio", "livrarias.html": "loja", "leitura.html": "livro", "mapeamento.html": "local"}.items():
         assert icones[nome] == seo.ICONES_MODULO[pag], pag
     usados = {r for p in web.glob("*.js") for r in re.findall(r'cartaoKpi\("([^"]+)"', p.read_text(encoding="utf-8"))}
     usados |= set(re.findall(r'data-titulo="([^"]+)"', (web / "sobre.html").read_text(encoding="utf-8")))
@@ -1122,3 +1139,128 @@ def test_build_falha_ano_e_audiolivro(mini, tabela, linha, erro):  # CA-39.4, CA
     _csv(mini / f"{tabela}.csv", [linha])
     with pytest.raises(build.BuildError, match=erro):
         _build(mini)
+
+
+def test_terra_da_costa():  # CA-34.9
+    """Vias de costa viram terra firme: ilha fechada e continente fechado pelo oeste; no mapa, pontos do cadastro em terra e a baía no mar."""
+    import coleta
+
+    def dentro(x, y, g):
+        n = 0
+        for (anel,) in g["coordinates"]:
+            for (x0, y0), (x1, y1) in zip(anel, anel[1:]):
+                n += (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0
+        return n % 2 == 1
+
+    g = coleta.terra_da_costa([[(0, 1), (0, 2)], [(0, 0), (0, 1)], [(2, 0), (3, 0), (3, 1)], [(3, 1), (2, 1), (2, 0)]])
+    assert len(g["coordinates"]) == 2 and dentro(-0.5, 1, g) and dentro(2.5, 0.5, g) and not dentro(1, 1, g)
+    web = RAIZ / "web"
+    terra = json.loads((web / "malha" / "4205407.json").read_text(encoding="utf-8"))["terra"]["geometry"]
+    assert not dentro(-48.58, -27.50, terra) and not dentro(-48.57, -27.68, terra)  # baías norte e sul
+    M = json.loads((web / "mapeamento" / "4205407.json").read_text(encoding="utf-8"))
+    pontos = [p for p in M["livrarias"] + M["clubes"] if p.get("lat") is not None]
+    assert pontos and all(dentro(p["lon"], p["lat"], terra) for p in pontos)
+
+
+# ---------- RF-40 Livrarias do Brasil (D52) ----------
+def test_livraria_de_outra_cidade_nao_mexe_no_cenario(mini):  # CA-40.1, CA-40.2, CA-40.9, CA-40.13
+    _base_mapa(mini)
+    _build(mini)
+    pasta = mini.parent / "mapeamento"
+    ler = lambda: {p.name: {k: v for k, v in json.loads(p.read_text(encoding="utf-8")).items() if k != "gerado_em"} for p in pasta.glob("*.json")}
+    antes = ler()
+    fora = next(r["codigo"] for r in csv.DictReader((mini / "territorio.csv").open(encoding="utf-8")) if r["tipo"] == "municipio" and r["codigo"] != "4205407")
+    _csv(mini / "livraria.csv", [LIV, {**LIV, "id": "livraria-b", "nome": "Livraria B", "municipio": fora, "rede": "true", "situacao": "incerta"}])
+    _build(mini)
+    assert ler() == antes and not (pasta / f"{fora}.json").exists()
+    J = json.loads((mini.parent / "livrarias.json").read_text(encoding="utf-8"))
+    assert {l["id"]: l["mun"] for l in J["livrarias"]} == {"livraria-a": "4205407", "livraria-b": fora}
+    assert set(J["municipios"]) == {"4205407", fora} and not any(m.get("conf") for m in J["municipios"].values())  # com livraria e sem percorrer: parcial
+    busca = (mini.parent / "busca.json").read_text(encoding="utf-8")
+    assert "mapeamento.html#/livraria/livraria-a" in busca and "livrarias.html#/livraria/livraria-b" in busca and "mapeamento.html#/livraria/livraria-b" not in busca
+
+
+@pytest.mark.parametrize("muda", [{"conferido_em": ""}, {"candidatas": ""}, {"conferido_em": "2099-01-01"}, {"descartadas": "9"}])
+def test_cidade_conferida_exige_data_e_candidatas_decididas(mini, muda):  # CA-40.2
+    _base_mapa(mini)
+    _csv(mini / "livraria.csv", [{**LIV, "verificado_em": date.today().isoformat()}])  # DB-20: data fixa venceria
+    boa = {"municipio": "4205407", "candidatas": "3", "descartadas": "1", "sem_sinal": "1", "conferido_em": "2026-12-01", "observacao": ""}  # 3 = 1 livraria + 1 + 1
+    _csv(mini / "livraria_cidade.csv", [boa])
+    _build(mini)
+    assert json.loads((mini.parent / "livrarias.json").read_text(encoding="utf-8"))["municipios"]["4205407"]["conf"]
+    _csv(mini / "livraria_cidade.csv", [{**boa, **muda}])
+    with pytest.raises((build.BuildError, duckdb.Error)):
+        _build(mini)
+
+
+def test_cidade_percorrida_volta_a_parcial_quando_a_conferencia_vence(mini):  # DB-20
+    _base_mapa(mini)
+    hoje, velha = date.today().isoformat(), "2020-01-01"
+    _csv(mini / "livraria_cidade.csv", [{"municipio": "4205407", "candidatas": "2", "descartadas": "0", "sem_sinal": "0", "conferido_em": hoje, "observacao": ""}])
+    for segunda, estado in ((hoje, "conferida"), (velha, "parcial")):  # metade vencida ainda vale; mais da metade, não
+        _csv(mini / "livraria.csv", [{**LIV, "verificado_em": velha}, {**LIV, "id": "outra", "nome": "Outra", "verificado_em": segunda}])
+        _build(mini)
+        m = json.loads((mini.parent / "livrarias.json").read_text(encoding="utf-8"))["municipios"]["4205407"]
+        assert ("conf" in m) == ("cand" in m) == (estado == "conferida")
+        con = duckdb.connect(str(mini.parent / "t.duckdb"), read_only=True)
+        assert con.execute("SELECT estado FROM v_livraria_cidade").fetchall() == [(estado,)]
+        con.close()
+
+
+def test_livrarias_json_publicado():  # CA-40.4, RNF-01
+    arq = RAIZ / "web" / "livrarias.json"
+    J = json.loads(arq.read_text(encoding="utf-8"))
+    assert arq.stat().st_size < 1_000_000 and len(J["livrarias"]) == len({l["id"] for l in J["livrarias"]}) > 250
+    assert all(l["fonte"].startswith("http") and l["ver"] for l in J["livrarias"])
+    assert {l["mun"] for l in J["livrarias"]} == set(J["municipios"])
+    # As candidatas do CNPJ, que trazem nome de pessoa, nunca entram no repositório.
+    assert not [p.name for p in (RAIZ / "dados").rglob("*.csv") if p.read_text(encoding="utf-8").startswith("pista,")]
+
+
+def test_cobertura_por_modulo_e_contato():  # CA-13.1, CA-13.2, CA-18.1
+    """Sobre: os seis módulos com números, fontes de todos eles, e o formulário antes do e-mail."""
+    web = RAIZ / "web"
+    F = json.loads((web / "fontes.json").read_text(encoding="utf-8"))
+    assert [m["modulo"] for m in F["modulos"]] == ["Prêmios", "Eventos", "Editoras", "Livrarias", "Leitura", "Cenário de Florianópolis"]
+    assert all(all(n > 0 for n in m["registros"].values()) for m in F["modulos"])
+    assert set(F["ausentes"].values()) <= {"nao_atribuido", "sem_edicao", "aguardando_resultado"}
+    assert {"flip.org.br", "premiojabuti.com.br"} <= {f["dominio"] for f in F["fontes"]}
+    h = (web / "sobre.html").read_text(encoding="utf-8")
+    bloco = h[h.index('id="contribuir"'):]
+    assert bloco.index("#sugerir") < bloco.index("mailto:contato@guma.digital")
+    for arq in [*web.glob("*.html"), *web.glob("*.js"), RAIZ / "seo.py", RAIZ / "worker" / "index.js"]:
+        assert "contato@gustavosimas.com" not in arq.read_text(encoding="utf-8"), arq.name
+
+
+# ---------- perfil de município em qualquer página (RF-41) ----------
+def test_todo_municipio_tem_perfil():
+    """CA-41.1: os arquivos por UF que a janela lê cobrem a tabela territorio inteira, no arquivo da UF do código."""
+    web = RAIZ / "web"
+    vistos = {}
+    for arq in (web / "leitura" / "municipios").glob("*.json"):
+        J = json.loads(arq.read_text(encoding="utf-8"))
+        vistos |= {c: arq.stem for c, *_ in J["municipios"]}
+    with open(RAIZ / "dados" / "territorio.csv", encoding="utf-8") as f:
+        terr = list(csv.DictReader(f))
+    sigla = {t["codigo"]: t["sigla"] for t in terr if t["tipo"] == "uf"}
+    assert vistos == {t["codigo"]: sigla[t["codigo"][:2]] for t in terr if t["tipo"] == "municipio"} and len(vistos) > 5500
+    sedes = json.loads((web / "editora-municipio.json").read_text(encoding="utf-8"))
+    assert sedes and set(sedes.values()) <= set(vistos)
+
+
+def test_nome_de_municipio_abre_o_perfil_nas_paginas_estaticas():
+    """CA-41.3 e CA-41.4: nas páginas geradas, o município vem num link com o código, e o link com página própria continua levando a ela."""
+    web, ler = RAIZ / "web", lambda *p: (RAIZ / "web").joinpath(*p, "index.html").read_text(encoding="utf-8")
+    link = 'href="/leitura.html#/municipio/{}"'
+    assert link.format("2611606") in ler("livrarias", "pe", "recife")
+    assert '<a class="mun" href="/livrarias/pe/recife/" data-municipio="2611606"' in ler("livrarias")
+    assert link.format("4205407") in ler("mapeamento", "florianopolis")
+    for ev in json.loads((web / "eventos.json").read_text(encoding="utf-8"))["eventos"]:
+        assert link.format(ev["municipio"]) in ler("eventos", ev["id"]), ev["id"]
+    cods = json.loads((web / "pessoa-municipio.json").read_text(encoding="utf-8"))
+    com_pagina = [p for p in cods if (web / "pessoas" / p / "index.html").exists()]
+    assert len(com_pagina) > 500 and all(link.format(cods[p]) in ler("pessoas", p) for p in com_pagina)
+    # Toda página carrega a busca, e a busca carrega a janela: nenhum script novo por página (D53).
+    assert 'from "./municipio.js"' in (web / "busca.js").read_text(encoding="utf-8")
+    assert all("busca.js" in p.read_text(encoding="utf-8") or "app.js" in p.read_text(encoding="utf-8") or any(
+        f'src="{m}.js"' in p.read_text(encoding="utf-8") for m in ("leitura", "eventos", "editoras-painel", "livrarias", "mapeamento", "sobre")) for p in web.glob("*.html") if p.name != "metodo.html")

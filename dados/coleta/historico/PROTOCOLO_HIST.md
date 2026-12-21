@@ -1,6 +1,6 @@
 # Protocolo da coleta histórica do Jabuti (1959–2009) — Literadados
 
-Projeto: /Users/simasgs/Downloads/JabutiDados (leia CLAUDE.md, seção "Regras inegociáveis" e "Aprendizados").
+Projeto: /Users/simasgs/Downloads/JabutiDados (leia AGENTS.md, seção "Regras inegociáveis", e APRENDIZADOS.md).
 Material nesta pasta (somente leitura, exceto sua saída):
 - `premiados_1959_2009.csv` — todos os premiados do site oficial atual (https://www.premiojabuti.com.br/jabuti/premiados-por-edicao/premiacao/?ano=AAAA), todas as categorias. ATENÇÃO: a editora ali é a ATUAL do título, não a da época; não use.
 - `p<ANO>.html` — as páginas oficiais baixadas.

@@ -1,0 +1,17 @@
+rede,url_lojas,conferido_em,situacao
+Leitura,https://beacons.ai/livrarialeitura/lojas,2026-12-21,lida
+Livrarias Curitiba,https://www.livrariascuritiba.com.br/nossas-lojas,2026-12-21,lida
+Livraria da Travessa,https://www.travessa.com.br/wpgNossasLojas.aspx,2026-12-21,lida
+Livraria da Vila,https://www.livrariadavila.com.br/institucional/lojas,2026-12-21,"lida; a loja de Jundiaí está no menu, mas a página não mostra o endereço"
+Livraria Vozes,https://www.livrariavozes.com.br/institucional/nossos-enderecos,2026-12-21,lida; só as lojas de varejo
+Paulinas Livraria,https://universo.paulinas.com.br/livrarias,2026-12-21,lida
+Livraria Loyola,https://www.livrarialoyola.com.br/nossas-lojas,2026-12-21,lida
+Livraria Martins Fontes,https://www.martinsfontespaulista.com.br/institucional/nossas-lojas,2026-12-21,lida
+Livraria Jaqueira,https://livrariajaqueira.com.br/,2026-12-21,lida
+Edusp,https://www.edusp.com.br/livrarias/,2026-12-21,lida
+Paulus,https://www.paulus.com.br/portal/livraria-paulus/,2026-12-21,"lida; a lista muda por estado"
+Nobel,https://www.livrarianobel.com.br/,2026-12-21,pendente: o site não mostra a lista de lojas
+Escariz,https://www.escariz.com.br/,2026-12-21,pendente: o site recusou a leitura
+SBS,https://www.sbs.com.br/lojas,2026-12-21,pendente: o site recusou a leitura
+Blooks,https://www.blooks.com.br/,2026-12-21,pendente: o site recusou a leitura
+CPB Livraria,https://livrarias.cpb.com.br/,2026-12-21,"pendente: 20 unidades no menu, só Recife lida"

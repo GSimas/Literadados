@@ -1,17 +1,17 @@
 // Módulo Leitura (spec RF-33, design D39): indicadores por território, ano e recorte. Dados em leitura.json (Brasil, regiões,
 // UFs) e leitura/<indicador>/<UF>.json + leitura/municipios/<UF>.json (municípios), carregados quando a UF é escolhida.
 import * as M from "./metricas.js";
-import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, info, enxugar, blocosEmJanelas, icone } from "./ui.js";
+import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, info, enxugar, blocosEmJanelas, icone, linkMunicipio } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
+import { DIMS, fmtValor, textoN, htmlIndicadores, abrirMunicipio } from "./municipio.js";
 
 const J = await fetch("leitura.json").then((r) => { if (!r.ok) throw new Error(`leitura.json: ${r.status}`); return r.json(); });
 const IND = new Map(J.indicadores.map((i) => [i.id, i]));
 const UFS = J.territorios.filter((t) => t.tipo === "uf").sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 const SIGLA = new Map(UFS.map((u) => [u.codigo, u.sigla])), COD_UF = new Map(UFS.map((u) => [u.sigla, u.codigo]));
-const DIMS = { total: "Sem recorte", sexo: "Sexo", cor_raca: "Cor ou raça", faixa_etaria: "Faixa etária", escolaridade: "Escolaridade", rede: "Rede (escolas)", situacao: "Situação do domicílio", canal: "Canal de venda" };
 const TEMAS = { habitos: "Hábitos de leitura", alfabetizacao: "Alfabetização e alfabetismo", escola: "Escola", mercado: "Livrarias e editoras", bibliotecas: "Bibliotecas" };
 const nacional = (ind) => ind.nivel === "brasil";
 // Mercado do livro (produção, vendas, varejo; CA-39.2, DB-14): só Brasil, fica na aba Livros e sai da primeira aba.
@@ -32,40 +32,15 @@ const malhas = new Map();
 
 // ---------- formatação ----------
 const unidade = (i) => IND.get(i).unidade;
-// Moeda em R$ correntes do ano; valores grandes em mil, mi e bi (o número inteiro vai na tabela).
-export function fmtMoeda(v) {
-  const a = Math.abs(v);
-  return a >= 1e9 ? `R$ ${fmt(v / 1e9, 2)} bi` : a >= 1e6 ? `R$ ${fmt(v / 1e6, 1)} mi` : `R$ ${fmt(v, 2)}`;
-}
-export function fmtValor(l) {
-  if (!l || l.suprimido) return "não publicado";
-  if (l.unidade === "percentual") return `${fmt(l.valor, 1)}%`;
-  if (l.unidade === "media") return fmt(l.valor, 2);
-  if (l.unidade === "moeda") return fmtMoeda(l.valor);
-  if (l.unidade === "pontuacao") return `${fmt(l.valor, 1)} pontos`;
-  return fmt(l.valor);
-}
 // Cartão do panorama: contagem grande em milhões (fmtValor recebe o índice como 2º argumento no Plot e na tabela).
 const fmtCurto = (l) => (l && !l.suprimido && l.unidade === "contagem" && l.valor >= 1e6
   ? (l.valor >= 1e9 ? `${fmt(l.valor / 1e9, 2)} bi` : `${fmt(l.valor / 1e6, 1)} mi`) : fmtValor(l));
 const eixo = (ind) => ({ percentual: "%", moeda: "R$ correntes", pontuacao: "pontos" }[ind.unidade] ?? null);
-// O n de cada número (RNF-02, CA-33.3): numerador e denominador no censo e no registro; amostra e margem na pesquisa.
-function fmtN(l) {
-  if (!l || l.suprimido) return "a fonte não publica este valor";
-  if (l.tipo_fonte === "pesquisa_amostral") {
-    const m = l.margem != null ? `margem ±${fmt(l.margem, 1)}${l.unidade === "percentual" ? " p.p." : ""}` : null;
-    if (l.amostra == null && !m) return "amostra e margem não publicadas pela fonte";
-    return `${l.amostra != null ? `amostra ${fmt(l.amostra)}` : "amostra não publicada pela fonte"} · ${m ?? "margem não publicada pela fonte"}`;
-  }
-  if (l.unidade === "percentual") return `${fmt(l.numerador)} de ${fmt(l.denominador)}`;
-  // Por 100 mil só em contagem que desce ao território (CNPJ, bibliotecas): vendas nacionais por habitante não dizem nada.
-  if (l.unidade === "contagem") return l.por_100mil != null && IND.get(l.indicador)?.nivel === "municipio" ? `${fmt(l.por_100mil, 1)} por 100 mil habitantes (população de 2022)` : "";
-  return "";
-}
+const fonteLink = (l) => (l?.fonte_url ? `<a href="${esc(l.fonte_url)}" rel="noopener">fonte</a>` : "");
+const fmtN = (l) => textoN(l, IND.get(l?.indicador)?.nivel);
 const medidaMapa = (l) => (l.unidade === "contagem" ? l.por_100mil : l.valor);
 const nomeTerr = (c) => (c === "BR" ? "Brasil" : J.territorios.find((t) => t.codigo === c)?.nome ?? municipioNome(c) ?? c);
 const municipioNome = (c) => { for (const ms of municipios.values()) { const m = ms.municipios.find((x) => x[0] === c); if (m) return m[1]; } return null; };
-const fonteLink = (l) => (l?.fonte_url ? `<a href="${esc(l.fonte_url)}" rel="noopener">fonte</a>` : "");
 
 // ---------- carga sob demanda dos municípios de uma UF ----------
 async function carregarUF(sigla, inds = [estado.i]) {
@@ -198,7 +173,7 @@ async function renderMapa(ind) {
     .on("keydown", (ev, f) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(chave(f)); } });
   if (!sigla) svg.append("g").attr("aria-hidden", "true").selectAll("text").data(malha.features.filter((f) => caminho.area(f) > 900)).join("text")
     .attr("transform", (f) => `translate(${caminho.centroid(f)})`).attr("text-anchor", "middle").attr("dy", "0.35em")
-    .attr("fill", (f) => { const l = por.get(chave(f)); return l && medidaMapa(l) != null ? textoSobre((rampa.indexOf(escala(medidaMapa(l))) + 0.5) / 5) : css("--tinta-2"); })
+    .attr("fill", (f) => { const l = por.get(chave(f)); return l && medidaMapa(l) != null ? textoSobre(rampa.indexOf(escala(medidaMapa(l))) / 4) : css("--tinta-2"); })
     .text((f) => { const l = por.get(chave(f)); return `${f.properties.uf} ${l && medidaMapa(l) != null ? fmt(medidaMapa(l), ind.unidade === "contagem" ? 0 : 1) : ""}`; });
   const legenda = document.createElement("div");
   legenda.className = "mapa-legenda";
@@ -209,16 +184,16 @@ async function renderMapa(ind) {
   $("#leitura-legenda-fonte").textContent = `${ind.fonte_nome}, ${estado.a}. Malha: IBGE.${ind.unidade === "contagem" ? " Cor por 100 mil habitantes (população do Censo 2022)." : ""} Clique num território para abrir o perfil.`;
   tabelaTerritorios(vs, ind);
   const ord = [...vs].filter((l) => !l.suprimido).sort((a, b) => medidaMapa(b) - medidaMapa(a));
-  const item = (l) => `<li><a href="${sigla ? `#/municipio/${l.territorio}` : `#/uf/${SIGLA.get(l.territorio)}`}">${esc(l.territorio_nome)}</a> — ${fmtValor(l)}${ind.unidade === "contagem" ? ` (${fmt(l.por_100mil, 1)}/100 mil)` : ""}</li>`;
+  const item = (l) => `<li>${sigla ? linkMunicipio(l.territorio, l.territorio_nome) : `<a href="#/uf/${SIGLA.get(l.territorio)}">${esc(l.territorio_nome)}</a>`} — ${fmtValor(l)}${ind.unidade === "contagem" ? ` (${fmt(l.por_100mil, 1)}/100 mil)` : ""}</li>`;
   $("#leitura-lado").innerHTML = `<h3>${sigla ? `Municípios de ${esc(nomeTerr(estado.t))}` : "Estados"}</h3>
     <p class="muted pequeno">${fmt(vs.length)} com valor em ${estado.a}.</p>
     <p class="pequeno"><b>Maiores</b></p><ol>${ord.slice(0, 5).map(item).join("")}</ol>
     <p class="pequeno"><b>Menores</b></p><ol>${ord.slice(-5).reverse().map(item).join("")}</ol>`;
 }
-function abrir(c) { location.hash = estado.t === "BR" ? `#/uf/${SIGLA.get(c)}` : `#/municipio/${c}`; }
+function abrir(c) { if (estado.t === "BR") location.hash = `#/uf/${SIGLA.get(c)}`; else abrirMunicipio(c); }
 
 function tabelaTerritorios(vs, ind) {
-  const cols = [{ rot: "Território", k: "territorio_nome" }, { rot: ind.nome, f: fmtValor, num: true }];
+  const cols = [{ rot: "Território", h: (l) => (l.territorio_tipo === "municipio" ? linkMunicipio(l.territorio, l.territorio_nome) : esc(l.territorio_nome)) }, { rot: ind.nome, f: fmtValor, num: true }];
   if (ind.unidade === "percentual" && ind.tipo_fonte !== "pesquisa_amostral") cols.push({ rot: "Numerador", f: (l) => fmt(l.numerador), num: true }, { rot: "Denominador", f: (l) => fmt(l.denominador), num: true });
   if (ind.unidade === "contagem") cols.push({ rot: "Por 100 mil hab.", f: (l) => fmt(l.por_100mil, 1), num: true });
   if (ind.tipo_fonte === "pesquisa_amostral") cols.push({ rot: "Amostra", f: (l) => fmt(l.amostra), num: true });
@@ -376,59 +351,35 @@ ABAS.forEach((b, k) => {
   });
 });
 
-// ---------- perfis de município e de UF (CA-32.4, D38) ----------
-async function perfilTerritorio(codigo) {
-  const ehMun = /^\d{7}$/.test(codigo), sigla = ehMun ? SIGLA.get(codigo.slice(0, 2)) : codigo;
-  const cod = ehMun ? codigo : COD_UF.get(sigla);
-  if (!cod || !sigla) return null;
-  if (ehMun) await carregarUF(sigla, J.indicadores.map((i) => i.id));
+// ---------- perfil de UF (CA-32.4, D38); o de município é a janela de municipio.js (RF-41) ----------
+async function perfilUF(sigla) {
+  const cod = COD_UF.get(sigla);
+  if (!cod) return null;
   const nome = nomeTerr(cod);
-  const blocos = J.indicadores.map((ind) => {
-    const s = M.serieLeitura(linhas, { indicador: ind.id, territorio: cod });
-    if (!s.length) return "";
-    const ult = s.at(-1);
-    const dims = [...new Set(linhas.filter((l) => l.indicador === ind.id && l.territorio === cod && l.ano === ult.ano && l.dimensao !== "total").map((l) => l.dimensao))];
-    const rec = dims.map((d) => `<p class="pequeno"><b>${esc(DIMS[d])}:</b> ${M.recortesLeitura(linhas, J, { indicador: ind.id, territorio: cod, ano: ult.ano, dimensao: d })
-      .map((l) => `${esc(l.categoria_rotulo)} ${fmtValor(l)}`).join(" · ")}</p>`).join("");
-    const serie = s.length > 1 ? `<p class="muted pequeno">Série: ${s.map((l) => `${l.ano} ${fmtValor(l)}`).join(" · ")}</p>` : "";
-    return `<section class="cartao"><p class="sobretitulo">${esc(ind.fonte_nome)}</p><h3>${esc(ind.nome)}: ${fmtValor(ult)} <small class="muted">(${ult.ano})</small></h3>
-      <p class="pequeno">${esc(fmtN(ult))} · ${fonteLink(ult)}</p>${rec}${serie}</section>`;
-  }).join("");
-  const pessoas = ehMun ? municipios.get(sigla)?.pessoas?.[cod] ?? [] : [];
-  const blocoPremios = ehMun ? `<section class="cartao"><p class="sobretitulo">Prêmios</p><h3>Pessoas-autoras nascidas aqui</h3>
-    ${pessoas.length ? `<ul class="lista-pessoas">${pessoas.map(([id, n]) => `<li><a href="premios.html#/pessoa/${esc(id)}">${esc(n)}</a></li>`).join("")}</ul>` : `<p class="muted">Ninguém da base de prêmios nasceu aqui (ou o local de nascimento ainda não é conhecido).</p>`}</section>`
-    : `<section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>`;
-  let blocoMapa = "";
-  if (ehMun) {
-    const m = await fetch(`mapeamento/${cod}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    if (m) blocoMapa = `<section class="cartao"><p class="sobretitulo">Cenário de Florianópolis</p><h3>Cena literária mapeada</h3>
-      <p>${fmt(m.livrarias.filter((x) => x.situacao === "ativa").length)} livrarias ativas · ${fmt(m.editoras.length)} editoras · ${fmt(m.pessoas.length)} autoras e autores mapeados</p>
-      <p><a class="botao" href="mapeamento.html">Abrir o mapeamento →</a></p></section>`;
-  }
   let blocoEventos = "";
   const EVJ = await fetch("eventos.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (EVJ) {
-    const doLugar = EVJ.eventos.filter((e) => (ehMun ? e.municipio === cod : EVJ.municipios[e.municipio]?.[1] === sigla));
-    if (doLugar.length) blocoEventos = `<section class="cartao"><p class="sobretitulo">Eventos</p><h3>Eventos literários ${ehMun ? "na cidade" : "no estado"}</h3>
-      <ul>${doLugar.map((e) => `<li><a href="eventos.html#/evento/${esc(e.id)}">${esc(e.nome)}</a></li>`).join("")}</ul></section>`;
+    const doLugar = EVJ.eventos.filter((e) => EVJ.municipios[e.municipio]?.[1] === sigla);
+    if (doLugar.length) blocoEventos = `<section class="cartao"><p class="sobretitulo">Eventos</p><h3>Eventos literários no estado</h3>
+      <ul>${doLugar.map((e) => `<li><a href="eventos.html#/evento/${esc(e.id)}">${esc(e.nome)}</a> <span class="muted">${linkMunicipio(e.municipio, EVJ.municipios[e.municipio][0])}</span></li>`).join("")}</ul></section>`;
   }
-  const pop = ehMun ? municipios.get(sigla)?.municipios.find((x) => x[0] === cod)?.[2] : J.territorios.find((t) => t.codigo === cod)?.populacao_2022;
-  return `<header class="perfil-cab simples"><p class="sobretitulo">${ehMun ? `Município · ${esc(sigla)}` : "Estado"}</p><h2 id="perfil-nome">${esc(nome)}</h2>
-    <p class="muted">População (Censo 2022): ${fmt(pop)} · código IBGE ${esc(cod)}</p></header>
-    <div class="perfil-lugar">${blocos || `<p class="muted">Sem indicadores para este território.</p>`}${blocoPremios}${blocoMapa}${blocoEventos}</div>`;
+  return `<header class="perfil-cab simples"><p class="sobretitulo">Estado</p><h2 id="perfil-nome">${esc(nome)}</h2>
+    <p class="muted">População (Censo 2022): ${fmt(J.territorios.find((t) => t.codigo === cod)?.populacao_2022)} · código IBGE ${esc(cod)}</p></header>
+    <div class="perfil-lugar">${htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores para este território.</p>`}
+    <section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>${blocoEventos}</div>`;
 }
 
 let fundo = "";
 async function rota() {
-  const m = location.hash.match(/^#\/(municipio|uf)\/([\w]+)$/);
+  const m = location.hash.match(/^#\/uf\/([A-Z]{2})$/);
   const dlg = $("#perfil");
   if (!m) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
-  const html = await perfilTerritorio(m[2]);
+  const html = await perfilUF(m[1]);
   if (!html) return;
   $("#perfil-corpo").innerHTML = html;
   if (!dlg.open) dlg.showModal();
 }
-$("#perfil").addEventListener("close", () => { if (/^#\/(municipio|uf)\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });
+$("#perfil").addEventListener("close", () => { if (/^#\/uf\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });
 addEventListener("hashchange", rota);
 fecharPerfilAoClicarFora($("#perfil"));
 

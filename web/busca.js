@@ -1,6 +1,7 @@
 // Busca no cabeçalho (RF-21, D23): combobox sobre metricas.indiceBusca/buscar, determinística e sem IA.
 import * as M from "./metricas.js";
 import { $, esc, fecharAnimado } from "./ui.js";
+import { abrirMunicipio } from "./municipio.js"; // também liga o perfil de município em toda página (RF-41)
 
 // Destaca no rótulo original o trecho que casou com o termo (comparando sem acento e sem caixa).
 function destacar(rotulo, termo) {
@@ -30,6 +31,8 @@ export function montarBusca(D, prefixo = "") {
     fechar();
     campo.value = "";
     campo.blur();
+    const mun = M.codigoMunicipio(e.href);
+    if (mun) return abrirMunicipio(mun);
     // "#…" e "?…" (filtro na URL) vivem no painel: fora dele ganham o prefixo "premios.html".
     const href = /^[#?]/.test(e.href) && prefixo ? `${prefixo}${e.href}` : e.href;
     if (href.startsWith("#")) { location.hash = href; return; }

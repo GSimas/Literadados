@@ -16,7 +16,7 @@ export const estilo = () => ({ background: "transparent", color: css("--tinta"),
 export const ROT_RACA = { branca: "Branca", preta: "Preta", parda: "Parda", negra: "Negra (sem especificar)", amarela: "Amarela", indigena: "Indígena", sem_declaracao: "Sem declaração" };
 export const ROT_GEN = { mulher: "Mulher", homem: "Homem", nao_binario: "Não binária", nao_identificado: "Não identificado" };
 // Gênero atribuído pelo primeiro nome (CA-11.4, D16): asterisco que leva à nota de rodapé.
-export const CONTATO = "contato@gustavosimas.com";
+export const CONTATO = `<a href="/sobre.html#sugerir">formulário da página Sobre</a>`; // o e-mail (contato@guma.digital) é o último caso, dito lá
 export const astGenero = (n) => (n ? `<a class="nota-ref" href="#nota-genero" title="Inclui gênero atribuído pelo nome: ver nota">*</a>` : "");
 // Taxonomia comum (CA-26.3), na ordem dos menus e gráficos. CATEGORIAS = as que existem nos dados (definirDados).
 export const ORDEM_CATEGORIAS = ["Romance", "Contos", "Crônica", "Prosa", "Poesia", "Infantil", "Juvenil", "Infantil e Juvenil", "Geral", "Livro do Ano"];
@@ -71,18 +71,21 @@ export function cores(dim) {
   return { domain: dominio, range: dominio.map((g) => (g === faltante ? css("--s-na") : s[i++])) };
 }
 export const corDe = (dim, g) => { const c = cores(dim); return c.range[c.domain.indexOf(g)] ?? css("--s-na"); };
-// Texto sobre a rampa sequencial: claro sobre fundo escuro e vice-versa (a rampa inverte no tema escuro).
+// Texto sobre a rampa sequencial: branco abaixo de L* 49,4, preto acima. É o ponto em que os dois
+// empatam (4,58:1), então o rótulo passa em AA em qualquer valor e em qualquer tema.
 export function textoSobre(fracao) {
-  const escuroNoFim = d3.lab(css("--seq-1")).l < d3.lab(css("--seq-0")).l;
-  return (fracao > 0.55) === escuroNoFim ? "#fff" : "#111";
+  return d3.lab(d3.interpolateLab(css("--seq-0"), css("--seq-1"))(fracao)).l < 49.4 ? "#fff" : "#000";
 }
 
 // Botão de exportar tabela (CA-14.3): vai junto de toda tabela, dentro de .tabela-exportavel.
 export const BOTAO_TABELA = `<button type="button" class="exportar-botao exportar-tabela" data-exportar="tabela" title="Exportar tabela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>Exportar</span></button>`;
+// Nome de município que abre o perfil dele na própria página (RF-41): municipio.js pega o clique; o href é o caminho sem JavaScript.
+export const linkMunicipio = (cod, texto, classe = "mun") => (cod ? `<a class="${classe}" href="/leitura.html#/municipio/${esc(cod)}" aria-haspopup="dialog">${esc(texto)}</a>` : esc(texto ?? ""));
+// Coluna: k = campo, f = texto calculado (os dois escapados aqui), h = HTML pronto, já escapado por quem monta.
 export function tabela(el, linhas, colunas) {
   if (!linhas.length) { el.innerHTML = `<p class="vazio">Sem dados no recorte.</p>`; return; }
   el.innerHTML = `<div class="tabela-exportavel">${BOTAO_TABELA}<div class="rolagem"><table class="tabela"><thead><tr>${colunas.map((c) => `<th class="${c.num ? "num" : ""}" scope="col">${esc(c.rot)}</th>`).join("")}</tr></thead>
-  <tbody>${linhas.map((l) => `<tr>${colunas.map((c) => `<td class="${c.num ? "num" : ""}">${esc(c.f ? c.f(l) : l[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+  <tbody>${linhas.map((l) => `<tr>${colunas.map((c) => `<td class="${c.num ? "num" : ""}">${c.h ? c.h(l) : esc(c.f ? c.f(l) : l[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 }
 // Todo gráfico do Plot passa por aqui: destaque no hover (CA-19.9) e fade das dicas (CA-19.8).
 // Botão de exportar imagem (CA-14.2): fica dentro do contêiner do gráfico, e exportar.js usa o pai dele como alvo.
@@ -237,7 +240,8 @@ export const ICONES = {
 export const ICONE_DO_ROTULO = {
   "Eventos mapeados": "calendario", "Edições": "camadas", "Próximas edições": "relogio",
   "Editoras": "predio", "Com obra indicada": "trofeu", "Cidades com sede": "local", "Em SP ou RJ": "mapa", "Ano mediano de fundação": "relogio", "CNPJ ativos no Brasil": "documento",
-  "Livrarias ativas mapeadas": "loja", "Clubes do livro": "pessoas", "Autoras e autores mapeados": "lapis", "Mulheres": "mulher", "Pessoas negras": "fala",
+  "Livrarias ativas mapeadas": "loja", "Livrarias": "loja", "Livrarias conferidas": "loja", "Cidades com livraria conferida": "local", "Cidades percorridas por inteiro": "lista", "De rede e independentes": "camadas",
+  "Livrarias com CNPJ ativo": "documento", "CNPJ por 100 mil hab.": "barras", "Municípios com livraria": "mapa", "Aberturas e baixas": "relogio", "Clubes do livro": "pessoas", "Autoras e autores mapeados": "lapis", "Mulheres": "mulher", "Pessoas negras": "fala",
   "Pessoas": "pessoas", "Pessoas-autoras": "pessoas", "Cobertura de raça": "barras", "Estados de nascimento": "mapa", "Nascidas no Sudeste": "mapa",
   "Indicações": "lista", "Premiadas": "trofeu", "Por milhão de hab.": "barras", "Tipo de fonte": "documento",
   "Módulos e princípios": "grade", "Como contribuir": "lapis", "Prêmios: fontes e definições": "trofeu", "Raça, gênero e fotos": "fala", "Cobertura e referências": "lista",
@@ -264,7 +268,9 @@ export function melhorarSelect(sel) {
   botao.setAttribute("aria-expanded", "false");
   lista.setAttribute("role", "listbox");
   const rotulo = sel.closest("label");
-  if (rotulo) { rotulo.htmlFor = botao.id; lista.setAttribute("aria-label", rotulo.firstChild?.textContent.trim() ?? ""); }
+  // Sem rotulo.htmlFor: o <label> ocupa a coluna toda e um clique ao lado da caixa abriria a lista. O nome vai por aria-label.
+  const nome = rotulo?.firstChild?.textContent.trim() ?? "";
+  if (nome) lista.setAttribute("aria-label", nome);
   sel.hidden = true;
   sel.tabIndex = -1;
   sel.after(raiz);
@@ -275,6 +281,7 @@ export function melhorarSelect(sel) {
     const ops = [...sel.options];
     lista.innerHTML = ops.map((o, i) => `<li role="option" id="${lista.id}-${i}" data-i="${i}" aria-selected="${o.selected}">${esc(o.textContent)}</li>`).join("");
     botao.innerHTML = `<span>${esc(sel.selectedOptions[0]?.textContent ?? "")}</span><svg class="sel-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+    if (nome) botao.setAttribute("aria-label", `${nome}: ${sel.selectedOptions[0]?.textContent ?? ""}`);
   };
   // Mudança programática (sel.value = x) não dispara evento: o setter da instância redesenha.
   const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
@@ -549,3 +556,15 @@ export function enxugar(raiz = document, limite = 140) {
     p.dataset.enxuto = "1";
   }
 }
+
+// Destaque de estado e município nos mapas: cópia do contorno por cima dos vizinhos, que cobririam metade do traço do próprio path.
+if (typeof document !== "undefined") for (const ev of ["pointerover", "pointerout", "focusin", "focusout"]) document.addEventListener(ev, (e) => {
+  const svg = e.target.closest?.(".mapa svg");
+  if (!svg || !e.target.matches("path.uf")) return;
+  svg.querySelectorAll(".contorno").forEach((x) => x.remove());
+  for (const p of svg.querySelectorAll("path.uf:hover, path.uf:focus-visible")) {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    c.setAttribute("d", p.getAttribute("d")); c.setAttribute("class", "contorno");
+    p.parentNode.append(c);
+  }
+});

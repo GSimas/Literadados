@@ -1,7 +1,7 @@
 // Galeria de pessoas e perfil com rota por hash (RF-11): #/pessoa/<id>.
 import * as M from "./metricas.js";
 import { linkEditora } from "./editoras.js";
-import { $, $$, fmt, esc, ROT_GEN, ROT_RACA, foto, credito, temFoto, astGenero, CONTATO, movimentoReduzido, PREMIOS, NOME_PREMIO, nomesPremios, noPremio, nomePais } from "./ui.js";
+import { $, $$, fmt, esc, ROT_GEN, ROT_RACA, foto, credito, temFoto, astGenero, CONTATO, movimentoReduzido, PREMIOS, NOME_PREMIO, nomesPremios, noPremio, nomePais, linkMunicipio } from "./ui.js";
 
 const PAGINA = 100;
 let pagina = 1, nPag = 1; // CA-11.6: busca e ordenação voltam à 1; filtro mantém, se a página ainda existir
@@ -148,7 +148,7 @@ export function htmlPerfil(id, { D, midiaPorId }) {
   const pais = p.uf_nascimento === "EX" ? (p.pais_nascimento ? nomePais(p.pais_nascimento) : "fora do Brasil") : "";
   const ufLink = p.uf_nascimento && p.uf_nascimento !== "EX" ? `<a class="chip-link" href="#/uf/${esc(p.uf_nascimento)}">${esc(p.uf_nascimento)}</a>`
     : pais && !(p.municipio_nascimento ?? "").includes(pais) ? esc(pais) : "";
-  const nasc = [p.municipio_nascimento && `<span data-municipio-de="${esc(id)}">${esc(p.municipio_nascimento)}</span>`, ufLink, p.ano_nascimento && esc(p.ano_nascimento)].filter(Boolean).join(" · ");
+  const nasc = [p.municipio_nascimento && `<span data-municipio-de="pessoa:${esc(id)}">${esc(p.municipio_nascimento)}</span>`, ufLink, p.ano_nascimento && esc(p.ano_nascimento)].filter(Boolean).join(" · ");
   const ps = premiosDe(ls, jur, org, dist, jurDist), multi = ps.length > 1;
   const links = [
     m?.wikipedia_pt && `<a href="https://pt.wikipedia.org/wiki/${encodeURIComponent(m.wikipedia_pt.replace(/ /g, "_"))}" target="_blank" rel="noopener noreferrer">Wikipédia</a>`,
@@ -172,7 +172,7 @@ export function htmlPerfil(id, { D, midiaPorId }) {
         <h3>Atributos e fontes</h3>
         <dl class="atributos">
           <dt>Gênero</dt><dd>${ROT_GEN[p.genero]}${p.genero_evidencia === "atribuicao"
-            ? `${astGenero(true)}<br><span class="muted pequeno">Atribuído pelo primeiro nome; nenhuma fonte encontrada. Pode estar errado: para corrigir, escreva para <a href="mailto:${CONTATO}">${CONTATO}</a>.</span>`
+            ? `${astGenero(true)}<br><span class="muted pequeno">Atribuído pelo primeiro nome; nenhuma fonte encontrada. Pode estar errado: para corrigir, use o ${CONTATO}.</span>`
             : p.genero !== "nao_identificado" ? fonte(p.genero_fonte) : `<br><span class="muted pequeno">As fontes consultadas ainda não dizem.</span>`}</dd>
           <dt>Raça</dt><dd>${ROT_RACA[p.raca]}${p.raca !== "sem_declaracao"
             ? `${fonte(p.raca_fonte)}<br><span class="muted pequeno">${p.raca_evidencia === "fonte_curada" ? "fonte curada por identidade" : "autodeclaração"}</span>${p.raca_trecho ? `<blockquote>${esc(p.raca_trecho)}</blockquote>` : ""}`
@@ -202,30 +202,33 @@ export function htmlPerfil(id, { D, midiaPorId }) {
 const FONTE_CAPA = { google_books: "Google Books", open_library: "Open Library" };
 // capas.json (build, D34): lido só quando um perfil de livro abre, fora do dados.json (RNF-06).
 let capas = null;
-// Município de nascimento → perfil de município no módulo Leitura (T33.4, D38). O código vem de pessoa-municipio.json, carregado
-// só quando um perfil abre (o dados.json não comporta o código: RNF-06).
-let codigosMunicipio = null;
+// Município de nascimento ou da sede → perfil do município, na mesma página (RF-41). O código vem de pessoa-municipio.json e
+// editora-municipio.json, carregados só quando um perfil abre (o dados.json não comporta o código: RNF-06).
+const codigosMunicipio = {};
+const lerCodigos = (tipo) => (codigosMunicipio[tipo] ??= fetch(`${tipo}-municipio.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 export async function ligarMunicipios(raiz) {
-  const alvos = raiz.querySelectorAll("[data-municipio-de]");
-  if (!alvos.length) return;
-  codigosMunicipio ??= fetch("pessoa-municipio.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  const cods = await codigosMunicipio;
-  for (const el of alvos) {
-    const c = cods[el.dataset.municipioDe];
-    if (c) el.outerHTML = `<a class="chip-link" href="leitura.html#/municipio/${c}" title="Indicadores de leitura do município">${el.innerHTML}</a>`;
+  for (const el of raiz.querySelectorAll("[data-municipio-de]")) {
+    const [tipo, id] = el.dataset.municipioDe.split(":"), c = (await lerCodigos(tipo))[id];
+    if (c) el.outerHTML = linkMunicipio(c, el.textContent, tipo === "pessoa" ? "chip-link" : "mun");
   }
 }
 
 // Bloco "Em <cidade>" (CA-34.9, D40): pessoa, livro ou editora com vínculo num município mapeado ganha link para o mapeamento.
 let indiceMapa = null;
+const lerIndiceMapa = () => (indiceMapa ??= fetch("mapeamento/indice.json").then((r) => (r.ok ? r.json() : null)).catch(() => null));
+const urlMapeamento = (m, tipo, id) => `mapeamento.html${m === "4205407" ? "" : `?m=${m}`}#/${tipo}/${encodeURIComponent(id)}`;
+// Perfil que só existe no mapeamento: o endereço dele, ou null (CA-31.5).
+export async function perfilNoMapeamento(tipo, id) {
+  const m = (await lerIndiceMapa())?.[tipo]?.[id]?.[0];
+  return m ? urlMapeamento(m, tipo, id) : null;
+}
 export async function blocoMapeamento(raiz, tipo, id) {
-  indiceMapa ??= fetch("mapeamento/indice.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const I = await indiceMapa;
+  const I = await lerIndiceMapa();
   const muns = I?.[tipo]?.[id];
   const alvo = raiz.querySelector("article") ?? raiz;
   if (!muns?.length || raiz.querySelector(".bloco-mapeamento")) return;
   alvo.insertAdjacentHTML("beforeend", `<section class="cartao bloco-mapeamento"><p class="sobretitulo">Cenário de Florianópolis</p>
-    ${muns.map((m) => `<h3>Em ${esc(I.municipios[m] ?? m)}</h3><p><a class="botao" href="mapeamento.html${m === "4205407" ? "" : `?m=${m}`}#/${tipo}/${encodeURIComponent(id)}">Ver no mapeamento literário →</a></p>`).join("")}</section>`);
+    ${muns.map((m) => `<h3>Em ${linkMunicipio(m, I.municipios[m] ?? m)}</h3><p><a class="botao" href="${urlMapeamento(m, tipo, id)}">Ver no mapeamento literário →</a></p>`).join("")}</section>`);
 }
 
 export async function carregarCapas() {
@@ -282,7 +285,7 @@ export function htmlObra(id, { D, capas: C = {} }) {
           ${autores.length ? `<dt>Autoria</dt><dd><span class="chips">${chips(autores)}</span></dd>` : ""}
           ${ilus.length ? `<dt>Ilustração</dt><dd><span class="chips">${chips(ilus)}</span></dd>` : ""}
           ${orgs.length ? `<dt>Organização</dt><dd><span class="chips">${chips(orgs)}</span></dd>` : ""}
-          <dt>Editora</dt><dd>${ed ? `<a href="#/editora/${esc(ed.id)}">${esc(ed.nome)}</a><br><span class="muted pequeno">${ed.grupo ? `grupo ${esc(ed.grupo)}` : "independente"}${ed.municipio_sede ? ` · sede: ${esc(ed.municipio_sede)}${ed.uf_sede ? `/${esc(ed.uf_sede)}` : ""}` : ""}</span>` : "–"}</dd>
+          <dt>Editora</dt><dd>${ed ? `<a href="#/editora/${esc(ed.id)}">${esc(ed.nome)}</a><br><span class="muted pequeno">${ed.grupo ? `grupo ${esc(ed.grupo)}` : "independente"}${ed.municipio_sede ? ` · sede: <span data-municipio-de="editora:${esc(ed.id)}">${esc(ed.municipio_sede)}</span>${ed.uf_sede ? `/${esc(ed.uf_sede)}` : ""}` : ""}</span>` : "–"}</dd>
           <dt>Publicação</dt><dd>${o.ano_publicacao ? esc(o.ano_publicacao) : "–"}</dd>
         </dl>
         ${outras.length ? `<h3 style="margin-top:1.2rem">Outras obras de ${autores.length > 1 ? "quem escreveu" : esc(autores[0].nome)} ${PREMIOS.length > 1 ? "na base" : esc(noPremio())}</h3>

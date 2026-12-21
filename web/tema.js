@@ -29,12 +29,31 @@ function semMexerNaRolagem(fn) {
 }
 let fimTroca;
 
+// Menus do cabeçalho (CA-31.4): um aberto por vez; fecham com clique fora, Esc ou quando o foco sai. No celular, "Menu" abre os três juntos (CSS).
+function montarMenus() {
+  const nav = $("#nav"), botoes = [...document.querySelectorAll(".nav-abrir, .nav-grupo > button")];
+  const abrir = (b, v) => b.setAttribute("aria-expanded", v);
+  const dentro = (b, no) => b === no || b.parentElement.closest(".nav-grupo")?.contains(no) || (b.matches(".nav-abrir") && nav.contains(no));
+  const fecharFora = (no) => botoes.forEach((b) => { if (!(no && dentro(b, no))) abrir(b, false); });
+  document.addEventListener("click", (e) => {
+    fecharFora(e.target);
+    const b = botoes.find((x) => x.contains(e.target));
+    if (b) abrir(b, b.getAttribute("aria-expanded") !== "true");
+  });
+  $("#barra").addEventListener("focusout", (e) => { if (e.relatedTarget) fecharFora(e.relatedTarget); });
+  document.addEventListener("keydown", (e) => {
+    const aberto = e.key === "Escape" && botoes.find((b) => b.getAttribute("aria-expanded") === "true");
+    if (aberto) { if (dentro(aberto, document.activeElement)) aberto.focus(); fecharFora(null); }
+  });
+}
+
 // Aplica o tema salvo na hora; aoTrocar redesenha o que depende de cor (gráficos).
 export function montarTema(aoTrocar = () => {}) {
   let tema = "auto";
   try { tema = localStorage.getItem("tema") || "auto"; } catch {}
   if (!ORDEM.includes(tema)) tema = "auto";
   aplicarTema(tema);
+  montarMenus();
   $("#tema").addEventListener("click", () => {
     tema = ORDEM[(ORDEM.indexOf(tema) + 1) % ORDEM.length];
     // Transição só de cores, por CSS (.trocando-tema). A View Transition de antes animava um retrato da página

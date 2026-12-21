@@ -373,3 +373,53 @@ def test_escolher_ano_fica_a_edicao_mais_antiga_antes_da_indicacao():  # CA-39.4
     assert coleta.escolher_ano([c(2024), c(2022)], None, 2026)["ano"] == 2022             # prêmio de inéditos: sem limite pela indicação
     assert coleta.escolher_ano([c(2000), c(2018)], 2019, 2026)["ano"] == 2018             # mais de 5 anos antes: homônimo ou erro da fonte
     assert coleta.casa_ano("Ó", ["Nuno Ramos"], "Ó", ["Nuno Ramos"]) and not coleta.casa_ano("Ó", ["Nuno Ramos"], "Ó", ["Graciliano Ramos"])
+
+
+# ---------- RF-40 Livrarias do Brasil (D52) ----------
+def _estab(cnae="4761001", uf="SC", abertura="20050310", situacao="02", data="20050310"):
+    r = [""] * 21
+    r[5], r[6], r[10], r[11], r[19] = situacao, data, abertura, cnae, uf
+    return r
+
+
+def test_cnpj_por_ano_separa_baixa_em_massa():  # CA-40.3
+    linhas = [_estab(), _estab(situacao="08", data="20100501"), _estab(uf="EX"), _estab(cnae="9999999"), _estab(abertura="19990101"),
+              *[_estab(abertura="20060101", situacao="08", data="20150209") for _ in range(3)]]
+    por = {(l["uf"], l["ano"]): (l["aberturas"], l["baixas"], l["baixas_lote"]) for l in coleta.cnpj_por_ano(linhas, lote=2)}
+    assert por == {("SC", "2005"): (2, 0, 0), ("SC", "2006"): (3, 0, 0), ("SC", "2010"): (0, 1, 0), ("SC", "2015"): (0, 0, 3)}
+
+
+def test_fechar_cidade_exige_todas_as_decisoes():  # CA-40.2, CA-40.4
+    c = lambda *ds: [{"decisao": d} for d in ds]
+    assert coleta.fechar_cidade("4205407", c("entrou", "Descartada", "sem sinal", "repetida"), 1, "2026-12-21") == {
+        "municipio": "4205407", "candidatas": 3, "descartadas": 1, "sem_sinal": 1, "conferido_em": "2026-12-21", "observacao": ""}
+    with pytest.raises(SystemExit, match="sem decisão"):
+        coleta.fechar_cidade("4205407", c("entrou", ""), 1, "2026-12-21")
+    with pytest.raises(SystemExit, match="cadastro"):
+        coleta.fechar_cidade("4205407", c("entrou"), 2, "2026-12-21")
+
+
+def test_livrarias_do_pais_id_com_cidade_e_repetida(bruto, monkeypatch):  # CA-40.1
+    monkeypatch.setattr(coleta, "_territorios", lambda: {"42": {"tipo": "uf", "sigla": "SC", "nome": "Santa Catarina", "pai": "4"},
+                                                         "4209102": {"tipo": "municipio", "nome": "Joinville", "pai": "42"}})
+    campos = ["nome", "municipio", "uf", "tipo", "rede", "fonte", "verificado_em"]
+    loja = {"nome": "Rede X – Centro", "municipio": "Joinville", "uf": "SC", "tipo": "geral", "rede": "sim", "fonte": "http://f", "verificado_em": "2026-12-21"}
+    arq = coleta.BRUTO / "livrarias" / "lojas_x.csv"
+    _csv(arq, campos, [loja, {**loja, "nome": "Rede X Joinville"}])
+    ls = coleta.livrarias_do_pais(set())
+    assert [(l["id"], l["municipio"], l["rede"]) for l in ls] == [("rede-x-centro-joinville", "4209102", "true"), ("rede-x-joinville", "4209102", "true")]
+    _csv(arq, campos, [loja, loja])
+    with pytest.raises(SystemExit, match="já está no cadastro"):
+        coleta.livrarias_do_pais(set())
+    _csv(arq, campos, [{**loja, "municipio": "Inexistente"}])
+    with pytest.raises(SystemExit, match="não existe no IBGE"):
+        coleta.livrarias_do_pais(set())
+
+
+def test_nenhuma_funcao_de_modulo_definida_duas_vezes():  # uma segunda `_norm` já trocou em silêncio a do casamento de pessoas
+    import ast
+    import pathlib
+    raiz = pathlib.Path(coleta.__file__).parent
+    for arq in ("coleta.py", "build.py", "seo.py"):
+        nomes = [n.name for n in ast.parse((raiz / arq).read_text(encoding="utf-8")).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+        assert len(nomes) == len(set(nomes)), (arq, sorted({n for n in nomes if nomes.count(n) > 1}))

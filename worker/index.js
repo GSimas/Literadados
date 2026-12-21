@@ -278,7 +278,7 @@ const NETLIFY = "https://literadados.netlify.app/";
 const CAMPOS_FORM = { pedido: 20, tipo: 20, registro: 200, descricao: 2000, fonte: 500, contato: 200, "campo-isca": 200 }; // nome: tamanho máximo
 const OBRIGATORIOS = ["pedido", "tipo", "registro", "descricao"];
 const recusa = (motivo, status) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pedido não recebido — Literadados</title>
-<h1>O pedido não foi recebido</h1><p>${motivo} Você também pode escrever para <a href="mailto:contato@gustavosimas.com">contato@gustavosimas.com</a>.</p><p><a href="/sobre.html#sugerir">Voltar ao formulário</a></p></html>`,
+<h1>O pedido não foi recebido</h1><p>${motivo} Se não der certo de novo, escreva para <a href="mailto:contato@guma.digital">contato@guma.digital</a>.</p><p><a href="/sobre.html#sugerir">Voltar ao formulário</a></p></html>`,
   { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" } });
 
 async function formulario(req, env) {

@@ -36,6 +36,12 @@ export const SUGESTOES_EDITORAS = [
   "Quais são as editoras mais antigas do cadastro?",
   "Que parcela das indicações fica com os grupos editoriais?",
 ];
+export const SUGESTOES_LIVRARIAS = [
+  "Quantas livrarias com CNPJ ativo há por 100 mil habitantes em cada estado?",
+  "Que parcela dos municípios do Nordeste declarou ter livraria, e como isso mudou?",
+  "Quais livrarias do Rio de Janeiro já foram conferidas?",
+  "Em que anos abriram mais livrarias do que fecharam no CNPJ?",
+];
 export const SUGESTOES = [
   "Quantos autores pretos nascidos em São Paulo chegaram às listas em Contos, em cada prêmio?",
   "Quem chegou à lista de mais de um prêmio?",
@@ -125,8 +131,17 @@ const REGRAS_LINK_EDITORAS = `Referências (obrigatório): termine toda resposta
 Nunca invente URL nem id. Diga sempre que é cadastro ("mapeadas até agora") e o n de todo percentual.
 Nunca cite nomes de tabelas, views ou colunas no texto.`;
 
+const REGRAS_LINK_LIVRARIAS = `Referências (obrigatório): termine toda resposta com uma linha "Fontes:" seguida de links Markdown.
+- Livrarias: [Nome](#/livraria/<id>), com o id exato vindo de uma consulta. Método: [Método das Livrarias](sobre.html#livrarias).
+- Fontes externas: a URL da coluna fonte ou fonte_url das linhas que sustentam a resposta.
+Nunca invente URL nem id. Diga sempre que o cadastro está em andamento ("conferidas até agora") e o ano e a fonte dos números oficiais.
+Nunca cite nomes de tabelas, views ou colunas no texto.`;
+
+// Vale para todos os módulos: o nome do município abre o perfil dele, na mesma página (RF-41).
+const REGRA_MUNICIPIO = "- Municípios brasileiros: [Nome](#/municipio/<código>), no texto e nas tabelas, só com o código do IBGE de 7 dígitos vindo de uma consulta (tabela territorio, tipo 'municipio'). Sem o código, escreva só o nome.";
+
 const REGRAS_LINK_LEITURA = `Referências (obrigatório): termine toda resposta com uma linha "Fontes:" seguida de links Markdown.
-- Municípios: [Florianópolis](#/municipio/4205407), com o código do IBGE exato vindo de uma consulta. Estados: [Santa Catarina](#/uf/SC).
+- Estados: [Santa Catarina](#/uf/SC).
 - Método do módulo: [Método da Leitura](sobre.html#leitura).
 - Fontes externas: a URL da coluna fonte_url das linhas que sustentam a resposta.
 Nunca invente URL nem código: use só o que vier das consultas. Diga o ano e a fonte de todo número; mostre n (amostra) ou numerador e denominador.
@@ -207,6 +222,7 @@ export function hrefSeguro(u) {
   if (/^#\/(pessoa|obra)\/[\w-]+$/.test(h) || /^#\/municipio\/\d{7}$/.test(h)) return h;
   if (MODULO() === "mapeamento" && /^#\/(livraria|clube|editora)\/[\w-]+$/.test(h)) return h;
   if (MODULO() === "editoras" && /^#\/editora\/[\w-]+$/.test(h)) return `premios.html${h}`;  // o perfil vive no painel de prêmios
+  if (MODULO() === "livrarias" && /^#\/(livraria\/[\w-]+|cidade\/\d{7})$/.test(h)) return h;
   if (MODULO() === "eventos" && /^#\/evento\/[\w-]+$/.test(h)) return h;
   if (/^#\/uf\/[A-Z]{2}$/.test(h) || /^#\/regiao\/(Norte|Nordeste|Sudeste|Sul|Centro-Oeste)$/.test(h)) return h;
   if (/^#\/grafico\/([\w-]+)$/.test(h)) return JANELAS.includes(h.split("/")[2]) ? h : null;
@@ -310,8 +326,8 @@ async function prompt() {
   const { arquivoContexto } = await banco();
   const r = await fetch(arquivoContexto());
   if (!r.ok) throw new Error(`Não achei o contexto do Literadados (${arquivoContexto()}). Rode python build.py.`);
-  const regras = { leitura: REGRAS_LINK_LEITURA, mapeamento: REGRAS_LINK_MAPEAMENTO, eventos: REGRAS_LINK_EVENTOS, editoras: REGRAS_LINK_EDITORAS }[MODULO()] ?? REGRAS_LINK;
-  sistema = `${PERSONA}\n\n${regras}\n\n${(await r.json()).sistema}`;
+  const regras = { leitura: REGRAS_LINK_LEITURA, mapeamento: REGRAS_LINK_MAPEAMENTO, eventos: REGRAS_LINK_EVENTOS, editoras: REGRAS_LINK_EDITORAS, livrarias: REGRAS_LINK_LIVRARIAS }[MODULO()] ?? REGRAS_LINK;
+  sistema = `${PERSONA}\n\n${regras}\n${REGRA_MUNICIPIO}\n\n${(await r.json()).sistema}`;
   return sistema;
 }
 
@@ -460,7 +476,7 @@ export function montarDiadorim() {
     botao.focus();
   };
 
-  $("#diadorim-sugestoes").innerHTML = ({ leitura: SUGESTOES_LEITURA, mapeamento: SUGESTOES_MAPEAMENTO, eventos: SUGESTOES_EVENTOS, editoras: SUGESTOES_EDITORAS }[MODULO()] ?? SUGESTOES).map((s) => `<button type="button">${esc(s)}</button>`).join("");
+  $("#diadorim-sugestoes").innerHTML = ({ leitura: SUGESTOES_LEITURA, mapeamento: SUGESTOES_MAPEAMENTO, eventos: SUGESTOES_EVENTOS, editoras: SUGESTOES_EDITORAS, livrarias: SUGESTOES_LIVRARIAS }[MODULO()] ?? SUGESTOES).map((s) => `<button type="button">${esc(s)}</button>`).join("");
   apresentar();
   mostrarModelo();
   estadoLogin();

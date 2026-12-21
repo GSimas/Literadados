@@ -1,6 +1,6 @@
 // Módulo Editoras (spec RF-38, design D49): cadastro das editoras do Brasil. Dados em editoras.json; o perfil de cada uma vive em premios.html.
 import * as M from "./metricas.js";
-import { $, $$, fmt, fmtPct, nPequeno, esc, css, largura, larguraTexto, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, enxugar, cartaoKpi } from "./ui.js";
+import { $, $$, fmt, fmtPct, nPequeno, esc, css, largura, larguraTexto, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -51,9 +51,9 @@ const contagem = (eds, k) => [...d3.rollup(eds.filter((e) => e[k]), (v) => v.len
 
 function renderCidades(eds) {
   const todas = contagem(eds, "mun"), com = d3.sum(todas, (d) => d[1]);
-  barras($("#g-ed-cidades"), todas.slice(0, 12), { rot: (d) => cidade(d[0]), n: (d) => d[1], rotulo: "editoras", titulo: "Cidades com mais editoras no cadastro" });
+  barras($("#g-ed-cidades"), todas.slice(0, 12), { rot: (d) => cidade(d[0]), n: (d) => d[1], href: (d) => `/leitura.html#/municipio/${d[0]}`, rotulo: "editoras", titulo: "Cidades com mais editoras no cadastro" });
   $("#ed-cidades-nota").textContent = `n = ${fmt(com)} editoras com cidade informada, em ${plural(todas.length, "cidade", "cidades")}${todas.length > 12 ? " (as 12 primeiras)" : ""}${nPequeno(com)}.`;
-  tabela($("#t-ed-cidades"), todas, [{ rot: "Cidade", f: (d) => cidade(d[0]) }, { rot: "Editoras", k: 1, num: true }, { rot: "Parte do total", f: (d) => pct(d[1], com), num: true }]);
+  tabela($("#t-ed-cidades"), todas, [{ rot: "Cidade", h: (d) => linkMunicipio(d[0], cidade(d[0])) }, { rot: "Editoras", k: 1, num: true }, { rot: "Parte do total", f: (d) => pct(d[1], com), num: true }]);
 }
 
 function renderDecadas(eds) {
@@ -120,7 +120,7 @@ function renderLista(eds) {
   const porNome = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
   const ls = [...eds].sort(ordem === "ind" ? (a, b) => (b.ind ?? 0) - (a.ind ?? 0) || porNome(a, b) : ordem === "ini" ? (a, b) => (a.ini ?? 9999) - (b.ini ?? 9999) || porNome(a, b) : porNome);
   $("#ed-lista-n").textContent = `${plural(ls.length, "editora", "editoras")} no filtro.`;
-  tabela($("#t-editoras"), ls, [{ rot: "Editora", k: "nome" }, { rot: "Sede", f: sede }, { rot: "Grupo", f: (e) => e.grupo ?? "" }, { rot: "Fundação", f: (e) => (e.ini ? `${e.ini}${e.fim ? `–${e.fim}` : ""}` : e.fim ? `até ${e.fim}` : ""), num: true },
+  tabela($("#t-editoras"), ls, [{ rot: "Editora", k: "nome" }, { rot: "Sede", h: (e) => linkMunicipio(e.mun, sede(e)) }, { rot: "Grupo", f: (e) => e.grupo ?? "" }, { rot: "Fundação", f: (e) => (e.ini ? `${e.ini}${e.fim ? `–${e.fim}` : ""}` : e.fim ? `até ${e.fim}` : ""), num: true },
     { rot: "Indicações", f: (e) => fmt(e.ind ?? 0), num: true }, { rot: "Premiadas", f: (e) => fmt(e.pre ?? 0), num: true }, { rot: "1º lugar", f: (e) => fmt(e.ven ?? 0), num: true }, { rot: "Links", f: () => "" }]);
   $$("#t-editoras tbody tr").forEach((tr, i) => { const e = ls[i], tds = tr.children;
     if (perfil(e)) tds[0].innerHTML = `<a href="${esc(perfil(e))}">${esc(e.nome)}</a>`;

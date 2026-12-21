@@ -628,10 +628,10 @@ const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Edit
 export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 
 // Entradas de busca.json (CA-31.5, D37): {tipos, e: [[índice do tipo, rótulo, detalhe, href, termos extras?]]}, gravado pelo
-// build para todas as páginas. `pular`: prefixo de href que a página já cobre com um índice mais rico (o painel de prêmios).
+// build para todas as páginas. No livro, o detalhe é a autoria e também é pesquisável. `pular`: prefixo de href que a página já cobre com um índice mais rico (o painel de prêmios).
 export function entradasBusca(J, pular = null) {
   return J.e.filter((x) => !pular || !x[3].startsWith(pular)).map(([t, rotulo, sub, href, extra = ""]) =>
-    ({ tipo: J.tipos[t], rotulo, sub, href, nome: normalizar(rotulo), chave: normalizar(`${rotulo} ${extra}`) }));
+    ({ tipo: J.tipos[t], rotulo, sub, href, nome: normalizar(rotulo), chave: normalizar(`${rotulo} ${J.tipos[t] === "Livro" ? sub : extra}`) }));
 }
 const DESTINOS = [
   ["Gráfico", "Linha do tempo", "composição de cada edição e vencedoras", "#/grafico/linha-do-tempo"],
@@ -1019,6 +1019,45 @@ export function editorasParaTexto(f) {
   return q.toString();
 }
 
+// ---------- módulo Livrarias (RF-40, D52) ----------
+export const TIPOS_LIVRARIA = { geral: "Livraria", sebo: "Sebo", especializada: "Livraria especializada", cafe_livraria: "Café-livraria", online: "Livraria on-line" };
+export const SITUACOES_LIVRARIA = { ativa: "Ativa", encerrada: "Encerrada", incerta: "Situação incerta" };
+export const REDES_LIVRARIA = { sim: "De rede", nao: "Independente" };
+export const COBERTURA_CIDADE = { conferida: "Conferida", parcial: "Parcial", nao: "Ainda não conferida" };
+const situacaoLiv = (l) => l.sit ?? "ativa";  // livrarias.json omite a situação ativa
+export function filtrarLivrarias(J, f = {}) {
+  const q = normalizar(f.q);
+  return J.livrarias.filter((l) => (!q || normalizar(`${l.nome} ${l.bairro ?? ""}`).includes(q)) && (!f.uf || J.municipios[l.mun]?.uf === f.uf) && (!f.cidade || l.mun === f.cidade)
+    && (!f.tipo || l.tipo === f.tipo) && (!f.rede || !!l.rede === (f.rede === "sim")) && (!f.sit || situacaoLiv(l) === f.sit));
+}
+// Estado de cobertura de um município (CA-40.2): sem registro é "ainda não conferida", nunca zero.
+export const coberturaCidade = (J, mun) => (J.municipios[mun]?.conf ? "conferida" : J.municipios[mun] ? "parcial" : "nao");
+export function resumoLivrarias(J, ls) {
+  const ativas = ls.filter((l) => situacaoLiv(l) === "ativa"), muns = new Set(ls.map((l) => l.mun));
+  return { n: ls.length, ativas: ativas.length, rede: ativas.filter((l) => l.rede).length, independentes: ativas.filter((l) => !l.rede).length, sebos: ativas.filter((l) => l.tipo === "sebo").length,
+    cidades: muns.size, ufs: new Set([...muns].map((m) => J.municipios[m].uf)).size, conferidas: [...muns].filter((m) => coberturaCidade(J, m) === "conferida").length };
+}
+// Aberturas e baixas por ano, de uma UF ou do Brasil (soma das UFs); as baixas em massa da Receita ficam à parte (CA-40.3).
+export function serieCnpjLivrarias(J, uf = "") {
+  const por = new Map();
+  for (const [u, linhas] of Object.entries(J.cnpj_ano ?? {})) if (!uf || u === uf) for (const [ano, ab, ba, lote] of linhas) {
+    const l = por.get(ano) ?? { ano, aberturas: 0, baixas: 0, lote: 0 };
+    l.aberturas += ab; l.baixas += ba; l.lote += lote; por.set(ano, l);
+  }
+  return [...por.values()].sort((a, b) => a.ano - b.ano);
+}
+export function livrariasDeTexto(texto, J) {
+  const q = new URLSearchParams(texto ?? ""), v = (k) => q.get(k) ?? "", uf = v("uf"), cidade = v("cidade"), ufOk = Object.values(J.municipios).some((m) => m.uf === uf) || !!J.cnpj?.ufs[uf];
+  const mun = Object.hasOwn(J.municipios, cidade) ? J.municipios[cidade] : null, naLista = (o, k) => (Object.hasOwn(o, k) ? k : "");
+  return { q: v("q").slice(0, 80), uf: mun ? mun.uf : ufOk && uf !== "BR" ? uf : "", cidade: mun ? cidade : "",
+    tipo: naLista(TIPOS_LIVRARIA, v("tipo")), rede: naLista(REDES_LIVRARIA, v("rede")), sit: naLista(SITUACOES_LIVRARIA, v("sit")) };
+}
+export function livrariasParaTexto(f) {
+  const q = new URLSearchParams();
+  for (const k of ["q", "uf", "cidade", "tipo", "rede", "sit"]) if (f[k]) q.set(k, f[k]);
+  return q.toString();
+}
+
 // ---------- Livros: catálogo das obras da base (RF-39, D50) ----------
 // livros.json guarda as obras em listas (build.exportar_livros); aqui viram objetos. Sem ano de publicação, vale o da 1ª indicação,
 // marcado (anoIndicacao), CA-39.4. Ano sem fonte e não marcado = ano da lista do prêmio.
@@ -1068,4 +1107,20 @@ export function obrasParaTexto(f) {
   const q = new URLSearchParams();
   for (const k of Object.keys(VAZIO_OBRAS)) if (f[k]) q.set(k, f[k]);
   return q.toString();
+}
+
+// ---------- perfil de município em qualquer página (RF-41, D53) ----------
+// Código IBGE de um endereço de perfil (#/municipio/<código> ou o antigo #/cidade/<código>); null se não for um.
+export const codigoMunicipio = (href) => /#\/(?:municipio|cidade)\/(\d{7})$/.exec(href ?? "")?.[1] ?? null;
+// Os dois primeiros dígitos do código do IBGE são a UF.
+const UF_IBGE = { 11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17: "TO", 21: "MA", 22: "PI", 23: "CE", 24: "RN", 25: "PB", 26: "PE", 27: "AL", 28: "SE", 29: "BA",
+  31: "MG", 32: "ES", 33: "RJ", 35: "SP", 41: "PR", 42: "SC", 43: "RS", 50: "MS", 51: "MT", 52: "GO", 53: "DF" };
+export const ufDoMunicipio = (cod) => UF_IBGE[String(cod).slice(0, 2)] ?? null;
+// Registros dos módulos num município. Evento conta pela sede ou por ter tido edição ali; editora, da mais indicada para a menos.
+export function registrosDoMunicipio(cod, { L, E, V }) {
+  const nome = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
+  const comEdicao = new Set((V?.edicoes ?? []).filter((e) => e.municipio === cod).map((e) => e.evento));
+  return { livrarias: (L?.livrarias ?? []).filter((l) => l.mun === cod).sort(nome),
+    editoras: (E?.editoras ?? []).filter((e) => e.mun === cod).sort((a, b) => (b.ind ?? 0) - (a.ind ?? 0) || nome(a, b)),
+    eventos: (V?.eventos ?? []).filter((e) => e.municipio === cod || comEdicao.has(e.id)).sort(nome) };
 }
