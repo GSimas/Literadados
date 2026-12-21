@@ -14,7 +14,7 @@ import { montarTema, sortearFaixas } from "./tema.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarBusca } from "./busca.js";
 import { htmlLugar } from "./lugares.js";
-import { ligarMunicipios, blocoMapeamento } from "./pessoas.js";
+import { ligarMunicipios, blocoMapeamento, perfilNoMapeamento } from "./pessoas.js";
 import { montarExportacao } from "./exportar.js";
 
 // Sem dados não há painel: avisa no lugar dos números da abertura, com botão para tentar de novo, em vez de falhar em silêncio.
@@ -110,21 +110,8 @@ function renderAbertura() {
   }).join("");
 }
 
-// ---------- navegação: seção atual e progresso (CA-15.2) ----------
+// ---------- progresso da leitura (CA-15.2) ----------
 function montarNavegacao() {
-  const links = new Map($$(".nav a:not(.modulo)").map((a) => [a.getAttribute("href").slice(1), a]));
-  const alvo = {};
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) {
-      if (!e.isIntersecting) continue;
-      const id = alvo[e.target.id] ?? e.target.id;
-      links.forEach((a, k) => (k === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-      // Em telas estreitas o menu rola na horizontal: traz o item atual para a vista sem mexer na rolagem da página.
-      const a = links.get(id), nav = $(".nav");
-      if (a && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
-    }
-  }, { rootMargin: "-40% 0px -55% 0px" });
-  $$("main > section").forEach((s) => io.observe(s));
   const prog = $("#progresso");
   const atualizar = () => { const h = document.documentElement; prog.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; };
   addEventListener("scroll", atualizar, { passive: true });
@@ -207,7 +194,12 @@ async function rota() {
     : tipo === "editora" ? htmlEditora(decodeURIComponent(chave), { D, linhas: D.participacao, logos: await carregarLogos() })
     : tipo === "edicao" ? htmlEdicao(premioEd, +anoEd, { D, linhas: D.participacao, contexto: (await carregarContextos())[`${premioEd}|${anoEd}`] })
     : htmlLugar(tipo, decodeURIComponent(chave), { D, linhas: M.filtrar(D.participacao, padrao()) });
-  if (!r?.html || location.hash !== destino) return;
+  if (location.hash !== destino) return;
+  if (!r?.html) { // quem só está no mapeamento abre lá, em vez de não acontecer nada
+    const la = await perfilNoMapeamento(tipo, decodeURIComponent(chave));
+    if (la && location.hash === destino) location.replace(la);
+    return;
+  }
   $("#perfil-corpo").innerHTML = r.html;
   ligarMunicipios($("#perfil-corpo"));
   if (["pessoa", "obra", "editora"].includes(tipo)) blocoMapeamento($("#perfil-corpo"), tipo, decodeURIComponent(chave));
@@ -256,7 +248,7 @@ function renderNotaGenero() {
   const base = M.kpis(M.filtrar(D.participacao, padrao()));
   $("#nota-genero").innerHTML = base.generoAtribuido ? `<b>*</b> Gênero atribuído pelo primeiro nome, sem fonte que o confirme, para
     ${fmt(base.generoAtribuido)} das ${fmt(base.pessoas)} pessoas-autoras. Esses dados podem estar errados.
-    Para corrigir, escreva para <a href="mailto:${CONTATO}">${CONTATO}</a>, de preferência com uma fonte pública.` : "";
+    Para corrigir, use o ${CONTATO}, de preferência com uma fonte pública.` : "";
 }
 
 // ---------- ciclo ----------

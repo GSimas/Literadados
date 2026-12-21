@@ -10,7 +10,14 @@ blocosEmJanelas();
 luzNosBlocos();
 enxugar();
 // Formulário (CA-34.11, CA-19.2): menus próprios; o <select> nativo continua no formulário, como fonte do valor enviado.
+// Pedido vindo de outra página (CA-40.7): tipo, registro e cidade chegam preenchidos pela URL; valor fora da lista é ignorado.
+const pedido = new URLSearchParams(location.search), form = $(".form-sugerir");
+for (const k of ["pedido", "tipo"]) if ([...form[k].options].some((o) => o.value === pedido.get(k))) form[k].value = pedido.get(k);
+if (pedido.get("registro")) form.registro.value = pedido.get("registro").slice(0, 200);
+if (pedido.get("cidade")) form.descricao.value = `Cidade: ${pedido.get("cidade").slice(0, 80)}\n`;
 $$(".form-sugerir select").forEach(melhorarSelect);
+// Quem chega por um link para o formulário cai nele: os blocos viram cartões e a página encolhe depois de o navegador rolar.
+if (location.hash === "#sugerir") requestAnimationFrame(() => $("#sugerir").scrollIntoView({ behavior: "instant" }));
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) $("#form-local").hidden = false;
 
 const D = await carregarDados(); // dados.json + partes de outros prêmios (CA-26.14)
@@ -19,20 +26,28 @@ D.participacao = M.expandir(D); // a busca precisa das linhas (design D13)
 montarBusca(D, "/premios.html");
 montarExportacao();
 
+// fontes.json (fora do dados.json, D34): fontes por domínio, resumo por módulo e anos em que o prêmio não teve edição.
+const { fontes = [], modulos = [], ausentes = {} } = await fetch("fontes.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const SEM_EDICAO = { nao_atribuido: "não atribuído", sem_edicao: "sem edição", aguardando_resultado: "aguardando resultado" };
+const dia = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR");
+tabela($("#t-modulos"), modulos, [{ rot: "Módulo", k: "modulo" },
+  { rot: "Na base", f: (m) => Object.entries(m.registros).map(([k, n]) => `${fmt(n)} ${k}`).join(" · ") },
+  { rot: "Período", f: (m) => (m.de ? `${m.de}–${m.ate}` : "qualquer época") }, { rot: "Última conferência", f: (m) => (m.conferido ? dia(m.conferido) : "na fonte") }]);
+
 // Cobertura por prêmio e edição (CA-26.7); D.cobertura omite o 1º prêmio da ordem (economia). Cada prêmio só a partir da 1ª edição.
 const premios = D.premios ?? [];
 const padrao = premios[0]?.id, multi = premios.length > 1;
 const porEdicao = new Map(D.cobertura.map((c) => [`${c.premio ?? padrao}|${c.ano}`, c]));
+const soConjunto = new Set((D.distincoes ?? []).map((x) => `${x.premio ?? padrao}|${x.ano}`)); // RF-30
 const linhasCob = premios.flatMap((p) => ANOS.filter((a) => a >= (p.ano_inicio ?? ANOS[0]))
-  .map((a) => ({ premio: p.nome, ano: a, ...(porEdicao.get(`${p.id}|${a}`) ?? {}) })));
+  .map((a) => ({ ...(porEdicao.get(`${p.id}|${a}`) ?? {}), id: p.id, premio: p.nome, ano: a })).reverse()); // a mais recente primeiro
 tabela($("#t-cobertura"), linhasCob, [...(multi ? [{ rot: "Prêmio", k: "premio" }] : []),
-  { rot: "Edição", k: "ano" }, { rot: "Pessoas-autoras", f: (d) => d.pessoas ?? "não coletada", num: true },
+  { rot: "Edição", k: "ano" }, { rot: "Pessoas-autoras", f: (d) => d.pessoas ?? SEM_EDICAO[ausentes[`${d.id}|${d.ano}`]] ?? (soConjunto.has(`${d.id}|${d.ano}`) ? "só conjunto da obra" : "não coletada"), num: true },
   { rot: "Gênero", f: (d) => fmtPct(d.pct_genero), num: true }, { rot: "UF", f: (d) => fmtPct(d.pct_uf), num: true },
   { rot: "Raça declarada", f: (d) => fmtPct(d.pct_raca), num: true }, { rot: "Busca de raça completa", f: (d) => fmtPct(d.pct_busca_raca), num: true },
   { rot: "Idade", f: (d) => fmtPct(d.pct_idade), num: true },
 ]);
 
-const fontes = await fetch("fontes.json").then((r) => (r.ok ? r.json() : [])).catch(() => []); // fora do dados.json (D34)
 const grupos = d3.rollups(fontes, (v) => ({ total: d3.sum(v, (x) => x.registros), dominios: v }), (x) => x.grupo)
   .sort((a, b) => b[1].total - a[1].total);
 const max = d3.max(grupos, (g) => g[1].total) || 1;
@@ -40,6 +55,7 @@ $("#referencias-grupos").innerHTML = grupos.map(([g, { total, dominios }]) => `<
   <h3>${esc(g)} <span>${fmt(total)}</span></h3><div class="ref-barra"><i style="width:${(100 * total) / max}%"></i></div>
   <ul>${dominios.slice(0, 7).map((d) => `<li><a href="${esc(d.exemplo)}" target="_blank" rel="noopener noreferrer">${esc(d.dominio)}</a><span>${fmt(d.registros)}</span></li>`).join("")}
   ${dominios.length > 7 ? `<li class="muted">+ ${dominios.length - 7} domínios</li>` : ""}</ul></div>`).join("");
+$("#referencias-resumo").textContent = `${fmt(d3.sum(fontes, (f) => f.registros))} citações de fonte em ${fmt(fontes.length)} domínios, na base gerada em ${new Date(D.gerado_em).toLocaleDateString("pt-BR")}.`;
 $("#gerado-em").textContent = `Dados gerados em ${new Date(D.gerado_em).toLocaleString("pt-BR")}. ${fmt(D.cobertura.length)} edições coletadas${multi ? ` em ${premios.length} prêmios` : ""}.`;
 
 // Prêmios da base (RF-26, DA-5): nomes vindos dos dados e o quadro de prêmios com organizador, período e formatos.

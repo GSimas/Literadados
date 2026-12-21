@@ -98,7 +98,7 @@ async function exportarGrafico(alvo, formato) {
     const forma = s.querySelector("svg rect, svg circle, i");
     return { cor: forma ? getComputedStyle(forma)[forma.tagName === "I" ? "backgroundColor" : "fill"] : css("--tinta-2"), rotulo: s.textContent.trim() };
   }).filter((a) => a.rotulo);
-  const largura = Math.max(r.width + pad * 2, 360), tinta = css("--tinta"), tinta2 = css("--tinta-2"), fonte = "Inter, Helvetica, Arial, sans-serif";
+  const largura = Math.max(r.width + pad * 2, 360), tinta = css("--tinta"), tinta2 = css("--tinta-2"), fonte = "Outfit, Helvetica, Arial, sans-serif";
   const linhasLeg = [];
   let x = 0, linha = [];
   for (const a of amostras) {

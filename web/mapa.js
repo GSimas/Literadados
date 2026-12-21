@@ -54,7 +54,7 @@ export function renderMapa(L, { D, midiaPorId, abrirPerfil }) {
   // Rótulo de valor no centroide das UFs grandes o bastante para caber o texto.
   svg.append("g").attr("aria-hidden", "true").selectAll("text").data(malha.features.filter((f) => caminho.area(f) > 900)).join("text")
     .attr("transform", (f) => `translate(${caminho.centroid(f)})`).attr("text-anchor", "middle").attr("dy", "0.35em")
-    .attr("fill", (f) => { const v = valor(porUF.get(f.properties.uf)); return v > 0 ? textoSobre((rampa.indexOf(escala(v)) + 0.5) / 5) : css("--tinta-2"); })
+    .attr("fill", (f) => { const v = valor(porUF.get(f.properties.uf)); return v > 0 ? textoSobre(rampa.indexOf(escala(v)) / 4) : css("--tinta-2"); })
     .text((f) => `${f.properties.uf} ${fmt(valor(porUF.get(f.properties.uf)), casas)}`);
 
   const legenda = document.createElement("div");

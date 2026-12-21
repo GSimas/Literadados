@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Literadados">
   <title>Literadados</title>
   <style>
-    .lt-casco { fill: #0f6b4f; stroke: #0f6b4f; stroke-width: 4; stroke-linejoin: round; }
-    .lt-celula { fill: #eafff5; animation: lt-acende 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * .6s); }
-    @keyframes lt-acende { 0%, 70%, 100% { fill: #eafff5; } 80% { fill: #ffd76a; fill-opacity: 1; } }
+    .lt-casco { fill: #8500ee; stroke: #8500ee; stroke-width: 4; stroke-linejoin: round; }
+    .lt-celula { fill: #ffffff; animation: lt-acende 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * .6s); }
+    @keyframes lt-acende { 0%, 70%, 100% { fill: #ffffff; } 80% { fill: #dcf77e; fill-opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .lt-celula { animation: none; } }
   </style>
   <g class="lt-marca">

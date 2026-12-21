@@ -107,14 +107,28 @@ JOIN v_editora_municipio em ON em.editora_id = o.editora_id
 UNION ALL
 SELECT 'obra', obra_id, municipio, 'ambientacao', fonte FROM obra_mapeada WHERE ambientada;
 
+CREATE VIEW v_cenario AS SELECT codigo AS municipio, nome FROM territorio WHERE codigo IN ('4205407');
+
+CREATE VIEW v_livraria_cidade AS
+SELECT t.codigo AS municipio, t.nome, u.sigla AS uf,
+       CASE WHEN any_value(c.conferido_em) IS NULL OR 2 * COUNT(l.id) FILTER (WHERE l.verificado_em < current_date - INTERVAL 12 MONTH) > COUNT(l.id)
+            THEN 'parcial' ELSE 'conferida' END AS estado,
+       CASE WHEN estado = 'conferida' THEN any_value(c.conferido_em) END AS conferido_em,
+       COUNT(l.id) AS livrarias, COUNT(l.id) FILTER (WHERE l.situacao = 'ativa') AS ativas,
+       (SELECT valor FROM indicador_valor v WHERE v.indicador_id = 'livrarias_cnpj' AND v.territorio = t.codigo ORDER BY ano DESC LIMIT 1) AS cnpj_ativos,
+       t.populacao_2022
+FROM territorio t JOIN territorio u ON u.codigo = t.pai
+LEFT JOIN livraria l ON l.municipio = t.codigo LEFT JOIN livraria_cidade c ON c.municipio = t.codigo
+WHERE t.tipo = 'municipio' AND (l.id IS NOT NULL OR c.municipio IS NOT NULL)
+GROUP BY ALL;
+
 CREATE VIEW v_pessoa_mapeada AS
 SELECT v.municipio, p.id AS pessoa_id, p.nome, p.genero, p.genero_evidencia, p.raca, p.raca_evidencia, p.raca_fonte, p.raca_trecho,
        p.ano_nascimento, p.municipio_nascimento, p.uf_nascimento,
        bool_or(v.tipo = 'nascimento') AS nasceu, bool_or(v.tipo = 'atuacao') AS atua,
        p.raca IN ('preta','parda','negra') AS negra
 FROM v_vinculo v JOIN pessoa p ON p.id = v.entidade_id
-WHERE v.entidade = 'pessoa' AND v.municipio IN (SELECT municipio FROM obra_mapeada UNION SELECT municipio FROM editora_mapeada
-                                                UNION SELECT municipio FROM livraria UNION SELECT municipio FROM pessoa_atuacao)
+WHERE v.entidade = 'pessoa' AND v.municipio IN (SELECT municipio FROM v_cenario)
   AND p.id IN (SELECT pessoa_id FROM autoria WHERE papel IN ('autor','ilustrador','organizador')
                UNION SELECT pessoa_id FROM mapeamento_autoria)
 GROUP BY ALL;

@@ -40,7 +40,7 @@ export function htmlEditora(id, { D, linhas, logos: L = {} }) {
   const etapaDe = new Map(D.categorias.map((c) => [`${c.premio ?? PREMIOS[0]}|${c.ano}|${c.nome_original}`, c.etapa_lista]));
   const resultado = (o) => (o.colocacao ? `${o.colocacao}º lugar` : o.lista_curta === 1 ? "finalista" : ROT_ETAPA[etapaDe.get(`${o.premio}|${o.ano}|${o.nome_original}`)] ?? "lista");
   const multi = p.porPremio.length > 1;
-  const sede = [ed.municipio_sede, ed.uf_sede].filter(Boolean).map(esc).join("/");
+  const sede = [ed.municipio_sede && `<span data-municipio-de="editora:${esc(ed.id)}">${esc(ed.municipio_sede)}</span>`, ed.uf_sede && esc(ed.uf_sede)].filter(Boolean).join("/");
   const pessoa = (x) => `<a href="#/pessoa/${esc(x.id)}">${esc(x.nome)}</a>`;
   const html = `<article class="editora">
     <header class="perfil-cab editora-cab">

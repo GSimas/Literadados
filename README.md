@@ -72,6 +72,7 @@ O painel é desenhado por JavaScript e os perfis vivem em rotas `#/...`, que bus
 | [`/premios/`](https://literadados.gustavosimas.com/premios/), `/premios/<prêmio>/`, `/premios/<prêmio>/<ano>/` | Cada prêmio (números por etapa, mais premiados, formatos, edições) e cada edição (vencedores, texto de contexto, números, obras por categoria, júri) |
 | [`/pessoas/`](https://literadados.gustavosimas.com/pessoas/), `/pessoas/<id>/` | Pessoas de A a Z; perfil com gênero, raça declarada (trecho e fonte), nascimento e trajetória |
 | [`/editoras/`](https://literadados.gustavosimas.com/editoras/), `/editoras/<id>/` | Ranking de editoras; perfil de cada uma |
+| [`/livrarias/`](https://literadados.gustavosimas.com/livrarias/), `/livrarias/<uf>/<cidade>/`, `…/<id>/` | Livrarias conferidas, por estado e cidade; perfil de cada uma (`BookStore`) |
 | [`/estados/`](https://literadados.gustavosimas.com/estados/), `/estados/<UF>/` | Onde nasceram as pessoas-autoras |
 | [`/perguntas/`](https://literadados.gustavosimas.com/perguntas/) | Perguntas frequentes respondidas com números da base e n (`FAQPage`) |
 | [`/dados-abertos/`](https://literadados.gustavosimas.com/dados-abertos/) | Tabelas para baixar (Parquet e CSV), regras de uso dos números e como citar (`Dataset`) |
@@ -88,14 +89,14 @@ Não há filtro global. O panorama, cada gráfico e a galeria de autores têm **
 - **Todo percentual mostra o n.** As séries usam proporções, porque o número de vagas mudou em 2018.
 - **Edições sem dados** aparecem como lacuna, nunca como zero.
 
-> **Encontrou um erro?** Os dados atribuídos podem estar errados. Escreva para **contato@gustavosimas.com** com o nome, o dado correto e, se possível, uma fonte pública. A correção entra pelos arquivos de `dados/` e fica registrada.
+> **Encontrou um erro?** Os dados atribuídos podem estar errados. Use o [formulário da página Sobre](https://literadados.gustavosimas.com/sobre.html#sugerir) (em último caso, **contato@guma.digital**) com o nome, o dado correto e, se possível, uma fonte pública. A correção entra pelos arquivos de `dados/` e fica registrada.
 
 ## Rodar
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # uma vez
 .venv/bin/python build.py      # CSVs → literadados.duckdb + web/dados.json + páginas estáticas (falha se o dado for inconsistente)
-.venv/bin/python server.py     # http://localhost:8000 (portal; prêmios em /premios.html, leitura em /leitura.html, mapeamento em /mapeamento.html, editoras em /editoras.html)
+.venv/bin/python server.py     # http://localhost:8000 (portal; prêmios em /premios.html, leitura em /leitura.html, mapeamento em /mapeamento.html, editoras em /editoras.html, livrarias em /livrarias.html)
 ```
 
 Coletas dos módulos novos (os downloads brutos ficam em `~/Library/Caches/literadados/`, fora do repositório):
@@ -109,7 +110,8 @@ Coletas dos módulos novos (os downloads brutos ficam em `~/Library/Caches/liter
 .venv/bin/python coleta.py leitura retratos            # dados/coleta/leitura/retratos.csv (transcrição com página) → leitores e livros por ano
 .venv/bin/python coleta.py editoras_novas              # editoras novas no SNEL e no Wikidata → dados/coleta/editoras/novas.csv (candidatas a revisar)
 .venv/bin/python coleta.py editoras_wikidata           # sede, fundação e site das editoras conferidas (dados/coleta/editoras/wikidata.csv) → dados/editora_wikidata.csv
-.venv/bin/python coleta.py mapeamento                  # dados/coleta/mapeamento/<código>/livrarias.csv e clubes.csv → dados/livraria.csv e clube.csv
+.venv/bin/python coleta.py mapeamento                  # dados/coleta/mapeamento/<código>/livrarias.csv e clubes.csv → dados/livraria.csv e clube.csv; junta as lojas de dados/coleta/livrarias/
+.venv/bin/python coleta.py livrarias candidatas <IBGE>  # CNPJ e OpenStreetMap de uma cidade → lista a conferir, no cache; depois, `livrarias fechar <IBGE>`
 ```
 
 O painel não precisa de chave nenhuma. Para conversar com a Diadorim, clique no botão do canto e entre com sua conta do OpenRouter: a chave fica só no seu navegador.
@@ -153,7 +155,8 @@ Para acrescentar dados, edite `dados/coleta/*` e rode `coleta.py normalizar` / `
 
 ## Sistema visual
 
-- **Logotipo:** um hexágono com sete células hexagonais de dados (`web/logo.svg`), sem referência a um prêmio. No cabeçalho, as células acendem em sequência no hover.
+- **Logotipo:** um hexágono com sete células hexagonais de dados (`web/logo.svg`), sem referência a um prêmio, no ícone da aba. No cabeçalho, a marca é o nome em minúsculas.
+- **Dois temas, duas estéticas (D51):** "papel cortado" no claro e "riso noturno" no escuro, a partir da identidade da Guma.
 - **Componentes próprios:** menus de opções, caixas de seleção, diálogos, dicas dos gráficos e barras de rolagem grossas seguem a identidade do Literadados, sem a aparência nativa do sistema.
 - **Links como chips:** nomes de pessoas, fontes e referências são chips clicáveis.
 - **Motion:** transições sutis em botões, seções, perfis, menus e no carrossel da abertura. Tudo se desliga com `prefers-reduced-motion`.

@@ -1,6 +1,6 @@
 // Módulo Eventos (spec RF-35, design D41): eventos literários do Brasil, edições passadas e futuras. Dados em eventos.json.
 import * as M from "./metricas.js";
-import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, enxugar, cartaoKpi } from "./ui.js";
+import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -18,6 +18,7 @@ const SIT_ROT = { ...M.SITUACOES_EVENTO, a_conferir: "Prevista, a conferir" };
 const dataBR = (s) => new Date(`${s}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
 const periodo = (e) => (e.inicio === e.fim ? dataBR(e.inicio) : `${dataBR(e.inicio)} a ${dataBR(e.fim)}`) + ` de ${e.fim.slice(0, 4)}`;
 const cidade = (c) => (J.municipios[c] ? `${J.municipios[c][0]} (${J.municipios[c][1]})` : c);
+const cidadeLink = (c) => linkMunicipio(J.municipios[c] && c, cidade(c));
 const link = (u, t) => (u ? `<a href="${esc(u)}" rel="noopener" target="_blank">${t}</a>` : "");
 
 function renderNumeros() {
@@ -32,9 +33,9 @@ function renderProximos() {
   if (!J) return;
   const ps = M.proximosEventos(J.edicoes, HOJE, 12);
   $("#eventos-proximos").innerHTML = ps.length ? ps.map((e) => { const ev = EV.get(e.evento);
-    return `<a class="cartao-grafico" href="#/evento/${esc(e.evento)}"><span class="cg-sobre">${esc(M.TIPOS_EVENTO[ev.tipo])} · ${esc(cidade(e.municipio))}</span>
-      <span class="cg-titulo">${esc(ev.nome)}</span><span class="cg-desc">${esc(periodo(e))}${e.tema ? ` · ${esc(e.tema)}` : ""}</span>
-      <span class="cg-num">${esc(SIT_ROT[M.situacaoEvento(e, HOJE)])}</span></a>`; }).join("")
+    return `<div class="cartao-grafico cartao-duplo"><span class="cg-sobre">${esc(M.TIPOS_EVENTO[ev.tipo])} · ${cidadeLink(e.municipio)}</span>
+      <a class="cg-titulo" href="#/evento/${esc(e.evento)}">${esc(ev.nome)}</a><span class="cg-desc">${esc(periodo(e))}${e.tema ? ` · ${esc(e.tema)}` : ""}</span>
+      <span class="cg-num">${esc(SIT_ROT[M.situacaoEvento(e, HOJE)])}</span></div>`; }).join("")
     : `<p class="muted">Nenhuma edição futura no cadastro.</p>`;
 }
 
@@ -107,10 +108,8 @@ async function renderFiltrado() {
   renderLinhaDoAno(eds);
   renderMapa(eds);
   tabela($("#t-eventos"), [...eds].sort((a, b) => a.inicio.localeCompare(b.inicio)), [
-    { rot: "Evento", f: (e) => EV.get(e.evento).nome }, { rot: "Datas", f: periodo }, { rot: "Cidade", f: (e) => cidade(e.municipio) },
+    { rot: "Evento", h: (e) => `<a href="#/evento/${esc(e.evento)}">${esc(EV.get(e.evento).nome)}</a>` }, { rot: "Datas", f: periodo }, { rot: "Cidade", h: (e) => cidadeLink(e.municipio) },
     { rot: "Situação", f: (e) => SIT_ROT[M.situacaoEvento(e, HOJE)] }]);
-  $$("#t-eventos tbody tr").forEach((tr, i) => { const e = [...eds].sort((a, b) => a.inicio.localeCompare(b.inicio))[i]; const td = tr.querySelector("td");
-    if (td && e) td.innerHTML = `<a href="#/evento/${esc(e.evento)}">${td.innerHTML}</a>`; });
 }
 
 let malha = null;
@@ -142,11 +141,11 @@ async function perfil(id) {
   const eds = J.edicoes.filter((e) => e.evento === id).sort((a, b) => b.inicio.localeCompare(a.inicio));
   const hom = (e) => J.homenageados.filter((h) => h.evento === id && h.inicio === e.inicio)
     .map((h) => (h.pessoa_id ? `<a href="premios.html#/pessoa/${esc(h.pessoa_id)}">${esc(h.nome)}</a>` : esc(h.nome))).join(", ");
-  const linhas = eds.map((e) => `<tr><td>${esc(e.numero ? `${e.numero}ª` : "")}</td><td>${esc(periodo(e))}</td><td>${esc(cidade(e.municipio))}${e.local ? ` · ${esc(e.local)}` : ""}</td>
+  const linhas = eds.map((e) => `<tr><td>${esc(e.numero ? `${e.numero}ª` : "")}</td><td>${esc(periodo(e))}</td><td>${cidadeLink(e.municipio)}${e.local ? ` · ${esc(e.local)}` : ""}</td>
     <td>${esc(e.tema ?? "")}${hom(e) ? `<br><span class="muted pequeno">Homenagem: ${hom(e)}</span>` : ""}</td>
     <td>${esc(SIT_ROT[M.situacaoEvento(e, HOJE)])}${e.formato && e.formato !== "presencial" ? ` · ${esc(e.formato)}` : ""}</td>
     <td class="num">${e.publico ? `${fmt(e.publico)} ${link(e.publico_fonte, "(fonte)")}` : ""}</td><td>${link(e.fonte, "fonte")}</td></tr>`).join("");
-  return `<header class="perfil-cab simples"><p class="sobretitulo">${esc(M.TIPOS_EVENTO[ev.tipo])} · ${esc(cidade(ev.municipio))}</p><h2 id="perfil-nome">${esc(ev.nome)}</h2>
+  return `<header class="perfil-cab simples"><p class="sobretitulo">${esc(M.TIPOS_EVENTO[ev.tipo])} · ${cidadeLink(ev.municipio)}</p><h2 id="perfil-nome">${esc(ev.nome)}</h2>
     <p>${ev.organizador ? `Organização: ${esc(ev.organizador)} · ` : ""}${ev.ano_inicio ? `desde ${ev.ano_inicio} · ` : ""}${fmt(eds.length)} edição(ões) no cadastro
     ${ev.site ? ` · ${link(ev.site, "site")}` : ""}</p></header>
     <div class="perfil-lugar"><div class="grafico" id="g-evento-linha"></div>

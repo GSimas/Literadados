@@ -37,6 +37,7 @@ CAMPOS = {
                "ano_nascimento", "municipio_nascimento", "uf_nascimento", "pais_nascimento", "nascimento_fonte", "revisado_em"],
     "editora": ["id", "nome", "grupo", "municipio_sede", "uf_sede"],
     "editora_wikidata": ["wikidata", "editora_id", "nome", "municipio", "uf", "ano_fundacao", "ano_encerramento", "site"],
+    "livraria_cidade": ["municipio", "candidatas", "descartadas", "sem_sinal", "conferido_em", "observacao"],
     "obra": ["id", "titulo", "editora_id", "ano_publicacao"],
     "obra_ano": ["obra_id", "ano", "fonte", "pagina"],
     "autoria": ["premio_id", "obra_id", "pessoa_id", "papel"],
@@ -794,41 +795,53 @@ def capas():
 SEM_ANO = DADOS / "coleta" / "anos_sem_resultado.txt"  # obras já procuradas sem ano que bata (não repete a busca)
 
 
+def casa_ano(titulo: str, nomes: list[str], cand_titulo: str, cand_autores: list[str]) -> bool:
+    """Como casa_capa, mais estrito: ano de homônimo passa fácil (título curto, sobrenome comum), então um mesmo autor do
+    candidato tem de trazer o primeiro nome e o sobrenome de uma pessoa da base ("Ó", Nuno Ramos ≠ "Ó", Graciliano Ramos)."""
+    if not casa_capa(titulo, [sobrenome(n) for n in nomes], cand_titulo, cand_autores):
+        return False
+    pares = [(_norm(re.sub(r"\(.*?\)", "", n)).split(" ")[0], sobrenome(n)) for n in nomes if sobrenome(n)]
+    return any(f" {p} " in f" {_norm(c)} " and f" {s} " in f" {_norm(c)} " for p, s in pares for c in cand_autores)
+
+
 def escolher_ano(cands: list[dict], limite: int | None, hoje: int) -> dict | None:
     """Ano da edição mais antiga entre os candidatos que batem; ano depois de `limite` (1ª indicação de livro já publicado)
-    é reedição ou outro livro e não vale; nem ano antes de 1500 ou no futuro."""
-    ok = [c for c in cands if 1500 <= c["ano"] <= hoje and (limite is None or c["ano"] <= limite)]
+    é reedição ou outro livro e não vale; nem ano antes de 1500 ou no futuro. Os prêmios da base julgam livros recentes: ano
+    mais de 5 anos antes da indicação foi quase sempre homônimo ou erro da fonte (1ª coleta, 18/12/2026), então também não vale
+    e a obra fica com o ano da indicação, marcado."""
+    ok = [c for c in cands if 1500 <= c["ano"] <= hoje and (limite is None or limite - 5 <= c["ano"] <= limite)]
     return min(ok, key=lambda c: c["ano"]) if ok else None
 
 
-def _anos_google(titulo: str, sobrenomes: list[str]) -> list[dict]:
-    q = urllib.parse.quote(f'intitle:"{titulo}"' + (f" inauthor:{sobrenomes[0]}" if sobrenomes else ""))
+def _anos_google(titulo: str, nomes: list[str]) -> list[dict]:
+    q = urllib.parse.quote(f'intitle:"{titulo}"' + (f" inauthor:{sobrenome(nomes[0])}" if nomes else ""))
     r = _json(f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=20&printType=books&langRestrict=pt")
     out = []
     for it in r.get("items", []):
         v = it.get("volumeInfo", {})
         m = re.match(r"(\d{4})", v.get("publishedDate") or "")
-        if m and casa_capa(titulo, sobrenomes, " ".join(filter(None, [v.get("title"), v.get("subtitle")])), v.get("authors", [])):
+        if m and casa_ano(titulo, nomes, " ".join(filter(None, [v.get("title"), v.get("subtitle")])), v.get("authors", [])):
             out.append({"ano": int(m[1]), "fonte": "google_books",
                         "pagina": (v.get("canonicalVolumeLink") or v.get("infoLink") or "").replace("http://", "https://")})
     return [c for c in out if c["pagina"].startswith("https://")]
 
 
-def _anos_openlibrary(titulo: str, sobrenomes: list[str]) -> list[dict]:
-    q = urllib.parse.urlencode({"title": titulo, "author": sobrenomes[0] if sobrenomes else "", "fields": "key,title,author_name,first_publish_year", "limit": 10})
+def _anos_openlibrary(titulo: str, nomes: list[str]) -> list[dict]:
+    q = urllib.parse.urlencode({"title": titulo, "author": sobrenome(nomes[0]) if nomes else "", "fields": "key,title,author_name,first_publish_year", "limit": 10})
     return [{"ano": d["first_publish_year"], "fonte": "open_library", "pagina": f"https://openlibrary.org{d['key']}"}
             for d in _json(f"https://openlibrary.org/search.json?{q}").get("docs", [])
-            if d.get("first_publish_year") and casa_capa(titulo, sobrenomes, d.get("title", ""), d.get("author_name", []))]
+            if d.get("first_publish_year") and casa_ano(titulo, nomes, d.get("title", ""), d.get("author_name", []))]
 
 
 def anos():
     """Ano de publicação das obras sem ano (DB-16): Google Books e Open Library, só quando título e sobrenome batem (como as
-    capas); fica a edição mais antiga, e ano depois da 1ª indicação de livro publicado é descartado. Retoma de onde parou."""
+    capas, e com o primeiro nome: casa_ano); fica a edição mais antiga, e ano depois da 1ª indicação de livro publicado é descartado.
+    Retoma de onde parou. `coleta.py anos conferir` refaz a busca das obras que já têm ano e tira o que não passa mais na regra."""
     pessoa = {p["id"]: p["nome"] for p in ler("pessoa")}
     autores: dict[str, list[str]] = {}
     for a in ler("autoria") + ler("mapeamento_autoria"):
         if a["papel"] == "autor":
-            autores.setdefault(a["obra_id"], []).append(sobrenome(pessoa.get(a["pessoa_id"], "")))
+            autores.setdefault(a["obra_id"], []).append(pessoa.get(a["pessoa_id"], ""))
     ineditas = {p["id"] for p in ler("premio") if p["obras"] == "ineditas"}
     ed_obras = {(e["premio_id"], e["ano"]): e["obras"] for e in ler("edicao") if e.get("obras")}
     limite: dict[str, int] = {}
@@ -838,11 +851,12 @@ def anos():
     obras = {o["id"]: o for o in ler("obra")}
     feitas = {a["obra_id"]: a for a in ler("obra_ano")}
     sem = set(SEM_ANO.read_text(encoding="utf-8").split()) if SEM_ANO.exists() else set()
-    fila = sorted(oid for oid, o in obras.items() if not o.get("ano_publicacao") and oid not in feitas and oid not in sem)
+    conferir = sys.argv[2:3] == ["conferir"]
+    fila = sorted(feitas) if conferir else sorted(oid for oid, o in obras.items() if not o.get("ano_publicacao") and oid not in feitas and oid not in sem)
     hoje, google = time.localtime().tm_year, True
     print(f"{len(fila)} obras a procurar")
     for k, oid in enumerate(fila, 1):
-        o, sob, cands = obras[oid], [s for s in autores.get(oid, []) if s], []
+        o, sob, cands = obras[oid], [n for n in autores.get(oid, []) if sobrenome(n)], []
         if google:
             try:
                 cands += _anos_google(o["titulo"], sob)
@@ -857,6 +871,8 @@ def anos():
         achou = escolher_ano(cands, limite.get(oid), hoje)
         if achou:
             feitas[oid] = {"obra_id": oid, **achou}
+        elif conferir:
+            feitas.pop(oid, None)
         elif google:  # só marca "sem ano" se as duas fontes responderam
             sem.add(oid)
         if k % 25 == 0 or k == len(fila):  # grava aos poucos: dá para interromper e retomar
@@ -964,9 +980,54 @@ def malha_municipios():
     print(f"27 UFs em web/malha/ ({total // 1024} KB no total)")
 
 
+def terra_da_costa(vias: list, tol: float = 0.0002) -> dict:
+    """Linhas de costa do OSM (natural=coastline, listas de [lon, lat]) → MultiPolygon da terra firme. Emenda as vias pelas pontas:
+    anel fechado é ilha; linha aberta é o continente, fechado pelo oeste (no OSM a terra fica à esquerda da linha, e
+    na costa leste do Brasil isso é o oeste). Simplifica por Douglas-Peucker com a tolerância pedida ao Nominatim."""
+    # ponytail: só costa leste com o continente a oeste; costa norte (CE, MA) pede fechar pelo lado certo.
+    vias = [[tuple(p) for p in v] for v in vias]
+    por_inicio, fins, usadas, linhas = {v[0]: i for i, v in enumerate(vias)}, {v[-1] for v in vias}, set(), []
+    for i in sorted(range(len(vias)), key=lambda i: vias[i][0] in fins):  # começa pelas pontas soltas
+        if i in usadas:
+            continue
+        linha = []
+        while i is not None and i not in usadas:
+            usadas.add(i)
+            linha += vias[i][1:] if linha else vias[i]
+            i = por_inicio.get(linha[-1])
+        linhas.append(linha)
+
+    def simplificar(ps):
+        fica, pilha = {0, len(ps) - 1}, [(0, len(ps) - 1)]
+        while pilha:
+            a, b = pilha.pop()
+            (x0, y0), (x1, y1) = ps[a], ps[b]
+            dx, dy = x1 - x0, y1 - y0
+            c = dx * dx + dy * dy
+            def dist(p):
+                t = max(0, min(1, ((p[0] - x0) * dx + (p[1] - y0) * dy) / c)) if c else 0
+                return (p[0] - x0 - t * dx) ** 2 + (p[1] - y0 - t * dy) ** 2
+            k = max(range(a + 1, b), key=lambda i: dist(ps[i]), default=None)
+            if k and dist(ps[k]) > tol * tol:
+                fica.add(k)
+                pilha += [(a, k), (k, b)]
+        return [[round(v, 4) for v in ps[i]] for i in sorted(fica)]
+
+    aneis = []
+    for ps in linhas:
+        s = simplificar(ps)
+        if ps[0] != ps[-1]:
+            oeste = min(x for x, _ in s) - 1
+            s += [[oeste, s[-1][1]], [oeste, s[0][1]], s[0]]
+        if len(s) > 3:
+            aneis.append([s])
+    return {"type": "MultiPolygon", "coordinates": aneis}
+
+
 def malha_cidade():
     """coleta.py malha_cidade [código]: contorno detalhado da cidade do mapeamento (CA-34.x), com distritos e lagoas, e os
     municípios vizinhos, do OpenStreetMap (Overpass para achar as relações; Nominatim para a geometria já simplificada).
+    A terra firme (linha de costa) recorta o preenchimento: o limite administrativo avança sobre o mar.
     A malha do IBGE para um município só existe em qualidade mínima e sem distritos. Grava web/malha/<código>.json."""
     mun = sys.argv[2] if len(sys.argv) > 2 else "4205407"
     ovp = lambda q: _json("https://overpass-api.de/api/interpreter?" + urllib.parse.urlencode({"data": f"[out:json][timeout:90];{q}"}))["elements"]
@@ -978,6 +1039,7 @@ def malha_cidade():
     distritos = ovp(area + 'rel(area.a)["boundary"="administrative"]["admin_level"="9"];out tags;')
     agua = ovp(area + 'nwr(area.a)["natural"="water"]["name"~"^Lagoa"];out tags;')
     vizinhos = [r for r in ovp(f'rel["boundary"="administrative"]["admin_level"="8"]({bbox});out tags;') if r["id"] != cid["id"]]
+    costa = ovp(f'way["natural"="coastline"]({bbox});out geom;')
 
     def arred(c):
         return [round(c[0], 4), round(c[1], 4)] if isinstance(c[0], (int, float)) else [arred(x) for x in c]
@@ -1006,6 +1068,8 @@ def malha_cidade():
                            for e, g in geometrias(distritos) if g],
              "agua": [feat(e, g) for e, g in geometrias(agua) if g],
              "vizinhos": [feat(e, g, codigo=e["tags"].get("IBGE:GEOCODIGO")) for e, g in geometrias(vizinhos) if g]}
+    if costa:  # cidade do interior não tem
+        saida["terra"] = {"type": "Feature", "properties": {}, "geometry": terra_da_costa([[(p["lon"], p["lat"]) for p in w["geometry"]] for w in costa])}
     arq = RAIZ / "web" / "malha" / f"{mun}.json"  # fora de web/mapeamento/, que o build limpa
     arq.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(saida['distritos'])} distritos, {len(saida['agua'])} lagoas, {len(saida['vizinhos'])} vizinhos → {arq.name} ({arq.stat().st_size // 1024} KB)")
@@ -1118,17 +1182,50 @@ def _leitura_escolas_biblioteca():
 CNAE_LIVRARIA, CNAE_EDITORA = {"4761001"}, {"5811500", "5821200"}
 
 
-def _leitura_cnpj():
-    """Estabelecimentos ativos do CNPJ (CACHE/cnpj/estab_*.csv, já filtrados pelos CNAEs; baixar.sh) por município do IBGE.
-    O município da Receita usa o código do SIAFI/TOM: de-para pelo nome + UF, exceções em dados/coleta/leitura/cnpj_municipios.csv."""
-    t = _territorios()
-    norm = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", s.lower()).encode("ascii", "ignore").decode())
-    ibge = {(norm(l["nome"]), t[l["pai"]]["sigla"]): c for c, l in t.items() if l["tipo"] == "municipio"}
+def _norm_lugar(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", (s or "").lower()).encode("ascii", "ignore").decode())
+
+
+def _codigos_ibge(t: dict) -> dict:
+    """{(nome normalizado, sigla da UF): código do IBGE}."""
+    return {(_norm_lugar(l["nome"]), t[l["pai"]]["sigla"]): c for c, l in t.items() if l["tipo"] == "municipio"}
+
+
+def _codigos_receita(t: dict):
+    """O município da Receita usa o código do SIAFI/TOM: função (código, UF) → código do IBGE, pelo nome + UF, com exceções em
+    dados/coleta/leitura/cnpj_municipios.csv. Sem correspondência, None."""
+    ibge = _codigos_ibge(t)
     receita = {c: n for c, n in csv.reader((CACHE / "cnpj" / "municipios.csv").open(encoding="latin-1"), delimiter=";")}
-    excecoes = {}
-    arq_exc = DADOS / "coleta" / "leitura" / "cnpj_municipios.csv"
-    if arq_exc.exists():
-        excecoes = {l["codigo_receita"]: l["codigo_ibge"] for l in csv.DictReader(arq_exc.open(encoding="utf-8"))}
+    arq = DADOS / "coleta" / "leitura" / "cnpj_municipios.csv"
+    excecoes = {l["codigo_receita"]: l["codigo_ibge"] for l in csv.DictReader(arq.open(encoding="utf-8"))} if arq.exists() else {}
+    return receita, lambda cod, uf: excecoes.get(cod) or ibge.get((_norm_lugar(receita.get(cod, "")), uf))
+
+
+def cnpj_por_ano(linhas, lote=1000) -> list[dict]:
+    """Aberturas e baixas de livrarias por UF e ano (CA-40.3), de todas as situações cadastrais. Dia com mais de `lote` baixas é encerramento
+    em massa pela Receita (limpeza de cadastro) e vai para baixas_lote."""
+    abre, fecha = {}, {}
+    for r in linhas:
+        if len(r) < 21 or r[11] not in CNAE_LIVRARIA or r[19] == "EX":
+            continue
+        abre[(r[19], r[10][:4])] = abre.get((r[19], r[10][:4]), 0) + 1
+        if r[5] == "08":
+            fecha.setdefault(r[6], {})[r[19]] = fecha.get(r[6], {}).get(r[19], 0) + 1
+    por = {}
+    for (uf, ano), n in abre.items():
+        por.setdefault((uf, ano), [0, 0, 0])[0] += n
+    for dia, ufs in fecha.items():
+        massa = sum(ufs.values()) > lote
+        for uf, n in ufs.items():
+            por.setdefault((uf, dia[:4]), [0, 0, 0])[2 if massa else 1] += n
+    return [{"uf": uf, "ano": ano, "aberturas": a, "baixas": b, "baixas_lote": c} for (uf, ano), (a, b, c) in sorted(por.items()) if ano >= "2001"]
+
+
+def _leitura_cnpj():
+    """Estabelecimentos ativos do CNPJ (CACHE/cnpj/estab_*.csv, já filtrados pelos CNAEs; baixar.sh) por município do IBGE, e
+    aberturas e baixas de livrarias por UF e ano (dados/livraria_cnpj_ano.csv)."""
+    t = _territorios()
+    receita, ibge_de = _codigos_receita(t)
     por, sem, mes = {}, set(), "2026-11"
     for arq in sorted((CACHE / "cnpj").glob("estab_*.csv")):
         for r in csv.reader(arq.open(encoding="latin-1"), delimiter=";"):
@@ -1137,7 +1234,7 @@ def _leitura_cnpj():
             ind = "livrarias_cnpj" if r[11] in CNAE_LIVRARIA else "editoras_cnpj" if r[11] in CNAE_EDITORA else None
             if not ind or r[19] == "EX":
                 continue
-            cod = excecoes.get(r[20]) or ibge.get((norm(receita.get(r[20], "")), r[19]))
+            cod = ibge_de(r[20], r[19])
             if not cod:
                 sem.add((r[20], receita.get(r[20]), r[19]))
                 continue
@@ -1154,6 +1251,12 @@ def _leitura_cnpj():
         tot = _somar_acima(t, p)
         _gravar_valores(ind, [{"indicador_id": ind, "territorio": c, "ano": mes[:4], "dimensao": "total", "categoria": "total",
                                "valor": n, "fonte_url": url} for (c, _), (n, _d) in tot.items()])
+    anos_ = cnpj_por_ano(r for arq in sorted((CACHE / "cnpj").glob("estab_*.csv")) for r in csv.reader(arq.open(encoding="latin-1"), delimiter=";"))
+    with (DADOS / "livraria_cnpj_ano.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["uf", "ano", "aberturas", "baixas", "baixas_lote"])
+        w.writeheader()
+        w.writerows(anos_)
+    print(f"livraria_cnpj_ano: {len(anos_)} linhas")
 
 
 def _leitura_retratos():
@@ -1170,9 +1273,83 @@ CAMPOS_CLUBE = ["id", "nome", "municipio", "formato", "periodicidade", "foco", "
                 "bairro", "lat", "lon", "link", "situacao", "fonte", "verificado_em"]
 
 
+def livrarias_do_pais(ids: set) -> list[dict]:
+    """dados/coleta/livrarias/lojas_*.csv → linhas de livraria.csv. Id = nome + cidade: não depende da ordem dos arquivos. Repetida é erro."""
+    codigos, livs = _codigos_ibge(_territorios()), []
+    for arq in sorted((BRUTO / "livrarias").glob("lojas_*.csv")):
+        for r in csv.DictReader(arq.open(encoding="utf-8")):
+            r = {k: (v or "").strip() for k, v in r.items()}
+            mun = codigos.get((_norm_lugar(r["municipio"]), r["uf"]))
+            if not mun:
+                raise SystemExit(f"{arq.name}: município '{r['municipio']}' ({r['uf']}) não existe no IBGE")
+            base, cidade = slug(r["nome"]), slug(r["municipio"])
+            lid = base if base.endswith("-" + cidade) else f"{base}-{cidade}"
+            if lid in ids:
+                raise SystemExit(f"{arq.name}: '{r['nome']}' em {r['municipio']} já está no cadastro ({lid})")
+            ids.add(lid)
+            livs.append({**{c: r.get(c, "") for c in CAMPOS_LIVRARIA}, "id": lid, "municipio": mun,
+                         "rede": "true" if r["rede"].lower() in ("true", "1", "sim") else "false"})
+    return livs
+
+
+TERMO_LIVRO = re.compile(r"livr|sebo\b|book|liter|leitur|alfarrab|bibli|editor", re.I)
+CAMPOS_CANDIDATA = ["pista", "nome", "endereco", "bairro", "cep", "abertura", "origem", "decisao", "motivo"]
+
+
+def livrarias():
+    """coleta.py livrarias candidatas <código> | fechar <código> (CA-40.2 e CA-40.4, D52). As candidatas ficam em CACHE/livrarias/<código>.csv, fora
+    do repositório: o CNPJ de microempreendedor traz nome e endereço de pessoa. decisao: entrou · descartada · sem sinal · repetida."""
+    acao, mun = sys.argv[2:4]
+    t, arq = _territorios(), CACHE / "livrarias" / f"{sys.argv[3]}.csv"
+    if t.get(mun, {}).get("tipo") != "municipio":
+        raise SystemExit(f"{mun} não é código de município do IBGE")
+    if acao == "candidatas":
+        if arq.exists():
+            raise SystemExit(f"{arq} já existe e guarda as decisões; apague-o para recomeçar")
+        _, ibge_de = _codigos_receita(t)
+        linhas = [{"pista": "0 cadastro", "nome": l["nome"], "endereco": l["endereco"], "bairro": l["bairro"], "origem": l["fonte"], "decisao": "entrou"}
+                  for l in ler("livraria") if l["municipio"] == mun]
+        for a in sorted((CACHE / "cnpj").glob("estab_*.csv")):
+            for r in csv.reader(a.open(encoding="latin-1"), delimiter=";"):
+                if len(r) < 21 or r[5] != "02" or r[11] not in CNAE_LIVRARIA or ibge_de(r[20], r[19]) != mun:
+                    continue
+                linhas.append({"pista": "1 nome de livro" if TERMO_LIVRO.search(r[4]) else "2 filial" if r[3] == "2" else "4 com nome" if r[4] else "5 sem nome",
+                               "nome": r[4], "endereco": " ".join(f"{r[13]} {r[14]}, {r[15]} {r[16]}".split()), "bairro": r[17], "cep": r[18],
+                               "abertura": r[10], "origem": "CNPJ"})
+        q = f'[out:json][timeout:90];area["IBGE:GEOCODIGO"="{mun}"]->.a;nwr["shop"="books"](area.a);out tags;'
+        for e in _json("https://overpass-api.de/api/interpreter?" + urllib.parse.urlencode({"data": q}))["elements"]:
+            g = e.get("tags", {})
+            linhas.append({"pista": "3 OpenStreetMap", "nome": g.get("name", ""), "endereco": f"{g.get('addr:street', '')}, {g.get('addr:housenumber', '')}".strip(", "),
+                           "bairro": g.get("addr:suburb", ""), "origem": f"OSM {e['type'][0]}{e['id']}"})
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        with arq.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=CAMPOS_CANDIDATA, restval="")
+            w.writeheader()
+            w.writerows(sorted(linhas, key=lambda l: (l["pista"], l["nome"].lower())))
+        print(f"{len(linhas)} candidatas em {arq}")
+    elif acao == "fechar":
+        novo = fechar_cidade(mun, list(csv.DictReader(arq.open(encoding="utf-8"))), sum(l["municipio"] == mun for l in ler("livraria")), time.strftime("%Y-%m-%d"))
+        gravar("livraria_cidade", sorted([l for l in ler("livraria_cidade") if l["municipio"] != mun] + [novo], key=lambda l: l["municipio"]))
+        print(novo)
+    else:
+        raise SystemExit("use: coleta.py livrarias candidatas|fechar <código do IBGE>")
+
+
+def fechar_cidade(mun: str, candidatas: list[dict], confirmadas: int, hoje: str) -> dict:
+    """Contagens da cidade percorrida; para com candidata sem decisão ou se as que entraram não forem as do cadastro."""
+    d = [c["decisao"].strip().lower() for c in candidatas]
+    n = {k: d.count(k) for k in ("entrou", "descartada", "sem sinal", "repetida")}
+    if len(d) != sum(n.values()):
+        raise SystemExit(f"{len(d) - sum(n.values())} candidatas sem decisão (entrou, descartada, sem sinal ou repetida)")
+    if n["entrou"] != confirmadas:
+        raise SystemExit(f"{n['entrou']} candidatas entraram, mas o cadastro tem {confirmadas} livrarias da cidade")
+    return {"municipio": mun, "candidatas": len(d) - n["repetida"], "descartadas": n["descartada"], "sem_sinal": n["sem sinal"], "conferido_em": hoje, "observacao": ""}
+
+
 def mapeamento():
     """dados/coleta/mapeamento/<código>/livrarias.csv e clubes.csv → dados/livraria.csv e dados/clube.csv (RF-34, D40), com id em slug.
-    Clube numa livraria aponta para ela pelo nome. Privacidade: clube em casa ou on-line perde bairro, local e coordenadas."""
+    Clube numa livraria aponta para ela pelo nome. Privacidade: clube em casa ou on-line perde bairro, local e coordenadas.
+    Livrarias das outras cidades (RF-40, D52): dados/coleta/livrarias/lojas_*.csv, com município e UF por extenso; o id leva a cidade."""
     livs, clubes = [], []
     for pasta in sorted(p for p in (BRUTO / "mapeamento").glob("*") if p.is_dir()):
         mun, ids, por_nome = pasta.name, set(), {}
@@ -1207,6 +1384,7 @@ def mapeamento():
                 c.update(bairro="", lat="", lon="", local_nome="")
             c["aberto"] = {"true": "true", "1": "true", "sim": "true", "false": "false", "0": "false", "não": "false"}.get(c["aberto"].lower(), "")
             clubes.append(c)
+    livs += livrarias_do_pais({l["id"] for l in livs})
     for nome, campos, linhas in (("livraria", CAMPOS_LIVRARIA, livs), ("clube", CAMPOS_CLUBE, clubes)):
         with (DADOS / f"{nome}.csv").open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=campos)
@@ -1225,8 +1403,7 @@ def eventos():
     Município por nome + UF contra territorio (exceções em dados/coleta/eventos/municipios.csv: municipio, uf, codigo)."""
     pasta = BRUTO / "eventos"
     t = {l["codigo"]: l for l in csv.DictReader((DADOS / "territorio.csv").open(encoding="utf-8"))}
-    norm = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", (s or "").lower()).encode("ascii", "ignore").decode())
-    cod = {(norm(l["nome"]), t[l["pai"]]["sigla"]): c for c, l in t.items() if l["tipo"] == "municipio"}
+    norm, cod = _norm_lugar, _codigos_ibge(t)
     exc = {(norm(l["municipio"]), l["uf"]): l["codigo"] for l in csv.DictReader((pasta / "municipios.csv").open(encoding="utf-8"))} if (pasta / "municipios.csv").exists() else {}
     pessoas = {p["id"] for p in ler("pessoa")}
     sem = set()
@@ -1488,6 +1665,6 @@ def editoras_wikidata():
 
 
 if __name__ == "__main__":
-    {"leitura": leitura, "mapeamento": mapeamento, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
+    {"leitura": leitura, "mapeamento": mapeamento, "livrarias": livrarias, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
      "aplicar_pessoas": aplicar_pessoas, "verificar": verificar, "midia": midia, "malha": malha, "miniaturas": miniaturas, "capas": capas, "imagens": imagens, "contexto": contexto,
      "territorio": territorio, "malha_municipios": malha_municipios, "malha_cidade": malha_cidade, "editoras_novas": editoras_novas, "editoras_wikidata": editoras_wikidata, "anos": anos}[sys.argv[1]]()

@@ -26,7 +26,7 @@ test("falha no repasse não vira agradecimento: 502 com o e-mail", async () => {
   for (const op of [{ status: 404 }, { status: 500 }, { cai: true }]) {
     const [r] = await enviar(OK, op);
     assert.equal(r.status, 502);
-    assert.match(await r.text(), /não foi recebido[\s\S]*contato@gustavosimas\.com/);
+    assert.match(await r.text(), /não foi recebido[\s\S]*contato@guma\.digital/);
   }
 });
 

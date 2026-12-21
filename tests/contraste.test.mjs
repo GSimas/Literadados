@@ -22,12 +22,14 @@ const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q -
 // Pares de texto × fundo que aparecem na interface.
 const PARES = [
   ...["tinta", "tinta-2", "muted", "link"].flatMap((t) => ["pagina", "superficie", "superficie-2"].map((f) => [t, f])),
-  ["tinta", "marca-suave"], ["link", "marca-suave"], ["sobre-marca", "marca"],
+  ["tinta", "marca-suave"], ["link", "marca-suave"], ["sobre-marca", "marca"], ["erro", "superficie"],
 ];
+// Pares que só existem num dos temas (CA-19.14): a ficha é limão no claro; o título é limão no escuro.
+const SO_CLARO = ["tinta", "tinta-2", "link"].map((t) => [t, "limao"]);
 
 for (const [nome, T] of [["claro", claro], ["escuro", escuro]]) {
   test(`contraste AA no tema ${nome}`, () => {
-    const falhas = PARES.filter(([t, f]) => {
+    const falhas = [...PARES, ...(nome === "claro" ? SO_CLARO : [])].filter(([t, f]) => {
       assert.ok(T[t] && T[f], `token ausente: --${t} ou --${f}`);
       return contraste(T[t], T[f]) < 4.5;
     }).map(([t, f]) => `--${t} sobre --${f}: ${contraste(T[t], T[f]).toFixed(2)}`);
@@ -35,7 +37,25 @@ for (const [nome, T] of [["claro", claro], ["escuro", escuro]]) {
   });
 }
 
-test("tema escuro automático e escolhido têm os mesmos tokens", () => {
-  const i = css.indexOf(":root:not([data-theme=\"light\"]) {");
-  assert.deepEqual(tokens(css.slice(i, css.indexOf("}", i))), tokens(bloco(':root[data-theme="dark"]')));
+test("cor de cada módulo dá contraste AA com o texto dela (CA-19.14)", () => {
+  const cor = (v) => v.startsWith("#") ? v : claro[v.slice(6, -1)];
+  const mods = [...css.matchAll(/--mod: ([^;]+); --sobre-mod: ([^;]+);/g)];
+  assert.equal(mods.length, 7);
+  for (const [, m, t] of mods) assert.ok(contraste(cor(m), cor(t)) >= 4.5, `${t} sobre ${m}: ${contraste(cor(m), cor(t)).toFixed(2)}`);
+});
+
+test("títulos e números do tema escuro têm contraste AA", () => {
+  for (const t of ["cor-titulo", "cor-numero"]) for (const f of ["pagina", "superficie"])
+    assert.ok(contraste(escuro[t], escuro[f]) >= 4.5, `--${t} sobre --${f}`);
+});
+
+test("tema escuro automático e escolhido são iguais, inclusive nos tokens de forma", () => {
+  const corpo = (txt) => txt.slice(txt.indexOf("{") + 1).replace(/\s+/g, " ").trim();
+  assert.equal(corpo(bloco(':root:not([data-theme="light"])')), corpo(bloco(':root[data-theme="dark"]')));
+});
+
+test("o corte de papel nunca fica no link ou botão, onde apagaria o contorno de foco (CA-19.14)", () => {
+  const regras = [...css.matchAll(/([^{}]+)\{([^{}]*clip-path:\s*var\(--corte[^{}]*)\}/g)].map((m) => m[1].trim());
+  assert.ok(regras.length > 0);
+  for (const r of regras) assert.ok(!/(^|[\s,])(a|button|\.btn[\w-]*|\.cartao-grafico)(:hover)?$/m.test(r), r);
 });

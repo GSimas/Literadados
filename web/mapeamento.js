@@ -1,7 +1,7 @@
 // Módulo Mapeamento (spec RF-34, design D40): cadastro curado da cena literária de um município (hoje Florianópolis).
 // Dados em mapeamento/<código>.json; contorno do município em malha/<UF>.json; sem mapa de fundo de terceiros (RNF-09).
 import * as M from "./metricas.js";
-import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar, cartaoKpi } from "./ui.js";
+import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -24,7 +24,7 @@ const LIV = porId(MP?.livrarias), CLU = porId(MP?.clubes), PES = porId(MP?.pesso
 // ---------- números (CA-34.10): sempre com o critério e o caráter de cadastro ----------
 function renderNumeros() {
   if (!MP) { $("#mapa-kpis").innerHTML = `<p class="vazio">O mapeamento desta cidade ainda não tem registros.</p>`; return; }
-  $("#mapa-cidade").textContent = MP.nome;
+  $("#mapa-cidade").innerHTML = linkMunicipio(MUN, MP.nome);
   $("#mapa-verificado").textContent = `Mapeados até agora · conferido até ${data(R.verificadoAte)}${R.aConferir ? ` · ${fmt(R.aConferir)} registro(s) a conferir (mais de 12 meses)` : ""}.`;
   const PLURAL = { geral: "livrarias", sebo: "sebos", especializada: "livrarias especializadas", cafe_livraria: "cafés-livraria", online: "livrarias on-line" };
   const tipos = Object.entries(R.livrariasPorTipo).map(([t, n]) => `${fmt(n)} ${n > 1 ? PLURAL[t] : TIPO_LIV[t].toLowerCase()}`).join(" · ");
@@ -35,7 +35,7 @@ function renderNumeros() {
     + cartaoKpi("Mulheres", R.pessoas ? fmtPct(R.pctMulheres) + astGenero(R.generoAtribuido) : "–", `${fmt(R.mulheres)} de ${fmt(R.pessoas)}`)
     + cartaoKpi("Pessoas negras", R.pessoas ? `≥ ${fmtPct(R.pctNegrasPiso)}` : "–", `pelo menos ${fmt(R.negras)} de ${fmt(R.pessoas)}; piso por autodeclaração`);
   $("#mapa-nota").innerHTML = `Como contamos ${info(`Pessoa entra com vínculo (nasceu na cidade ou vive e trabalha nela, dito numa fonte) e ao menos um livro na base.
-    ${R.generoAtribuido ? `* Inclui ${fmt(R.generoAtribuido)} pessoa(s) com gênero atribuído pelo primeiro nome, que pode estar errado; correções: ${CONTATO}. ` : ""}
+    ${R.generoAtribuido ? `* Inclui ${fmt(R.generoAtribuido)} pessoa(s) com gênero atribuído pelo primeiro nome, que pode estar errado; para corrigir, use o ${CONTATO}. ` : ""}
     Raça só por autodeclaração pública: "sem declaração" não quer dizer branca.`, "Como contamos")}`;
   enxugar();
 }
@@ -77,8 +77,14 @@ async function renderMapa() {
   svg.append("rect").attr("class", "mapa-mar").attr("width", w).attr("height", h);
   const g = svg.append("g");
   if (ml) {
-    g.append("g").selectAll("path").data(ml.vizinhos).join("path").attr("class", "mapa-vizinho").attr("d", caminho);
-    g.append("path").datum(ml.municipio).attr("class", "contorno-cidade").attr("d", caminho);
+    // O limite administrativo avança sobre o mar: só a terra firme (linha de costa) é preenchida.
+    const chao = g.append("g");
+    if (ml.terra) {
+      svg.append("defs").append("clipPath").attr("id", "terra-firme").append("path").attr("d", caminho(ml.terra));
+      chao.attr("clip-path", "url(#terra-firme)");
+    }
+    chao.append("g").selectAll("path").data(ml.vizinhos).join("path").attr("class", "mapa-vizinho").attr("d", caminho);
+    chao.append("path").datum(ml.municipio).attr("class", "contorno-cidade").attr("d", caminho);
     g.append("g").selectAll("path").data(ml.distritos).join("path").attr("class", "mapa-distrito").attr("d", caminho);
     g.append("g").selectAll("path").data(ml.agua).join("path").attr("class", "mapa-agua").attr("d", caminho);
   }
@@ -218,6 +224,12 @@ function perfil(tipo, id) {
       <p>${esc(SIT[e.situacao])}${e.ano_encerramento ? ` · encerrada em ${e.ano_encerramento}` : ""}${e.site ? ` · ${fonte(e.site, "site")}` : ""}</p></header>
       <div class="perfil-lugar"><h3>Obras no cadastro</h3><ul>${obras.map((o) => `<li><a href="#/obra/${o.id}">${esc(o.titulo)}</a></li>`).join("") || "<li class='muted'>Nenhuma ainda.</li>"}</ul>
       ${e.nos_premios ? `<p><a class="botao" href="premios.html#/editora/${esc(id)}">Nos prêmios →</a></p>` : ""}${rodapeRegistro(e)}</div>`; }
+  // Pessoa ou editora de fora da cidade que está na base por um livro ligado a ela: nome e livros.
+  const deles = tipo === "pessoa" ? MP.obras.filter((o) => (o.autoria ?? []).some((a) => a[0] === id)) : tipo === "editora" ? MP.obras.filter((o) => o.editora_id === id) : [];
+  if (deles.length) {
+    return `<header class="perfil-cab simples"><p class="sobretitulo">${tipo === "pessoa" ? "Autora ou autor" : "Editora"} de livro ligado a ${linkMunicipio(MUN, MP.nome)}</p>
+      <h2 id="perfil-nome">${esc(tipo === "pessoa" ? deles[0].autoria.find((a) => a[0] === id)[1] : deles[0].editora)}</h2></header>
+      <div class="perfil-lugar"><h3>Obras no cadastro</h3><ul>${deles.map((o) => `<li><a href="#/obra/${o.id}">${esc(o.titulo)}</a>${o.ano_publicacao ? ` (${o.ano_publicacao})` : ""}</li>`).join("")}</ul></div>`; }
   return null;
 }
 let fundo = "";
@@ -225,7 +237,7 @@ function rota() {
   const m = location.hash.match(/^#\/(livraria|clube|pessoa|obra|editora)\/([\w-]+)$/), dlg = $("#perfil");
   if (!m || !MP) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
   const html = perfil(m[1], m[2]);
-  if (!html) return;
+  if (!html) { if (/pessoa|obra|editora/.test(m[1])) location.replace(`premios.html${location.hash}`); return; } // só nos prêmios: abre lá
   $("#perfil-corpo").innerHTML = html;
   if (!dlg.open) dlg.showModal();
 }

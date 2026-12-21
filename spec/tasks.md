@@ -395,3 +395,40 @@
 - [~] T46.6 `coleta.py anos`: ano de publicação pelo Google Books e Open Library, com fonte por obra e conferência de título e sobrenome (CA-39.4, DB-16) 🧪 — código e testes prontos; 1ª rodada em 18/12/2026 só com a Open Library (o Google Books respondeu 429); rodar de novo para completar pelo Google
 - [~] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos; falta a coleta pelos agentes e série de mercado que separe o audiolivro
 - [x] T46.8 Busca, dados abertos, Diadorim e sitemap (CA-39.9) 🧪
+
+## T47 Estética Guma (dez/2026, CA-19.14, D51)
+- [x] T47.1 Tokens, fontes e paleta dos gráficos nos dois temas (CA-19.7, CA-19.14) 🧪
+- [x] T47.2 Marca em texto, portal, aberturas e cartões (CA-19.5, CA-31.2) 👁
+- [x] T47.3 Páginas estáticas, `theme-color`, ícone da aba e `og.png` 👁
+- [x] T47.4 Portal sem colagem nem painel, título sobre as capas; rodapé com a Guma (CA-31.2, CA-31.11) 🧪👁
+- [x] T47.6 Capas rolando ao fundo do portal nos dois temas (CA-31.2) e dropdown que só abre no clique da caixa (CA-19.2) 👁
+- [x] T47.7 Cartão Autores no portal, com link para `/pessoas/` (CA-31.2) 🧪👁
+- [ ] T47.5 Títulos do tema escuro em Unbounded (falta autorizar a fonte) 👁
+
+## T48 Busca, mapa, contato e cobertura (dez/2026)
+- [x] T48.1 Busca abre todo autor, livro e editora no perfil certo, e acha os livros da base em qualquer página (CA-31.5) 🧪👁
+- [x] T48.2 Mapa de Florianópolis sem preenchimento no mar, pela linha de costa do OSM (CA-34.9) 🧪👁
+- [x] T48.3 Contato: formulário da página Sobre para tudo, e-mail da Guma em último caso (CA-13.2, CA-34.11) 🧪👁
+- [x] T48.4 Cobertura e referências com os cinco módulos e as edições recentes primeiro (CA-13.1, CA-18.1) 🧪👁
+- [x] T48.5 Cabeçalho com três menus suspensos e botão "Menu" no celular (CA-31.4) 🧪👁
+- [x] T48.6 "Sobre" como link próprio no cabeçalho, fora dos menus (CA-31.4) 🧪👁
+- [x] T48.7 Destaque dos mapas no contorno do território, sem a caixa de foco do navegador 👁
+
+## T49 Módulo Livrarias do Brasil (dez/2026, RF-40, D52)
+- [x] T49.0 Mantenedor: aprovar ou mudar as decisões DB-17 a DB-20
+- [x] T49.1 Etapa 0: provar num teste que livraria de outra cidade não muda os arquivos do Cenário de Florianópolis e tirar dele a contagem nacional (CA-40.13) 🧪
+- [x] T49.2 `livraria_cidade`, view e conferências do build; Florianópolis fica `parcial` até fechar as candidatas (CA-40.1, CA-40.2) 🧪
+- [x] T49.3 Aberturas e baixas no CNPJ, com as baixas em massa da Receita à parte (CA-40.3) 🧪
+- [x] T49.4 `coleta.py livrarias candidatas` e `fechar`, com as candidatas fora do repositório (CA-40.4) 🧪
+- [x] T49.5 Coleta das redes pelas listas oficiais de lojas: 294 lojas de 11 redes; pendentes em `redes.csv`: CPB, Nobel, Escariz, SBS e Blooks (DB-18)
+- [x] T49.6 Vitória, a capital-piloto: 99 candidatas, 15 livrarias; esforço anotado em `APRENDIZADOS.md`; volta a `parcial` da DB-20 na view (DB-18) 🧪👁
+- [x] T49.7 `livrarias.html`: abertura, mapa, cidade, filtros, perfil e série (CA-40.5 a CA-40.10) 🧪👁
+- [x] T49.8 Cabeçalho, portal com sete linhas, busca, páginas estáticas, dados abertos, Diadorim e Sobre (CA-40.11, CA-40.12) 🧪👁
+- [ ] T49.9 Demais capitais, em levas (DB-18). Feita: Recife (221 candidatas, 36 livrarias)
+
+## T50 Perfil de município em qualquer página (dez/2026, RF-41, D53)
+- [x] T50.1 `editora-municipio.json` e perfil para os 5.571 municípios (CA-41.1) 🧪
+- [x] T50.2 `municipio.js`: janela única, clique em qualquer página, links antigos (CA-41.1, CA-41.2, CA-41.4) 🧪👁
+- [x] T50.3 Nomes clicáveis nos painéis, na busca, na Diadorim e no texto fixo (CA-41.3) 🧪👁
+- [x] T50.4 Nomes clicáveis nas páginas estáticas (CA-41.3) 🧪👁
+- [x] T50.5 Teclado, 360 px e falha de rede (CA-41.5) 👁

@@ -173,7 +173,7 @@ export function renderSegregacao(L) {
     x: { label: null, axis: "top", domain: M.INDICADORES.map((i) => i.rotulo), tickRotate: estreito ? -90 : 0 },
     y: { label: null, domain: cats },
     ...(multi ? { fy: fyPaineis(dominio, { altura, marginTop: mt, marginBottom: mb }) } : {}),
-    color: { type: "linear", domain: [0, 100], range: [css("--seq-0"), css("--seq-1")], legend: true, label: "%", marginLeft: 12, marginRight: 12 },
+    color: { type: "linear", domain: [0, 100], range: [css("--seq-0"), css("--seq-1")], interpolate: "lab", legend: true, label: "%", marginLeft: 12, marginRight: 12 },
     marks: [
       ...(multi ? nomesPaineis(dominio, { acimaPrimeiro: eixo - 6 }) : []),
       Plot.cell(s, { x: "indicador", y: "categoria", ...fy(multi), fill: "pct", inset: 1.5, rx: 6,
@@ -343,7 +343,7 @@ export function renderEntrePremios(L, { abrirPerfil } = {}) {
     width: larg, height: 70 + nomes.length * 64 + (inclina ? maxNome : 0), marginLeft: ml, marginTop: inclina ? 30 + maxNome : 40, style: estilo(),
     ariaLabel: "Sobreposição entre prêmios: parte das pessoas de cada prêmio que também está no outro",
     x: { label: null, axis: "top", domain: nomes, tickRotate: inclina ? -90 : 0 }, y: { label: null, domain: nomes },
-    color: { type: "linear", domain: [0, 100], range: [css("--seq-0"), css("--seq-1")], legend: true, label: "%", marginLeft: 12, marginRight: 12 },
+    color: { type: "linear", domain: [0, 100], range: [css("--seq-0"), css("--seq-1")], interpolate: "lab", legend: true, label: "%", marginLeft: 12, marginRight: 12 },
     marks: [
       Plot.cell(dados, { x: "paraN", y: "deN", fill: "pct", inset: 1.5, rx: 6, channels: { n: "n", Base: (d) => `${d.total}${nPequeno(d.total)}` },
         tip: { format: { fill: (v) => fmtPct(v), x: true, y: true } } }),
