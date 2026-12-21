@@ -1264,3 +1264,12 @@ def test_nome_de_municipio_abre_o_perfil_nas_paginas_estaticas():
     assert 'from "./municipio.js"' in (web / "busca.js").read_text(encoding="utf-8")
     assert all("busca.js" in p.read_text(encoding="utf-8") or "app.js" in p.read_text(encoding="utf-8") or any(
         f'src="{m}.js"' in p.read_text(encoding="utf-8") for m in ("leitura", "eventos", "editoras-painel", "livrarias", "mapeamento", "sobre")) for p in web.glob("*.html") if p.name != "metodo.html")
+
+
+def test_diadorim_conhece_a_tabela_de_municipios():
+    """CA-41.3: a regra do link de município pede o código à tabela territorio; todo módulo tem de carregá-la e mostrar as colunas."""
+    arqs = sorted((RAIZ / "web").glob("contexto-*.json"))
+    assert len(arqs) == 6
+    for arq in arqs:
+        J = json.loads(arq.read_text(encoding="utf-8"))
+        assert "territorio" in J["tabelas"] and "CREATE TABLE territorio (" in J["sistema"], arq.name

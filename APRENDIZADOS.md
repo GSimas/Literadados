@@ -204,3 +204,4 @@ antigo deixar de valer, corrija a linha dele e diga desde quando. Se a lição v
 - 2026-12-21 — Mover função entre módulos: `node --check` e os testes passaram com `fonteLink` apagada, e a página Leitura parou de desenhar. Depois de mover ou apagar código, abra cada painel e leia o console.
 - 2026-12-21 — `expandirLeitura` tem de devolver as mesmas colunas de `v_indicador` (há teste). Campo só de tela vai por parâmetro, não na linha.
 - 2026-12-21 — O CSP proíbe quadros (`frame-src 'none'`): conferência de várias páginas no navegador tem de navegar uma a uma, não com iframes.
+- 2026-12-21 — Diadorim: regra que manda consultar uma tabela só vale se o contexto do módulo mostrar as colunas dela. Em Prêmios, `territorio` era carregada no banco, mas ficava fora do esquema enviado ao modelo.
