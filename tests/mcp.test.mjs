@@ -88,6 +88,16 @@ test("buscar devolve id, link e endereço na API", async () => {
   assert.ok(p.raca_trecho && p.raca_fonte, "raça só com fonte e trecho");
 });
 
+test("buscar acha editora e descreve o livro com autoria, prêmio e categoria", async () => {
+  const achar = async (args) => (await chamar("buscar", args)).structuredContent.resultados;
+  const [ed] = await achar({ texto: "companhia das letras", tipo: "Editora" });
+  assert.equal(ed?.id, "companhia-das-letras");
+  assert.equal(ed.api, "/api/v1/editoras/companhia-das-letras.json");
+  const [livro] = await achar({ texto: "torto arado", tipo: "Livro" });
+  assert.match(livro.detalhe, /Itamar Vieira Junior · Jabuti · Romance 2020/);
+  assert.ok((await achar({ texto: "itamar vieira junior", tipo: "Livro" })).some((l) => l.id === "torto-arado"), "livro pelo nome do autor");
+});
+
 test("edicao: ano sem lista devolve o motivo", async () => {
   const r = (await chamar("edicao", { premio: "abl", ano: 2018 })).structuredContent;
   assert.equal(r.sem_lista, true);
