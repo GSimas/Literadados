@@ -2,6 +2,7 @@
    sobre a Arial (size-adjust/ascent/descent): a troca de fonte quase não mexe no layout. */
 @font-face { font-family: "Outfit"; font-weight: 400 500; font-display: swap; src: url("fontes/outfit-400.ttf") format("truetype"); }
 @font-face { font-family: "Outfit"; font-weight: 600 800; font-display: swap; src: url("fontes/outfit-700.ttf") format("truetype"); }
+@font-face { font-family: "Unbounded"; font-weight: 400 700; font-display: swap; size-adjust: 80%; src: url("fontes/unbounded-latin.woff2") format("woff2"); } /* só os títulos do tema escuro (D51) */
 @font-face { font-family: "Outfit fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); size-adjust: 99.60%; ascent-override: 100.40%; descent-override: 26.10%; line-gap-override: 0%; }
 
 /* Literadados — tokens (CA-19.14, D51): "papel cortado" no claro, "riso noturno" no escuro, a partir da identidade da Guma.
@@ -57,7 +58,7 @@
   --s1: #5fb53a; --s2: #3d7dff; --s3: #2bb0c4; --s4: #c08a00; --s5: #9a62e6; --s6: #d9437f; --s-na: #7d6a99; --mar: #2b2a80;
   --seq-0: #2f4d3f; --seq-1: #dcf77e;
   --papel: none; --riso: linear-gradient(rgb(46 4 92 / .62), rgb(46 4 92 / .62)), url("recortes/riso.webp") 0 0 / 900px;
-  --cor-titulo: #dcf77e; --peso-titulo: 400; --cor-numero: #7ed957;
+  --cor-titulo: #dcf77e; --peso-titulo: 400; --fonte-h: "Unbounded", var(--fonte); --cor-numero: #7ed957;
   --ficha: transparent; --ficha-corte: none; --ficha-regua: 2px solid #f2b630; --ficha-recuo: .8rem .2rem 1rem;
   --corte: none; --corte-livro: none; --capa: transparent; --capa-tinta: #dcf77e; --capa-recuo: 0;
   --mod-lista: 1fr; --mod-vao: 0; --mod-dir: row; --mod-alinha: center; --mod-regua: 2px solid #f2b630; --mod-alt: 0; --mod-recuo: clamp(.4rem, 1.3svh, 1rem) .5rem; --mod-recuo-curto: .25rem .5rem; --mod-num: 0;
@@ -73,7 +74,7 @@
   --s1: #5fb53a; --s2: #3d7dff; --s3: #2bb0c4; --s4: #c08a00; --s5: #9a62e6; --s6: #d9437f; --s-na: #7d6a99; --mar: #2b2a80;
   --seq-0: #2f4d3f; --seq-1: #dcf77e;
   --papel: none; --riso: linear-gradient(rgb(46 4 92 / .62), rgb(46 4 92 / .62)), url("recortes/riso.webp") 0 0 / 900px;
-  --cor-titulo: #dcf77e; --peso-titulo: 400; --cor-numero: #7ed957;
+  --cor-titulo: #dcf77e; --peso-titulo: 400; --fonte-h: "Unbounded", var(--fonte); --cor-numero: #7ed957;
   --ficha: transparent; --ficha-corte: none; --ficha-regua: 2px solid #f2b630; --ficha-recuo: .8rem .2rem 1rem;
   --corte: none; --corte-livro: none; --capa: transparent; --capa-tinta: #dcf77e; --capa-recuo: 0;
   --mod-lista: 1fr; --mod-vao: 0; --mod-dir: row; --mod-alinha: center; --mod-regua: 2px solid #f2b630; --mod-alt: 0; --mod-recuo: clamp(.4rem, 1.3svh, 1rem) .5rem; --mod-recuo-curto: .25rem .5rem; --mod-num: 0;
@@ -101,7 +102,7 @@ body { margin: 0; overflow-x: clip; background: var(--papel) var(--pagina); colo
 a { color: var(--link); font-weight: 600; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
   transition: background-size var(--dur-2) var(--curva), color var(--dur-2); }
 a:hover, a:focus-visible { background-size: 100% 1.5px; }
-h1, h2 { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); color: var(--cor-titulo); letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance; }
+h1, h2 { font-family: var(--fonte-h, var(--fonte-titulo)); font-weight: var(--peso-titulo); color: var(--cor-titulo); letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance; }
 /* Minúsculas da Guma só em título de seção e de módulo; nome de pessoa, obra ou edição fica como se escreve. */
 .secao-cab :is(h1, h2), .hero-texto h1, .portal-abertura h1, .marca-texto, .nav, .portal-modulos .cg-titulo { text-transform: lowercase; }
 h1 { margin: 0; font-size: clamp(2.3rem, 6vw, 4.4rem); }
@@ -993,7 +994,7 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
 .estatica { background: var(--pagina); }
 .pagina-estatica .secao-cab h1 { text-transform: none; }
 .pagina-estatica { max-width: 1040px; margin: 0 auto; padding: 1rem 16px 3rem; }
-.pagina-estatica h1 { font-family: var(--fonte-titulo); font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.1; margin: .2rem 0 .7rem; }
+.pagina-estatica h1 { font-family: var(--fonte-h, var(--fonte-titulo)); font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.1; margin: .2rem 0 .7rem; }
 .pagina-estatica h2 { margin-top: 2rem; }
 .pagina-estatica .secao { padding-top: 0; }
 .pagina-estatica .links-externos { display: flex; flex-wrap: wrap; gap: .5rem; }

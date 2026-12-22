@@ -59,3 +59,9 @@ test("o corte de papel nunca fica no link ou botão, onde apagaria o contorno de
   assert.ok(regras.length > 0);
   for (const r of regras) assert.ok(!/(^|[\s,])(a|button|\.btn[\w-]*|\.cartao-grafico)(:hover)?$/m.test(r), r);
 });
+
+test("Unbounded só entra nos títulos do tema escuro (CA-19.14)", () => {
+  assert.match(css, /@font-face\s*{\s*font-family: "Unbounded";[^}]*font-display: swap;/);
+  assert.match(bloco(':root[data-theme="dark"]'), /--fonte-h: "Unbounded", var\(--fonte\);/);
+  assert.doesNotMatch(bloco(":root"), /--fonte-h/);  // no claro o token não existe, e o navegador não baixa a fonte
+});

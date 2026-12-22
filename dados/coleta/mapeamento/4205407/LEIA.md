@@ -20,7 +20,7 @@ Datas em ISO (`2026-11-20`). Fonte é sempre uma URL (`http…`) da página onde
   - `atuacao`: vive ou trabalha na cidade, dito numa fonte pública (minibiografia de editora, entrevista, site da pessoa,
     página de instituição). "Catarinense" sozinho não basta.
 - **Obra:** livro de pessoa ou editora mapeada, ou passado na cidade (`ambientada = 1`, com fonte que diga isso).
-- **Clube do livro:** grupo com encontros recorrentes para discutir livros e com canal público (site, rede social, página
+- **Clube do livro:** grupo com pelo menos dois encontros marcados para discutir livros, mesmo em ciclo curto, e com canal público (site, rede social, página
   de livraria ou biblioteca).
 
 ## Privacidade (DB-6) — obrigatório
