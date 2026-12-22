@@ -183,7 +183,7 @@ export function htmlPerfil(id, { D, midiaPorId }) {
       </section>
       <section aria-label="Participações ${esc(noPremio(ps.length ? ps : PREMIOS))}">
         <h3>${esc(tituloPremios(ps))}</h3>
-        <ol class="cronologia">${[ // indicação, júri e organização numa só ordem por ano (no mesmo ano, nessa ordem)
+        <ol class="cronologia">${[ // indicação, júri e organização numa só ordem, do ano mais recente para o mais antigo (no mesmo ano, nessa ordem; CA-26.23)
           ...ls.map((l) => [l.ano, 0, `<li class="${l.premiada ? "premio" : ""}" style="--i:IDX"><span class="ano">${l.ano}</span>${selo(multi, l.premio)} · ${esc(l.categoria)}<br>
           <a href="#/obra/${esc(l.obra_id)}"><i>${esc(l.titulo)}</i></a>${l.editora ? ` <span class="muted">(${linkEditora(l.editora, D)})</span>` : ""}<br>
           <span class="${l.premiada ? "" : "muted"}">${l.vencedora ? "★ " : ""}${resultado(l)}${l.papel !== "autor" ? ` · ${esc(l.papel)}` : ""}</span></li>`]),
@@ -192,7 +192,7 @@ export function htmlPerfil(id, { D, midiaPorId }) {
           <span>★ distinção pelo conjunto da obra</span>${d.fonte ? fonte(d.fonte) : ""}</li>`]),
           ...jurDist.map((d) => [d.ano, 1, `<li style="--i:IDX"><span class="ano">${d.ano}</span>${selo(multi, d.premio ?? PREMIOS[0])} · jurado(a)${multi && d.nome_original === NOME_PREMIO[d.premio ?? PREMIOS[0]] ? "" : ` do ${esc(d.nome_original)}`} <span class="muted pequeno">(conjunto da obra)</span></li>`]),
           ...org.map((l) => [l.ano, 2, `<li style="--i:IDX"><span class="ano">${l.ano}</span>${selo(multi, l.premio)} · organizou <a href="#/obra/${esc(l.obra_id)}"><i>${esc(l.titulo)}</i></a> <span class="muted pequeno">(fora das contagens)</span></li>`]),
-        ].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , h], i) => h.replace("--i:IDX", `--i:${i}`)).join("")}</ol>
+        ].sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(([, , h], i) => h.replace("--i:IDX", `--i:${i}`)).join("")}</ol>
       </section>
     </div></article>`;
 }
@@ -253,7 +253,7 @@ export function htmlObra(id, { D, capas: C = {} }) {
   const papel = (p) => [...new Map(ls.filter((l) => l.papel === p).map((l) => [l.pessoa_id, l])).values()];
   const [autores, ilus, orgs] = ["autor", "ilustrador", "organizador"].map(papel);
   const chips = (xs) => xs.map((l) => `<button type="button" class="link-pessoa" data-pessoa="${esc(l.pessoa_id)}">${esc(l.nome)}</button>`).join("");
-  const edicoes = [...new Map(ls.map((l) => [`${l.premio}|${l.ano}|${l.nome_original}`, l])).values()].sort((a, b) => a.ano - b.ano || a.categoria.localeCompare(b.categoria));
+  const edicoes = [...new Map(ls.map((l) => [`${l.premio}|${l.ano}|${l.nome_original}`, l])).values()].sort((a, b) => b.ano - a.ano || a.categoria.localeCompare(b.categoria));
   const vit = edicoes.filter((l) => l.vencedora).length, prem = edicoes.filter((l) => l.premiada).length;
   const cats = [...new Set(edicoes.map((l) => l.categoria))];
   // Outras obras de quem escreveu, no recorte (contexto para quem chega pelo livro).

@@ -41,7 +41,7 @@ test("marca oficial preserva crédito e protege atributos de nomes e URLs", () =
   assert.match(html, /classList.remove\('tem-logo'\)/);
 });
 
-test("cronologia do perfil em ordem de ano para todas as pessoas, júri incluído", () => {
+test("cronologia do perfil do ano mais recente para o mais antigo (CA-26.23), para todas as pessoas, júri incluído", () => {
   const fora = [];
   let comJuri = 0;
   for (const p of D.pessoas) {
@@ -49,7 +49,7 @@ test("cronologia do perfil em ordem de ano para todas as pessoas, júri incluíd
     if (!html) continue;
     if (html.includes("jurado(a) de")) comJuri++;
     const a = anos(html);
-    if (a.some((x, i) => i && x < a[i - 1])) fora.push(`${p.id}: ${a.join(",")}`);
+    if (a.some((x, i) => i && x > a[i - 1])) fora.push(`${p.id}: ${a.join(",")}`);
   }
   assert.ok(comJuri > 0, "nenhum perfil com júri: o teste não cobriria o caso");
   assert.deepEqual(fora, []);

@@ -1,5 +1,5 @@
 // Página de método e referências (RF-13, RF-18, design D18): cobertura por edição e fontes agrupadas por domínio.
-import { $, $$, fmt, fmtPct, esc, tabela, movimentoReduzido, luzNosBlocos, carregarDados, blocosEmJanelas, enxugar, melhorarSelect } from "./ui.js";
+import { $, $$, fmt, fmtPct, esc, tabela, movimentoReduzido, luzNosBlocos, carregarDados, blocosEmJanelas, enxugar, melhorarSelect, icone } from "./ui.js";
 import * as M from "./metricas.js";
 import { montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
@@ -16,6 +16,7 @@ for (const k of ["pedido", "tipo"]) if ([...form[k].options].some((o) => o.value
 if (pedido.get("registro")) form.registro.value = pedido.get("registro").slice(0, 200);
 if (pedido.get("cidade")) form.descricao.value = `Cidade: ${pedido.get("cidade").slice(0, 80)}\n`;
 $$(".form-sugerir select").forEach(melhorarSelect);
+$$("[data-ic]", form).forEach((el) => el.insertAdjacentHTML("afterbegin", icone(el.dataset.ic)));
 // Quem chega por um link para o formulário cai nele: os blocos viram cartões e a página encolhe depois de o navegador rolar.
 if (location.hash === "#sugerir") requestAnimationFrame(() => $("#sugerir").scrollIntoView({ behavior: "instant" }));
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) $("#form-local").hidden = false;

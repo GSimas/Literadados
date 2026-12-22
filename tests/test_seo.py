@@ -65,6 +65,8 @@ def test_paginas_geradas(site):  # CA-27.1
     eds = {r[0] for r in con.execute("SELECT DISTINCT e.id FROM v_participacao v JOIN editora e ON e.nome = v.editora WHERE v.papel = 'autor'").fetchall()}
     pags = _paginas(site)
     assert {f"pessoas/{i}/index.html" for i in pessoas} <= set(pags)
+    com_foto = [h for i in pessoas if "foto-estatica" in (h := pags[f"pessoas/{i}/index.html"])]
+    assert all("foto-palco" in h and "/capas-3d.js" in h for h in com_foto)  # a foto inclina (CA-24.3)
     assert {f"premios/{e}/index.html" for e in edicoes} <= set(pags)
     assert {f"estados/{u}/index.html" for u in ufs} <= set(pags)
     assert {f"editoras/{x}/index.html" for x in eds} <= set(pags)  # CA-29.3
@@ -295,3 +297,11 @@ def test_portal_numeros_do_build(site):  # CA-31.2, D37
     assert idx.count('class="cartao-grafico"') == 2 + com_leitura + com_mapa + com_eventos + (site / "editoras.json").exists() + (site / "livrarias.json").exists()  # módulo sem dado não ganha cartão
     assert ('href="leitura.html"' in idx) == com_leitura
     assert "dados.json" not in idx and 'href="premios.html"' in idx
+
+
+def test_anos_da_livraria_encerrada():
+    """A ficha estática de loja fechada diz quando fechou, não só desde quando existia."""
+    assert seo.anos_livraria({"ano_abertura": 1988, "ano_encerramento": 2026}) == " em 2026, aberta em 1988"
+    assert seo.anos_livraria({"ano_abertura": 1992, "ano_encerramento": None}) == ", desde 1992"
+    assert seo.anos_livraria({"ano_abertura": None, "ano_encerramento": 2023}) == " em 2023"
+    assert seo.anos_livraria({}) == ""

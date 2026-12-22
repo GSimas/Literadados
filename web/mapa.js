@@ -6,8 +6,6 @@ let malha = null;
 let medida = "pessoas";
 let ufSel = null;
 
-export const obterMalha = () => malha;
-
 export async function carregarMalha() {
   malha = await fetch("br-uf.json").then((r) => r.json());
 }

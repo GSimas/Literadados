@@ -40,7 +40,7 @@ node --test tests/*.test.mjs         # testes das métricas do frontend (Node 24
 - Gênero sem fonte: atribuído pelo primeiro nome em `dados/coleta/pessoas_zgenero_N.csv` (`genero_evidencia = 'atribuicao'`), com asterisco e nota no painel (D16). Raça nunca é atribuída.
 - Estado = UF de nascimento.
 - Todo percentual mostra n. Séries temporais em proporção (vagas mudaram em 2018).
-- Diadorim (IA): SQL num DuckDB-WASM montado dos Parquet do build (`web/banco/`), com `enable_external_access=false` e `lock_configuration` depois da carga e `validarSQL` (só um SELECT/WITH). Site 100% estático (Netlify). Chave OpenRouter fica no navegador de quem entrou; servidor não guarda chave. Persona inspirada no livro, sem citar trechos; sempre se declara IA.
+- Diadorim (IA): SQL num DuckDB-WASM montado dos Parquet do build (`web/banco/`), com `enable_external_access=false` e `lock_configuration` depois da carga e `validarSQL` (só um SELECT/WITH). Site 100% estático (Cloudflare). Chave OpenRouter fica no navegador de quem entrou; servidor não guarda chave. Persona inspirada no livro, sem citar trechos; sempre se declara IA.
 
 ## Aprendizados (`APRENDIZADOS.md`)
 Falhas, erros e pontos de atenção do projeto ficam em [APRENDIZADOS.md](APRENDIZADOS.md), com resumo por tema e registro datado.

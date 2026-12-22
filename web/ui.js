@@ -99,12 +99,15 @@ export const botaoExportarGrafico = () => {
 };
 // Plot e d3-sankey (dependem do d3 global) só carregam quando um gráfico de janela ou de perfil de lugar vai ser desenhado (RNF-08).
 // Versão fixa + SRI (CA-RNF-10.1): se o jsDelivr servir outro arquivo, o navegador recusa.
-const BIBLIOTECAS = [["https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js", "sha384-XzQ+KW4LBWHv6FLjiPA1vjDz//oGlY8We4XROgpir5jHgg2+Qvo/6fT5TjbnqyYi"],
+const BIBLIOTECAS = [["https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js", "sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"],
+  ["https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js", "sha384-XzQ+KW4LBWHv6FLjiPA1vjDz//oGlY8We4XROgpir5jHgg2+Qvo/6fT5TjbnqyYi"],
   ["https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js", "sha384-SM54CE5h+qdDI046d2Y5ym7wq1kq4uxcQ1cqGq5/+5jrE5tPLeDJSq711Q8sIska"]];
 let carregando = null;
 export function carregarGraficos() {
-  carregando ??= Promise.all(BIBLIOTECAS.map(([src, integrity]) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
-    { src, integrity, crossOrigin: "anonymous", onload: ok, onerror: () => { carregando = null; erro(new Error(`não carregou ${src}`)); } })))));
+  const um = ([src, integrity]) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
+    { src, integrity, crossOrigin: "anonymous", onload: ok, onerror: () => { carregando = null; erro(new Error(`não carregou ${src}`)); } })));
+  const [d3js, ...resto] = BIBLIOTECAS; // o d3 vem antes: já está nas páginas com gráfico, e nas outras só entra ao abrir um perfil
+  carregando ??= (globalThis.d3 ? Promise.resolve() : um(d3js)).then(() => Promise.all(resto.map(um)));
   return carregando;
 }
 export const desenhar = (el, no) => {
@@ -235,6 +238,11 @@ export const ICONES = {
   fala: "M4 5h16v11H10l-4 4v-4H4ZM8 9h8M8 12h5",
   barras: "M4 20.5h16M7 17v-5M12 17V6M17 17V9",
   lista: "M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1",
+  pessoa: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0",
+  etiqueta: "M4 4h7.5l8.5 8.5-7.5 7.5L4 11.5ZM8 8h.1",
+  elo: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  carta: "M3.5 5.5h17v13h-17zM3.5 7l8.5 6 8.5-6",
+  enviar: "M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4Z",
   grade: "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z",
 };
 export const ICONE_DO_ROTULO = {

@@ -133,10 +133,10 @@ COD_UF_IBGE = {"RO": "11", "AC": "12", "AM": "13", "RR": "14", "PA": "15", "AP":
 # Módulos (D37): os mesmos links, na mesma ordem, no cabeçalho de toda página (test_cabecalho_igual_em_todas_as_paginas).
 # Agrupados em três menus (CA-31.4): módulo novo entra num grupo, não vira botão. "Sobre" é link direto, fora dos menus.
 MENUS = [("Prêmios", [("/premios.html", "Prêmios literários"), ("/pessoas/", "Autores")]),
-         ("Circuito", [("/eventos.html", "Eventos"), ("/editoras.html", "Editoras"), ("/livrarias.html", "Livrarias"), ("/mapeamento.html", "Cenário de Florianópolis")]),
+         ("Circuito", [("/eventos.html", "Eventos"), ("/editoras.html", "Editoras"), ("/livrarias.html", "Livrarias e sebos"), ("/mapeamento.html", "Cenário de Florianópolis")]),
          ("Dados", [("/leitura.html", "Leitura")])]
 NAV = [("/premios/", "Edições"), ("/pessoas/", "Pessoas"), ("/editoras/", "Editoras"), ("/estados/", "Estados"), ("/perguntas/", "Perguntas"),
-       ("/eventos/", "Eventos"), ("/leitura/", "Leitura"), ("/livrarias/", "Livrarias"), ("/mapeamento/", "Cenário de Florianópolis")]  # páginas de consulta: no rodapé das páginas estáticas
+       ("/eventos/", "Eventos"), ("/leitura/", "Leitura"), ("/livrarias/", "Livrarias e sebos"), ("/mapeamento/", "Cenário de Florianópolis")]  # páginas de consulta: no rodapé das páginas estáticas
 # Página escrita à mão → item marcado no cabeçalho (CA-31.4). "/" marca o logotipo (portal).
 PAGINAS_CABECALHO = {"index.html": "/", "premios.html": "/premios.html", "leitura.html": "/leitura.html", "mapeamento.html": "/mapeamento.html",
                      "mapeamento-obrigado.html": "/sobre.html", "eventos.html": "/eventos.html", "editoras.html": "/editoras.html", "livrarias.html": "/livrarias.html", "sobre.html": "/sobre.html", "404.html": None}
@@ -346,6 +346,10 @@ def _ld(obj) -> str:
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 
+# A foto inclina com o mouse, como na janela de perfil (CA-24.3); só carrega onde há foto.
+FOTO_3D = '\n<script type="module">import { montarCapas3D } from "/capas-3d.js"; montarCapas3D(document.body);</script>'
+
+
 def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og_tipo="website", imagem=None) -> str:
     url = SITE + caminho
     trilha = [("Início", "/"), *migalhas]
@@ -391,7 +395,7 @@ def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og
 {corpo}
 </main>
 {RODAPE}
-<script type="module">import {{ montarTema }} from "/tema.js"; import {{ montarBusca }} from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
+<script type="module">import {{ montarTema }} from "/tema.js"; import {{ montarBusca }} from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>{FOTO_3D if 'class="foto-palco"' in corpo else ""}
 </body>
 </html>
 """
@@ -707,16 +711,16 @@ def pagina_pessoa(b, pid):
     if m.get("imagem") and (Path(__file__).parent / "web" / "fotos" / f"{pid}-480.webp").exists():
         img_url = f"{SITE}/fotos/{quote(pid)}-480.webp"
         arquivo = "https://commons.wikimedia.org/wiki/File:" + quote(m["imagem"].replace(" ", "_"))
-        foto = (f'<figure class="foto-estatica"><img src="/fotos/{quote(pid)}-480.webp" alt="{e(p["nome"])}" width="240" height="276" loading="lazy" decoding="async">'
+        foto = (f'<figure class="foto-estatica"><div class="foto-palco"><div class="foto-tilt"><img src="/fotos/{quote(pid)}-480.webp" alt="{e(p["nome"])}" width="240" height="276" loading="lazy" decoding="async"></div></div>'
                 f'<figcaption class="credito">Foto: {e(m["imagem_autor"])}, {e(m["imagem_licenca"])} · <a href="{e(arquivo)}" rel="noopener">Wikimedia Commons</a></figcaption></figure>')
     elif not m.get("imagem") and (f := b.fotos.get(pid)):  # exibida da fonte, sem cópia no site (CA-11.3)
-        foto = (f'<figure class="foto-estatica"><img src="{e(f["foto_url"])}" alt="{e(p["nome"])}" width="240" height="276" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+        foto = (f'<figure class="foto-estatica"><div class="foto-palco"><div class="foto-tilt"><img src="{e(f["foto_url"])}" alt="{e(p["nome"])}" width="240" height="276" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div></div>'
                 f'<figcaption class="credito">Foto: <a href="{e(f["pagina"])}" rel="noopener">{e(f["fonte"])}</a> · {"autoria e licença na página do arquivo" if f["fonte"] == "Wikimedia Commons" else "direitos reservados"}</figcaption></figure>')
     papel_rot = {"autor": "", "ilustrador": " (ilustração)", "organizador": " (organização)"}
     linhas_t = "".join(
         f'<tr><td><a href="/premios/{o["premio"]}/{o["ano"]}/">{o["ano"]}</a></td><td>{e(b.nome_premio[o["premio"]])}</td><td>{e(o["nome_original"])}</td>'
         f'<td><i>{e(o["titulo"])}</i>{"".join(papel_rot[x] for x in pap[(o["premio"], o["ano"], o["nome_original"], o["obra_id"])])}</td>'
-        f'<td>{lnk_editora(b, o["editora"])}</td><td>{b.resultado(o)}</td></tr>' for o in obras)
+        f'<td>{lnk_editora(b, o["editora"])}</td><td>{b.resultado(o)}</td></tr>' for o in sorted(obras, key=lambda o: -o["ano"]))  # a mais recente primeiro, como na janela
     corpo = f"""<article class="secao pessoa-estatica">
 <header class="secao-cab"><p class="sobretitulo">Pessoa</p><h1>{e(p["nome"])}</h1>{f'<p class="lead">{lead}</p>' if lead else ""}
 <p class="links-externos"><a class="chip-link" href="/premios.html#/pessoa/{quote(pid)}">Abrir no painel</a> {" ".join(x for x in externos if x)}</p></header>
@@ -728,7 +732,7 @@ def pagina_pessoa(b, pid):
 </dl>
 {f'''<h2>Nos prêmios</h2><div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Ano</th><th scope="col">Prêmio</th><th scope="col">Categoria</th><th scope="col">Obra</th><th scope="col">Editora</th><th scope="col">Resultado</th></tr></thead>
 <tbody>{linhas_t}</tbody></table></div>''' if obras else ""}
-{("<h2>Conjunto da obra</h2><p class=\"muted pequeno\">Prêmio pela trajetória, sem livro concorrendo; fica fora das contas por livro.</p><ul>" + "".join(f'<li>{e(d["nome_original"])} {d["ano"]} <span class="muted pequeno">({e(b.nome_premio[d["premio_id"]])})</span> {link_fonte(d["fonte"].split(" ; ")[0])}</li>' for d in dist) + "</ul>") if dist else ""}
+{("<h2>Conjunto da obra</h2><p class=\"muted pequeno\">Prêmio pela trajetória, sem livro concorrendo; fica fora das contas por livro.</p><ul>" + "".join(f'<li>{e(d["nome_original"])} {d["ano"]} <span class="muted pequeno">({e(b.nome_premio[d["premio_id"]])})</span> {link_fonte(d["fonte"].split(" ; ")[0])}</li>' for d in sorted(dist, key=lambda d: -d["ano"])) + "</ul>") if dist else ""}
 {("<h2>Júri</h2><ul>" + "".join(f'<li><a href="/premios/{j["premio_id"]}/{j["ano"]}/">{e(b.nome_premio[j["premio_id"]])} {j["ano"]}</a> — {e(j["nome_original"])}</li>' for j in jur)
   + "".join(f'<li>{e(j["nome_original"])} {j["ano"]} <span class="muted pequeno">(conjunto da obra)</span></li>' for j in jur_dist) + "</ul>") if jur or jur_dist else ""}
 {bloco_mapeamento_pessoa(b, pid)}
@@ -1223,6 +1227,13 @@ def bloco_leitura_uf(con, uf):
 
 # ---------- módulo Mapeamento (CA-34.12, D40) ----------
 SIT_M = {"ativa": "ativa", "encerrada": "encerrada", "incerta": "situação incerta"}
+
+
+def anos_livraria(l: dict) -> str:
+    """Completa a situação: "Ativa, desde 1992" ou "Encerrada em 2026, aberta em 1988"."""
+    ini, fim = l.get("ano_abertura"), l.get("ano_encerramento")
+    return f" em {fim}" + (f", aberta em {ini}" if ini else "") if fim else f", desde {ini}" if ini else ""
+
 TIPO_LIV_M = {"geral": "Livraria", "sebo": "Sebo", "especializada": "Livraria especializada", "cafe_livraria": "Café-livraria", "online": "Livraria on-line"}
 
 
@@ -1255,7 +1266,7 @@ def paginas_mapeamento(con, web: Path) -> dict:
             end = ", ".join(x for x in (e(l.get("endereco") or ""), e(l.get("bairro") or ""), lnk_mun(M["municipio"], M["nome"])) if x)
             osm = f' · <a href="https://www.openstreetmap.org/?mlat={l["lat"]}&mlon={l["lon"]}">OpenStreetMap</a>' if l.get("lat") is not None else ""
             corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">{e(TIPO_LIV_M[l["tipo"]])} · {"rede" if l.get("rede") else "independente"}</p><h1>{e(l["nome"])}</h1>
-<p class="lead">{e(SIT_M[l["situacao"]].capitalize())}{f", desde {l['ano_abertura']}" if l.get("ano_abertura") else ""}. {end if l["tipo"] != "online" else "Livraria on-line."}{osm}</p>
+<p class="lead">{e(SIT_M[l["situacao"]].capitalize())}{anos_livraria(l)}. {end if l["tipo"] != "online" else "Livraria on-line."}{osm}</p>
 <p class="links-externos">{f'<a class="chip-link" href="{e(l["site"])}" rel="noopener">Site</a>' if l.get("site") else ""} <a class="chip-link" href="/mapeamento.html#/livraria/{l["id"]}">Abrir no painel</a></p></header>
 <p class="muted">Fonte: <a href="{e(l["fonte"])}" rel="noopener">página consultada</a> · conferido em {e(l["verificado_em"])}.</p></article>"""
             ldl = {"@context": "https://schema.org", "@type": "BookStore", "name": l["nome"], "url": f"{SITE}{base}livrarias/{l['id']}/"}
@@ -1356,7 +1367,7 @@ def paginas_livrarias(con) -> dict:
         for l in ls:
             end = ", ".join(x for x in (e(l["endereco"] or ""), e(l["bairro"] or ""), lnk_mun(mun, aqui)) if x)
             corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">{e(TIPO_LIV_M[l["tipo"]])} · {"rede" if l["rede"] else "independente"}</p><h1>{e(l["nome"])}</h1>
-<p class="lead">{e(SIT_M[l["situacao"]].capitalize())}{f", desde {l['ano_abertura']}" if l["ano_abertura"] else ""}. {end if l["tipo"] != "online" else f"Livraria on-line, com sede em {lnk_mun(mun, aqui)}"}.</p>
+<p class="lead">{e(SIT_M[l["situacao"]].capitalize())}{anos_livraria(l)}. {end if l["tipo"] != "online" else f"Livraria on-line, com sede em {lnk_mun(mun, aqui)}"}.</p>
 <p class="links-externos">{f'<a class="chip-link" href="{e(l["site"])}" rel="noopener">Site</a>' if l["site"] else ""} <a class="chip-link" href="/livrarias.html#/livraria/{l["id"]}">Abrir no painel</a></p></header>
 <p class="muted">Fonte: <a href="{e(l["fonte"])}" rel="noopener">página consultada</a> · conferido em {e(l["ver"])}.</p></article>"""
             ldl = {"@context": "https://schema.org", "@type": "BookStore", "name": l["nome"], "url": f"{SITE}{url(l)}"}
@@ -1490,7 +1501,7 @@ def _portal(web: Path, b, r: dict, con):
         cartao("editoras.html", "Editoras", "Sede, grupo, fundação e presença nos prêmios", f"<b>{fmt(n_edit)}</b> editoras · <b>{fmt(n_uf)}</b> estados")
     n_lv, n_cid = con.execute("SELECT COUNT(*), COUNT(DISTINCT municipio) FROM livraria").fetchone()
     if (web / "livrarias.json").exists():
-        cartao("livrarias.html", "Livrarias", "Lojas conferidas uma a uma e os cadastros oficiais do país", f"<b>{fmt(n_lv)}</b> conferidas · <b>{fmt(n_cid)}</b> cidades")
+        cartao("livrarias.html", "Livrarias e sebos", "Lojas conferidas uma a uma e os cadastros oficiais do país", f"<b>{fmt(n_lv)}</b> conferidas · <b>{fmt(n_cid)}</b> cidades")
     n_ind, n_mun = con.execute("SELECT COUNT(DISTINCT indicador_id), COUNT(DISTINCT territorio) FILTER (WHERE length(territorio) = 7) FROM indicador_valor").fetchone()
     if n_ind:
         cartao("leitura.html", "Leitura", "Alfabetização, leitores, bibliotecas e livrarias por território", f"<b>{fmt(n_ind)}</b> indicadores · <b>{fmt(n_mun)}</b> municípios")

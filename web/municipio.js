@@ -1,7 +1,7 @@
 // Perfil de município em qualquer página (RF-41, D53): uma janela própria, aberta por qualquer link #/municipio/<código> ou
 // #/cidade/<código>, ou elemento com data-municipio, sem trocar de página. busca.js importa este módulo, e toda página carrega a busca.
 import * as M from "./metricas.js";
-import { esc, fmt, fecharPerfilAoClicarFora } from "./ui.js";
+import { esc, fmt, css, tabela, largura, larguraTexto, estilo, desenhar, cartaoKpi, carregarGraficos, fecharPerfilAoClicarFora, movimentoReduzido } from "./ui.js";
 
 // ---------- indicadores de leitura: formatação e cartões, usados também pelo módulo Leitura ----------
 export const DIMS = { total: "Sem recorte", sexo: "Sexo", cor_raca: "Cor ou raça", faixa_etaria: "Faixa etária", escolaridade: "Escolaridade", rede: "Rede (escolas)", situacao: "Situação do domicílio", canal: "Canal de venda" };
@@ -31,19 +31,123 @@ export function textoN(l, nivel) {
   if (l.unidade === "contagem") return l.por_100mil != null && nivel === "municipio" ? `${fmt(l.por_100mil, 1)} por 100 mil habitantes (população de 2022)` : "";
   return "";
 }
-// Um cartão por indicador com valor no território: o ano mais recente, os recortes dele e a série.
+// ---------- indicadores no perfil de lugar (CA-32.6): blocos de número, tabela, gráficos ----------
+// Um só desenho para município, estado e região. `htmlIndicadores` monta; `ligarIndicadores` preenche tabelas e gráficos depois de o HTML entrar.
+const nomeDoLugar = (J, linhas, cod) => J.territorios.find((t) => t.codigo === cod)?.nome ?? linhas.find((l) => l.territorio === cod)?.territorio_nome ?? cod;
+const ICONE_DO_TEMA = { alfabetizacao: "livro", escolas_biblioteca: "predio", livrarias_cnpj: "loja", editoras_cnpj: "predio", municipios_livraria: "loja" };
 export function htmlIndicadores(J, linhas, cod) {
-  return J.indicadores.map((ind) => {
-    const s = M.serieLeitura(linhas, { indicador: ind.id, territorio: cod });
-    if (!s.length) return "";
-    const ult = s.at(-1);
-    const dims = [...new Set(linhas.filter((l) => l.indicador === ind.id && l.territorio === cod && l.ano === ult.ano && l.dimensao !== "total").map((l) => l.dimensao))];
-    const rec = dims.map((d) => `<p class="pequeno"><b>${esc(DIMS[d])}:</b> ${M.recortesLeitura(linhas, J, { indicador: ind.id, territorio: cod, ano: ult.ano, dimensao: d })
-      .map((l) => `${esc(l.categoria_rotulo)} ${fmtValor(l)}`).join(" · ")}</p>`).join("");
-    const serie = s.length > 1 ? `<p class="muted pequeno">Série: ${s.map((l) => `${l.ano} ${fmtValor(l)}`).join(" · ")}</p>` : "";
-    return `<section class="cartao"><p class="sobretitulo">${esc(ind.fonte_nome)}</p><h3>${esc(ind.nome)}: ${fmtValor(ult)} <small class="muted">(${ult.ano})</small></h3>
-      <p class="pequeno">${[esc(textoN(ult, ind.nivel)), ult.fonte_url && `<a href="${esc(ult.fonte_url)}" rel="noopener" target="_blank">fonte</a>`].filter(Boolean).join(" · ")}</p>${rec}${serie}</section>`;
-  }).join("");
+  const quadro = M.quadroLeitura(linhas, J, cod);
+  if (!quadro.length) return "";
+  return `<div class="kpis">${quadro.map(({ ind, ult }) => cartaoKpi(esc(ind.nome), fmtValor(ult), `${ult.ano}${textoN(ult, ind.nivel) ? ` · ${esc(textoN(ult, ind.nivel))}` : ""}`,
+    ICONE_DO_TEMA[ind.id] ?? (/biblioteca/.test(ind.id) ? "livro" : "barras"))).join("")}</div>
+    <section class="cartao"><h3>Indicadores em tabela</h3><div data-quadro></div>
+      <p class="muted pequeno">Valor mais recente de cada indicador, no mesmo ano em todos os lugares. Contagens trazem a taxa por 100 mil habitantes entre parênteses (população de 2022).</p></section>
+    ${quadro.map(({ ind, ult, recortes }) => `<section class="cartao" data-ind="${esc(ind.id)}"><h3>${esc(ind.nome)}</h3>
+      <p class="pequeno muted">${esc(ind.fonte_nome)}${ult.fonte_url ? ` · <a href="${esc(ult.fonte_url)}" rel="noopener" target="_blank">fonte</a>` : ""}</p>
+      <div class="graficos-lugar"><figure><h4></h4><div class="grafico" data-dim="total"></div></figure>
+        ${[...new Set(recortes.filter((l) => l.territorio === cod).map((l) => l.dimensao))].map((d) => `<figure><h4>${esc(DIMS[d])}, ${ult.ano}</h4><div class="grafico" data-dim="${esc(d)}"></div></figure>`).join("")}</div>
+      <details><summary>Ver em tabela</summary><div data-tabela></div></details></section>`).join("")}`;
+}
+const eixoLeitura = (ind) => ({ percentual: "%", media: "média", moeda: "R$", pontuacao: "pontos", contagem: "por 100 mil habitantes" }[ind.unidade]);
+const comTaxa = (l) => (l ? `${fmtValor(l)}${l.unidade === "contagem" && l.por_100mil != null ? ` (${fmt(l.por_100mil, 1)})` : ""}` : "–");
+const textoMedida = (l) => (l.unidade === "contagem" ? `${fmt(l.por_100mil, 1)} por 100 mil` : fmtValor(l));
+export async function ligarIndicadores(raiz, J, linhas, cod) {
+  const quadro = M.quadroLeitura(linhas, J, cod);
+  if (!quadro.length) return;
+  const escala = M.escalaDoLugar(cod), nome = Object.fromEntries(escala.map((c) => [c, nomeDoLugar(J, linhas, c)]));
+  const achar = (ls, c, ano, cat = "total") => ls.find((l) => l.territorio === c && l.ano === ano && l.categoria === cat);
+  tabela(raiz.querySelector("[data-quadro]"), quadro, [{ rot: "Indicador", f: (q) => q.ind.nome }, { rot: "Ano", f: (q) => q.ult.ano, num: true },
+    ...escala.map((c) => ({ rot: nome[c], f: (q) => comTaxa(achar(q.totais, c, q.ult.ano)), num: true }))]);
+  for (const { ind, ult, totais, recortes } of quadro) {
+    const anos = [...new Set(totais.filter((l) => l.territorio === cod).map((l) => l.ano))].sort((a, b) => b - a);
+    const linhasT = [...anos.map((ano) => ({ ano, dim: "Total", rot: "", de: (c) => achar(totais, c, ano) })),
+      ...recortes.filter((l) => l.territorio === cod).map((l) => ({ ano: l.ano, dim: DIMS[l.dimensao], rot: l.categoria_rotulo, de: (c) => recortes.find((x) => x.territorio === c && x.dimensao === l.dimensao && x.categoria === l.categoria) }))];
+    tabela(raiz.querySelector(`[data-ind="${ind.id}"] [data-tabela]`), linhasT, [{ rot: "Ano", k: "ano", num: true }, { rot: "Grupo", f: (r) => (r.rot ? `${r.dim}: ${r.rot}` : "Total") },
+      ...escala.map((c) => ({ rot: nome[c], f: (r) => comTaxa(r.de(c)), num: true })), { rot: `n em ${nome[cod]}`, f: (r) => textoN(r.de(cod), ind.nivel) }]);
+  }
+  try { await carregarGraficos(); } catch (e) { console.error(e); raiz.querySelectorAll(".graficos-lugar").forEach((g) => { g.innerHTML = `<p class="muted">O gráfico não carregou; os números estão na tabela.</p>`; }); return; }
+  if (!raiz.isConnected) return; // a janela trocou de lugar enquanto a biblioteca chegava
+  const cores = [css("--s1"), css("--s2"), css("--tinta-2")].slice(0, escala.length - 1).concat(css("--tinta-2")); // o lugar, o que o contém e o Brasil em neutro
+  const dominio = escala.map((c) => nome[c]);
+  for (const { ind, ult, totais, recortes } of quadro) {
+    const secao = raiz.querySelector(`[data-ind="${ind.id}"]`), dica = (l) => `${l.territorio_nome}, ${l.ano}\n${comTaxa(l)}\n${textoN(l, ind.nivel)}`;
+    const ok = totais.filter((l) => M.medidaLeitura(l) != null).map((l) => ({ ...l, medida: M.medidaLeitura(l), lugar: nome[l.territorio] }));
+    const el = secao.querySelector('[data-dim="total"]'), h4 = el.previousElementSibling, serie = ok.filter((l) => l.territorio === cod).length > 1;
+    h4.textContent = serie ? "Ano a ano" : `Comparação, ${ult.ano}`;
+    if (serie) {
+      const visiveis = ok.filter((l) => l.ano >= ok.find((x) => x.territorio === cod).ano);
+      desenhar(el, Plot.plot({ width: largura(el), height: 230, marginLeft: 44, style: estilo(), ariaLabel: `${ind.nome}, por ano: ${dominio.join(", ")}`,
+        x: { label: null, tickFormat: "d", ticks: 6 }, y: { label: eixoLeitura(ind), grid: true, nice: true }, color: { domain: dominio, range: cores, legend: true },
+        marks: [Plot.line(visiveis, { x: "ano", y: "medida", stroke: "lugar", strokeWidth: (l) => (l.territorio === cod ? 3 : 1.6), z: "lugar" }),
+          Plot.dot(visiveis, { x: "ano", y: "medida", fill: "lugar", r: (l) => (l.territorio === cod ? 4 : 2.5), tip: true, title: dica })] }));
+    } else barras(el, ok.filter((l) => l.ano === ult.ano), "lugar", dominio.filter((n) => ok.some((l) => l.ano === ult.ano && l.lugar === n)), ind, dica, (l) => (l.territorio === cod ? css("--s1") : css("--s-na")));
+    secao.querySelectorAll('[data-dim]:not([data-dim="total"])').forEach((g) => {
+      const ls = recortes.filter((l) => l.territorio === cod && l.dimensao === g.dataset.dim).map((l) => ({ ...l, medida: M.medidaLeitura(l) }));
+      barras(g, ls, "categoria_rotulo", ls.map((l) => l.categoria_rotulo), ind, (l) => `${l.categoria_rotulo}\n${comTaxa(l)}\n${textoN(l, ind.nivel)}`, () => css("--s1"));
+    });
+  }
+}
+function barras(el, ls, y, dominio, ind, dica, cor) {
+  const ok = ls.filter((l) => l.medida != null);
+  desenhar(el, Plot.plot({ width: largura(el), height: 44 + dominio.length * 30, marginLeft: 16 + Math.max(...dominio.map((d) => larguraTexto(d))), marginRight: 74, style: estilo(), ariaLabel: `${ind.nome}: ${dominio.join(", ")}`,
+    x: { label: eixoLeitura(ind), grid: true, ticks: 4, ...(ind.unidade === "percentual" ? { domain: [0, 100] } : {}) }, y: { label: null, domain: dominio },
+    marks: [Plot.barX(ok, { x: "medida", y, fill: cor, rx: 3, insetTop: 4, insetBottom: 4, tip: true, title: dica }),
+      Plot.text(ok, { x: "medida", y, text: (l) => (l.unidade === "contagem" ? fmt(l.medida, 1) : fmtValor(l)), dx: 6, textAnchor: "start", fill: css("--tinta") }),
+      Plot.text(ls.filter((l) => l.medida == null), { x: 0, y, text: () => "não publicado", dx: 6, textAnchor: "start", fill: css("--tinta-2") }), Plot.ruleX([0])] }));
+}
+
+// ---------- mapas do perfil (CA-32.6): o lugar em destaque; clicar num vizinho abre o perfil dele ----------
+const LADO = 220, MEIO = LADO / 2, BORDA = 16, ZOOM_MAX = 16, NORONHA = "2605459"; // ilha a 350 km da costa: só entra no enquadramento quando é ela o lugar
+function svgMapa(malha, { rotulo, destaque, nome, link = null, dados = null, fora = () => false }) {
+  const quadro = { type: "FeatureCollection", features: malha.features.filter((f) => !fora(f)) };
+  const caminho = d3.geoPath(d3.geoIdentity().reflectY(true).fitExtent([[BORDA, BORDA], [LADO - BORDA, LADO - BORDA]], quadro));
+  const svg = d3.create("svg").attr("viewBox", [0, 0, LADO, LADO]).attr("class", "mini-mapa").attr("role", "img").attr("aria-label", rotulo);
+  const g = svg.append("g"), no = g.append("g").selectAll("a").data(malha.features).join(link ? "a" : "g");
+  if (link) no.attr("href", link).attr("tabindex", -1); // atalho de mouse: o mesmo lugar está na busca e nas listas
+  no.append("path").attr("d", caminho).attr("class", (f) => (destaque(f) ? "uf destaque" : "uf")).attr("data-municipio", dados).append("title").text(nome);
+  svg.selectAll(".destaque").each(function () { (this.closest("a") ?? this.parentNode).parentNode.append(this.closest("a") ?? this.parentNode); }); // contorno por cima dos vizinhos
+  const alvo = malha.features.find(destaque), b = alvo && caminho.bounds(alvo);
+  const tam = b ? Math.max(b[1][0] - b[0][0], b[1][1] - b[0][1]) : 0, centro = b ? [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2] : [MEIO, MEIO];
+  const mira = b && tam < 16 ? g.append("circle").attr("class", "mira").attr("cx", centro[0]).attr("cy", centro[1]).attr("r", 13) : null; // pequeno demais para se ver: um anel aponta
+  return [svg.node(), zoomDoMapa(svg, g, centro, (k) => mira?.attr("r", 13 / k).attr("display", tam * k < 16 ? null : "none"))];
+}
+// Zoom por roda, arrasto, pinça e botões. Afastar até o fim volta ao mapa inteiro; no tamanho inicial, um dedo e a roda para trás rolam a janela.
+function zoomDoMapa(svg, g, centro, escala) {
+  const botoes = document.createElement("div");
+  botoes.className = "mapa-zoom em-linha";
+  botoes.innerHTML = `<button type="button" data-z="2" aria-label="Aproximar" title="Aproximar">+</button><button type="button" data-z="0.5" aria-label="Afastar" title="Afastar">−</button><button type="button" data-z="0" aria-label="Restaurar visualização" title="Restaurar visualização">⤢</button>`;
+  const estado = (k) => botoes.querySelectorAll("button").forEach((x) => x.setAttribute("aria-disabled", x.dataset.z === "2" ? k >= ZOOM_MAX : k <= 1));
+  const k0 = () => d3.zoomTransform(svg.node()).k;
+  const zoom = d3.zoom().scaleExtent([1, ZOOM_MAX])
+    .constrain((t) => { // o centro da vista não sai do mapa, e volta ao meio conforme se afasta
+      const folga = MEIO * Math.min(1, t.k - 1), eixo = (v) => MEIO - t.k * Math.max(MEIO - folga, Math.min(MEIO + folga, (MEIO - v) / t.k));
+      return d3.zoomIdentity.translate(eixo(t.x), eixo(t.y)).scale(t.k);
+    })
+    .filter((ev) => ev.type === "wheel" || (!ev.button && (k0() > 1 || ev.touches?.length > 1)))
+    .on("zoom", ({ transform: t }) => { g.attr("transform", t); svg.style("--k", t.k).classed("perto", t.k > 1); escala(t.k); estado(t.k); });
+  svg.call(zoom).on("dblclick.zoom", null);
+  estado(1);
+  botoes.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"), z = +b?.dataset.z;
+    if (!b || b.getAttribute("aria-disabled") === "true") return;
+    const s = movimentoReduzido() ? svg : svg.transition().duration(300);
+    if (!z) zoom.transform(s, d3.zoomIdentity);
+    else if (z > 1 && k0() === 1) zoom.transform(s, d3.zoomIdentity.translate(MEIO, MEIO).scale(z).translate(-centro[0], -centro[1])); // a primeira aproximação centra o lugar
+    else zoom.scaleBy(s, z);
+  });
+  return botoes;
+}
+const figura = (partes, legenda) => { const f = document.createElement("figure"), c = document.createElement("figcaption"); c.textContent = legenda; f.append(...partes, c); return f; };
+// siglas: as UFs em destaque; nomeUF: sigla -> nome. `links` leva ao perfil do estado (só nas páginas que têm a rota #/uf/).
+export async function mapaBrasil(siglas, nomeUF, rotulo, links = true) {
+  const [malha] = await Promise.all([ler("/br-uf.json"), carregarGraficos()]);
+  return figura(svgMapa(malha, { rotulo: `Mapa do Brasil com ${rotulo} em destaque`, destaque: (f) => siglas.includes(f.properties.uf), nome: (f) => nomeUF(f.properties.uf), link: links ? (f) => `#/uf/${f.properties.uf}` : null }), "No Brasil");
+}
+async function mapaEstado(uf, nomeEstado, cod, nomes) {
+  const [malha] = await Promise.all([ler(`/malha/${uf}.json`), carregarGraficos()]);
+  const tem = malha.features.some((f) => f.properties.codigo === cod);
+  return figura(svgMapa(malha, { rotulo: tem ? `Mapa de ${nomeEstado} com ${nomes.get(cod)} em destaque` : `Mapa de ${nomeEstado}`, destaque: (f) => f.properties.codigo === cod, nome: (f) => nomes.get(f.properties.codigo) ?? "",
+    dados: (f) => f.properties.codigo, fora: (f) => f.properties.codigo === NORONHA && cod !== NORONHA }), tem ? nomeEstado : `${nomeEstado}. A malha do IBGE ainda não traz o contorno deste município, criado depois dela.`);
 }
 
 // ---------- dados: só ao abrir, guardados em memória; falha não fica guardada (CA-41.5) ----------
@@ -64,6 +168,8 @@ function lista(xs, item) {
 }
 // Rota de um painel: no próprio painel, só o hash (não recarrega a página); fora dele, o endereço inteiro.
 const rota = (pagina, h) => (new RegExp(`^/${pagina}(\\.html)?$`).test(location.pathname) ? h : `/${pagina}.html${h}`);
+// Perfil do estado: no painel de Prêmios, o de lá; nas outras páginas, o da Leitura.
+const linkUF = (uf) => (rota("premios", "") === "" ? "" : rota("leitura", "")) + `#/uf/${uf}`;
 const cartao = (sobre, titulo, corpo) => `<section class="cartao"><p class="sobretitulo">${sobre}</p><h3>${titulo}</h3>${corpo}</section>`;
 
 function blocoLivrarias(cod, uf, nome, L, C, ls) {
@@ -87,8 +193,10 @@ async function preencher(corpo, cod, atual) {
   const cenario = L?.cenario.includes(cod) ? await talvez(`/mapeamento/${cod}.json`) : null;
   if (!atual()) return;
   const vazios = [!pessoas.length && "pessoas-autoras nascidas aqui", E && !r.editoras.length && "editoras", V && !r.eventos.length && "eventos literários"].filter(Boolean);
-  corpo.innerHTML = `<header class="perfil-cab simples"><p class="sobretitulo">Município · ${esc(L?.ufs[uf]?.[1] ?? uf)}</p><h2 id="municipio-nome">${esc(nome)}</h2>
-      <p class="muted">População (Censo 2022): ${pop == null ? "sem dado" : fmt(pop)} · código IBGE ${esc(cod)}</p></header>
+  const nomeUF = (s) => L?.ufs[s]?.[1] ?? s;
+  corpo.innerHTML = `<header class="perfil-cab lugar-cab"><div class="lugar-mapa duplo"></div>
+      <div><p class="sobretitulo">Município · <a class="mun" href="${linkUF(uf)}" title="Abrir o perfil do estado">${esc(nomeUF(uf))}</a></p><h2 id="municipio-nome">${esc(nome)}</h2>
+      <p class="muted">População (Censo 2022): ${pop == null ? "sem dado" : fmt(pop)} · código IBGE ${esc(cod)}</p></div></header>
     <div class="perfil-lugar">
       ${cenario ? cartao("Cenário de Florianópolis", "Cena literária mapeada", `<p>${fmt(cenario.livrarias.filter((x) => x.situacao === "ativa").length)} livrarias ativas · ${fmt(cenario.clubes.length)} clubes do livro · ${fmt(cenario.editoras.length)} editoras · ${fmt(cenario.pessoas.length)} autoras e autores</p>
         <p><a class="botao" href="/mapeamento.html">Abrir o mapeamento →</a></p>`) : ""}
@@ -99,14 +207,20 @@ async function preencher(corpo, cod, atual) {
       ${L ? blocoLivrarias(cod, uf, nome, L, C, r.livrarias) : ""}
       ${vazios.length ? `<p class="muted">Sem registro no Literadados até agora: ${vazios.join(", ")}. Isso não quer dizer que não existam na cidade.</p>` : ""}
       <div class="mun-leitura" aria-live="polite"><p class="muted">Carregando os indicadores de leitura…</p></div></div>`;
-  // Indicadores por último: são os arquivos maiores. Só as linhas do município são expandidas.
+  const mapas = corpo.querySelector(".lugar-mapa");
+  Promise.all([mapaEstado(uf, nomeUF(uf), cod, new Map(T.municipios)), mapaBrasil([uf], nomeUF, nomeUF(uf), false)])
+    .then((fs) => mapas.replaceChildren(...fs)).catch((e) => { console.error(e); mapas.innerHTML = `<p class="muted pequeno">O mapa não carregou.</p>`; });
+  // Indicadores buscados por último: são os arquivos maiores. Só as linhas do município e dos lugares que o contêm são expandidas.
   const alvo = corpo.querySelector(".mun-leitura");
   try {
     const J = await ler("/leitura.json");
     const inds = J.por_uf.filter((k) => k.endsWith(`/${uf}`) && k !== `livrarias_cnpj/${uf}`); // o CNPJ de livrarias já está no bloco delas
     const vs = await Promise.all(inds.map((k) => ler(`/leitura/${k}.json`)));
-    const linhas = M.expandirLeitura({ ...J, valores: [] }, vs.map((v) => ({ uf, municipios: [mun], valores: v.valores.filter((x) => x[1] === cod) })));
-    if (atual()) alvo.innerHTML = htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores de leitura para este município.</p>`;
+    const escala = M.escalaDoLugar(cod); // o estado e o Brasil entram para comparar
+    const linhas = M.expandirLeitura({ ...J, valores: J.valores.filter((x) => escala.includes(x[1])) }, vs.map((v) => ({ uf, municipios: [mun], valores: v.valores.filter((x) => x[1] === cod) })));
+    if (!atual()) return;
+    alvo.innerHTML = htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores de leitura para este município.</p>`;
+    await ligarIndicadores(alvo, J, linhas, cod);
   } catch (e) { console.error(e); if (atual()) alvo.innerHTML = `<p class="muted">Os indicadores de leitura não carregaram. Feche e abra o perfil para tentar de novo.</p>`; }
 }
 

@@ -77,7 +77,7 @@ function svgComEstilos(orig) {
 }
 const slug = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "grafico";
 function tituloDe(alvo) {
-  const fig = alvo.closest("figure, section");
+  const fig = alvo.closest(".leitura-fixo") ?? alvo.closest("figure, section");  // no palco, o título fica fora do cartão
   return (fig?.querySelector("h3")?.textContent || alvo.closest(".janela, .lugar, dialog")?.querySelector("h2")?.textContent
     || fig?.querySelector("h2")?.textContent || "Literadados").trim();
 }

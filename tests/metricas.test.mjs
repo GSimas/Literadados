@@ -272,6 +272,9 @@ test("buscar: determinística, sem acento, nome exato antes de trecho (CA-21.1)"
   assert.equal(M.buscar(ix, "2019")[0].tipo, "Edição");
   assert.equal(M.buscar(ix, "evaristo ponc")[0].rotulo, "Ponciá Vicêncio"); // livro achado pelo autor + título
   assert.deepEqual(M.buscar(ix, "   "), []);
+  const comercial = M.entradasBusca({ tipos: ["Livraria", "Editora"], e: [[0, "Livros & Livros", "", "#a"], [1, "L&PM Editores", "", "#b"], [1, "Arte e Letra", "", "#c"]] });
+  for (const [t, href] of [["livros e livros", "#a"], ["Livros & livros", "#a"], ["l&pm", "#b"], ["arte & letra", "#c"]])
+    assert.equal(M.buscar(comercial, t)[0]?.href, href, t);  // "&" vale "e"
 });
 
 test("perfilLugar: parcela, premiadas e fatias por edição e categoria (CA-22.2)", () => {
@@ -590,6 +593,15 @@ test("valoresLeitura, serieLeitura e recortesLeitura", () => {
   assert.equal(M.valoresLeitura(L, { indicador: "alfa", ano: 2022, dimensao: "sexo", categoria: "mulheres", tipo: "uf" })[0].valor, 96.5);
   assert.deepEqual(M.serieLeitura(L, { indicador: "liv", territorio: "42" }).map((l) => l.ano), [2026]);
   assert.deepEqual(M.recortesLeitura(L, JL, { indicador: "alfa", territorio: "42", ano: 2022, dimensao: "sexo" }).map((l) => l.categoria), ["homens", "mulheres"]);
+});
+
+test("quadroLeitura: o lugar, os que o contêm e o Brasil, no ano mais recente do lugar (CA-32.6)", () => {
+  assert.deepEqual(["4205407", "42", "4"].map(M.escalaDoLugar), [["4205407", "42", "BR"], ["42", "4", "BR"], ["4", "BR"]]);
+  const L = M.expandirLeitura(JL, [{ uf: "SC", municipios: [["4205407", "Florianópolis", 500000]], valores: [[1, "4205407", 2026, 0, 1, 50], [1, "4205407", 2025, 0, 1, 40]] }]);
+  const [q, ...resto] = M.quadroLeitura(L, JL, "4205407");
+  assert.equal(resto.length, 0);  // indicador sem valor no lugar não aparece
+  assert.deepEqual([q.ind.id, q.ult.ano, q.totais.map((l) => [l.territorio, l.ano])], ["liv", 2026, [["4205407", 2025], ["42", 2026], ["4205407", 2026]]]);
+  assert.deepEqual([M.medidaLeitura(q.ult), M.medidaLeitura(L.find((l) => l.indicador === "alfa"))], [10, 93]);  // contagem vira taxa
 });
 
 test("resumoMapeamento: critério de vínculo, n, piso e a conferir (CA-34.10)", () => {

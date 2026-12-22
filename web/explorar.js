@@ -427,6 +427,6 @@ export function renderConjuntoObra({ D, abrirPerfil }) {
     }));
   }
   $("#conjunto-lista").innerHTML = r.map((x) => `<h3>${esc(x.nomes.join(", "))} <span class="muted pequeno">${esc(nome(x.premio))} · ${x.de}–${x.ate}</span></h3>
-    <ol class="cronologia">${x.lista.map((d, i) => `<li style="--i:${i}"><span class="ano">${d.ano}</span> · <button type="button" class="link-pessoa" data-pessoa="${esc(d.pessoa_id)}">${esc(d.nome)}</button>${x.nomes.length > 1 ? ` <span class="muted pequeno">(${esc(d.nome_original)})</span>` : ""}</li>`).join("")}</ol>`).join("");
+    <ol class="cronologia">${[...x.lista].sort((a, b) => b.ano - a.ano).map((d, i) => `<li style="--i:${i}"><span class="ano">${d.ano}</span> · <button type="button" class="link-pessoa" data-pessoa="${esc(d.pessoa_id)}">${esc(d.nome)}</button>${x.nomes.length > 1 ? ` <span class="muted pequeno">(${esc(d.nome_original)})</span>` : ""}</li>`).join("")}</ol>`).join("");
   if (abrirPerfil) $("#conjunto-lista").onclick = (e) => { const b = e.target.closest("[data-pessoa]"); if (b) abrirPerfil(b.dataset.pessoa); };
 }

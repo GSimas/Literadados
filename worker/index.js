@@ -273,35 +273,47 @@ const json = (obj, status = 200, extra = {}) =>
   new Response(JSON.stringify(obj), { status, headers: { ...CABECALHOS, "Content-Type": "application/json; charset=utf-8", ...extra } });
 
 // ---------- formulário "Sugerir, corrigir ou sair" (CA-34.11) ----------
-// O Cloudflare não processa Netlify Forms: o pedido é conferido aqui e repassado ao site do Netlify, que guarda e avisa por e-mail.
-const NETLIFY = "https://literadados.netlify.app/";
-const CAMPOS_FORM = { pedido: 20, tipo: 20, registro: 200, descricao: 2000, fonte: 500, contato: 200, "campo-isca": 200 }; // nome: tamanho máximo
+// Cada pedido vira uma linha no D1 (binding PEDIDOS) e um aviso por e-mail (binding AVISO). Só a gravação decide a resposta (D54).
+const CAMPOS_FORM = { pedido: 20, tipo: 20, nome: 120, registro: 200, descricao: 2000, fonte: 500, contato: 200, "campo-isca": 200 }; // nome: tamanho máximo
 const OBRIGATORIOS = ["pedido", "tipo", "registro", "descricao"];
+const DE = "formulario@aviso.guma.digital", PARA = "contato@guma.digital";
+const TABELA = `CREATE TABLE IF NOT EXISTS pedido (id INTEGER PRIMARY KEY, recebido_em TEXT NOT NULL, pedido TEXT NOT NULL, tipo TEXT NOT NULL, nome TEXT, assunto TEXT NOT NULL,
+  mensagem TEXT NOT NULL, fonte TEXT, contato TEXT, robo INTEGER NOT NULL)`;
 const recusa = (motivo, status) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pedido não recebido — Literadados</title>
 <h1>O pedido não foi recebido</h1><p>${motivo} Se não der certo de novo, escreva para <a href="mailto:contato@guma.digital">contato@guma.digital</a>.</p><p><a href="/sobre.html#sugerir">Voltar ao formulário</a></p></html>`,
   { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" } });
 
-async function formulario(req, env) {
+async function avisar(env, p) {
+  try {
+    await env.AVISO.send({ from: { email: DE, name: "Literadados" }, to: PARA, ...(/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(p.contato) ? { replyTo: p.contato } : {}),
+      subject: `[Literadados] ${p.pedido}: ${p.registro}`.replace(/\s+/g, " "),
+      text: `Pedido: ${p.pedido}\nSobre: ${p.tipo}\nNome: ${p.nome || "–"}\nContato: ${p.contato || "–"}\nFonte: ${p.fonte || "–"}\nAssunto: ${p.registro}\n\n${p.descricao}` });
+  } catch (e) { console.error("aviso não enviado (o pedido está no D1):", e.message); }
+}
+async function formulario(req, env, ctx) {
   if (req.method !== "POST") return Response.redirect(new URL("/sobre.html#sugerir", req.url).href, 303);
   if (env.LIMITE_FORM && !(await env.LIMITE_FORM.limit({ key: req.headers.get("cf-connecting-ip") ?? "sem-ip" })).success) return recusa("Foram muitos envios em pouco tempo: tente de novo em 1 minuto.", 429);
   if (+(req.headers.get("content-length") ?? 0) > MAX_CORPO) return recusa("O texto é longo demais.", 413);
-  const veio = new URLSearchParams(await req.text()), vai = new URLSearchParams({ "form-name": "mapeamento" });
-  for (const [k, max] of Object.entries(CAMPOS_FORM)) vai.set(k, (veio.get(k) ?? "").trim().slice(0, max));
-  if (OBRIGATORIOS.some((k) => !vai.get(k))) return recusa("Faltou preencher um campo obrigatório.", 400);
+  const veio = new URLSearchParams(await req.text()), p = {};
+  for (const [k, max] of Object.entries(CAMPOS_FORM)) p[k] = (veio.get(k) ?? "").trim().slice(0, max);
+  if (OBRIGATORIOS.some((k) => !p[k])) return recusa("Faltou preencher um campo obrigatório.", 400);
+  const robo = p["campo-isca"] ? 1 : 0; // campo invisível preenchido: fica guardado e marcado, sem aviso
   try {
-    const r = await fetch(NETLIFY, { method: "POST", body: vai, redirect: "manual", signal: AbortSignal.timeout(10000) });
-    if (r.status >= 400) throw new Error(`Netlify respondeu ${r.status}`);
+    await env.PEDIDOS.batch([env.PEDIDOS.prepare(TABELA),
+      env.PEDIDOS.prepare("INSERT INTO pedido (recebido_em, pedido, tipo, nome, assunto, mensagem, fonte, contato, robo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(new Date().toISOString(), p.pedido, p.tipo, p.nome, p.registro, p.descricao, p.fonte, p.contato, robo)]);
   } catch (e) {
-    console.error("formulário não repassado:", e.message); // sem os dados do pedido
+    console.error("formulário não gravado:", e.message); // sem os dados do pedido
     return recusa("Houve uma falha no envio: tente de novo mais tarde.", 502);
   }
+  if (!robo) ctx.waitUntil(avisar(env, p));
   return Response.redirect(new URL("/mapeamento-obrigado.html", req.url).href, 303);
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (url.pathname === "/formulario") return formulario(req, env);
+    if (url.pathname === "/formulario") return formulario(req, env, ctx);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CABECALHOS });
     if (req.method !== "POST") return new Response("MCP do Literadados: use POST com JSON-RPC (Streamable HTTP, sem estado). Documentação: " + SITE + "/api/",

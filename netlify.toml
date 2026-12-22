@@ -1,4 +1,4 @@
-# Literadados no Netlify (D47): o site é servido pelo Cloudflare, mas o Netlify Forms guarda os pedidos do formulário (CA-34.11); não desligue.
+# Literadados no Netlify (D47): o site e o formulário estão no Cloudflare (D54). Este site pode ser desligado depois do primeiro envio conferido em produção (T55.4).
 # Só publica web/, sem build (o build roda local e web/ vai versionado).
 # Os cabeçalhos (CSP incluído) estão em web/_headers, gravado pelo build.py e lido também pelo Cloudflare.
 [build]

@@ -16,10 +16,30 @@ function destacar(rotulo, termo) {
   return `${esc(chars.slice(0, ini).join(""))}<mark>${esc(chars.slice(ini, fim).join(""))}</mark>${esc(chars.slice(fim).join(""))}`;
 }
 
+// Digitar numa busca da página encolhe a lista de resultados; perto do fim, faltaria altura e a tela pularia para cima.
+// Segura a altura do main enquanto se digita e, depois que a lista assenta, deixa só o que falta para a rolagem não mudar.
+function segurarRolagem() {
+  const main = $("main");
+  let espera;
+  document.addEventListener("input", (e) => {
+    if (!main || !e.target.matches('main input[type="search"]')) return;
+    main.style.minHeight = `${main.offsetHeight}px`;
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      const y = scrollY;
+      main.style.minHeight = "";
+      const falta = y + innerHeight - document.documentElement.scrollHeight;
+      if (falta > 0) main.style.minHeight = `${main.offsetHeight + falta}px`;
+      if (scrollY !== y) scrollTo({ top: y, behavior: "instant" });
+    }, 400);
+  }, true);  // captura: antes de a página filtrar
+}
+
 // prefixo: "" no painel; "premios.html" nas outras páginas (as rotas #/… vivem no painel de prêmios).
 // D: dados do painel de prêmios (índice rico), ou null nas páginas que não o carregam (portal, outros módulos).
 // busca.json (CA-31.5) entra no primeiro foco ou digitação; no painel de prêmios, só o que não é do próprio painel.
 export function montarBusca(D, prefixo = "") {
+  segurarRolagem();
   const indice = D ? M.indiceBusca(D) : [];
   const campo = $("#busca-global"), lista = $("#busca-resultados");
   let extra = null;
@@ -49,7 +69,9 @@ export function montarBusca(D, prefixo = "") {
     ativo = i;
     [...lista.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
     campo.setAttribute("aria-activedescendant", i >= 0 ? `busca-op-${i}` : "");
-    lista.children[i]?.scrollIntoView({ block: "nearest" });
+    // Rola só a lista: scrollIntoView rolaria também a página, porque a barra fixa fica na faixa do scroll-padding-top.
+    const li = lista.children[i];
+    if (li) lista.scrollTop = Math.min(li.offsetTop, Math.max(lista.scrollTop, li.offsetTop + li.offsetHeight - lista.clientHeight));
   };
   const fechar = () => { if (lista.hidden) return; campo.setAttribute("aria-expanded", "false"); fecharAnimado(lista); };
   const mostrar = async () => {
