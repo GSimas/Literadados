@@ -32,6 +32,13 @@ test("todas as editoras com perfil têm marca acessível, com alternativa sem de
   assert.equal(iniciaisEditora("Editora 34"), "34");
 });
 
+test("editora sem indicação por autoria: perfil sem null e sem link para página que não existe (CA-29.3)", () => {
+  const comAutoria = new Set(D.participacao.filter((l) => l.papel === "autor").map((l) => l.editora));
+  const sem = D.editoras.filter((ed) => !comAutoria.has(ed.nome)).map((ed) => htmlEditora(ed.id, { D, linhas: D.participacao })).filter(Boolean);
+  assert.ok(sem.length > 0, "nenhuma editora no caso: o teste não cobriria nada");
+  for (const { html } of sem) assert.doesNotMatch(html, /null|Página permanente/);
+});
+
 test("marca oficial preserva crédito e protege atributos de nomes e URLs", () => {
   const html = marcaEditora({ nome: 'A & B "Editora"' }, { imagem_url: 'https://exemplo.org/logo.svg?a=1&b=2', pagina: 'https://exemplo.org/', fonte: 'A & B' });
   assert.match(html, /class="editora-marca tem-logo"/);

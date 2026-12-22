@@ -709,6 +709,8 @@ def test_cabecalho_igual_em_todas_as_paginas():  # CA-31.4, D37
     assert re.findall(r'aria-controls="nav-\d">([^<]+)<', blocos["index.html"]) == ["Prêmios", "Circuito", "Dados"]
     assert re.search(r'</div><a href="/sobre.html"[^>]*><svg.*?</svg>Sobre</a></nav>', blocos["index.html"])  # link próprio, fora dos menus
     assert all((web / c.strip("/")).exists() for c in re.findall(r'<li><a href="([^"]+)"', blocos["index.html"]))
+    assert re.search(r'<a class="marca"[^>]*><svg class="logo".*?</svg><span class="marca-texto">', blocos["index.html"])  # CA-19.5: hexágono à esquerda do nome
+    assert blocos["index.html"].count('class="lt-celula"') == 7
     assert len(set(blocos.values())) == 1, [k for k, v in blocos.items() if v != blocos["index.html"]]
     for arq, atual in seo.PAGINAS_CABECALHO.items():
         h = re.search(r'<header class="barra".*?</header>', (web / arq).read_text(encoding="utf-8"), re.S).group(0)

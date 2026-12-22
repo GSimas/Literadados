@@ -155,7 +155,7 @@ Para acrescentar dados, edite `dados/coleta/*` e rode `coleta.py normalizar` / `
 
 ## Sistema visual
 
-- **Logotipo:** um hexágono com sete células hexagonais de dados (`web/logo.svg`), sem referência a um prêmio, no ícone da aba. No cabeçalho, a marca é o nome em minúsculas.
+- **Logotipo:** um hexágono com sete células hexagonais de dados (`web/logo.svg`), sem referência a um prêmio, no ícone da aba e no cabeçalho, à esquerda do nome em minúsculas; no hover, as células acendem em sequência.
 - **Dois temas, duas estéticas (D51):** "papel cortado" no claro e "riso noturno" no escuro, a partir da identidade da Guma.
 - **Componentes próprios:** menus de opções, caixas de seleção, diálogos, dicas dos gráficos e barras de rolagem grossas seguem a identidade do Literadados, sem a aparência nativa do sistema.
 - **Links como chips:** nomes de pessoas, fontes e referências são chips clicáveis.

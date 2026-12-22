@@ -105,7 +105,8 @@ class Base:
         self.mun_pessoa = dict(con.execute("SELECT pessoa_id, codigo FROM v_pessoa_municipio").fetchall())  # RF-41
         self.mun_editora = dict(con.execute("SELECT editora_id, codigo FROM v_editora_municipio").fetchall())
         self.logos = {x["editora_id"]: x for x in _linhas(con, "SELECT * FROM editora_logo")}
-        self.ed_id = {x["nome"]: i for i, x in self.editoras.items()}  # nomes únicos (D33)
+        com_autoria = {l["editora"] for l in self.autores}
+        self.ed_id = {x["nome"]: i for i, x in self.editoras.items() if x["nome"] in com_autoria}  # nomes únicos (D33); só quem tem página (CA-29.3)
         self.contexto = {(c["premio_id"], c["ano"]): c for c in _linhas(con, "SELECT * FROM edicao_contexto")}
         self.com_dados = sorted({(l["premio"], l["ano"]) for l in self.part}, key=lambda k: ([p["id"] for p in self.premios].index(k[0]), k[1]))
         presentes = ({l["pessoa_id"] for l in self.part} | {j["pessoa_id"] for j in self.jurados}
@@ -137,6 +138,9 @@ MENUS = [("Prêmios", [("/premios.html", "Prêmios literários"), ("/pessoas/", 
          ("Dados", [("/leitura.html", "Leitura")])]
 NAV = [("/premios/", "Edições"), ("/pessoas/", "Pessoas"), ("/editoras/", "Editoras"), ("/estados/", "Estados"), ("/perguntas/", "Perguntas"),
        ("/eventos/", "Eventos"), ("/leitura/", "Leitura"), ("/livrarias/", "Livrarias e sebos"), ("/mapeamento/", "Cenário de Florianópolis")]  # páginas de consulta: no rodapé das páginas estáticas
+# Hexágono do cabeçalho (CA-19.5): o mesmo desenho do ícone da aba; cores e movimento vêm de style.css.
+LOGO = ('<svg class="logo" viewBox="0 0 64 64" aria-hidden="true">'
+        + re.sub(r">\s+<", "><", re.search(r"<g .*</g>", (Path(__file__).parent / "web" / "logo.svg").read_text(encoding="utf-8"), re.S).group(0)) + "</svg>")
 # Página escrita à mão → item marcado no cabeçalho (CA-31.4). "/" marca o logotipo (portal).
 PAGINAS_CABECALHO = {"index.html": "/", "premios.html": "/premios.html", "leitura.html": "/leitura.html", "mapeamento.html": "/mapeamento.html",
                      "mapeamento-obrigado.html": "/sobre.html", "eventos.html": "/eventos.html", "editoras.html": "/editoras.html", "livrarias.html": "/livrarias.html", "sobre.html": "/sobre.html", "404.html": None}
@@ -166,7 +170,7 @@ def cabecalho(atual=None) -> str:
                     + "".join(f'<li><a href="{c}"{cur(c)}>{icone_modulo(c[1:])}{r}</a></li>' for c, r in links) + "</ul></div>" for i, (g, links) in enumerate(MENUS))
     itens += f'<a href="/sobre.html"{cur("/sobre.html")}>{icone_modulo("sobre.html")}Sobre</a>'
     return f"""<header class="barra" id="barra">
-  <a class="marca" href="/" aria-label="Literadados, início"{cur("/")}><span class="marca-texto">Litera<em>dados</em></span></a>
+  <a class="marca" href="/" aria-label="Literadados, início"{cur("/")}>{LOGO}<span class="marca-texto">Litera<em>dados</em></span></a>
   <button class="nav-abrir" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav class="nav" id="nav" aria-label="Módulos">{itens}</nav>
   <div class="busca-global" role="search">
@@ -1493,7 +1497,7 @@ def _portal(web: Path, b, r: dict, con):
     cartao("premios.html", "Prêmios literários", "Indicados e premiados com gênero, raça e origem",
            f'<b>{fmt(r["pessoas"])}</b> pessoas-autoras · <b>{fmt(n_premios)}</b> prêmios')
     cartao("pessoas/", "Autores", "Perfil, obras e fontes de cada pessoa, de A a Z", f"<b>{fmt(len(b.ids))}</b> perfis")
-    n_ev, n_ed = con.execute("SELECT COUNT(DISTINCT evento_id), COUNT(*) FROM evento_edicao").fetchone()
+    n_ev, n_ed = con.execute("SELECT (SELECT COUNT(*) FROM evento), COUNT(*) FROM evento_edicao").fetchone()
     if n_ed:
         cartao("eventos.html", "Eventos", "Festivais, feiras e bienais literárias do Brasil", f"<b>{fmt(n_ev)}</b> eventos · <b>{fmt(n_ed)}</b> edições")
     n_edit, n_uf = con.execute("SELECT COUNT(*), COUNT(DISTINCT uf) FROM v_editora_brasil").fetchone()

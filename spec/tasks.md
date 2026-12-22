@@ -403,6 +403,7 @@
 - [x] T47.4 Portal sem colagem nem painel, título sobre as capas; rodapé com a Guma (CA-31.2, CA-31.11) 🧪👁
 - [x] T47.6 Capas rolando ao fundo do portal nos dois temas (CA-31.2) e dropdown que só abre no clique da caixa (CA-19.2) 👁
 - [x] T47.7 Cartão Autores no portal, com link para `/pessoas/` (CA-31.2) 🧪👁
+- [x] T47.8 Hexágono de volta ao cabeçalho, à esquerda do nome, com as células acendendo no hover (CA-19.5) 🧪👁
 - [ ] T47.5 Títulos do tema escuro em Unbounded (falta autorizar a fonte) 👁
 
 ## T48 Busca, mapa, contato e cobertura (dez/2026)

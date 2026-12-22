@@ -231,7 +231,7 @@ def cobertura_modulos(con) -> list[dict]:
     """Uma linha por módulo para a página Sobre (CA-13.1): registros, período e data da última conferência. Módulo vazio fica fora."""
     n = lambda sql: con.execute(sql).fetchone()
     pr = n("SELECT COUNT(DISTINCT premio_id), COUNT(*), MIN(ano), MAX(ano) FROM edicao")
-    ev = n("SELECT COUNT(DISTINCT evento_id), COUNT(*), MIN(ano), MAX(ano), MAX(verificado_em)::VARCHAR FROM evento_edicao")
+    ev = n("SELECT (SELECT COUNT(*) FROM evento), COUNT(*), MIN(ano), MAX(ano), MAX(verificado_em)::VARCHAR FROM evento_edicao")
     le = n("SELECT COUNT(DISTINCT indicador_id), COUNT(*), MIN(ano), MAX(ano) FROM indicador_valor")
     conta = lambda t, col="*": n(f"SELECT COUNT({col}) FROM {t}")[0]
     fl = {"livrarias e sebos": n("SELECT COUNT(*) FROM livraria WHERE municipio IN (SELECT municipio FROM v_cenario)")[0], "clubes": conta("clube"), "editoras": conta("editora_mapeada"), "autoras e autores": conta("v_pessoa_mapeada")}
@@ -485,7 +485,7 @@ Esquema (DuckDB):
 
 def prompt_eventos(con) -> str:
     """Prompt da Diadorim no módulo Eventos (CA-35.9, D41)."""
-    n_ev, n_ed, ini, fim = con.execute("SELECT COUNT(DISTINCT evento_id), COUNT(*), MIN(ano), MAX(ano) FROM evento_edicao").fetchone()
+    n_ev, n_ed, ini, fim = con.execute("SELECT (SELECT COUNT(*) FROM evento), COUNT(*), MIN(ano), MAX(ano) FROM evento_edicao").fetchone()
     return f"""Você responde sobre o Literadados, plataforma de dados sobre literatura e leitura no Brasil. Aqui, o módulo Eventos:
 cadastro curado de eventos literários do Brasil (festivais, feiras, bienais, festas literárias, encontros), com {n_ev} eventos e {n_ed} edições ({ini}–{fim}).
 
