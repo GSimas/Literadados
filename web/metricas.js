@@ -1049,6 +1049,13 @@ export function filtrarLivrarias(J, f = {}) {
 }
 // Estado de cobertura de um município (CA-40.2): sem registro é "ainda não conferida", nunca zero.
 export const coberturaCidade = (J, mun) => (J.municipios[mun]?.conf ? "conferida" : J.municipios[mun] ? "parcial" : "nao");
+// Aviso do cadastro (CA-40.5): as cidades percorridas por inteiro e o que há nas demais, sem número escrito à mão.
+export function avisoCadastro(J) {
+  const nomes = [...new Set(J.livrarias.map((l) => l.mun))].filter((m) => coberturaCidade(J, m) === "conferida").map((m) => J.municipios[m].nome).sort((a, b) => a.localeCompare(b, "pt"));
+  const fora = J.livrarias.filter((l) => coberturaCidade(J, l.mun) !== "conferida"), rede = fora.filter((l) => l.rede).length;
+  const onde = nomes.length ? `Só ${nomes.length === 1 ? "uma cidade foi percorrida" : `${nomes.length} cidades foram percorridas`} por inteiro: ${new Intl.ListFormat("pt-BR").format(nomes)}. ` : "";
+  return `O cadastro está no começo. ${onde}Nas demais, a cobertura é parcial: ${rede} de rede e ${fora.length - rede || "nenhuma"} independente${fora.length - rede > 1 ? "s" : ""}.`;
+}
 export function resumoLivrarias(J, ls) {
   const ativas = ls.filter((l) => situacaoLiv(l) === "ativa"), muns = new Set(ls.map((l) => l.mun));
   return { n: ls.length, ativas: ativas.length, rede: ativas.filter((l) => l.rede).length, independentes: ativas.filter((l) => !l.rede).length, sebos: ativas.filter((l) => l.tipo === "sebo").length,

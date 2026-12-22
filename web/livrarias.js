@@ -212,8 +212,7 @@ montarBusca(null, "/premios.html");
 montarDiadorim();
 montarExportacao();
 if (J) {
-  const fora = J.livrarias.filter((l) => !J.cenario.includes(l.mun)), indep = fora.filter((l) => !l.rede).length;
-  $("#lv-aviso").textContent = `O cadastro está no começo: por enquanto, as livrarias de Florianópolis e ${fmt(fora.length - indep)} lojas de rede em outras cidades. ${indep ? `Só ${fmt(indep)} independentes de fora de Florianópolis já entraram.` : "As independentes das outras cidades ainda não entraram."}`;
+  $("#lv-aviso").textContent = M.avisoCadastro(J);
   $("#gerado-em").textContent = `Dados gerados em ${new Date(J.gerado_em).toLocaleString("pt-BR")}.`;
   renderOficiais();
   montarFiltros();

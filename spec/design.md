@@ -488,7 +488,9 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Corte do papel.** `clip-path` no próprio elemento cortaria o contorno de foco; em link e botão o corte fica no `::before`.
 
-  **Fontes.** Outfit (OFL) em `web/fontes/`, pesos 400 e 700, no lugar de Inter e Fraunces (substitui a parte de fontes de D27).
+  **Fontes.** Outfit (OFL) em `web/fontes/`, pesos 400 e 700, no lugar de Inter e Fraunces (substitui a parte de fontes de D27). No escuro, `h1` e `h2`
+  usam Unbounded (OFL, autorizada em 2026-12-22) pelo token `--fonte-h`; os outros textos seguem em Outfit. O arquivo é o recorte latino do Google Fonts (51 KB) e
+  só baixa quando o tema escuro o usa. A letra é larga: `size-adjust` a aproxima da Outfit, para os títulos caberem no celular.
 
   **Imagem.** `web/recortes/riso.webp`, textura de risografia da Guma, só na abertura de Prêmios no escuro. O portal não leva painel nem
   colagem: o título fica direto sobre as capas (pedido do mantenedor, 2026-12-21).

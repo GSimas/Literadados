@@ -737,6 +737,7 @@ test("livrarias: filtros por nome ou bairro sem acento, UF, cidade, tipo, rede e
 test("livrarias: resumo conta rede e independentes só entre as ativas (CA-40.5)", () => {
   assert.deepEqual(M.resumoLivrarias(JLV, JLV.livrarias), { n: 4, ativas: 2, rede: 1, independentes: 1, sebos: 1, cidades: 3, ufs: 2, conferidas: 1 });
   assert.equal(M.resumoLivrarias(JLV, []).cidades, 0);
+  assert.equal(M.avisoCadastro(JLV), "O cadastro está no começo. Só uma cidade foi percorrida por inteiro: A. Nas demais, a cobertura é parcial: 2 de rede e 1 independente.");
 });
 test("livrarias: cidade sem registro é 'ainda não conferida', nunca zero (CA-40.2)", () => {
   assert.deepEqual(["1", "2", "9"].map((m) => M.coberturaCidade(JLV, m)), ["conferida", "parcial", "nao"]);
