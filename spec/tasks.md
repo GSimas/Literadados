@@ -360,10 +360,10 @@
 - [x] T43.5 `openapi.json`, página `/api/` e `llms.txt` (CA-36.4)
 - [x] T43.6 Primeiro deploy no `*.workers.dev` e conferência lado a lado com o Netlify (CA-RNF-07.2): `literadados.gustavosimassilva.workers.dev`, CSP igual ao do `_headers`, zero violação, Diadorim, rotas antigas, 404 e `/mcp`. Diferença: `/premios.html` e as outras páginas `.html` da raiz respondem 307 para o endereço sem `.html` (`html_handling`; o `#/…` se mantém)
 - [x] T43.7 Workers Builds ligado ao repositório: push em `main` roda `npx wrangler deploy`, sem comando de build
-- [ ] T43.8 DNS de gustavosimas.com no Cloudflare e `literadados.` no Worker (`proposta-api-mcp.md` §9): zona criada com os 25 registros do Netlify DNS (sites do Netlify em CNAME só DNS, e-mail da Hostinger igual) e domínio próprio ligado ao Worker. Falta trocar os nameservers no registrador para `adelaide`/`dante.ns.cloudflare.com` (só o responsável) e testar e-mail no mesmo dia
+- [ ] T43.8 DNS de gustavosimas.com no Cloudflare e `literadados.` no Worker (`proposta-api-mcp.md` §9): zona criada com os 25 registros do Netlify DNS (sites do Netlify em CNAME só DNS, e-mail da Hostinger igual) e domínio próprio ligado ao Worker. Nameservers trocados e zona ativa desde 11/12/2026. Falta testar o e-mail de gustavosimas.com (enviar e receber)
 - [x] T43.11 Web Analytics do Cloudflare liberado no CSP (CA-RNF-10.2), só pelo caminho do script; `connect-src` não muda 🧪👁
 - [x] T43.12 `dados.json` de 994 KB para ~900 KB (RNF-06, CA-RNF-06.2): valores padrão e fontes repetidas das pessoas fora do arquivo 🧪👁
-- [ ] T43.9 Cliente MCP real no endereço publicado (CA-36.8) e registro no MCP Registry — depois do T43.8
+- [ ] T43.9 Cliente MCP real no endereço publicado (CA-36.8): MCP Inspector em 22/12/2026, 8 ferramentas e 2 recursos chamados; a busca não achava editoras, corrigida. Falta o registro no MCP Registry
 - [ ] T43.10 Uma semana depois: tirar a zona de DNS do Netlify. O site do Netlify fica: ele guarda os pedidos do formulário (T45.12, CA-34.11)
 
 ## T44 Novas editoras todo mês (dez/2026, RF-37, D48)
@@ -455,8 +455,8 @@
 ## T55 Formulário no Cloudflare (dez/2026, CA-34.11, D54)
 - [x] T55.1 Campos, ícones e botão à direita; só assunto e mensagem obrigatórios 🧪👁
 - [x] T55.2 Worker grava no D1 e avisa por e-mail; conferido no Cloudflare local 🧪
-- [ ] T55.3 Email Service: domínio de envio `aviso.guma.digital` e destino `contato@guma.digital` verificados (mantenedor). Domínio de envio criado em 21/12/2026, com DNS conferido (registros só em `aviso.`; a raiz segue na Hostinger); destino cadastrado, falta o clique no e-mail de verificação
-- [ ] T55.4 Deploy, um envio de verdade e a linha conferida no D1; só então desligar o site do Netlify 👁
+- [x] T55.3 Email Service: domínio de envio `aviso.guma.digital` e destino `contato@guma.digital` verificados (mantenedor). Domínio de envio criado em 21/12/2026, com DNS conferido (registros só em `aviso.`; a raiz segue na Hostinger); destino verificado em 21/12/2026
+- [x] T55.4 Deploy, um envio de verdade e a linha conferida no D1 (22/12/2026: linha gravada e aviso recebido). O site do Netlify já pode ser desligado, depois de exportar os pedidos antigos 👁
 
 ## T56 Ajustes de Prêmios (dez/2026)
 - [x] T56.1 Faixa "Prêmio da história" na largura toda, sem a folga do botão que saiu 👁
