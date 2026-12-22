@@ -151,7 +151,7 @@ async function render() {
 function perfilLivraria(l) {
   const m = J.municipios[l.mun], cen = J.cenario.includes(l.mun), conferir = M.aConferir({ verificado_em: l.ver }, J.gerado_em);
   return `<header class="perfil-cab simples"><p class="sobretitulo">${esc(M.TIPOS_LIVRARIA[l.tipo])}${l.foco ? ` · ${esc(l.foco)}` : ""} · ${l.rede ? "rede" : "independente"}</p><h2 id="perfil-nome">${esc(l.nome)}</h2>
-    <p>${esc(sitDe(l))}${l.ini ? ` · desde ${l.ini}` : ""}${l.fim ? ` · encerrada em ${l.fim}` : ""}</p></header>
+    <p>${esc(sitDe(l))}${l.ini ? ` · ${l.sit === "encerrada" ? "aberta em" : "desde"} ${l.ini}` : ""}${l.fim ? ` · encerrada em ${l.fim}` : ""}</p></header>
     <div class="perfil-lugar"><p>${[l.end, l.bairro].filter(Boolean).map(esc).join(" · ")}${l.end || l.bairro ? " · " : ""}${linkMunicipio(l.mun, `${m.nome} (${m.uf})`)}
       ${l.lat != null ? link(`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=18/${l.lat}/${l.lon}`, "ver no OpenStreetMap") : ""}</p>
     <p>${[l.site && link(l.site, "site"), ...(l.redes ?? "").split(" ; ").filter(Boolean).map((u) => link(u, "rede social"))].filter(Boolean).join(" · ")}</p>

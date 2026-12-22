@@ -313,4 +313,5 @@ def test_anos_da_livraria_encerrada():
     assert seo.anos_livraria({"ano_abertura": 1988, "ano_encerramento": 2026}) == " em 2026, aberta em 1988"
     assert seo.anos_livraria({"ano_abertura": 1992, "ano_encerramento": None}) == ", desde 1992"
     assert seo.anos_livraria({"ano_abertura": None, "ano_encerramento": 2023}) == " em 2023"
+    assert seo.anos_livraria({"ano_abertura": 2015, "ano_encerramento": None, "situacao": "encerrada"}) == ", aberta em 2015"
     assert seo.anos_livraria({}) == ""

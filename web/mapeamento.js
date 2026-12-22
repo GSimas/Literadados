@@ -195,7 +195,7 @@ const rodapeRegistro = (x) => `<p class="muted pequeno">Fonte: ${fonte(x.fonte, 
 function perfil(tipo, id) {
   if (tipo === "livraria" && LIV.has(id)) { const l = LIV.get(id);
     return `<header class="perfil-cab simples"><p class="sobretitulo">${esc(TIPO_LIV[l.tipo])}${l.foco ? ` · ${esc(l.foco)}` : ""} · ${l.rede ? "rede" : "independente"}</p><h2 id="perfil-nome">${esc(l.nome)}</h2>
-      <p>${esc(SIT[l.situacao])}${l.ano_abertura ? ` · desde ${l.ano_abertura}` : ""}${l.ano_encerramento ? ` · encerrada em ${l.ano_encerramento}` : ""}</p></header>
+      <p>${esc(SIT[l.situacao])}${l.ano_abertura ? ` · ${l.situacao === "encerrada" ? "aberta em" : "desde"} ${l.ano_abertura}` : ""}${l.ano_encerramento ? ` · encerrada em ${l.ano_encerramento}` : ""}</p></header>
       <div class="perfil-lugar"><p>${l.endereco ? `${esc(l.endereco)} · ` : ""}${esc(l.bairro ?? "")}${osm(l)}</p>
       <p>${[l.site && fonte(l.site, "site"), ...(l.redes ?? "").split(" ; ").filter(Boolean).map((u) => fonte(u, "rede social"))].filter(Boolean).join(" · ")}</p>
       ${MP.clubes.filter((c) => c.livraria_id === l.id).map((c) => `<p>Clube do livro aqui: <a href="#/clube/${c.id}">${esc(c.nome)}</a></p>`).join("")}

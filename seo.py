@@ -1236,7 +1236,8 @@ SIT_M = {"ativa": "ativa", "encerrada": "encerrada", "incerta": "situação ince
 def anos_livraria(l: dict) -> str:
     """Completa a situação: "Ativa, desde 1992" ou "Encerrada em 2026, aberta em 1988"."""
     ini, fim = l.get("ano_abertura"), l.get("ano_encerramento")
-    return f" em {fim}" + (f", aberta em {ini}" if ini else "") if fim else f", desde {ini}" if ini else ""
+    abriu = f", {'aberta em' if l.get('situacao') == 'encerrada' or fim else 'desde'} {ini}" if ini else ""
+    return (f" em {fim}" if fim else "") + abriu
 
 TIPO_LIV_M = {"geral": "Livraria", "sebo": "Sebo", "especializada": "Livraria especializada", "cafe_livraria": "Café-livraria", "online": "Livraria on-line"}
 
