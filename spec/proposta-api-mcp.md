@@ -221,7 +221,7 @@ Passos (só o domínio muda de DNS; o registro continua no registrador):
    minutos a 48 h. O site não cai durante a troca, porque os dois DNS respondem a mesma coisa.
 6. Depois que a zona ficar "Active": no Worker, `literadados.gustavosimas.com` como **Custom Domain** (o Cloudflare
    cria o registro e o certificado). Tirar o domínio do site do Netlify.
-   **Atenção (2026-12-17):** o site do Netlify não pode ser apagado: o Worker repassa a ele os pedidos do formulário (CA-34.11). Só a zona de DNS sai.
+   **Atualizado (2026-12-21):** o formulário passou para o D1 do Cloudflare (D54); o site do Netlify pode sair depois do primeiro envio conferido em produção.
 7. Uma semana depois, apagar a zona no Netlify DNS (com a zona lá, o Netlify continua achando que é dono do DNS) e o
    site do Literadados no Netlify.
 8. Opcional: ligar DNSSEC no Cloudflare e publicar o DS no registrador.

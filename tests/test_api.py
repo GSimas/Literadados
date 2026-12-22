@@ -77,6 +77,8 @@ def test_wrangler_publica_web_e_so_mcp_e_formulario_no_script():
     assert cfg["assets"]["run_worker_first"] == ["/mcp", "/formulario"]
     assert cfg["ratelimits"][0]["name"] == "LIMITE" and cfg["ratelimits"][0]["simple"] == {"limit": 60, "period": 60}
     assert cfg["ratelimits"][1]["name"] == "LIMITE_FORM"
-    form = (WEB / "sobre.html").read_text(encoding="utf-8")  # CA-34.11: envia ao Worker; o data-netlify registra o formulário no Netlify
-    assert 'name="mapeamento" method="POST" action="/formulario" data-netlify="true"' in form
+    form = (WEB / "sobre.html").read_text(encoding="utf-8")  # CA-34.11: envia ao Worker, que guarda no D1; só assunto e mensagem são de preencher
+    assert 'name="mapeamento" method="POST" action="/formulario">' in form and "netlify" not in form
+    assert {n for n, resto in re.findall(r'<(?:input|textarea) name="([^"]+)"([^>]*)>', form) if "required" in resto} == {"registro", "descricao"}
+    assert cfg["d1_databases"][0]["binding"] == "PEDIDOS" and cfg["send_email"][0]["name"] == "AVISO"
     assert (WEB / "404.html").exists()

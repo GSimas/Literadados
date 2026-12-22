@@ -17,6 +17,10 @@
     { "name": "LIMITE", "namespace_id": "4301", "simple": { "limit": 60, "period": 60 } },
     { "name": "LIMITE_FORM", "namespace_id": "4302", "simple": { "limit": 5, "period": 60 } }
   ],
+  // Pedidos do formulário (CA-34.11, D54). D1 sem id: o primeiro deploy cria o banco e o mantém ligado. Ler: painel, Storage & Databases, D1, tabela `pedido`.
+  "d1_databases": [{ "binding": "PEDIDOS" }],
+  // Aviso de cada pedido: sai de aviso.guma.digital para contato@guma.digital (domínio de envio e destino verificados no Email Service).
+  "send_email": [{ "name": "AVISO" }],
   "observability": { "enabled": true },
   // Domínio próprio na zona gustavosimas.com do Cloudflare (proposta-api-mcp.md §9); workers.dev fica para conferência.
   "routes": [{ "pattern": "literadados.gustavosimas.com", "custom_domain": true }],

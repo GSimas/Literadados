@@ -625,7 +625,8 @@ export function facetar(linhas, fn, ordem = [], nomes = {}) {
 
 // ---------- busca determinística (RF-21, D23) ----------
 const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção"];
-export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+// "&" vale "e" (CA-21.1): "livros e livros" acha "Livros & Livros", e vice-versa.
+export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/&/g, " e ").replace(/\s+/g, " ").trim();
 
 // Entradas de busca.json (CA-31.5, D37): {tipos, e: [[índice do tipo, rótulo, detalhe, href, termos extras?]]}, gravado pelo
 // build para todas as páginas. No livro, o detalhe é a autoria e também é pesquisável. `pular`: prefixo de href que a página já cobre com um índice mais rico (o painel de prêmios).
@@ -912,6 +913,22 @@ export function serieLeitura(linhas, { indicador, territorio, dimensao = "total"
   return linhas.filter((l) => l.indicador === indicador && l.territorio === territorio && l.dimensao === dimensao && l.categoria === categoria)
     .sort((a, b) => a.ano - b.ano);
 }
+// Perfil de lugar (CA-32.6): o lugar e os que o contêm. Código do IBGE: 7 dígitos município, 2 UF, 1 região.
+export const escalaDoLugar = (cod) => (cod.length > 2 ? [cod, cod.slice(0, 2), "BR"] : cod.length === 2 ? [cod, cod[0], "BR"] : [cod, "BR"]);
+// Por indicador com valor no lugar: o mais recente, as linhas sem recorte de toda a escala e os recortes do mesmo ano.
+export function quadroLeitura(linhas, J, cod) {
+  const escala = escalaDoLugar(cod), daqui = linhas.filter((l) => escala.includes(l.territorio));
+  const ordem = new Map(J.recortes.map((r, k) => [`${r.dimensao}|${r.categoria}`, k]));
+  return J.indicadores.flatMap((ind) => {
+    const ls = daqui.filter((l) => l.indicador === ind.id), ult = serieLeitura(ls, { indicador: ind.id, territorio: cod }).at(-1);
+    if (!ult) return [];
+    const recortes = ls.filter((l) => l.dimensao !== "total" && l.ano === ult.ano)
+      .sort((a, b) => ordem.get(`${a.dimensao}|${a.categoria}`) - ordem.get(`${b.dimensao}|${b.categoria}`));
+    return [{ ind, ult, totais: ls.filter((l) => l.dimensao === "total").sort((a, b) => a.ano - b.ano), recortes }];
+  });
+}
+// O que se compara entre lugares de tamanhos diferentes: contagem vira taxa por 100 mil habitantes.
+export const medidaLeitura = (l) => (l.unidade === "contagem" ? l.por_100mil : l.valor);
 // Categorias de um recorte num território e ano, na ordem do vocabulário.
 export function recortesLeitura(linhas, J, { indicador, territorio, ano, dimensao }) {
   const ordem = new Map(J.recortes.map((r, k) => [`${r.dimensao}|${r.categoria}`, k]));

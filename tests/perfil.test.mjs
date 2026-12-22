@@ -32,6 +32,13 @@ test("todas as editoras com perfil têm marca acessível, com alternativa sem de
   assert.equal(iniciaisEditora("Editora 34"), "34");
 });
 
+test("editora sem indicação por autoria: perfil sem null e sem link para página que não existe (CA-29.3)", () => {
+  const comAutoria = new Set(D.participacao.filter((l) => l.papel === "autor").map((l) => l.editora));
+  const sem = D.editoras.filter((ed) => !comAutoria.has(ed.nome)).map((ed) => htmlEditora(ed.id, { D, linhas: D.participacao })).filter(Boolean);
+  assert.ok(sem.length > 0, "nenhuma editora no caso: o teste não cobriria nada");
+  for (const { html } of sem) assert.doesNotMatch(html, /null|Página permanente/);
+});
+
 test("marca oficial preserva crédito e protege atributos de nomes e URLs", () => {
   const html = marcaEditora({ nome: 'A & B "Editora"' }, { imagem_url: 'https://exemplo.org/logo.svg?a=1&b=2', pagina: 'https://exemplo.org/', fonte: 'A & B' });
   assert.match(html, /class="editora-marca tem-logo"/);
@@ -41,7 +48,7 @@ test("marca oficial preserva crédito e protege atributos de nomes e URLs", () =
   assert.match(html, /classList.remove\('tem-logo'\)/);
 });
 
-test("cronologia do perfil em ordem de ano para todas as pessoas, júri incluído", () => {
+test("cronologia do perfil do ano mais recente para o mais antigo (CA-26.23), para todas as pessoas, júri incluído", () => {
   const fora = [];
   let comJuri = 0;
   for (const p of D.pessoas) {
@@ -49,7 +56,7 @@ test("cronologia do perfil em ordem de ano para todas as pessoas, júri incluíd
     if (!html) continue;
     if (html.includes("jurado(a) de")) comJuri++;
     const a = anos(html);
-    if (a.some((x, i) => i && x < a[i - 1])) fora.push(`${p.id}: ${a.join(",")}`);
+    if (a.some((x, i) => i && x > a[i - 1])) fora.push(`${p.id}: ${a.join(",")}`);
   }
   assert.ok(comJuri > 0, "nenhum perfil com júri: o teste não cobriria o caso");
   assert.deepEqual(fora, []);

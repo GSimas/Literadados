@@ -65,6 +65,8 @@ def test_paginas_geradas(site):  # CA-27.1
     eds = {r[0] for r in con.execute("SELECT DISTINCT e.id FROM v_participacao v JOIN editora e ON e.nome = v.editora WHERE v.papel = 'autor'").fetchall()}
     pags = _paginas(site)
     assert {f"pessoas/{i}/index.html" for i in pessoas} <= set(pags)
+    com_foto = [h for i in pessoas if "foto-estatica" in (h := pags[f"pessoas/{i}/index.html"])]
+    assert all("foto-palco" in h and "/capas-3d.js" in h for h in com_foto)  # a foto inclina (CA-24.3)
     assert {f"premios/{e}/index.html" for e in edicoes} <= set(pags)
     assert {f"estados/{u}/index.html" for u in ufs} <= set(pags)
     assert {f"editoras/{x}/index.html" for x in eds} <= set(pags)  # CA-29.3
@@ -281,6 +283,11 @@ def test_build_falha_ano_sem_lista_invalido(mini, muda, erro):  # CA-28.5
         _build(mini)
 
 
+def test_link_de_editora_tem_pagina(site):  # CA-29.3: editora só de organização não tem página nem link
+    ids = {i for p in site.rglob("*.html") for i in re.findall(r'href="/editoras/([^"/]+)/"', p.read_text(encoding="utf-8"))}
+    assert ids and not [i for i in ids if not (site / "editoras" / i / "index.html").exists()]
+
+
 def test_portal_numeros_do_build(site):  # CA-31.2, D37
     """O portal traz o cartão de cada módulo com dado, com os números gravados pelo build; sem JSON de dados."""
     idx = (site / "index.html").read_text(encoding="utf-8")
@@ -292,6 +299,18 @@ def test_portal_numeros_do_build(site):  # CA-31.2, D37
     com_leitura = con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0] > 0
     com_mapa = any((site / "mapeamento").glob("[0-9]*.json"))
     com_eventos = con.execute("SELECT COUNT(*) FROM evento_edicao").fetchone()[0] > 0
+    n_ev = con.execute("SELECT COUNT(*) FROM evento").fetchone()[0]  # com ou sem edição, como na página Eventos (CA-35.8)
+    assert not com_eventos or f"<b>{seo.fmt(n_ev)}</b> eventos ·" in idx
+    assert not com_eventos or f"com {n_ev} eventos e" in build.prompt_eventos(con)
+    assert not com_eventos or next(m for m in build.cobertura_modulos(con) if m["modulo"] == "Eventos")["registros"]["eventos"] == n_ev
     assert idx.count('class="cartao-grafico"') == 2 + com_leitura + com_mapa + com_eventos + (site / "editoras.json").exists() + (site / "livrarias.json").exists()  # módulo sem dado não ganha cartão
     assert ('href="leitura.html"' in idx) == com_leitura
     assert "dados.json" not in idx and 'href="premios.html"' in idx
+
+
+def test_anos_da_livraria_encerrada():
+    """A ficha estática de loja fechada diz quando fechou, não só desde quando existia."""
+    assert seo.anos_livraria({"ano_abertura": 1988, "ano_encerramento": 2026}) == " em 2026, aberta em 1988"
+    assert seo.anos_livraria({"ano_abertura": 1992, "ano_encerramento": None}) == ", desde 1992"
+    assert seo.anos_livraria({"ano_abertura": None, "ano_encerramento": 2023}) == " em 2023"
+    assert seo.anos_livraria({}) == ""

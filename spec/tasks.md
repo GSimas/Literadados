@@ -318,7 +318,7 @@
 - [ ] T36.9 Decisões do mantenedor (21/11/2026): (a) nascimento em local que mudou de município: usar o município atual (Franklin Cascaes → Florianópolis, coerente com o código do IBGE de hoje) ou o da época (São José)?; (b) a Saraiva do Villa Romana entra em `livrarias.csv` como encerrada (2023)?; (c) o selo Asinha conta como editora à parte?; (d) clube de ciclo curto (2 ou 3 encontros) entra no mapeamento?; (e) o Lygia Bojunga se reúne na Casa da Literatura Catarinense ou no MIS/CIC?; (f) Sebo Estreito é duplicata do Eureka (mudou para a Heitor Blum) ou uma segunda loja? (@seboeu ou visita); (g) ler a tese da UFSC de Fábio Garcia atrás de autodeclaração de Ildefonso Juvenal
 - [ ] T36.7 Clubes do Ponte de Palavras (p. 7 da programação de nov/2026): ~31 perfis que parecem clubes ficaram de fora por falta de nome e município confirmados sem abrir o Instagram (lista no relatório da coleta: clubedolivro_floripa, clubedolivro.floripa, clubedeleitura.esag, clubesereno, clubedolivrotheblackcat, paginas_da_ilha, leitura_sambaqui, entre outros); @cicfloripa pode ser o clube Lygia Bojunga; os 4 projetos de perfil pessoal (Bordando Escritores, Entre Páginas e Amigas, Tecendo Palavras, Através do Livro) podem ser da Grande Florianópolis
 
-- [~] T36.8 (21/11/2026: Império = duas lojas; Árvore do Saber é CNPJ do Centro Holístico Luzes da Esperança; as 6 "incerta" e as 7 sem coordenada seguem iguais, sem sinal novo) Florianópolis, 3ª passada (nov/2026: +26 livrarias e sebos, +4 clubes): Sebo Eureka × Sebo Estreito (mesmo endereço na Heitor Blum, 411: duas lojas ou duplicata?); Sebo's Império matriz e filial como duas lojas; Árvore do Saber (CNPJ de associação: sebo de projeto social?); 6 livrarias "incerta" só com o guia da Touché (Nobel Floripa Shopping, Mangrich, Nova Era, Vivendo Evangelho, Mania de Ler, Guga); 7 lojas sem coordenada (Nominatim só acha a rua); tirar de `candidatas.csv` as que já entraram; Instagram a conferir: @seboivete, @sebosimperio, @seboacervodasletras, @sebobagagemcultural, @leiturafloripa, @snsbookclub
+- [~] T36.8 (21/12/2026: Nobel e Mangrich passaram a ativas pela página pública no Facebook; seguem incertas Nova Era, Vivendo Evangelho, Mania de Ler, Guga e Sebo Estreito. 21/11/2026: Império = duas lojas; Árvore do Saber é CNPJ do Centro Holístico Luzes da Esperança; as 6 "incerta" e as 7 sem coordenada seguem iguais, sem sinal novo) Florianópolis, 3ª passada (nov/2026: +26 livrarias e sebos, +4 clubes): Sebo Eureka × Sebo Estreito (mesmo endereço na Heitor Blum, 411: duas lojas ou duplicata?); Sebo's Império matriz e filial como duas lojas; Árvore do Saber (CNPJ de associação: sebo de projeto social?); 6 livrarias "incerta" só com o guia da Touché (Nobel Floripa Shopping, Mangrich, Nova Era, Vivendo Evangelho, Mania de Ler, Guga); 7 lojas sem coordenada (Nominatim só acha a rua); tirar de `candidatas.csv` as que já entraram; Instagram a conferir: @seboivete, @sebosimperio, @seboacervodasletras, @sebobagagemcultural, @leiturafloripa, @snsbookclub
 
 ## T38 Pendências de conferência humana dos eventos (nov/2026)
 - [x] T38.1 Datas achadas e acrescentadas em 21/11/2026: Flitabira 2026, Flipetrópolis 2024, Flup 2023, Fórum das Letras 2017–2018, Flinc 2025 (em Vila Velha), Porto Alegre 2015–2021, Bienal de SP 2016, Pan-Amazônica 2015/2017/2018, Bienal PE 2021, Flipelô 2022, FliParaíba 2025, Felib 2025, Bienal Bahia 2022, mais A Feira do Livro 2022–2024, Flin 2025, Bienal de Alagoas 2015/2017 e Festival da Palavra 2025. Ficam sem dia exato (fora): Jornada de Passo Fundo 2020/2027, Salipi 2013–2023, Pan-Amazônica 2016, Bienal PE 2017, Fliporto 2015–2019 e Flipelô 2020–2021
@@ -381,7 +381,7 @@
 - [x] T45.7 Portal e cabeçalho na ordem Prêmios, Eventos, Editoras, Leitura, Cenário de Florianópolis (antigo Mapeamento), com ícones nos cartões (CA-31.2, CA-31.4) 🧪👁
 - [x] T45.10 Ana Rapha e Ana Rapha Nunes em `ana-rapha-nunes` (`jabuti/casamentos.csv`, decisão do mantenedor, 2026-12-17)
 - [x] T45.11 Formulário "Sugerir, corrigir ou sair" do Cenário de Florianópolis para o fim da página Sobre; links e endereço antigo ajustados (CA-34.11) 👁
-- [ ] T45.12 `/formulario` no Worker, repassando ao Netlify Forms (CA-34.11) 🧪. Repasse conferido em 18/12/2026: um envio de teste pelo código do Worker entrou no formulário `mapeamento` do Netlify. Falta um envio no site publicado 👁
+- [x] T45.12 `/formulario` no Worker, repassando ao Netlify Forms (CA-34.11) 🧪. Repasse conferido em 18/12/2026: um envio de teste pelo código do Worker entrou no formulário `mapeamento` do Netlify. Falta um envio no site publicado 👁 Substituído pelo D1 do Cloudflare (T55)
 - [x] T45.9 Ícones nos blocos de números e nos cartões de Sobre, por uma função só (`cartaoKpi`, CA-19.13) 🧪👁
 - [x] T45.8 Terceira busca de imagens que faltam: fotos de autores, capas e logotipos, com crédito (CA-11.3, CA-24.2, CA-29.4, D34)
 - [x] T45.5 Unificar as outras editoras repetidas com grafias diferentes: 40 ids (`canonico`, decisão do mantenedor, 2026-12-17). Seguem à parte Companhia das Letras, Leya e Tinta da China "(país não informado)", que podem ser a casa do Brasil ou a de Portugal
@@ -403,6 +403,7 @@
 - [x] T47.4 Portal sem colagem nem painel, título sobre as capas; rodapé com a Guma (CA-31.2, CA-31.11) 🧪👁
 - [x] T47.6 Capas rolando ao fundo do portal nos dois temas (CA-31.2) e dropdown que só abre no clique da caixa (CA-19.2) 👁
 - [x] T47.7 Cartão Autores no portal, com link para `/pessoas/` (CA-31.2) 🧪👁
+- [x] T47.8 Hexágono de volta ao cabeçalho, à esquerda do nome, com as células acendendo no hover (CA-19.5) 🧪👁
 - [ ] T47.5 Títulos do tema escuro em Unbounded (falta autorizar a fonte) 👁
 
 ## T48 Busca, mapa, contato e cobertura (dez/2026)
@@ -417,14 +418,14 @@
 ## T49 Módulo Livrarias do Brasil (dez/2026, RF-40, D52)
 - [x] T49.0 Mantenedor: aprovar ou mudar as decisões DB-17 a DB-20
 - [x] T49.1 Etapa 0: provar num teste que livraria de outra cidade não muda os arquivos do Cenário de Florianópolis e tirar dele a contagem nacional (CA-40.13) 🧪
-- [x] T49.2 `livraria_cidade`, view e conferências do build; Florianópolis fica `parcial` até fechar as candidatas (CA-40.1, CA-40.2) 🧪
+- [x] T49.2 `livraria_cidade`, view e conferências do build; Florianópolis ficou `parcial` até fechar as candidatas, na T49.9 (CA-40.1, CA-40.2) 🧪
 - [x] T49.3 Aberturas e baixas no CNPJ, com as baixas em massa da Receita à parte (CA-40.3) 🧪
 - [x] T49.4 `coleta.py livrarias candidatas` e `fechar`, com as candidatas fora do repositório (CA-40.4) 🧪
 - [x] T49.5 Coleta das redes pelas listas oficiais de lojas: 294 lojas de 11 redes; pendentes em `redes.csv`: CPB, Nobel, Escariz, SBS e Blooks (DB-18)
 - [x] T49.6 Vitória, a capital-piloto: 99 candidatas, 15 livrarias; esforço anotado em `APRENDIZADOS.md`; volta a `parcial` da DB-20 na view (DB-18) 🧪👁
 - [x] T49.7 `livrarias.html`: abertura, mapa, cidade, filtros, perfil e série (CA-40.5 a CA-40.10) 🧪👁
 - [x] T49.8 Cabeçalho, portal com sete linhas, busca, páginas estáticas, dados abertos, Diadorim e Sobre (CA-40.11, CA-40.12) 🧪👁
-- [ ] T49.9 Demais capitais, em levas (DB-18). Feita: Recife (221 candidatas, 36 livrarias)
+- [ ] T49.9 Demais capitais, em levas (DB-18). Feitas: Recife (221 candidatas, 36 livrarias); Florianópolis (298 candidatas, 44 livrarias: 36 ativas, 7 incertas e a Livros & Livros, encerrada em dez/2026). A ver em Florianópolis: qual endereço da CPAD vale (Sete de Setembro, 142, ou Felipe Schmidt, 752); se o livro é o principal no Bazar e Livraria Catedral; novo local do Leia Mulheres Floripa
 
 ## T50 Perfil de município em qualquer página (dez/2026, RF-41, D53)
 - [x] T50.1 `editora-municipio.json` e perfil para os 5.571 municípios (CA-41.1) 🧪
@@ -432,3 +433,31 @@
 - [x] T50.3 Nomes clicáveis nos painéis, na busca, na Diadorim e no texto fixo (CA-41.3) 🧪👁
 - [x] T50.4 Nomes clicáveis nas páginas estáticas (CA-41.3) 🧪👁
 - [x] T50.5 Teclado, 360 px e falha de rede (CA-41.5) 👁
+
+## T51 Leitura: gráfico fixo ao lado dos blocos (dez/2026, RF-33)
+- [x] T51.1 Mapa ou gráfico fixo à esquerda, blocos à direita; série no lugar do mapa nos indicadores nacionais (CA-33.11) 👁
+- [x] T51.2 Mesmo palco no mercado do livro, na aba Livros (CA-33.11, CA-39.2) 👁
+- [x] T51.3 Números e evolução em subabas do palco (CA-33.12) 👁
+
+## T52 Busca sem salto de rolagem (dez/2026, RF-21)
+- [x] T52.1 Só a lista de sugestões rola; a altura da página se mantém ao filtrar (CA-21.3a) 👁
+- [x] T52.2 "&" vale "e" em todas as buscas (CA-21.1) 🧪
+
+## T53 Foto que inclina nas páginas de autores (dez/2026, RF-24)
+- [x] T53.1 Mesmo efeito da janela de perfil em `/pessoas/…/` (CA-24.3) 🧪👁
+
+## T54 Perfis de lugar com mapa, indicadores, gráficos e tabelas (dez/2026, RF-41, RF-22)
+- [x] T54.1 `metricas.quadroLeitura` e janela de município (CA-32.6) 🧪👁
+- [x] T54.2 Janelas de estado (Prêmios e Leitura) e de região (CA-32.6) 👁
+- [x] T54.3 Zoom por botões, roda e pinça, com restaurar, nos mapas dos perfis (CA-32.6) 👁
+- [x] T54.4 Nome do estado no perfil de município abre o perfil do estado (CA-32.6) 👁
+
+## T55 Formulário no Cloudflare (dez/2026, CA-34.11, D54)
+- [x] T55.1 Campos, ícones e botão à direita; só assunto e mensagem obrigatórios 🧪👁
+- [x] T55.2 Worker grava no D1 e avisa por e-mail; conferido no Cloudflare local 🧪
+- [ ] T55.3 Email Service: domínio de envio `aviso.guma.digital` e destino `contato@guma.digital` verificados (mantenedor). Domínio de envio criado em 21/12/2026, com DNS conferido (registros só em `aviso.`; a raiz segue na Hostinger); destino cadastrado, falta o clique no e-mail de verificação
+- [ ] T55.4 Deploy, um envio de verdade e a linha conferida no D1; só então desligar o site do Netlify 👁
+
+## T56 Ajustes de Prêmios (dez/2026)
+- [x] T56.1 Faixa "Prêmio da história" na largura toda, sem a folga do botão que saiu 👁
+- [x] T56.2 Linha do tempo do mais recente para o mais antigo (CA-26.23) 👁

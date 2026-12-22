@@ -48,9 +48,9 @@ export function htmlEditora(id, { D, linhas, logos: L = {} }) {
       <div>
         <p class="sobretitulo">Editora · ${ed.grupo ? `grupo ${esc(ed.grupo)}` : "independente"}${sede ? ` · sede: ${sede}` : ""}</p>
         <h2 id="perfil-nome">${esc(ed.nome)}</h2>
-        <p>${fmt(p.indicacoes)} indicaç${p.indicacoes === 1 ? "ão" : "ões"} de ${p.de === p.ate ? p.de : `${p.de} a ${p.ate}`}, ${fmt(p.premiadas)} premiada${p.premiadas === 1 ? "" : "s"}${p.vencedoras ? `, <b>${fmt(p.vencedoras)} em 1º lugar</b>` : ""}.
-          ${p.posicao}ª entre as ${fmt(p.editorasNaBase)} editoras da base em indicações.</p>
-        <div class="links-externos"><a href="/editoras/${encodeURIComponent(id)}/">Página permanente</a><a href="#/editora/${esc(id)}" data-copiar>Link deste perfil</a></div>
+        <p>${!p.indicacoes ? "Sem indicação por autoria na base." : `${fmt(p.indicacoes)} indicaç${p.indicacoes === 1 ? "ão" : "ões"} de ${p.de === p.ate ? p.de : `${p.de} a ${p.ate}`}, ${fmt(p.premiadas)} premiada${p.premiadas === 1 ? "" : "s"}${p.vencedoras ? `, <b>${fmt(p.vencedoras)} em 1º lugar</b>` : ""}.
+          ${p.posicao}ª entre as ${fmt(p.editorasNaBase)} editoras da base em indicações.`}</p>
+        <div class="links-externos">${p.indicacoes ? `<a href="/editoras/${encodeURIComponent(id)}/">Página permanente</a>` : ""}<a href="#/editora/${esc(id)}" data-copiar>Link deste perfil</a></div>
       </div>
     </header>
     <div class="perfil-corpo edicao-corpo">

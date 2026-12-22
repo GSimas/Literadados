@@ -6,7 +6,7 @@ import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
-import { DIMS, fmtValor, textoN, htmlIndicadores, abrirMunicipio } from "./municipio.js";
+import { DIMS, fmtValor, textoN, htmlIndicadores, ligarIndicadores, mapaBrasil, abrirMunicipio } from "./municipio.js";
 
 const J = await fetch("leitura.json").then((r) => { if (!r.ok) throw new Error(`leitura.json: ${r.status}`); return r.json(); });
 const IND = new Map(J.indicadores.map((i) => [i.id, i]));
@@ -102,6 +102,7 @@ async function renderTudo() {
   montarControles();
   $("#leitura-onde").textContent = `${nomeTerr(estado.t)} · ${estado.a}`;
   $("#h-mapa").textContent = ind.nome;
+  $("#vt-mapa").textContent = nacional(ind) || ind.nivel === "regiao" || ind.nivel === "brasil" ? "Gráfico" : "Mapa";
   renderPanoramaAtivo();
   $("#leitura-definicao").innerHTML = `${esc(ind.definicao)} ${info(`<b>Fonte:</b> ${esc(ind.fonte_nome)}<br><b>Limitações:</b> ${esc(ind.limitacoes)}`, "Fonte e limitações")}`;
   $("#leitura-definicao").dataset.enxuto = "1";
@@ -123,11 +124,12 @@ function renderKpis(ind) {
 
 async function renderMapa(ind) {
   const el = $("#g-leitura-mapa");
-  // Indicador só nacional (INAF, PISA, mercado): nunca vira mapa; os anos vão para a tabela e a série logo abaixo.
+  // Indicador só nacional (INAF, PISA): nunca vira mapa; a série ocupa o lugar dele no palco (CA-33.11).
   if (nacional(ind)) {
     const vs = M.serieLeitura(linhas, { indicador: ind.id, territorio: "BR" });
-    vazio(el, "Indicador nacional: a fonte publica só o Brasil. A série e os recortes estão logo abaixo.");
-    $("#leitura-legenda-fonte").textContent = `${ind.fonte_nome}.`;
+    await carregarGraficos();
+    desenharSerie(el, ind, vs.filter((l) => !l.suprimido));
+    $("#leitura-legenda-fonte").textContent = `${ind.fonte_nome}. Brasil, por ano: a fonte não publica estados nem municípios.`;
     tabela($("#t-leitura"), vs.map((l) => ({ ...l, territorio_nome: `Brasil, ${l.ano}` })), [{ rot: "Ano", k: "territorio_nome" }, { rot: ind.nome, f: (l) => fmtValor(l), num: true }, { rot: "n", f: fmtN }]);
     $("#leitura-lado").innerHTML = `<h3>Só Brasil</h3><p class="muted">${esc(ind.fonte_nome)} não publica estados nem municípios.</p>`;
     return;
@@ -137,7 +139,7 @@ async function renderMapa(ind) {
     await carregarGraficos();
     const vs = M.valoresLeitura(linhas, { indicador: ind.id, ano: estado.a, tipo: "regiao" });
     if (!vs.length) return vazio(el, "Sem valores por região neste ano.");
-    desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 60 + vs.length * 34, marginLeft: 110, x: { label: eixo(ind), grid: true },
+    desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 90 + vs.length * 34, marginTop: 48, marginLeft: 110, x: { label: eixo(ind), grid: true },
       y: { label: null }, marks: [Plot.barX(vs, { x: "valor", y: "territorio_nome", fill: css("--marca"), sort: { y: "-x" }, tip: true,
         title: (l) => `${l.territorio_nome}: ${fmtValor(l)}\n${fmtN(l)}` }), Plot.ruleX([0])] }));
     el.setAttribute("aria-label", `${ind.nome} por região em ${estado.a}`);
@@ -187,8 +189,8 @@ async function renderMapa(ind) {
   const item = (l) => `<li>${sigla ? linkMunicipio(l.territorio, l.territorio_nome) : `<a href="#/uf/${SIGLA.get(l.territorio)}">${esc(l.territorio_nome)}</a>`} — ${fmtValor(l)}${ind.unidade === "contagem" ? ` (${fmt(l.por_100mil, 1)}/100 mil)` : ""}</li>`;
   $("#leitura-lado").innerHTML = `<h3>${sigla ? `Municípios de ${esc(nomeTerr(estado.t))}` : "Estados"}</h3>
     <p class="muted pequeno">${fmt(vs.length)} com valor em ${estado.a}.</p>
-    <p class="pequeno"><b>Maiores</b></p><ol>${ord.slice(0, 5).map(item).join("")}</ol>
-    <p class="pequeno"><b>Menores</b></p><ol>${ord.slice(-5).reverse().map(item).join("")}</ol>`;
+    <div class="extremos"><div><p class="pequeno"><b>Maiores</b></p><ol>${ord.slice(0, 5).map(item).join("")}</ol></div>
+    <div><p class="pequeno"><b>Menores</b></p><ol>${ord.slice(-5).reverse().map(item).join("")}</ol></div></div>`;
 }
 function abrir(c) { if (estado.t === "BR") location.hash = `#/uf/${SIGLA.get(c)}`; else abrirMunicipio(c); }
 
@@ -209,7 +211,7 @@ function renderSerie(ind) {
 function desenharSerie(el, ind, s) {
   if (s.length < 2) return vazio(el, s.length ? `Um ano só (${s[0].ano}): não há série.` : "Sem valores para este território.");
   const comMargem = s.filter((l) => l.margem != null);
-  desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 280, marginLeft: 48, x: { label: null, tickFormat: "d" },
+  desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 308, marginTop: 48, marginLeft: 48, x: { label: null, tickFormat: "d" },
     y: { label: eixo(ind), grid: true, zero: ind.unidade === "contagem" || ind.unidade === "moeda" },
     marks: [comMargem.length ? Plot.ruleX(comMargem, { x: "ano", y1: (l) => l.valor - l.margem, y2: (l) => l.valor + l.margem, stroke: css("--tinta-2"), strokeWidth: 3, strokeOpacity: 0.35 }) : null,
       Plot.line(s, { x: "ano", y: "valor", stroke: css("--marca"), strokeWidth: 2 }),
@@ -223,7 +225,7 @@ function renderRecorte(ind) {
   const vs = M.recortesLeitura(linhas, J, { indicador: ind.id, territorio: estado.t, ano: estado.a, dimensao: estado.r });
   if (!vs.length) { $("#t-leitura-recorte").innerHTML = ""; return vazio(el, "A fonte não publica este recorte neste território e ano."); }
   const ok = vs.filter((l) => !l.suprimido);
-  desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 60 + vs.length * 32, marginLeft: 150, x: { label: eixo(ind), grid: true },
+  desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 60 + vs.length * 32, marginLeft: 150, marginRight: 48, x: { label: eixo(ind), grid: true },
     y: { label: null, domain: vs.map((l) => l.categoria_rotulo) },
     marks: [Plot.barX(ok, { x: "valor", y: "categoria_rotulo", fill: css("--marca"), tip: true, title: (l) => `${l.categoria_rotulo}: ${fmtValor(l)}\n${fmtN(l)}` }),
       Plot.text(ok, { x: "valor", y: "categoria_rotulo", text: fmtValor, dx: 6, textAnchor: "start", fill: css("--tinta") }),
@@ -234,7 +236,7 @@ function renderRecorte(ind) {
 }
 
 // ---------- panorama por tema (CA-33.10) ----------
-function cartoes(inds, acao = "Abrir no mapa e nos gráficos") {
+function cartoes(inds, acao = "Mostrar no mapa ou gráfico") {
   return inds.map((ind) => {
       const s = M.serieLeitura(linhas, { indicador: ind.id, territorio: "BR" }).filter((l) => !l.suprimido);
       const ult = s.at(-1);
@@ -267,8 +269,12 @@ function renderPanorama() {
     const b = ev.target.closest("[data-i]");
     if (!b) return;
     mudar({ i: b.dataset.i, t: nacional(IND.get(b.dataset.i)) ? "BR" : estado.t });
-    $("#mapa").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    irAoPalco("#mapa");
   });
+}
+// Em tela larga o gráfico está sempre à vista (CA-33.11); numa coluna só, o toque num bloco leva até ele.
+function irAoPalco(sel) {
+  if (!matchMedia("(min-width: 900px)").matches) $(sel).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 function renderPanoramaAtivo() {
   $$("#leitura-panorama [data-i]").forEach((b) => b.setAttribute("aria-current", b.dataset.i === estado.i ? "true" : "false"));
@@ -301,6 +307,7 @@ function renderMercado() {
       if (mercadoI === MERCADO[0].id) q.delete("i"); else q.set("i", mercadoI);
       history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
       renderMercado();
+      irAoPalco("#mercado-fixo");
     });
   }
   $$("#mercado-panorama [data-i]").forEach((b) => b.setAttribute("aria-current", b.dataset.i === mercadoI ? "true" : "false"));
@@ -319,15 +326,29 @@ function renderMercado() {
 // ---------- abas (CA-39.1, D50): padrão ARIA tablist; Livros importa livros.js e baixa livros.json só quando abre ----------
 const ABAS = [$("#aba-brasil"), $("#aba-livros")];
 let livros = null;
-async function abrirAba(nova, foco = false) {
-  aba = nova;
-  for (const b of ABAS) {
-    const sel = b.id === `aba-${aba}`;
+function marcarAba(abas, id, foco) {
+  for (const b of abas) {
+    const sel = b.id === id;
     b.setAttribute("aria-selected", String(sel));
     b.tabIndex = sel ? 0 : -1;
     $(`#${b.getAttribute("aria-controls")}`).hidden = !sel;
+    if (sel && foco) b.focus();
   }
-  if (foco) $(`#aba-${aba}`).focus();
+}
+function ligarAbas(abas, abrir) {
+  abas.forEach((b, k) => {
+    b.addEventListener("click", () => abrir(b.id));
+    b.addEventListener("keydown", (ev) => {
+      const alvo = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: abas.length - 1 }[ev.key];
+      if (alvo == null) return;
+      ev.preventDefault();
+      abrir(abas[(alvo + abas.length) % abas.length].id, true);
+    });
+  });
+}
+async function abrirAba(nova, foco = false) {
+  aba = nova;
+  marcarAba(ABAS, `aba-${aba}`, foco);
   if (aba === "brasil") {
     const q = M.leituraParaTexto(estado, JA);
     history.replaceState(null, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
@@ -341,15 +362,12 @@ async function abrirAba(nova, foco = false) {
   livros ??= import("./livros.js").then((m) => m.montar());
   (await livros)?.mostrar();
 }
-ABAS.forEach((b, k) => {
-  b.addEventListener("click", () => abrirAba(b.id.slice(4)));
-  b.addEventListener("keydown", (ev) => {
-    const alvo = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: ABAS.length - 1 }[ev.key];
-    if (alvo == null) return;
-    ev.preventDefault();
-    abrirAba(ABAS[(alvo + ABAS.length) % ABAS.length].id.slice(4), true);
-  });
-});
+ligarAbas(ABAS, (id, foco) => abrirAba(id.slice(4), foco));
+
+// Subabas do palco (CA-33.12). Redesenha ao abrir: gráfico desenhado escondido fica sem largura.
+const VISTAS = $$("#mapa [role=tab]");
+ligarAbas(VISTAS, (id, foco) => { marcarAba(VISTAS, id, foco); $("#mapa .vista:not([hidden])").scrollTop = 0; renderTudo(); });
+if (estado.r !== "total") marcarAba(VISTAS, "vt-evolucao");  // link com recorte abre onde o recorte aparece
 
 // ---------- perfil de UF (CA-32.4, D38); o de município é a janela de municipio.js (RF-41) ----------
 async function perfilUF(sigla) {
@@ -363,8 +381,8 @@ async function perfilUF(sigla) {
     if (doLugar.length) blocoEventos = `<section class="cartao"><p class="sobretitulo">Eventos</p><h3>Eventos literários no estado</h3>
       <ul>${doLugar.map((e) => `<li><a href="eventos.html#/evento/${esc(e.id)}">${esc(e.nome)}</a> <span class="muted">${linkMunicipio(e.municipio, EVJ.municipios[e.municipio][0])}</span></li>`).join("")}</ul></section>`;
   }
-  return `<header class="perfil-cab simples"><p class="sobretitulo">Estado</p><h2 id="perfil-nome">${esc(nome)}</h2>
-    <p class="muted">População (Censo 2022): ${fmt(J.territorios.find((t) => t.codigo === cod)?.populacao_2022)} · código IBGE ${esc(cod)}</p></header>
+  return `<header class="perfil-cab lugar-cab"><div class="lugar-mapa"></div><div><p class="sobretitulo">Estado</p><h2 id="perfil-nome">${esc(nome)}</h2>
+    <p class="muted">População (Censo 2022): ${fmt(J.territorios.find((t) => t.codigo === cod)?.populacao_2022)} · código IBGE ${esc(cod)}</p></div></header>
     <div class="perfil-lugar">${htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores para este território.</p>`}
     <section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>${blocoEventos}</div>`;
 }
@@ -378,6 +396,10 @@ async function rota() {
   if (!html) return;
   $("#perfil-corpo").innerHTML = html;
   if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  const cod = COD_UF.get(m[1]), corpo = $("#perfil-corpo").querySelector(".perfil-lugar"), alvo = $("#perfil-corpo .lugar-mapa");
+  mapaBrasil([m[1]], (s) => nomeTerr(COD_UF.get(s)), nomeTerr(cod)).then((f) => alvo.replaceChildren(f)).catch((e) => console.error(e));
+  await ligarIndicadores(corpo, J, linhas, cod);
 }
 $("#perfil").addEventListener("close", () => { if (/^#\/uf\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });
 addEventListener("hashchange", rota);
