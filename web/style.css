@@ -633,12 +633,12 @@ html.trocando-tema, html.trocando-tema *, html.trocando-tema *::before, html.tro
 .diadorim.saindo { animation: sai-dd var(--dur-2) var(--curva) forwards; }
 @keyframes entra-dd { from { opacity: 0; transform: translateY(16px) scale(.94); } }
 @keyframes sai-dd { to { opacity: 0; transform: translateY(12px) scale(.96); } }
-.dd-cab { display: flex; align-items: center; gap: .7rem; padding: .7rem .75rem .7rem .9rem; border-bottom: 1px solid var(--borda);
+.dd-cab { display: flex; align-items: center; gap: .45rem; padding: .7rem .75rem .7rem .9rem; border-bottom: 1px solid var(--borda);
   background: linear-gradient(135deg, var(--marca-suave), var(--superficie) 70%); }
 .dd-cab .dd-avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; }
 .dd-cab div { flex: 1; min-width: 0; }
 .dd-cab h2 { font-size: 1.2rem; margin: 0; }
-.dd-cab p { margin: 0; font-size: .74rem; color: var(--tinta-2); }
+.dd-cab p { margin: 0; font-size: .74rem; color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dd-cab .fechar { position: static; flex: none; }
 .dd-conversa { flex: 1; overflow: auto; padding: 1rem .9rem; display: flex; flex-direction: column; gap: .7rem; overscroll-behavior: contain; }
 .dd-msg { max-width: 92%; padding: .65rem .85rem; border-radius: var(--raio-p); font-size: .92rem; line-height: 1.5; animation: sobe var(--dur-3) var(--curva); }
@@ -662,7 +662,11 @@ html.trocando-tema, html.trocando-tema *, html.trocando-tema *::before, html.tro
 .dd-entrar { padding: .9rem; border-top: 1px solid var(--borda); display: grid; gap: .6rem; font-size: .86rem; }
 .dd-entrar p { margin: 0; color: var(--tinta-2); }
 .dd-entrar[hidden], .dd-form[hidden], .dd-sugestoes[hidden] { display: none; }
-.dd-sugestoes { display: flex; gap: .4rem; overflow-x: auto; padding: .5rem .9rem; border-top: 1px solid var(--borda); }
+.dd-sugestoes { display: grid; gap: .5rem; padding: .55rem .9rem; border-top: 1px solid var(--borda); }
+.dd-skills, .dd-perguntas { display: flex; gap: .4rem; overflow-x: auto; min-width: 0; scrollbar-width: thin; }
+.cheia :is(.dd-skills, .dd-perguntas) { flex-wrap: wrap; }
+.dd-sugestoes .dd-skills button { border: 0; background: none; padding: .2rem .5rem; font-weight: 600; white-space: nowrap; color: var(--tinta-2); }
+.dd-sugestoes .dd-skills button[aria-pressed="true"] { background: var(--marca-suave); color: var(--link); }
 .dd-sugestoes button { flex: none; max-width: 240px; white-space: normal; text-align: left; font: inherit; font-size: .8rem; padding: .35rem .7rem; border-radius: var(--raio-p);
   border: 2px solid var(--eixo); background: var(--superficie); color: var(--tinta); transition: border-color var(--dur-2), background-color var(--dur-2), transform var(--dur-2) var(--curva); }
 .dd-sugestoes button:hover { border-color: var(--marca); background: var(--marca-suave); transform: translateY(-1px); }
@@ -670,8 +674,33 @@ html.trocando-tema, html.trocando-tema *, html.trocando-tema *::before, html.tro
 .dd-form textarea { flex: 1; resize: none; max-height: 8rem; border-radius: var(--raio-p); field-sizing: content; }
 .dd-form .botao { width: 2.6rem; height: 2.6rem; padding: 0; justify-content: center; flex: none; }
 .dd-form .botao svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Tela cheia (CA-12.20): só tamanho e posição mudam, então a ida e a volta são a mesma transição. */
+.diadorim { transition: width var(--dur-3) var(--curva), height var(--dur-3) var(--curva), right var(--dur-3) var(--curva), bottom var(--dur-3) var(--curva), border-radius var(--dur-3) var(--curva); }
+.diadorim.cheia { right: 0; bottom: 0; width: 100vw; height: 100svh; border-radius: 0; }
+body.diadorim-cheia { overflow: hidden; }
+.diadorim :is(.dd-conversa, .dd-sugestoes, .dd-form, .dd-entrar) { transition: padding var(--dur-3) var(--curva); }
+.diadorim.cheia :is(.dd-conversa, .dd-sugestoes, .dd-form, .dd-entrar) { padding-inline: max(1.2rem, calc((100vw - 60rem) / 2)); }
+.dd-icone path { transition: opacity var(--dur-2); }
+.dd-reduzir, .cheia .dd-ampliar { opacity: 0; }
+.cheia .dd-reduzir { opacity: 1; }
+/* Gráficos e diagramas (CA-12.16, CA-12.17): ocupam a largura toda da mensagem. */
+.dd-msg:has(figure) { width: 100%; max-width: 100%; }
+.dd-msg figure { margin: .7rem 0; padding: .7rem .75rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-p); min-width: 0; }
+.dd-msg figure h3 { font-size: .95rem; line-height: 1.3; margin: 0 2.4rem .5rem 0; }
+.dd-msg figure .grafico { min-width: 0; position: static; }
+.dd-msg figure { position: relative; }
+.dd-msg figure .exportar-botao[data-exportar="grafico"] { top: .55rem; right: .55rem; }
+.dd-msg figure .grafico > svg, .dd-msg figure .grafico > figure > svg { display: block; max-width: 100%; height: auto; }
+.dd-msg figure .grafico > figure { margin: 0; padding: 0; border: 0; background: none; }
+.dd-msg figure .grafico > svg { margin: 0 auto; }
+.dd-mermaid .edgeLabel :is(rect, .background) { fill: var(--superficie); stroke: var(--superficie); stroke-width: 8; opacity: 1; }
+.dd-msg .kpis { margin: 0; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.dd-msg .kpi .val { font-size: 1.7rem; }
+.dd-mermaid .grafico { overflow-x: auto; padding-top: 2.8rem; }
+.dd-msg.dd-msg .dd-mermaid .grafico > svg { max-width: none; margin: 0 auto; }
 @media (max-width: 640px) {
-  .diadorim { inset: 0; width: 100vw; height: 100svh; border-radius: 0; border: 0; }
+  #diadorim-cheia { display: none; }
+  .diadorim, .diadorim.cheia { inset: 0; width: 100%; height: 100svh; border-radius: 0; border: 0; }
   .diadorim-botao { right: 14px; bottom: 14px; }
   body.diadorim-aberto .diadorim-botao { display: none; }
 }

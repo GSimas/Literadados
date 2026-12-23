@@ -471,3 +471,9 @@
 - [x] T57.4 Brasil: 13.591 nomes em 1.501 municípios, conferência com a Wikipédia e revisão do relatório (CA-42.3, 42.15, 42.16; resultado na proposta, §10)
 - [x] T57.5 Perfil de estado e busca (CA-42.9, 42.10) 🧪👁
 - [x] T57.6 Dados abertos, licença, Sobre e Diadorim (CA-42.12, 42.14) 🧪👁
+
+## T58 Diadorim com skills, gráficos e diagramas (dez/2026, RF-12, D57)
+- [x] T58.1 Skills e todos os dados em qualquer página (CA-12.14, 12.15, 12.19) 🧪👁
+- [x] T58.2 Gráficos e mapa no chat (CA-12.16) 🧪👁
+- [x] T58.3 Mermaid e tabelas em Markdown (CA-12.17, 12.18) 🧪👁
+- [x] T58.4 Engrenagem e tela cheia com transição (CA-12.20) 👁

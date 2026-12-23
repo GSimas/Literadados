@@ -1,5 +1,5 @@
 // Banco no navegador para a Diadorim (spec CA-12.4, RNF-07, design D26): DuckDB-WASM carregado sob demanda,
-// tabelas a partir dos Parquet do build, views de schema.sql e, só depois, acesso externo desligado e configuração travada.
+// tabelas a partir dos Parquet do build, views de schema.sql, com acesso externo desligado e configuração travada.
 const VERSAO = "1.32.0";
 export const LIMITE_LINHAS = 200;
 
@@ -28,8 +28,17 @@ const simples = (v) => {
   return Number.isFinite(n) ? n : String(v);
 };
 
-// Módulo da página (CA-31.7, D37): cada página carrega só as tabelas e views do seu módulo.
-export const arquivoContexto = () => `contexto-${globalThis.document?.body?.dataset?.modulo ?? "premios"}.json`;
+// Tabelas sob demanda (CA-12.15, D57): só entra no banco o que a consulta cita, de qualquer skill.
+// `views`: nome → CREATE VIEW. Uma view puxa as tabelas e views que ela cita. Devolve na ordem de criação.
+export function objetosDaConsulta(sql, tabelas, views) {
+  const out = new Set(), citados = (s) => [...new Set(s.toLowerCase().match(/[a-z_]\w*/g) ?? [])];
+  const por = (nome, visto = []) => {
+    if (tabelas.includes(nome)) out.add(nome);
+    else if (views.has(nome) && !visto.includes(nome)) { for (const n of citados(views.get(nome))) por(n, [...visto, nome]); out.add(nome); }
+  };
+  for (const n of citados(sql)) por(n);
+  return [...out];
+}
 
 let conexao = null;
 async function abrir(aoPasso) {
@@ -41,29 +50,38 @@ async function abrir(aoPasso) {
   await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
   URL.revokeObjectURL(urlWorker);
   const con = await db.connect();
-  const { tabelas, views } = await fetch(arquivoContexto()).then((r) => r.json());
-  for (const t of tabelas) {
-    const buf = new Uint8Array(await fetch(`banco/${t}.parquet`).then((r) => { if (!r.ok) throw new Error(`banco/${t}.parquet: ${r.status}`); return r.arrayBuffer(); }));
-    await db.registerFileBuffer(`${t}.parquet`, buf);
-    await con.query(`CREATE TABLE ${t} AS SELECT * FROM read_parquet('${t}.parquet')`);
-  }
-  const doModulo = new Set(views);
-  for (const v of (await fetch("banco/views.sql").then((r) => r.text())).split(/;\s*\n/).map((x) => x.trim()).filter(Boolean)) {
-    if (doModulo.has(v.match(/CREATE VIEW (\w+)/)?.[1])) await con.query(v);
-  }
+  const ler = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
+  const [tabelas, sqlViews] = await Promise.all([ler("banco/tabelas.json").then((r) => r.json()), ler("banco/views.sql").then((r) => r.text())]);
+  const views = new Map(sqlViews.split(/;\s*\n/).map((x) => x.trim()).filter(Boolean).map((v) => [v.match(/CREATE VIEW (\w+)/)?.[1], v]));
+  const prontos = new Set();
+  // Uma carga por vez: duas consultas seguidas não criam a mesma tabela duas vezes.
+  let fila = Promise.resolve();
+  const garantir = (sql) => (fila = fila.catch(() => {}).then(async () => {
+    const faltam = objetosDaConsulta(sql, tabelas, views).filter((n) => !prontos.has(n));
+    const arquivos = await Promise.all(faltam.filter((n) => !views.has(n)).map(async (n) => [n, new Uint8Array(await (await ler(`banco/${n}.parquet`)).arrayBuffer())]));
+    for (const [n, buf] of arquivos) await db.registerFileBuffer(`${n}.parquet`, buf);
+    for (const n of faltam) {
+      await con.query(views.get(n) ?? `CREATE TABLE ${n} AS SELECT * FROM read_parquet('${n}.parquet')`);
+      prontos.add(n);
+    }
+  }));
+  // Antes da trava: a lista dos arquivos permitidos e a 1ª tabela, que traz a extensão do Parquet. Depois, nem a extensão nem a configuração mudam.
+  await con.query(`SET allowed_paths = [${tabelas.map((t) => `'${t}.parquet'`).join(", ")}]`);
+  await garantir("uf");
   await con.query("SET enable_external_access = false");
   await con.query("SET lock_configuration = true");
-  return con;
+  return { con, garantir };
 }
 
 // Executa uma consulta validada; devolve o mesmo formato do antigo /api/sql.
-export async function consultarSQL(sql, aoPasso) {
+export async function consultarSQL(sql, aoPasso, limite = LIMITE_LINHAS) {
   const s = validarSQL(sql);
   conexao ??= abrir(aoPasso).catch((e) => { conexao = null; throw e; });
-  const con = await conexao;
+  const { con, garantir } = await conexao;
+  await garantir(s);
   const res = await con.query(s);
   const colunas = res.schema.fields.map((f) => f.name);
   const todas = res.toArray();
-  const linhas = todas.slice(0, LIMITE_LINHAS).map((r) => colunas.map((c) => simples(r[c])));
-  return { sql: s, colunas, linhas, truncado: todas.length > LIMITE_LINHAS };
+  const linhas = todas.slice(0, limite).map((r) => colunas.map((c) => simples(r[c])));
+  return { sql: s, colunas, linhas, truncado: todas.length > limite };
 }

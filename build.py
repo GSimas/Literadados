@@ -421,7 +421,13 @@ def _ddl(objetos) -> str:
     return "\n".join(b for b, nome in blocos if nome in objetos)
 
 
-# Acervo da UFSC na Diadorim, em Prêmios e em Leitura (CA-42.14, D56). Sem números: o contexto não muda com a tabela.
+def _ddl_modulo(m: str) -> str:
+    """Tudo o que a skill carrega vai descrito para o modelo (CA-12.15)."""
+    conf = modulos_banco(None)[m]
+    return _ddl({*conf["tabelas"], *conf["views"]})
+
+
+# Acervo da UFSC na Diadorim, em Prêmios, em Leitura e na skill própria (CA-42.14, D56). Sem números: o contexto não muda com a tabela.
 REGRAS_UFSC = """- Acervo da UFSC (`autor_ufsc`): quem nasceu no Brasil e tem obra na Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC).
   É outro cadastro: use só quando a pergunta for sobre esse acervo, sobre autores nascidos num lugar além dos prêmios, ou sobre alguém que não está na base.
   Diga sempre "no acervo da UFSC", nunca some nem compare com as pessoas dos prêmios, e não junte `autor_ufsc` às tabelas dos prêmios (a consulta é recusada);
@@ -464,12 +470,10 @@ Regras:
   (`categoria_edicao.categoria`); não há gênero literário atribuído. Gênero de pessoa com `genero_evidencia = 'atribuicao'` foi atribuído
   pelo primeiro nome, sem fonte: diga isso. `obra_audiolivro` = página do audiolivro conferida (não é o catálogo das plataformas).
 {REGRAS_UFSC}
-- Se a pergunta for sobre os prêmios em si (quem venceu, júri, edições), diga que isso está no módulo Prêmios (premios.html).
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
-{_ddl(["territorio", "indicador", "recorte", "indicador_valor", "v_indicador", "uf", "premio", "categoria_edicao", "editora", "pessoa", "obra",
-       "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria", "autor_ufsc"])}"""
+{_ddl_modulo("leitura")}"""
 
 
 def prompt_mapeamento(con) -> str:
@@ -490,12 +494,10 @@ Regras:
   com o bairro e os vizinhos que você conhece (livrarias e clubes juntos, com `UNION ALL`), diga que a vizinhança é aproximada e, se o
   próprio bairro não tiver registro, diga isso primeiro.
 - `livraria` tem também livrarias de outras cidades (módulo Livrarias): filtre sempre por `municipio IN (SELECT municipio FROM v_cenario)`.
-- Se a pergunta for sobre prêmios ou indicadores de leitura, diga que isso está nos módulos Prêmios (premios.html) e Leitura (leitura.html).
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
-{_ddl(["territorio", "pessoa", "editora", "obra", "livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria",
-       "v_pessoa_municipio", "v_editora_municipio", "v_vinculo", "v_cenario", "v_pessoa_mapeada"])}"""
+{_ddl_modulo("mapeamento")}"""
 
 
 def prompt_eventos(con) -> str:
@@ -514,7 +516,7 @@ Regras:
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
-{_ddl(["territorio", "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao"])}"""
+{_ddl_modulo("eventos")}"""
 
 
 def prompt_editoras(con) -> str:
@@ -532,7 +534,7 @@ Regras:
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
-{_ddl(["territorio", "editora", "editora_wikidata", "obra", "premio", "indicacao", "v_editora_brasil"])}"""
+{_ddl_modulo("editoras")}"""
 
 
 def prompt_livrarias(con) -> str:
@@ -554,10 +556,24 @@ Regras:
 - Todo percentual com o n. Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
-{_ddl(["territorio", "uf", "livraria", "livraria_cidade", "livraria_cnpj_ano", "indicador", "indicador_valor", "v_livraria_cidade"])}"""
+{_ddl_modulo("livrarias")}"""
+
+
+def prompt_acervo(con) -> str:
+    """Skill Acervo da UFSC (CA-12.14, CA-42.14): não tem página, abre em qualquer uma."""
+    return f"""Aqui, o acervo da Biblioteca Digital da UFSC: autoras e autores nascidos no Brasil, com datas, lugar de nascimento e número de obras digitalizadas ou registradas.
+
+Regras:
+{REGRAS_UFSC}
+- Não repita o SQL no texto (ele é mostrado à parte).
+
+Esquema (DuckDB):
+{_ddl_modulo("acervo")}"""
 
 
 def prompt_sistema(con, modulo: str = "premios") -> str:
+    if modulo == "acervo":
+        return prompt_acervo(con)
     if modulo == "livrarias":
         return prompt_livrarias(con)
     if modulo == "editoras":
@@ -568,10 +584,7 @@ def prompt_sistema(con, modulo: str = "premios") -> str:
         return prompt_leitura(con)
     if modulo == "mapeamento":
         return prompt_mapeamento(con)
-    ddl = _ddl([t for t in re.findall(r"CREATE (?:TABLE|VIEW) (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
-                if t not in ("indicador", "recorte", "indicador_valor", "v_indicador", "municipio_casamento", "livraria", "clube",
-                             "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade",
-                             "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "editora_wikidata", "v_editora_brasil")])
+    ddl = _ddl_modulo("premios")
     premios = _linhas(con, """SELECT p.id, p.nome, p.organizador, p.abrangencia, p.obras, MIN(i.ano) AS de, MAX(i.ano) AS ate,
                                      COUNT(DISTINCT i.ano) AS edicoes, string_agg(DISTINCT c.categoria, ', ' ORDER BY c.categoria) AS cats
                               FROM premio p JOIN indicacao i ON i.premio_id = p.id
@@ -640,7 +653,6 @@ Regras de análise:
 - genero_atribuido = true: o gênero foi atribuído pelo primeiro nome, sem fonte (pode estar errado). Em respostas sobre gênero,
   informe quantas pessoas do recorte têm gênero atribuído.
 {REGRAS_UFSC}
-- Se a pergunta não for sobre estes dados, diga educadamente que só responde sobre a base do Literadados (prêmios literários: {nomes}) e o acervo da UFSC.
 Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
@@ -648,8 +660,8 @@ Esquema (DuckDB):
 
 
 def modulos_banco(con) -> dict:
-    """Tabelas e views de cada módulo no banco do navegador (CA-31.7, D37). Cada Parquet é um arquivo só em web/banco/;
-    cada página carrega só o que é do seu módulo (<body data-modulo>)."""
+    """Tabelas e views de cada skill da Diadorim (CA-12.14, CA-31.7, D37, D57). Cada Parquet é um arquivo só em web/banco/;
+    o navegador baixa só as tabelas que a consulta cita."""
     views = re.findall(r"CREATE VIEW (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
     # Aba Livros (RF-39): o catálogo usa as tabelas de obra do módulo Prêmios, carregadas só quando a Diadorim pergunta.
     leitura = {"tabelas": ["territorio", "indicador", "recorte", "indicador_valor", "uf", "premio", "categoria_edicao", "editora", "pessoa", "obra",
@@ -662,6 +674,7 @@ def modulos_banco(con) -> dict:
                                                                        "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao",
                                                                        "editora_wikidata", "v_editora_brasil"}
     mods = {"premios": {"tabelas": ["uf", *[t for t in TABELAS if t not in so_outros]], "views": [v for v in views if v not in so_outros]}}
+    mods["acervo"] = {"tabelas": ["uf", "territorio", "autor_ufsc"], "views": []}  # skill sem página (D57)
     if con is None or con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:
         mods["leitura"] = leitura
     if con is None or con.execute("SELECT (SELECT COUNT(*) FROM livraria) + (SELECT COUNT(*) FROM obra_mapeada) + (SELECT COUNT(*) FROM pessoa_atuacao)").fetchone()[0]:
@@ -681,8 +694,10 @@ def exportar_banco(con, web: Path):
     pasta = web / "banco"
     pasta.mkdir(parents=True, exist_ok=True)
     mods = modulos_banco(con)
-    for t in dict.fromkeys(t for m in mods.values() for t in m["tabelas"]):
+    tabelas = list(dict.fromkeys(t for m in mods.values() for t in m["tabelas"]))
+    for t in tabelas:
         con.execute(f"COPY {t} TO '{pasta / f'{t}.parquet'}' (FORMAT parquet)")
+    (pasta / "tabelas.json").write_text(json.dumps(tabelas), encoding="utf-8")  # o que banco.js pode carregar (D57)
     views = re.findall(r"CREATE VIEW .*?;", (RAIZ / "schema.sql").read_text(encoding="utf-8"), flags=re.S)
     (pasta / "views.sql").write_text("\n\n".join(views) + "\n", encoding="utf-8")
     for velho in web.glob("contexto-*.json"):  # módulo que ficou sem dado perde o contexto

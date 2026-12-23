@@ -1,7 +1,7 @@
 // Markdown da Diadorim (spec CA-12.5, design D20): texto escapado e links só para o painel, sobre.html ou https.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { md, hrefSeguro, responder, chamadasNoTexto, semFerramentas } from "../web/diadorim.js";
+import { md, hrefSeguro, responder, chamadasNoTexto, semFerramentas, comGraficos, SKILLS, RODADAS } from "../web/diadorim.js";
 
 test("hrefSeguro aceita rotas do painel, método e https; recusa o resto", () => {
   for (const ok of ["#/pessoa/conceicao-evaristo", "#/grafico/funil", "#autores", "sobre.html#referencias", "https://www.wikidata.org/wiki/Q1", "#/uf/MG", "#/regiao/Centro-Oeste"])
@@ -93,8 +93,8 @@ test("md: tabela, título, citação, código, linha e lista depois de parágraf
   const h = md("### Vencedores\nVeja:\n- um\n- dois\n\n| Autor | Ano |\n|---|---:|\n| **Ana** | 2024 |\n| <b>x</b> | 2017 |\n\n> nota\n\n---\n\n```\nSELECT 1\n```");
   assert.ok(h.includes("<h4>Vencedores</h4>"));
   assert.ok(h.includes("<p>Veja:</p><ul><li>um</li><li>dois</li></ul>"));
-  assert.ok(h.includes("<thead><tr><th>Autor</th><th>Ano</th></tr></thead>"));
-  assert.ok(h.includes("<tr><td><b>Ana</b></td><td>2024</td></tr>"));
+  assert.ok(h.includes('<thead><tr><th>Autor</th><th class="num">Ano</th></tr></thead>'));
+  assert.ok(h.includes('<tr><td><b>Ana</b></td><td class="num">2024</td></tr>'));
   assert.ok(h.includes("<td>&lt;b&gt;x&lt;/b&gt;</td>")); // HTML do modelo continua escapado dentro da tabela
   assert.ok(h.includes('data-exportar="tabela"')); // tabela do chat também exporta (CA-14.3)
   assert.ok(h.includes("<blockquote>nota</blockquote>") && h.includes("<hr>") && h.includes("<pre><code>SELECT 1</code></pre>"));
@@ -195,7 +195,7 @@ test("ferramenta escrita como texto é executada e nunca exibida (CA-12.13)", as
 
   globalThis.location = { origin: "http://localhost:8000" };
   const longo = "São 3 clubes mapeados até agora em Florianópolis, todos ativos, reunidos em espaços públicos e cafés do Centro e da Trindade, segundo as fontes de cada clube conferidas neste mês pelo Literadados.";
-  for (const [cenario, respostas] of [["fecha", [ernie, longo]], ["nunca fecha", Array(6).fill(ernie)]]) {
+  for (const [cenario, respostas] of [["fecha", [ernie, longo]], ["nunca fecha", Array(RODADAS).fill(ernie)]]) {
     let rodada = 0;
     const sqls = [], ultimas = [];
     globalThis.fetch = async (url, opt = {}) => {
@@ -213,8 +213,85 @@ test("ferramenta escrita como texto é executada e nunca exibida (CA-12.13)", as
       assert.equal(ultimas[1].role, "tool");
     } else {
       assert.match(r.texto, /não fechei a resposta/);
-      assert.equal(sqls.length, 5); // a última rodada não executa ferramenta
+      assert.equal(sqls.length, RODADAS - 1); // a última rodada não executa ferramenta
       assert.match(ultimas.at(-1).content, /Não há mais consultas/);
     }
   }
+});
+
+// ---------- skills, gráficos e diagramas (CA-12.14 a 12.19, D57) ----------
+test("abre outra skill, desenha com os números do banco e devolve o erro do gráfico ao modelo", async () => {
+  globalThis.location = { origin: "http://localhost:8000" };
+  const chamar = (name, args) => ({ choices: [{ message: { role: "assistant", tool_calls: [{ id: "t", type: "function", function: { name, arguments: JSON.stringify(args) } }] } }] });
+  const grafico = { tipo: "barras", titulo: "Leitores", sql: "SELECT regiao, pct FROM v_indicador", x: "regiao", y: "pct" };
+  const roteiro = [chamar("abrir_skill", { skill: "nada" }), chamar("abrir_skill", { skill: "leitura" }), chamar("criar_grafico", { ...grafico, y: "valor" }), chamar("criar_grafico", grafico),
+    { choices: [{ message: { role: "assistant", content: "Veja:\n\n[[grafico:1]]\n\nFim." } }] }];
+  const pedidos = [];
+  globalThis.fetch = async (url, opt = {}) => {
+    const json = (corpo) => ({ ok: true, status: 200, json: async () => corpo });
+    if (url.startsWith("contexto-")) return json({ sistema: `REGRAS DE ${url}` });
+    pedidos.push(JSON.parse(opt.body).messages);
+    return json(roteiro[pedidos.length - 1]);
+  };
+  const consultar = async (sql, consultas) => { const r = { sql, colunas: ["regiao", "pct"], linhas: [["Sul", 50], ["Norte", 40.5]], truncado: false }; consultas.push(r); return r; };
+  const abertas = new Set(["eventos"]), r = await responder("leitores por região?", [], "k", { consultar, abertas });
+  const volta = pedidos.slice(1).map((m) => JSON.parse(m.at(-1).content));
+  assert.match(volta[0].erro, /skill desconhecida/);
+  assert.match(volta[1].instrucoes, /REGRAS DE contexto-leitura\.json/);
+  assert.match(volta[2].erro, /"valor" não está na consulta; colunas: regiao, pct/);
+  assert.equal(volta[3].marcador, "[[grafico:1]]");
+  assert.deepEqual([...abertas], ["eventos", "leitura"]); // continua aberta na próxima pergunta
+  const sistema = pedidos[0][0].content;
+  assert.ok(sistema.includes("contexto-eventos.json") && !sistema.includes("REGRAS DE contexto-leitura") && Object.keys(SKILLS).every((s) => sistema.includes(`- ${s}: `)));
+  assert.equal(r.graficos.length, 1);
+  const h = comGraficos(r.texto, r.graficos);
+  assert.match(h, /^<p>Veja:<\/p><figure class="dd-grafico" data-g="0"><h3>Leitores<\/h3>[\s\S]*<td class="num">40.5<\/td>[\s\S]*<\/figure><p>Fim\.<\/p>$/);
+  assert.equal(comGraficos("Só texto.", r.graficos).match(/<figure/g).length, 1); // sem marcador, vai para o fim
+  assert.equal(comGraficos("[[grafico:7]] x", []), "<p>x</p>");
+});
+
+test("prepararGrafico recusa o que não dá para ler e acerta eixos e tipos (CA-12.16)", async () => {
+  const { prepararGrafico, limparMermaid } = await import("../web/diadorim-graficos.js");
+  const res = (colunas, linhas) => ({ colunas, linhas, truncado: false });
+  const g = prepararGrafico({ tipo: "Linha", titulo: "t", x: "ANO", y: "n", serie: "genero" }, res(["ano", "genero", "n"], [["2020", "mulher", 3], ["2021", "mulher", "4"], ["2021", "homem", null]]));
+  assert.deepEqual(g.dados, [{ x: 2020, y: 3, serie: "mulher" }, { x: 2021, y: 4, serie: "mulher" }]);
+  assert.equal(g.continuo, true);
+  assert.deepEqual(prepararGrafico({ tipo: "mapa", titulo: "t", x: "uf", y: "n" }, res(["uf", "n"], [["sc", 2], ["EX", 9]])).dados.map((d) => d.x), ["SC"]);
+  assert.deepEqual(prepararGrafico({ tipo: "numero", titulo: "t" }, res(["total_de_obras"], [[7]])).dados, [{ x: "total de obras", y: 7 }]);
+  for (const [pedido, r, erro] of [
+    [{ tipo: "pizza" }, res(["a", "n"], [["x", 1]]), /tipo desconhecido/],
+    [{ tipo: "barras", x: "a", y: "n" }, res(["a", "n"], []), /não devolveu linhas/],
+    [{ tipo: "barras", x: "a", y: "b" }, res(["a", "b"], [["x", "y"]]), /numérica/],
+    [{ tipo: "barras", x: "a", y: "n" }, res(["a", "n"], [["x", 1], ["x", 2]]), /GROUP BY/],
+    [{ tipo: "mapa", x: "a", y: "n" }, res(["a", "n"], [["Bahia", 1]]), /sigla da UF/],
+    [{ tipo: "linha", x: "a", y: "n", serie: "s" }, res(["a", "n", "s"], Array.from({ length: 7 }, (_, i) => [2000 + i, i, `s${i}`])), /séries é demais/],
+  ]) assert.throws(() => prepararGrafico(pedido, r), erro);
+  assert.equal(limparMermaid('---\nconfig:\n  theme: dark\n---\n%%{init: {"themeCSS": "*{display:none}"}}%%\nflowchart LR\n A-->B'), "flowchart LR\n A-->B");
+  assert.equal(limparMermaid('flowchart LR\n A["<svg onload=x>"] --> B["um<br/>dois"]'), 'flowchart LR\n A["#lt;svg onload=x>"] --> B["um<br/>dois"]');
+  assert.equal(limparMermaid("classDiagram\n A <|-- B\n <<interface>> A\n <<svg onload=x>> B"), "classDiagram\n A <|-- B\n <<interface>> A\n <#lt;svg onload=x>> B");
+  assert.throws(() => limparMermaid('flowchart LR\n A@{ img: "https://x.y/z.png" }'), /imagem externa/);
+});
+
+test("md: bloco mermaid vira figura e tabela aceita GFM sem barras e | escapado (CA-12.17, 12.18)", () => {
+  assert.equal(md("```mermaid\nflowchart LR\n A-->B\n```"), '<figure class="dd-mermaid"><pre><code>flowchart LR\n A--&gt;B</code></pre></figure>');
+  const h = md("a | b\n--- | ---:\nx \\| y | 1\n\nfim");
+  assert.ok(h.includes('<tr><td>x | y</td><td class="num">1</td></tr>') && h.endsWith("<p>fim</p>"));
+});
+
+test("links de outra skill levam à página certa, em outra aba (CA-12.19)", () => {
+  const antes = globalThis.document;
+  globalThis.document = { body: { dataset: { modulo: "eventos" } } };
+  try {
+    for (const [de, para] of [["#/evento/flip", "#/evento/flip"], ["#/pessoa/ana", "premios.html#/pessoa/ana"], ["premios.html#/obra/x", "premios.html#/obra/x"], ["#/livraria/l1", "livrarias.html#/livraria/l1"],
+      ["#/clube/c1", "mapeamento.html#/clube/c1"], ["#/municipio/4205407", "#/municipio/4205407"], ["#/grafico/funil", "premios.html#/grafico/funil"], ["#/uf/mg", null], ["#/nada/x", null], ["evil.html#/x/y", null]])
+      assert.equal(hrefSeguro(de), para, de);
+    assert.ok(md("[Ana](#/pessoa/ana)").includes('href="premios.html#/pessoa/ana" target="_blank"'));
+  } finally { globalThis.document = antes; }
+});
+
+test("objetosDaConsulta: só o que a consulta cita, com as dependências das views antes delas (CA-12.15)", async () => {
+  const { objetosDaConsulta } = await import("../web/banco.js");
+  const views = new Map([["v_a", "CREATE VIEW v_a AS SELECT * FROM t1 JOIN t2 USING (id)"], ["v_b", "CREATE VIEW v_b AS SELECT * FROM v_a"]]);
+  assert.deepEqual(objetosDaConsulta("SELECT * FROM V_B", ["t1", "t2", "t3"], views), ["t1", "t2", "v_a", "v_b"]);
+  assert.deepEqual(objetosDaConsulta("SELECT 1", ["t1"], views), []);
 });

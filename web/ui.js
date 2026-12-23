@@ -101,12 +101,16 @@ export const botaoExportarGrafico = () => {
 // Versão fixa + SRI (CA-RNF-10.1): se o jsDelivr servir outro arquivo, o navegador recusa.
 const BIBLIOTECAS = [["https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js", "sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"],
   ["https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js", "sha384-XzQ+KW4LBWHv6FLjiPA1vjDz//oGlY8We4XROgpir5jHgg2+Qvo/6fT5TjbnqyYi"],
-  ["https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js", "sha384-SM54CE5h+qdDI046d2Y5ym7wq1kq4uxcQ1cqGq5/+5jrE5tPLeDJSq711Q8sIska"]];
-let carregando = null;
+  ["https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js", "sha384-SM54CE5h+qdDI046d2Y5ym7wq1kq4uxcQ1cqGq5/+5jrE5tPLeDJSq711Q8sIska"],
+  ["https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js", "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"]];
+const carregarScript = ([src, integrity]) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
+  { src, integrity, crossOrigin: "anonymous", onload: ok, onerror: () => erro(new Error(`não carregou ${src}`)) })));
+let carregando = null, mermaid = null;
+// Mermaid (CA-12.17): só quando a Diadorim responde com um diagrama.
+export const carregarMermaid = () => (mermaid ??= carregarScript(BIBLIOTECAS.at(-1)).then(() => globalThis.mermaid, (e) => { mermaid = null; throw e; }));
 export function carregarGraficos() {
-  const um = ([src, integrity]) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
-    { src, integrity, crossOrigin: "anonymous", onload: ok, onerror: () => { carregando = null; erro(new Error(`não carregou ${src}`)); } })));
-  const [d3js, ...resto] = BIBLIOTECAS; // o d3 vem antes: já está nas páginas com gráfico, e nas outras só entra ao abrir um perfil
+  const um = (b) => carregarScript(b).catch((e) => { carregando = null; throw e; });
+  const [d3js, ...resto] = BIBLIOTECAS.slice(0, -1); // o d3 vem antes: já está nas páginas com gráfico, e nas outras só entra ao abrir um perfil
   carregando ??= (globalThis.d3 ? Promise.resolve() : um(d3js)).then(() => Promise.all(resto.map(um)));
   return carregando;
 }

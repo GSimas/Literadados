@@ -759,10 +759,17 @@ def test_contexto_e_banco_por_modulo():  # CA-31.7, D37
         ctx = json.loads(arq.read_text(encoding="utf-8"))
         assert ctx["sistema"] and all((web / "banco" / f"{t}.parquet").exists() for t in ctx["tabelas"]), arq.name
         assert set(ctx["views"]) <= todas_views, arq.name
-        ufsc = arq.stem in ("contexto-premios", "contexto-leitura")  # CA-42.14: só onde o acervo aparece, com as regras dele
+        ufsc = arq.stem in ("contexto-premios", "contexto-leitura", "contexto-acervo")  # CA-42.14: só onde o acervo aparece, com as regras dele
         assert ("autor_ufsc" in ctx["tabelas"]) == ufsc == ("CREATE TABLE autor_ufsc" in ctx["sistema"]) == (build.REGRAS_UFSC in ctx["sistema"]), arq.name
-        citadas = set(re.findall(r"`((?:v_)?[a-z_]+)`", ctx["sistema"])) & {*ctx["tabelas"], *ctx["views"]} - {"autoria"}  # o que a regra manda usar vem descrito ("autoria" também é um tipo de vínculo)
-        assert all(re.search(rf"CREATE (TABLE|VIEW) {t}\b", ctx["sistema"]) for t in citadas), (arq.name, citadas)
+        for o in (*ctx["tabelas"], *ctx["views"]):  # CA-12.15: tudo o que a skill carrega vai descrito para o modelo
+            assert re.search(rf"CREATE (TABLE|VIEW) {o}\b", ctx["sistema"]), (arq.name, o)
+    # CA-12.15: nenhuma tabela ou view do banco fica sem skill, e a ficha de cada skill existe na Diadorim.
+    ctxs = [json.loads(a.read_text(encoding="utf-8")) for a in mods]
+    objetos = set(re.findall(r"CREATE (?:TABLE|VIEW) (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8")))
+    assert objetos == {o for c in ctxs for o in (*c["tabelas"], *c["views"])}
+    assert set(json.loads((web / "banco" / "tabelas.json").read_text(encoding="utf-8"))) == {t for c in ctxs for t in c["tabelas"]}
+    fichas = (web / "diadorim.js").read_text(encoding="utf-8").split("export const SKILLS = {")[1].split("\n};")[0]
+    assert set(re.findall(r"^  (\w+): \{ nome:", fichas, flags=re.M)) == {m.stem.removeprefix("contexto-") for m in mods}
     for pag in ["premios.html"]:
         m = re.search(r'<body data-modulo="(\w+)"', (web / pag).read_text(encoding="utf-8")).group(1)
         assert (web / f"contexto-{m}.json").exists(), pag
@@ -1275,7 +1282,7 @@ def test_nome_de_municipio_abre_o_perfil_nas_paginas_estaticas():
 def test_diadorim_conhece_a_tabela_de_municipios():
     """CA-41.3: a regra do link de município pede o código à tabela territorio; todo módulo tem de carregá-la e mostrar as colunas."""
     arqs = sorted((RAIZ / "web").glob("contexto-*.json"))
-    assert len(arqs) == 6
+    assert len(arqs) == 7
     for arq in arqs:
         J = json.loads(arq.read_text(encoding="utf-8"))
         assert "territorio" in J["tabelas"] and "CREATE TABLE territorio (" in J["sistema"], arq.name

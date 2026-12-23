@@ -239,7 +239,7 @@ function rota() {
   const m = location.hash.match(/^#\/(livraria|clube|pessoa|obra|editora)\/([\w-]+)$/), dlg = $("#perfil");
   if (!m || !MP) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
   const html = perfil(m[1], m[2]);
-  if (!html) { if (/pessoa|obra|editora/.test(m[1])) location.replace(`premios.html${location.hash}`); return; } // só nos prêmios: abre lá
+  if (!html) { if (m[1] !== "clube") location.replace(`${m[1] === "livraria" ? "livrarias" : "premios"}.html${location.hash}`); return; } // só nos prêmios, ou livraria de outra cidade: abre lá
   $("#perfil-corpo").innerHTML = html;
   if (m[1] === "pessoa") ligarUfsc($("#perfil-corpo"), m[2]);
   if (!dlg.open) dlg.showModal();
