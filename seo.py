@@ -1572,7 +1572,7 @@ def _portal(web: Path, b, r: dict, con):
            f'<b>{fmt(r["pessoas"])}</b> pessoas-autoras · <b>{fmt(n_premios)}</b> prêmios')
     n_cl, n_cle = con.execute("SELECT (SELECT COUNT(*) FROM concurso), COUNT(*) FROM concurso_edicao").fetchone()
     if n_cle:
-        cartao("concursos.html", "Concursos literários", "Prazo, quem pode, taxa e prêmio de quem recebe texto", f"<b>{fmt(n_cl)}</b> concursos · <b>{fmt(n_cle)}</b> edições")
+        cartao("concursos.html", "Concursos literários", "Prazos, taxas e prêmios de concursos literários", f"<b>{fmt(n_cl)}</b> concursos · <b>{fmt(n_cle)}</b> edições")
     cartao("pessoas/", "Autores", "Perfil, obras e fontes de cada pessoa, de A a Z", f"<b>{fmt(len(b.ids))}</b> perfis")
     n_ev, n_ed = con.execute("SELECT (SELECT COUNT(*) FROM evento), COUNT(*) FROM evento_edicao").fetchone()
     if n_ed:
@@ -1582,7 +1582,7 @@ def _portal(web: Path, b, r: dict, con):
         cartao("editoras.html", "Editoras", "Sede, grupo, fundação e presença nos prêmios", f"<b>{fmt(n_edit)}</b> editoras · <b>{fmt(n_uf)}</b> estados")
     n_lv, n_cid = con.execute("SELECT COUNT(*), COUNT(DISTINCT municipio) FROM livraria").fetchone()
     if (web / "livrarias.json").exists():
-        cartao("livrarias.html", "Livrarias e sebos", "Lojas conferidas uma a uma e os cadastros oficiais do país", f"<b>{fmt(n_lv)}</b> conferidas · <b>{fmt(n_cid)}</b> cidades")
+        cartao("livrarias.html", "Livrarias e sebos", "Lojas conferidas e cadastros oficiais do país", f"<b>{fmt(n_lv)}</b> conferidas · <b>{fmt(n_cid)}</b> cidades")
     n_ind, n_mun = con.execute("SELECT COUNT(DISTINCT indicador_id), COUNT(DISTINCT territorio) FILTER (WHERE length(territorio) = 7) FROM indicador_valor").fetchone()
     if n_ind:
         cartao("leitura.html", "Leitura", "Alfabetização, leitores, bibliotecas e livrarias por território", f"<b>{fmt(n_ind)}</b> indicadores · <b>{fmt(n_mun)}</b> municípios")
