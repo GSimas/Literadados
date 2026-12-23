@@ -1065,6 +1065,7 @@ TABELAS_DOC = {
     "pessoa_atuacao": "mapeamento: vínculo de atuação na cidade, com fonte", "mapeamento_autoria": "mapeamento: crédito das obras registradas",
     "evento": "eventos literários (tipo, cidade-sede, organizador, site, fonte)", "evento_edicao": "edições dos eventos (datas, cidade, local, tema, situação, público com fonte)",
     "evento_homenageado": "homenageados de cada edição (com link para a pessoa quando está na base)",
+    "autor_ufsc": "autores nascidos no Brasil com obra na Biblioteca Digital da UFSC (nome, anos, município ou estado de nascimento, número de obras, página na fonte). Cadastro à parte: não some com as pessoas dos prêmios",
     "editora_wikidata": "editoras do Brasil no Wikidata, conferidas (sede, fundação, encerramento, site), com a editora da base quando é a mesma",
 }
 
@@ -1072,7 +1073,7 @@ TABELAS_DOC = {
 # Tabelas que não são (ou não são só) CC BY 4.0 (CA-36.9, D55); as outras são. O detalhe está em LICENSE-DADOS.md.
 LICENCA_TABELA = {
     "indicador_valor": "termos da fonte de cada indicador", "territorio": "IBGE, com crédito", "uf": "IBGE, com crédito",
-    "livraria_cnpj_ano": "Receita Federal, com crédito", "editora_wikidata": "CC0 (Wikidata)", "obra_ano": "Open Library",
+    "livraria_cnpj_ano": "Receita Federal, com crédito", "editora_wikidata": "CC0 (Wikidata)", "autor_ufsc": "NUPILL/UFSC, com crédito", "obra_ano": "Open Library",
     "pessoa": f"{LICENCA}, menos os trechos citados", "pessoa_midia": f"{LICENCA}; cada foto tem a sua licença",
     "pessoa_foto": f"{LICENCA}; as fotos, não", "obra_capa": f"{LICENCA}; as capas, não", "editora_logo": f"{LICENCA}; os logotipos, não",
 }
@@ -1099,10 +1100,11 @@ def pagina_dados(b, con):
 <ul><li>Raça só por autodeclaração pública, com link e trecho; o número de pessoas negras é um piso, e "sem declaração" não quer dizer branca.</li>
 <li>Gênero com fonte; sem fonte, atribuído pelo primeiro nome e marcado (<code>genero_evidencia = 'atribuicao'</code>).</li>
 <li>Estado = UF de nascimento. Mostre sempre o n junto do percentual. Compare edições em proporção (as vagas mudam).</li>
-<li>Não some percentuais de prêmios diferentes: formatos e períodos diferem.</li></ul>
+<li>Não some percentuais de prêmios diferentes: formatos e períodos diferem.</li>
+<li>O acervo da UFSC (<code>autor_ufsc</code>) é um catálogo histórico, não um censo, e quem está nele não necessariamente concorreu a prêmio. Ao usar, cite a <a href="https://literaturabrasileira.ufsc.br/" rel="noopener">Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)</a>.</li></ul>
 <h2 id="licenca">Licença</h2>
 <p>Os dados e textos próprios do Literadados estão sob <a href="{LICENCA_URL}deed.pt-br" rel="license noopener">{LICENCA}</a>: use, adapte e republique, inclusive para fins comerciais, com crédito ao Literadados. O código está sob <a href="{REPO}/blob/main/LICENSE" rel="noopener">MIT</a>.</p>
-<ul><li>O que é de terceiros segue a licença de cada fonte: valores dos indicadores de leitura, fotos, capas, logotipos, mapas e trechos citados. A lista completa está em <a href="{REPO}/blob/main/LICENSE-DADOS.md" rel="noopener">LICENSE-DADOS.md</a>.</li>
+<ul><li>O que é de terceiros segue a licença de cada fonte: valores dos indicadores de leitura, autores do acervo da UFSC, fotos, capas, logotipos, mapas e trechos citados. A lista completa está em <a href="{REPO}/blob/main/LICENSE-DADOS.md" rel="noopener">LICENSE-DADOS.md</a>.</li>
 <li>A licença trata de direito autoral e não autoriza qualquer uso de dados de pessoas. Raça é dado sensível: mantenha a evidência e a fonte junto.</li></ul>
 <h2>Como citar</h2>
 <p>SIMAS, Gustavo. <i>Literadados</i>: dados sobre literatura e leitura. {date.today().year}. Disponível em: <a href="{SITE}/">{SITE}/</a>.</p>

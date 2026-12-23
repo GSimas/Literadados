@@ -759,6 +759,10 @@ def test_contexto_e_banco_por_modulo():  # CA-31.7, D37
         ctx = json.loads(arq.read_text(encoding="utf-8"))
         assert ctx["sistema"] and all((web / "banco" / f"{t}.parquet").exists() for t in ctx["tabelas"]), arq.name
         assert set(ctx["views"]) <= todas_views, arq.name
+        ufsc = arq.stem in ("contexto-premios", "contexto-leitura")  # CA-42.14: só onde o acervo aparece, com as regras dele
+        assert ("autor_ufsc" in ctx["tabelas"]) == ufsc == ("CREATE TABLE autor_ufsc" in ctx["sistema"]) == (build.REGRAS_UFSC in ctx["sistema"]), arq.name
+        citadas = set(re.findall(r"`((?:v_)?[a-z_]+)`", ctx["sistema"])) & {*ctx["tabelas"], *ctx["views"]} - {"autoria"}  # o que a regra manda usar vem descrito ("autoria" também é um tipo de vínculo)
+        assert all(re.search(rf"CREATE (TABLE|VIEW) {t}\b", ctx["sistema"]) for t in citadas), (arq.name, citadas)
     for pag in ["premios.html"]:
         m = re.search(r'<body data-modulo="(\w+)"', (web / pag).read_text(encoding="utf-8")).group(1)
         assert (web / f"contexto-{m}.json").exists(), pag

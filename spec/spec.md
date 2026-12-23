@@ -540,7 +540,7 @@ Ficam como estão: nome que é parte de outro nome ("Feira do Livro de Porto Ale
 ### RF-42 Autores do acervo da UFSC
 > Proposta e medições em `spec/proposta-autores-ufsc.md`, aprovada pelo mantenedor em 2026-12-22 (DB-21 a DB-24). Desenho: D56.
 > **Fase atual:** o Brasil inteiro no perfil dos municípios e dos estados e na busca (CA-42.1 a 42.11, 42.13, 42.15 e 42.16), depois do piloto em
-> Florianópolis. Dados abertos e Diadorim (CA-42.12 e 42.14) são as próximas etapas.
+> Florianópolis. Também em Dados abertos, na página Sobre e na Diadorim.
 
 Quem nasceu no Brasil e tem obra no catálogo da Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC), em cadastro
 separado dos prêmios. O NUPILL autorizou o uso, com citação da fonte (dezembro de 2026).
@@ -586,11 +586,12 @@ separado dos prêmios. O NUPILL autorizou o uso, com citação da fonte (dezembr
 - **CA-42.11 👁** O perfil de quem está nas duas bases ganha a linha "N obras na Biblioteca Digital da UFSC", com link.
 
 **Uso por terceiros e direitos das pessoas**
-- **CA-42.12 🧪** O CSV sai em Dados abertos com o crédito. `LICENSE-DADOS.md` lista a tabela entre os materiais de
+- **CA-42.12 🧪👁** A tabela sai em Dados abertos (Parquet e CSV) com o crédito, e a página Sobre explica de onde vem, o que é escondido e o que pode ter erro. `LICENSE-DADOS.md` lista a tabela entre os materiais de
   terceiros: ela não sai como CC BY do Literadados.
 - **CA-42.13 🧪** Pedido de remoção é atendido (DB-6): o id vai para uma lista de exclusão, sem motivo, e a próxima
   coleta não o traz de volta.
-- **CA-42.14 🧪** A Diadorim só responde sobre essa tabela dizendo que é o acervo da UFSC, e nunca a junta com prêmios.
+- **CA-42.14 🧪** A Diadorim responde sobre essa tabela em Prêmios e em Leitura, sempre dizendo que é o acervo da UFSC e com o link da fonte,
+  mesmo que o modelo esqueça. Consulta que junte o acervo às tabelas dos prêmios é recusada.
 
 **Fora deste requisito:** as obras, quem nasceu fora do Brasil, as 5.198 pessoas sem local de
 nascimento, API e MCP. As obras merecem um requisito próprio: a consulta SPARQL não traz o ano de publicação, que só

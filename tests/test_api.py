@@ -67,6 +67,9 @@ def test_licenca_em_toda_resposta_e_tabela():
     assert set(seo.LICENCA_TABELA) <= set(seo.TABELAS_DOC)
     for t in seo.TABELAS_DOC:
         assert re.search(rf"<code>{t}</code></td><td>.*?</td><td class=\"num\">[^<]*</td><td>{re.escape(seo.e(seo.LICENCA_TABELA.get(t, seo.LICENCA)))}</td>", pagina), t
+    assert "NUPILL/UFSC, com crédito" in pagina and "https://literaturabrasileira.ufsc.br/" in pagina  # CA-42.12
+    sobre = (WEB / "sobre.html").read_text(encoding="utf-8")
+    assert 'id="acervo-ufsc"' in sobre and "literaturabrasileira.ufsc.br" in sobre
     assert 'id="licenca"' in pagina and "dado sensível" in pagina and "a definir" not in (WEB / "api" / "index.html").read_text(encoding="utf-8")
     assert (RAIZ / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
     dados = (RAIZ / "LICENSE-DADOS.md").read_text(encoding="utf-8")

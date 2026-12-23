@@ -5,6 +5,8 @@ export const LIMITE_LINHAS = 200;
 
 // Mesmo filtro do antigo server.validar_sql: um único SELECT/WITH, sem escrita nem leitura de arquivo.
 const PROIBIDO = /\b(copy|attach|detach|install|load|pragma|set|reset|call|export|import|create|insert|update|delete|drop|alter|truncate|vacuum|checkpoint|use)\b|\b(read_\w+|\w+_scan|glob|getenv|query\w*|sniff_\w+)\s*\(/i;
+// O acervo da UFSC é um cadastro à parte (CA-42.14): nunca na mesma consulta que uma tabela ou view dos prêmios.
+const DOS_PREMIOS = /(?:\b(?:from|join)\s+|,\s*)(?:main\.)?"?(?:v_(?!indicador\b)\w+|(?:pessoa(?!_id\b)|obra|edicao)(?:_\w+)?|indicacao|autoria|mapeamento_autoria|premio|jurado|distincao|categoria_edicao)\b/i;
 export class SQLRecusado extends Error {}
 export function validarSQL(sql) {
   const s = String(sql).replace(/--[^\n]*|\/\*[\s\S]*?\*\//g, " ").trim().replace(/;\s*$/, "").trim();
@@ -14,6 +16,7 @@ export function validarSQL(sql) {
   if (!/^\s*(select|with)\b/i.test(s)) throw new SQLRecusado("apenas SELECT ou WITH");
   const m = semStrings.match(PROIBIDO);
   if (m) throw new SQLRecusado(`termo não permitido: ${m[0].trim()}`);
+  if (/\bautor_ufsc\b/i.test(semStrings) && DOS_PREMIOS.test(semStrings)) throw new SQLRecusado("o acervo da UFSC é um cadastro à parte: consulte autor_ufsc sem as tabelas dos prêmios");
   return s;
 }
 

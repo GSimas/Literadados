@@ -100,6 +100,24 @@ test("md: tabela, título, citação, código, linha e lista depois de parágraf
   assert.ok(h.includes("<blockquote>nota</blockquote>") && h.includes("<hr>") && h.includes("<pre><code>SELECT 1</code></pre>"));
 });
 
+test("acervo da UFSC: consulta à parte dos prêmios, com fonte e método sem depender do modelo (CA-42.14)", async () => {
+  const { validarSQL } = await import("../web/banco.js");
+  for (const ok of ["SELECT nome, obras, pessoa_id, url FROM autor_ufsc WHERE uf = 'SC'", "SELECT t.nome, COUNT(*) FROM autor_ufsc a JOIN territorio t ON t.codigo = a.municipio GROUP BY 1",
+    "WITH x AS (SELECT * FROM autor_ufsc), pessoas AS (SELECT * FROM x) SELECT COUNT(*) FROM pessoas", "SELECT * FROM v_participacao", "SELECT nome FROM autor_ufsc WHERE nome = 'x, pessoa'"])
+    assert.equal(validarSQL(ok), ok);
+  for (const ruim of ["SELECT * FROM autor_ufsc a JOIN pessoa p ON p.id = a.pessoa_id", "SELECT nome FROM autor_ufsc UNION SELECT nome FROM v_participacao", "SELECT 1 FROM autor_ufsc a, indicacao i",
+    "SELECT * FROM autor_ufsc WHERE pessoa_id IN (SELECT id FROM main.pessoa)", 'SELECT * FROM autor_ufsc JOIN "obra_ano" USING (id)'])
+    assert.throws(() => validarSQL(ruim), /cadastro à parte/, ruim);
+  const { referencias } = await import("../web/diadorim.js");
+  const c = { sql: "SELECT nome, ano_nascimento, url FROM autor_ufsc", colunas: ["nome", "ano_nascimento", "url"], linhas: [["Fulana", 1850, "https://dados.literaturabrasileira.ufsc.br/resource/Fulana"]] };
+  const r = referencias("São 3 pessoas.", [c]), href = r.links.map((l) => l.href);
+  assert.match(r.texto, /acervo da Biblioteca Digital da UFSC/);
+  assert.ok(href.includes("https://literaturabrasileira.ufsc.br/") && href.includes("sobre.html#acervo-ufsc") && !href.some((h) => h.startsWith("#/grafico/")));
+  assert.equal(r.links.find((l) => l.href === c.linhas[0][2]).rotulo, "Fulana, na UFSC");
+  assert.equal(referencias("No acervo da UFSC são 3.", [c]).texto, "No acervo da UFSC são 3.");
+  assert.ok(!referencias("São 3.", [{ ...c, sql: "SELECT nome FROM v_participacao" }]).texto.includes("UFSC"));
+});
+
 test("validarSQL: só um SELECT/WITH, sem escrita nem leitura de arquivo (CA-12.4)", async () => {
   const { validarSQL } = await import("../web/banco.js");
   assert.equal(validarSQL("SELECT 1;"), "SELECT 1");

@@ -17,6 +17,7 @@ export const SUGESTOES_LEITURA = [
   "Como mudou a parcela de escolas públicas com biblioteca ou sala de leitura de 2015 a 2024?",
   "Quantas livrarias com CNPJ ativo há por 100 mil habitantes em cada UF?",
   "Qual a porcentagem de leitores por região na última Retratos da Leitura?",
+  "Quantas pessoas do acervo da UFSC nasceram em cada estado?",
 ];
 export const SUGESTOES_MAPEAMENTO = [
   "Quantas livrarias e sebos ativos estão mapeados em Florianópolis, por bairro?",
@@ -49,6 +50,7 @@ export const SUGESTOES = [
   "Quais autores nascidos em Santa Catarina foram mais premiados?",
   "Em que categoria a participação de mulheres é maior?",
   "Qual editora teve mais obras premiadas?",
+  "Quem do acervo da UFSC nasceu em Florianópolis no século XIX?",
 ];
 
 // Persona: inspirada na Diadorim de Grande Sertão: Veredas, sem citar trechos do livro (D20).
@@ -169,6 +171,13 @@ export function referencias(texto, consultas = []) {
     for (const [, rot, url] of corpo.slice(m.index).matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) add(url, rot);
     corpo = corpo.slice(0, m.index).trimEnd();
   }
+  // Acervo da UFSC (CA-42.14): dizer que é ele e citar a fonte não depende do modelo.
+  const doAcervo = (c) => /\bautor_ufsc\b/i.test(c.sql);
+  if (consultas.some(doAcervo)) {
+    if (!/UFSC/.test(corpo)) corpo += "\n\nEstes dados são do acervo da Biblioteca Digital da UFSC, um cadastro à parte dos prêmios.";
+    add("https://literaturabrasileira.ufsc.br/", "Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)");
+    add("sobre.html#acervo-ufsc", "Método do acervo da UFSC");
+  }
   for (const c of consultas) {
     const col = (nome) => c.colunas.indexOf(nome);
     const [iP, iN, iU, iR, iO, iT] = [col("pessoa_id"), col("nome"), col("uf_nascimento"), col("regiao_nascimento"), col("obra_id"), col("titulo")];
@@ -177,9 +186,9 @@ export function referencias(texto, consultas = []) {
       if (iO >= 0 && l[iO]) add(`#/obra/${l[iO]}`, iT >= 0 && l[iT] ? String(l[iT]) : String(l[iO]));
       if (iU >= 0 && l[iU] && l[iU] !== "EX") add(`#/uf/${l[iU]}`, String(l[iU]));
       if (iR >= 0 && l[iR] && l[iR] !== "Exterior") add(`#/regiao/${encodeURIComponent(l[iR])}`, String(l[iR]));
-      for (const v of l) if (typeof v === "string" && v.startsWith("https://")) add(v.split(" ; ")[0], new URL(v.split(" ; ")[0]).hostname.replace(/^www\./, ""));
+      for (const v of l) if (typeof v === "string" && v.startsWith("https://")) add(v.split(" ; ")[0], doAcervo(c) && iN >= 0 && l[iN] ? `${l[iN]}, na UFSC` : new URL(v.split(" ; ")[0]).hostname.replace(/^www\./, ""));
     }
-    for (const [rx, href, rot] of GRAFICO_POR_SQL) if (rx.test(c.sql)) add(href, rot);
+    if (!doAcervo(c)) for (const [rx, href, rot] of GRAFICO_POR_SQL) if (rx.test(c.sql)) add(href, rot);
   }
   add("sobre.html#metodologia", "Método");
   return { texto: corpo, links: [...links].map(([href, rotulo]) => ({ href, rotulo })) };
@@ -385,7 +394,7 @@ export async function responder(pergunta, historico, chave, { modelo = MODELO, a
     mensagens.push(msg);
     if (!msg.tool_calls?.length) {
       const texto = msg.content || NAO_FECHEI;
-      if (MODULO() === "premios" && consultas.length && respostaSeca(texto)) {  // detalhe por pessoa: só no módulo Prêmios
+      if (MODULO() === "premios" && consultas.length && respostaSeca(texto) && !/\bautor_ufsc\b/i.test(consultas.at(-1).sql)) {  // detalhe por pessoa: só no módulo Prêmios, e não para o acervo da UFSC
         if (!insistiu && i < RODADAS - 2) {
           insistiu = true;
           aoPasso({ tipo: "rodada", texto: "Resposta seca demais: pedindo contexto ao modelo" });

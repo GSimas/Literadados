@@ -604,8 +604,8 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
 - **D56** Autores do acervo da UFSC (RF-42, 2026-12-22; medições em `proposta-autores-ufsc.md`).
 
-  **Tabela à parte.** `autor_ufsc` não entra em `pessoa`, que alimenta sem filtro o `dados.json` (941 KB, com teto de 1 MB), as páginas e a API. `pessoa_id` só liga quem está nas duas. A tabela fica fora do
-  banco da Diadorim até a T57.6 (`so_outros`, em `modulos_banco`).
+  **Tabela à parte.** `autor_ufsc` não entra em `pessoa`, que alimenta sem filtro o `dados.json` (941 KB, com teto de 1 MB), as páginas e a API. `pessoa_id` só liga quem está nas duas. Na Diadorim, entra nos módulos
+  Prêmios e Leitura, os dois que mostram o acervo nas janelas de cidade e estado.
 
   **Coleta.** `coleta.py ufsc` faz uma consulta SPARQL por estado, mais uma para quem só tem "Brasil", com 5 s entre elas, e refaz a tabela inteira. A UFSC liga a pessoa à cidade e ao estado em linhas separadas; `juntar_ufsc` as reúne. Se vier menos gente que na coleta anterior, para sem gravar; `--forcar` aceita, depois de conferir. Decisões em `dados/coleta/ufsc/`: `casamentos.csv` (`pessoa_id` vazio = não
   é a mesma pessoa), `excluidos.csv` (só o id, CA-42.13), `repetidos.csv` (id que sai e id que fica, CA-42.16), `municipios.csv` (grafia da UFSC → código do IBGE), `nomes_antigos.csv` (nome anterior da cidade), `verbetes.csv` (verbete que a busca pelo nome não acha) e `conferidos.csv` (ids cujo dado da UFSC foi confirmado e que não passam mais pela comparação). A UFSC regrava os ids (aconteceu durante o piloto), então as decisões comparam sem pontuação, e a coleta para se um id excluído não vier. `revisar.csv` é refeito a cada coleta.
@@ -619,5 +619,8 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   texto = `/resource/` + o texto. `metricas.entradasUfsc` monta as entradas, num índice separado do principal (`busca.js` junta as duas listas), então nem a ordem dos resultados do Literadados nem a busca do MCP mudam.
 
   **Estado (CA-42.9).** `so_estado` em `<UF>.json` conta quem só tem o estado. `municipio.blocoUfscEstado` serve às duas janelas de estado (`lugares.js` e `leitura.js`).
+
+  **Diadorim (CA-42.14).** `REGRAS_UFSC` (build.py) vai nos dois prompts, sem números, para o contexto não mudar com a tabela. O que não pode depender do modelo fica no código: `validarSQL` recusa consulta que cite
+  `autor_ufsc` e uma tabela de prêmio; `referencias` acrescenta a frase do acervo (se faltar), o link da fonte e o do método, e não sugere gráfico de prêmio; a regra da resposta seca, que lista participações em prêmios, não vale para o acervo.
 
   **Link.** A página da pessoa na biblioteca digital (`/autores/?id=N`), quando os dados ligados a informam; senão, a dos dados ligados (`/resource/<nome>`).

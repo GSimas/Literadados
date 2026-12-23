@@ -416,9 +416,18 @@ def varios_premios(con) -> int:
 # Regras de análise + DDL que a IA recebe como prompt de sistema (antes montado no server.py).
 def _ddl(objetos) -> str:
     """CREATE TABLE/VIEW de schema.sql só dos objetos pedidos, com o comentário que vem logo antes (prompt por módulo, D37)."""
-    s = (RAIZ / "schema.sql").read_text(encoding="utf-8").split("INSERT INTO uf")[0]
+    s = (RAIZ / "schema.sql").read_text(encoding="utf-8")
     blocos = re.findall(r"((?:--[^\n]*\n)*CREATE (?:TABLE|VIEW) (\w+).*?;\n)", s, flags=re.S)
     return "\n".join(b for b, nome in blocos if nome in objetos)
+
+
+# Acervo da UFSC na Diadorim, em Prêmios e em Leitura (CA-42.14, D56). Sem números: o contexto não muda com a tabela.
+REGRAS_UFSC = """- Acervo da UFSC (`autor_ufsc`): quem nasceu no Brasil e tem obra na Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC).
+  É outro cadastro: use só quando a pergunta for sobre esse acervo, sobre autores nascidos num lugar além dos prêmios, ou sobre alguém que não está na base.
+  Diga sempre "no acervo da UFSC", nunca some nem compare com as pessoas dos prêmios, e não junte `autor_ufsc` às tabelas dos prêmios (a consulta é recusada);
+  só `territorio` e `uf` podem entrar na mesma consulta. É um catálogo histórico, não um censo, e estar nele não quer dizer que concorreu a prêmio.
+  `municipio` é o código do IBGE; vazio com `uf` = a fonte só dá o estado; os dois vazios = sem lugar conhecido ou em conferência. Ano vazio = desconhecido ou
+  divergente de outra fonte. `genero` é o que a UFSC informa. O acervo não tem raça. Traga `nome` e `url` nas consultas sobre pessoas."""
 
 
 def prompt_leitura(con) -> str:
@@ -454,12 +463,13 @@ Regras:
   na Open Library, com `pagina`); sem os dois, diga que o ano não foi conferido. "Gênero" do livro é a categoria em que concorreu
   (`categoria_edicao.categoria`); não há gênero literário atribuído. Gênero de pessoa com `genero_evidencia = 'atribuicao'` foi atribuído
   pelo primeiro nome, sem fonte: diga isso. `obra_audiolivro` = página do audiolivro conferida (não é o catálogo das plataformas).
+{REGRAS_UFSC}
 - Se a pergunta for sobre os prêmios em si (quem venceu, júri, edições), diga que isso está no módulo Prêmios (premios.html).
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
 {_ddl(["territorio", "indicador", "recorte", "indicador_valor", "v_indicador", "uf", "premio", "categoria_edicao", "editora", "pessoa", "obra",
-       "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria"])}"""
+       "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria", "autor_ufsc"])}"""
 
 
 def prompt_mapeamento(con) -> str:
@@ -561,7 +571,7 @@ def prompt_sistema(con, modulo: str = "premios") -> str:
     ddl = _ddl([t for t in re.findall(r"CREATE (?:TABLE|VIEW) (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
                 if t not in ("indicador", "recorte", "indicador_valor", "v_indicador", "municipio_casamento", "livraria", "clube",
                              "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade",
-                             "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "editora_wikidata", "v_editora_brasil", "autor_ufsc")])
+                             "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "editora_wikidata", "v_editora_brasil")])
     premios = _linhas(con, """SELECT p.id, p.nome, p.organizador, p.abrangencia, p.obras, MIN(i.ano) AS de, MAX(i.ano) AS ate,
                                      COUNT(DISTINCT i.ano) AS edicoes, string_agg(DISTINCT c.categoria, ', ' ORDER BY c.categoria) AS cats
                               FROM premio p JOIN indicacao i ON i.premio_id = p.id
@@ -629,7 +639,8 @@ Regras de análise:
 - Nunca deduza raça, gênero ou origem de nomes; use apenas o que está no banco.
 - genero_atribuido = true: o gênero foi atribuído pelo primeiro nome, sem fonte (pode estar errado). Em respostas sobre gênero,
   informe quantas pessoas do recorte têm gênero atribuído.
-- Se a pergunta não for sobre estes dados, diga educadamente que só responde sobre a base do Literadados (prêmios literários: {nomes}).
+{REGRAS_UFSC}
+- Se a pergunta não for sobre estes dados, diga educadamente que só responde sobre a base do Literadados (prêmios literários: {nomes}) e o acervo da UFSC.
 Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
@@ -642,14 +653,14 @@ def modulos_banco(con) -> dict:
     views = re.findall(r"CREATE VIEW (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
     # Aba Livros (RF-39): o catálogo usa as tabelas de obra do módulo Prêmios, carregadas só quando a Diadorim pergunta.
     leitura = {"tabelas": ["territorio", "indicador", "recorte", "indicador_valor", "uf", "premio", "categoria_edicao", "editora", "pessoa", "obra",
-                           "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria"], "views": ["v_indicador"]}
+                           "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria", "autor_ufsc"], "views": ["v_indicador"]}
     mapa = {"tabelas": ["territorio", "municipio_casamento", "pessoa", "editora", "obra", "autoria", "indicacao", "livraria", "clube",
                         "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria"],
             "views": ["v_pessoa_municipio", "v_editora_municipio", "v_vinculo", "v_cenario", "v_pessoa_mapeada"]}
     so_outros = {"indicador", "recorte", "indicador_valor"} | set(leitura["views"]) | {"livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao",
                                                                        "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade",
                                                                        "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao",
-                                                                       "editora_wikidata", "v_editora_brasil", "autor_ufsc"}  # autor_ufsc: fora da Diadorim até a T57.6 (CA-42.14)
+                                                                       "editora_wikidata", "v_editora_brasil"}
     mods = {"premios": {"tabelas": ["uf", *[t for t in TABELAS if t not in so_outros]], "views": [v for v in views if v not in so_outros]}}
     if con is None or con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:
         mods["leitura"] = leitura
