@@ -234,3 +234,5 @@ antigo deixar de valer, corrija a linha dele e diga desde quando. Se a lição v
 - 2026-12-23 — DuckDB-WASM travado (`enable_external_access=false`) ainda lê sob demanda o que estiver em `allowed_paths`, mas a extensão de Parquet precisa ter sido usada **antes** da trava: carregue uma tabela pequena primeiro.
 - 2026-12-23 — Gráfico do Plot em área: canal `title` que muda a cada ponto parte a área em fatias (fios claros), e série sem linha em algum ano quebra o empilhamento. Tire o `title` e complete com zero.
 - 2026-12-23 — Mermaid com `securityLevel: strict` não dispensa limpar o código do modelo: tag HTML vira texto antes de desenhar, e o link passa pela mesma regra dos links da resposta. O CSP é a segunda barreira, não a primeira.
+- 2026-12-23 — Modelo pequeno ignora a regra das aspas no Mermaid: `|1959 (vencedor)|` é erro de sintaxe. Instrução no prompt não basta; o chat conserta o rótulo e tenta de novo.
+- 2026-12-23 — O marcador `[[grafico:1]]` veio dentro de um bloco de crases; ao trocar o marcador pela figura, a crase que sobrou transformou o resto da resposta em código. Limpar a saída do modelo antes de separar o texto pelo marcador.

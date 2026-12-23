@@ -693,7 +693,8 @@ body.diadorim-cheia { overflow: hidden; }
 .dd-msg figure .grafico > svg, .dd-msg figure .grafico > figure > svg { display: block; max-width: 100%; height: auto; }
 .dd-msg figure .grafico > figure { margin: 0; padding: 0; border: 0; background: none; }
 .dd-msg figure .grafico > svg { margin: 0 auto; }
-.dd-mermaid .edgeLabel :is(rect, .background) { fill: var(--superficie); stroke: var(--superficie); stroke-width: 8; opacity: 1; }
+.dd-mermaid .edgeLabel :is(rect, .background) { fill: var(--superficie); stroke: var(--superficie); stroke-width: 8; opacity: 1 !important; } /* o CSS do Mermaid, com #id, põe .5 */
+.dd-mermaid .mindmap-node:has(> circle) text { text-anchor: middle; }
 .dd-msg .kpis { margin: 0; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .dd-msg .kpi .val { font-size: 1.7rem; }
 .dd-mermaid .grafico { overflow-x: auto; padding-top: 2.8rem; }
@@ -850,6 +851,30 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
 #diadorim-modelo { font-family: ui-monospace, monospace; font-size: .95em; }
 .dd-meta { margin: .45rem 0 0 !important; font-size: .7rem; color: var(--tinta-2); }
 .dd-msg.eu .dd-meta { color: color-mix(in srgb, var(--sobre-marca) 75%, transparent); text-align: right; }
+.dd-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem; margin: .35rem 0 -.25rem -.4rem; }
+.dd-acoes button { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--raio-p); background: none; color: var(--tinta-2); cursor: pointer;
+  transition: color var(--dur-2), background-color var(--dur-2), transform var(--dur-2) var(--curva); }
+.dd-acoes button:hover { color: var(--tinta); background: color-mix(in srgb, var(--tinta) 9%, transparent); }
+.dd-acoes button:active { transform: scale(.92); }
+.dd-acoes button[aria-pressed="true"] { color: var(--link); }
+.dd-acoes button[aria-pressed="true"] svg { fill: color-mix(in srgb, currentColor 28%, transparent); }
+.dd-acoes svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dd-acoes [role="status"] { font-size: .72rem; color: var(--tinta-2); margin-left: .3rem; }
+.dd-msg.eu .dd-acoes { justify-content: flex-end; margin: .2rem -.4rem -.25rem 0; }
+.dd-msg.eu .dd-acoes :is(button, [role="status"]) { color: color-mix(in srgb, var(--sobre-marca) 80%, transparent); }
+.dd-msg.eu .dd-acoes button:hover { color: var(--sobre-marca); background: color-mix(in srgb, var(--sobre-marca) 16%, transparent); }
+.dd-avaliar { width: min(520px, 94vw); }
+.dd-avaliar label:not(.dd-junto) { display: grid; gap: .35rem; font-weight: 600; font-size: .9rem; }
+.dd-avaliar label[hidden] { display: none; }
+.dd-avaliar :is(.sel, .sel-botao) { width: 100%; }
+.dd-avaliar .sel-lista { max-width: 100%; }
+.dd-avaliar .sel-lista li { white-space: normal; font-weight: 400; }
+.dd-avaliar :is(select, textarea) { width: 100%; font: inherit; font-weight: 400; }
+.dd-avaliar textarea { resize: vertical; min-height: 7rem; max-height: 40vh; padding: .6rem .7rem; }
+.dd-avaliar form > p { margin: 0; }
+.dd-avaliar .dd-conta { text-align: right; margin-top: -.6rem; }
+.dd-junto { display: flex; gap: .55rem; align-items: flex-start; font-size: .86rem; }
+.dd-junto input { margin-top: .2rem; accent-color: var(--marca); }
 .dd-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .82rem; color: var(--tinta-2); }
 .dd-passos li { position: relative; padding-left: 1.4rem; animation: aparece var(--dur-2) var(--curva); overflow-wrap: anywhere; }
 .dd-passos li::before { content: ""; position: absolute; left: 0; top: .2rem; width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--marca); border-right-color: transparent; animation: gira .8s linear infinite; }
@@ -944,8 +969,8 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
 @media (pointer: coarse) {
   .botao, .botao-fantasma, .botao-icone, .sel-botao, .segmentado button, .chip, .chip-link, .link-pessoa, .links-externos a, .ref-grupo li a,
   summary, .nav a, .nav button, .nav-abrir, input[type="search"], .dd-sugestoes button, .sel-lista li, .menu button, .busca-resultados li, .marca,
-  .exportar-botao, .dd-icone, .fechar, .tempo-seta, .pag-seta, .botao-icone.so-icone { min-height: 44px; }
-  .botao-icone.so-icone, .dd-icone, .fechar, .tempo-seta, .exportar-botao, .marca { min-width: 44px; }
+  .exportar-botao, .dd-icone, .dd-acoes button, .fechar, .tempo-seta, .pag-seta, .botao-icone.so-icone { min-height: 44px; }
+  .botao-icone.so-icone, .dd-icone, .dd-acoes button, .fechar, .tempo-seta, .exportar-botao, .marca { min-width: 44px; }
   .botao-icone.so-icone, .dd-icone, .fechar, .tempo-seta { width: 44px; height: 44px; }
   .exportar-botao { opacity: .85; }
   .busca-global { flex-basis: 44px; }

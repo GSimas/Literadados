@@ -95,11 +95,11 @@ def test_openapi_pagina_e_llms():
 
 
 def test_wrangler_publica_web_e_so_mcp_e_formulario_no_script():
-    """CA-RNF-07.1: static assets em web/, 404 do site, script só em /mcp e /formulario, limite de taxa ligado."""
+    """CA-RNF-07.1: static assets em web/, 404 do site, script só em /mcp, /formulario e /feedback, limite de taxa ligado."""
     cfg = json.loads(re.sub(r"^\s*//.*$", "", (RAIZ / "wrangler.jsonc").read_text(encoding="utf-8"), flags=re.M))
     assert cfg["main"] == "worker/index.js"
     assert cfg["assets"]["directory"] == "web" and cfg["assets"]["not_found_handling"] == "404-page"
-    assert cfg["assets"]["run_worker_first"] == ["/mcp", "/formulario"]
+    assert cfg["assets"]["run_worker_first"] == ["/mcp", "/formulario", "/feedback"]
     assert cfg["ratelimits"][0]["name"] == "LIMITE" and cfg["ratelimits"][0]["simple"] == {"limit": 60, "period": 60}
     assert cfg["ratelimits"][1]["name"] == "LIMITE_FORM"
     form = (WEB / "sobre.html").read_text(encoding="utf-8")  # CA-34.11: envia ao Worker, que guarda no D1; só assunto e mensagem são de preencher

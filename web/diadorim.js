@@ -1,6 +1,7 @@
 // Diadorim, a IA do Literadados (spec RF-12, design D20): chat flutuante no navegador, com login OpenRouter (PKCE)
 // e o modelo openrouter/free. SQL num DuckDB que roda no navegador (banco.js, D26); skills, gráficos e diagramas na D57.
 import { $, esc, fecharAnimado, BOTAO_TABELA } from "./ui.js";
+import { porAcoes, textoDe, copiar, ouvir, pararVoz, avaliar } from "./diadorim-acoes.js";
 // banco.js (DuckDB) só na primeira pergunta, fora da abertura da página (CA-RNF-10.6).
 const banco = () => import("./banco.js");
 // Gráficos e diagramas (D57): só quando uma resposta traz um.
@@ -183,10 +184,10 @@ const FORMAS = { graficos: { nome: "Gráficos e mapas", sugestoes: SUGESTOES_GRA
 const REGRAS_FORMA = `Formas de mostrar (escolha a que ajuda a entender; não use as três por hábito):
 - Tabela em Markdown: para comparar várias colunas ou listar. Número à direita (---:).
 - Gráfico: use a ferramenta criar_grafico quando pedirem gráfico ou mapa, ou quando uma comparação, evolução ou distribuição ficar mais clara desenhada.
-  Ela roda a consulta e desenha com os números do banco. Ela devolve um marcador como [[grafico:1]]: escreva-o sozinho numa linha, onde o gráfico deve
+  Ela roda a consulta e desenha com os números do banco. Ela devolve um marcador como [[grafico:1]]: escreva-o uma vez só, sozinho numa linha, sem crases, onde o gráfico deve
   aparecer. Nunca desenhe gráfico com caracteres, imagem ou bloco de código, e nunca diga que não consegue fazer gráficos.
 - Diagrama: bloco \`\`\`mermaid (flowchart, timeline, mindmap, sequenceDiagram…) para processo, relação, hierarquia ou linha do tempo. Até uns 20 nós,
-  textos curtos entre aspas, sem cores nem estilos. Datas, nomes e números do diagrama vêm de consulta, como no texto. Para comparar quantidades, use criar_grafico.
+  textos curtos sempre entre aspas, também nas setas (A["Lista (1960)"] -->|"pódio (3)"| B["Vencedora"]), sem cores nem estilos. Datas, nomes e números do diagrama vêm de consulta, como no texto. Para comparar quantidades, use criar_grafico.
 Mesmo com gráfico ou diagrama, diga em texto o que ele mostra, com os números principais.`;
 
 // ---------- "Onde conferir" (CA-12.5): referências montadas pelo próprio Literadados, não pelo modelo ----------
@@ -279,6 +280,7 @@ export const semFerramentas = (texto) => String(texto ?? "")
   .replace(/<([\w-]+:)?tool_call>[\s\S]*?(?:<\/([\w-]+:)?tool_call>|$)/g, "")
   .replace(/<(function_calls|invoke)\b[\s\S]*?(?:<\/\1>|$)/g, "")
   .trim();
+const CONTINUAR = "Sua resposta foi cortada pelo limite de tamanho. Continue: recomece pela última linha, que ficou incompleta, reescrevendo-a inteira, e siga até o fim. Não repita o que já escreveu nem comente o corte.";
 const NAO_FECHEI = "Andei demais nas consultas e não fechei a resposta. Pergunte de outro jeito, mais direto.";
 
 // ---------- Markdown mínimo e seguro (texto escapado; links só para o painel, sobre.html ou https) ----------
@@ -362,6 +364,41 @@ export function md(texto) {
 // Gráficos no texto (CA-12.16): o marcador [[grafico:n]] vira a figura; gráfico sem marcador vai para o fim; marcador sem gráfico some.
 // A figura já nasce com título e tabela: se o desenho não carregar, os números estão ali.
 const MARCADOR = /\s*\[\[\s*gr[aá]fico\s*:?\s*(\d+)\s*\]\]\s*/gi;
+// Modelo pequeno cerca o marcador com crases (o resto da resposta virava código), repete ou inventa marcador e deixa um "Gráfico:" sem nada.
+export function arrumarResposta(texto, total = 0) {
+  const L = String(texto ?? "").replace(/\r/g, "").split("\n"), sai = [], cerca = /^\s*```\s*(\S*)/;
+  for (let i = 0; i < L.length; i++) {
+    const lingua = L[i].match(cerca)?.[1].toLowerCase();
+    if (lingua === undefined) { sai.push(L[i]); continue; }
+    const md = /^(markdown|md)$/.test(lingua), dentro = [];
+    let fundo = 1, j = i + 1;
+    for (; j < L.length; j++) { // dentro de ```markdown pode haver outro bloco
+      const m = L[j].match(cerca);
+      if (m && (fundo += md && m[1] ? 1 : -1) === 0) break;
+      dentro.push(L[j]);
+    }
+    if (md) sai.push("", arrumarResposta(dentro.join("\n"), Infinity), "");
+    else if (lingua !== "mermaid" && dentro.some((l) => l.search(MARCADOR) >= 0)) sai.push("", ...dentro, "");
+    else sai.push(...L.slice(i, j + 1));
+    i = j;
+  }
+  const junto = sai.join("\n").replace(/[`*]+(\[\[\s*gr[aá]fico\s*:?\s*\d+\s*\]\])[`*]+/gi, "$1");
+  if (total === Infinity) return junto; // miolo de ```markdown: o resto é feito por quem chamou
+  const usados = new Set(), orfao = /(?:(?:^|\n)\s*-{3,}\s*)?(?:^|\n)[ \t#*_]*gr[aá]fico[ \t]*\d*[ \t]*:?[ \t*_]*\s*$/i;
+  return junto.split(MARCADOR).reduce((s, p, i) => {
+    if (i % 2 === 0) return s + p;
+    if (p < 1 || p > total || usados.has(+p)) return `${s.replace(orfao, "")}\n\n`;
+    usados.add(+p);
+    return `${s}\n\n[[grafico:${+p}]]\n\n`;
+  }, "").replace(orfao, "").trim();
+}
+// Emenda da resposta cortada: o modelo recomeça pela última linha, que sai do primeiro pedaço para não repetir.
+export function emendar(antes, depois) {
+  if (!antes) return depois;
+  const corte = antes.lastIndexOf("\n") + 1, ultima = antes.slice(corte).trim().slice(0, 25), d = depois.replace(/^\s*\n/, "");
+  if (ultima && d.trimStart().startsWith(ultima)) return antes.slice(0, corte) + d;
+  return antes + (/\s$/.test(antes) || /^[\s.,;:!?)|]/.test(depois) ? "" : " ") + depois;
+}
 const figura = (g, k) => `<figure class="dd-grafico" data-g="${k}"><h3>${esc(g.titulo)}</h3><div class="grafico"></div>
   <details><summary>Ver em tabela</summary>${tabelaHTML(g.colunas.map(esc), g.linhas.map((l) => l.map(esc)), g.colunas.map((_, c) => g.linhas.some((l) => typeof l[c] === "number")))}</details></figure>`;
 export function comGraficos(texto, graficos = []) {
@@ -467,7 +504,7 @@ export async function responder(pergunta, historico, chave, { modelo = MODELO, a
   aoPasso({ tipo: "contexto", texto: "Lendo as regras e o esquema do Literadados" });
   const mensagens = [{ role: "system", content: await prompt(abertas) }, ...historico.slice(-12), { role: "user", content: pergunta }];
   const consultas = [], graficos = [];
-  let insistiu = false;
+  let insistiu = false, parcial = "", emendas = 0;
   for (let i = 0; i < RODADAS; i++) {
     const ultima = i === RODADAS - 1;
     aoPasso({ tipo: "rodada", texto: i === 0 ? `Pensando com ${modelo}` : ultima ? "Fechando a resposta" : `Pensando de novo com o que o banco devolveu (rodada ${i + 1})` });
@@ -491,21 +528,30 @@ export async function responder(pergunta, historico, chave, { modelo = MODELO, a
     msg.content = semFerramentas(msg.content) || (msg.tool_calls ? null : "");
     mensagens.push(msg);
     if (!msg.tool_calls?.length) {
-      const texto = msg.content || NAO_FECHEI;
+      const cortou = corpo.choices[0].finish_reason === "length"; // o provedor parou no limite dele (CA-12.23)
+      parcial = emendar(parcial, msg.content);
+      if (cortou && msg.content && emendas < 2 && i < RODADAS - 1) {
+        emendas++;
+        aoPasso({ tipo: "rodada", texto: "O modelo parou no meio: pedindo o resto da resposta" });
+        mensagens.push({ role: "user", content: CONTINUAR });
+        continue;
+      }
+      const texto = arrumarResposta(parcial, graficos.length) || (graficos.length ? "" : NAO_FECHEI);
       if (!graficos.length && /\bv_participacao\b/i.test(consultas.at(-1)?.sql) && respostaSeca(texto)) {  // o detalhe por pessoa só existe nas consultas dos prêmios
         if (!insistiu && i < RODADAS - 2) {
           insistiu = true;
           aoPasso({ tipo: "rodada", texto: "Resposta seca demais: pedindo contexto ao modelo" });
           mensagens.push({ role: "user", content: INSISTIR });
+          parcial = "";
           continue;
         }
         aoPasso({ tipo: "contexto", texto: "Buscando no banco quem está por trás do número" });
         const contexto = await contextoDoBanco(consultas, consultar, aoPasso);
         aoPasso({ tipo: "escrita", texto: "Escrevendo a resposta" });
-        return { texto, contexto, consultas, graficos, modelo: corpo.model ?? modelo };
+        return { texto, contexto, consultas, graficos, cortou, modelo: corpo.model ?? modelo };
       }
       aoPasso({ tipo: "escrita", texto: "Escrevendo a resposta" });
-      return { texto, consultas, graficos, modelo: corpo.model ?? modelo };
+      return { texto, consultas, graficos, cortou, modelo: corpo.model ?? modelo };
     }
     for (const tc of msg.tool_calls) {
       let args = {};
@@ -559,7 +605,9 @@ export async function listarModelos() {
 // ---------- interface ----------
 export function montarDiadorim() {
   const painel = $("#diadorim"), botao = $("#diadorim-botao"), conversa = $("#diadorim-conversa"), form = $("#diadorim-form"), campo = $("#diadorim-pergunta");
-  const historico = [];
+  const turnos = []; // { pergunta, resposta }: resposta só existe se a IA respondeu
+  const historicoAte = (t) => turnos.slice(0, turnos.indexOf(t)).filter((x) => x.resposta).flatMap((x) => [{ role: "user", content: x.pergunta }, { role: "assistant", content: x.resposta }]);
+  const dados = new WeakMap(); // mensagem da IA → o que copiar, avaliar e refazer (CA-12.21)
   let ocupado = false, abertas = new Set([MODULO()]);
   let modelo = (() => { try { return localStorage.getItem("dd_modelo") || MODELO; } catch { return MODELO; } })();
   const hora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -568,6 +616,7 @@ export function montarDiadorim() {
   const msg = (classe, html) => {
     const div = Object.assign(document.createElement("div"), { className: `dd-msg ${classe}` });
     div.innerHTML = html;
+    if (html) porAcoes(div, false);
     conversa.append(div);
     conversa.scrollTo({ top: conversa.scrollHeight, behavior: "smooth" });
     return div;
@@ -576,7 +625,7 @@ export function montarDiadorim() {
     const logado = !!lerChave();
     $("#diadorim-entrar").hidden = logado;
     form.hidden = !logado;
-    $("#diadorim-sugestoes").hidden = !logado || historico.length > 0;
+    $("#diadorim-sugestoes").hidden = !logado || turnos.length > 0;
     $("#diadorim-sair").hidden = !logado;
   };
   const mostrarModelo = () => { $("#diadorim-modelo").textContent = modelo === MODELO ? "roteador gratuito (openrouter/free)" : modelo; };
@@ -607,6 +656,7 @@ export function montarDiadorim() {
   };
   const fechar = () => {
     if (painel.hidden) return;
+    pararVoz();
     botao.setAttribute("aria-expanded", "false");
     document.body.classList.remove("diadorim-aberto");
     fecharAnimado(painel, () => { painel.hidden = true; telaCheia(false); });
@@ -626,46 +676,63 @@ export function montarDiadorim() {
   mostrarModelo();
   estadoLogin();
 
-  async function perguntar(texto) {
+  // `refazer` = { div, turno }: gera de novo a resposta no mesmo lugar, com a conversa até ali (CA-12.21).
+  async function perguntar(texto, refazer = null) {
     if (ocupado) return;
     const chave = lerChave();
     if (!chave) return estadoLogin();
     ocupado = true;
     form.querySelector("button").disabled = true;
     $("#diadorim-sugestoes").hidden = true;
-    msg("eu", `<p>${esc(texto)}</p>${rodape()}`);
+    pararVoz();
+    const turno = refazer?.turno ?? { pergunta: texto };
+    if (!refazer) { turnos.push(turno); msg("eu", `<p>${esc(texto)}</p>${rodape()}`); }
     // Passos ao vivo (CA-12.9): cada etapa entra na lista; a anterior ganha ✓.
-    const pend = msg("ia pensando", `<ol class="dd-passos" aria-label="O que a Diadorim está fazendo"></ol>`);
+    const pend = refazer?.div ?? msg("ia", ""), antes = turno.resposta ? [...pend.childNodes] : null;
+    pend.className = "dd-msg ia pensando";
+    pend.innerHTML = `<ol class="dd-passos" aria-label="O que a Diadorim está fazendo"></ol>`;
     const passos = pend.querySelector(".dd-passos");
     const aoPasso = ({ tipo, texto: t }) => {
       passos.lastElementChild?.classList.add("feito");
       passos.insertAdjacentHTML("beforeend", `<li class="passo-${tipo}">${esc(t)}</li>`);
-      conversa.scrollTo({ top: conversa.scrollHeight, behavior: "smooth" });
+      if (!refazer) conversa.scrollTo({ top: conversa.scrollHeight, behavior: "smooth" });
     };
     try {
-      const r = await responder(texto, historico, chave, { modelo, aoPasso, abertas });
+      const r = await responder(texto, historicoAte(turno), chave, { modelo, aoPasso, abertas });
       passos.lastElementChild?.classList.add("feito");
-      historico.push({ role: "user", content: texto }, { role: "assistant", content: [r.texto.replace(MARCADOR, "\n\n"), r.contexto, r.graficos.length && `(Mostrei em gráfico: ${r.graficos.map((g) => g.titulo).join("; ")}.)`].filter(Boolean).join("\n\n") });
+      turno.resposta = [r.texto.replace(MARCADOR, "\n\n"), r.contexto, r.graficos.length && `(Mostrei em gráfico: ${r.graficos.map((g) => g.titulo).join("; ")}.)`].filter(Boolean).join("\n\n");
       const ref = referencias(r.texto, r.consultas);
       const ondeConferir = `<div class="dd-conferir"><span>Onde conferir</span>${ref.links.map((l) => link(l.href, esc(l.rotulo))).join("")}</div>`;
       const sqls = r.consultas.map((c, i) => `<details><summary>Consulta ${i + 1}${c.auto ? " (do Literadados, para dar contexto)" : ""}${c.truncado ? " (primeiras 200 linhas)" : ""}</summary><pre>${esc(c.sql)}</pre>
         <div class="tabela-exportavel">${BOTAO_TABELA}<div class="rolagem"><table class="tabela"><thead><tr>${c.colunas.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead>
         <tbody>${c.linhas.slice(0, 30).map((l) => `<tr>${l.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></details>`).join("");
       pend.classList.remove("pensando");
-      pend.innerHTML = comGraficos(ref.texto, r.graficos) + (r.contexto ? `<div class="dd-contexto">${md(r.contexto)}<p class="dd-meta">Contexto montado pelo Literadados a partir do banco, porque a resposta do modelo veio só com o número.</p></div>` : "") + ondeConferir + sqls
+      pend.innerHTML = comGraficos(ref.texto, r.graficos) + (r.cortou ? `<p class="dd-meta">O modelo parou antes do fim da resposta. Gere novamente ou escolha outro modelo na configuração.</p>` : "") + (r.contexto ? `<div class="dd-contexto">${md(r.contexto)}<p class="dd-meta">Contexto montado pelo Literadados a partir do banco, porque a resposta do modelo veio só com o número.</p></div>` : "") + ondeConferir + sqls
         + `<details class="dd-passos-fim"><summary>Passos (${passos.children.length})</summary>${passos.outerHTML}</details>`
         + rodape(`modelo: <b>${esc(r.modelo ?? modelo)}</b> · ${r.consultas.length} consulta${r.consultas.length === 1 ? "" : "s"} ao banco`);
+      porAcoes(pend, true);
+      const semMarca = ref.texto.replace(/\[\[grafico:(\d+)\]\]/g, (m, n) => (r.graficos[n - 1] ? `[Gráfico: ${r.graficos[n - 1].titulo}]` : "")).trim();
+      dados.set(pend, { turno, copiar: [semMarca, r.contexto, `Onde conferir:\n${ref.links.map((l) => `- [${l.rotulo}](${new URL(l.href, location.href).href})`).join("\n")}`].filter(Boolean).join("\n\n"),
+        contexto: { pergunta: texto, resposta: semMarca.slice(0, 8000), consultas: r.consultas.map((c) => c.sql).join(";\n").slice(0, 6000), modelo: r.modelo ?? modelo, pagina: MODULO() } });
       if (pend.querySelector(".dd-grafico, .dd-mermaid")) desenho().then((d) => d.desenharTudo(pend, r.graficos)).catch((e) => console.error(e)); // sem o módulo, ficam a tabela e o código
     } catch (e) {
       pend.classList.remove("pensando");
       pend.classList.add("erro");
-      pend.innerHTML = `<p>${esc(e.message)}</p>${rodape(`modelo: ${esc(modelo)}`)}`;
+      if (antes) { // a resposta que já existia continua valendo
+        pend.classList.remove("erro");
+        pend.replaceChildren(...antes);
+        pend.querySelector(".dd-acoes [role=status]").textContent = `Não gerou de novo: ${e.message}`;
+      } else {
+        pend.innerHTML = `<p>${esc(e.message)}</p>${rodape(`modelo: ${esc(modelo)}`)}`;
+        porAcoes(pend, true);
+        dados.set(pend, { turno, copiar: e.message, contexto: { pergunta: texto, resposta: `Erro: ${e.message}`, consultas: "", modelo, pagina: MODULO() } });
+      }
       if (e.sair) { localStorage.removeItem(CHAVE); estadoLogin(); }
     } finally {
       ocupado = false;
       form.querySelector("button").disabled = false;
       // Resposta com gráfico é longa: mostra o começo dela, não o fim.
-      conversa.scrollTo({ top: pend.querySelector("figure") ? pend.offsetTop - conversa.offsetTop - 12 : conversa.scrollHeight, behavior: "smooth" });
+      conversa.scrollTo({ top: refazer || pend.querySelector("figure") ? pend.offsetTop - conversa.offsetTop - 12 : conversa.scrollHeight, behavior: "smooth" });
     }
   }
 
@@ -719,7 +786,8 @@ export function montarDiadorim() {
   // ---------- nova conversa (CA-12.10) ----------
   $("#diadorim-nova").addEventListener("click", () => {
     if (ocupado) return;
-    historico.length = 0;
+    pararVoz();
+    turnos.length = 0;
     abertas = new Set([MODULO()]);
     apresentar();
     estadoLogin();
@@ -742,6 +810,15 @@ export function montarDiadorim() {
   });
   form.addEventListener("submit", (e) => { e.preventDefault(); const t = campo.value.trim(); if (t) { campo.value = ""; perguntar(t); } });
   campo.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  conversa.addEventListener("click", (e) => { // ações da mensagem (CA-12.21)
+    const b = e.target.closest("[data-acao]"), div = b?.closest(".dd-msg"), d = dados.get(div);
+    if (!b) return;
+    const acao = b.dataset.acao;
+    if (acao === "copiar") copiar(b, d?.copiar ?? textoDe(div));
+    else if (acao === "ouvir") ouvir(b, textoDe(div));
+    else if (acao === "refazer") perguntar(d.turno.pergunta, { div, turno: d.turno });
+    else avaliar(b, d.contexto);
+  });
   // Link desta página numa resposta: se o painel cobre a tela, sai da frente para mostrar o destino.
   conversa.addEventListener("click", (e) => {
     if (!e.target.closest('a.link-interno[href^="#"]')) return;

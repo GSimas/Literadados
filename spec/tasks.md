@@ -477,3 +477,10 @@
 - [x] T58.2 Gráficos e mapa no chat (CA-12.16) 🧪👁
 - [x] T58.3 Mermaid e tabelas em Markdown (CA-12.17, 12.18) 🧪👁
 - [x] T58.4 Engrenagem e tela cheia com transição (CA-12.20) 👁
+
+## T59 Ações, avaliação e conserto de diagramas na Diadorim (dez/2026, RF-12, D58)
+- [x] T59.1 Consertar rótulo de fluxo sem aspas e ignorar cor fixa (CA-12.17) 🧪👁
+- [x] T59.2 Copiar, ler em voz alta e gerar novamente (CA-12.21) 👁
+- [x] T59.3 Joinhas com janela e gravação no D1 (CA-12.22) 🧪👁
+- [x] T59.5 Marcador entre crases e resposta cortada (CA-12.16, CA-12.23) 🧪👁
+- [ ] T59.4 Conferir uma avaliação gravada em produção, depois de publicar 👁

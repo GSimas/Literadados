@@ -145,21 +145,55 @@ function hex(cor) {
 // Do código do modelo só entra o desenho: configuração (%%{…}%% e cabeçalho YAML) sai, nó com imagem é recusado
 // e qualquer tag HTML vira texto. Ficam <br> e o <<estereótipo>> dos diagramas de classe.
 export function limparMermaid(codigo) {
-  const c = String(codigo).replace(/^\s*---\r?\n[\s\S]*?\r?\n---\s*\r?\n/, "").replace(/%%\{[\s\S]*?\}%%/g, "").trim();
+  let c = String(codigo).replace(/^\s*---\r?\n[\s\S]*?\r?\n---\s*\r?\n/, "").replace(/%%\{[\s\S]*?\}%%/g, "").trim();
+  if (FLUXO.test(c)) c = c.replace(/^[ \t]*(style|classDef|linkStyle)\s.*(\r?\n|$)/gm, "").trimEnd(); // cor fixa do modelo some no tema escuro
   if (/@\{[^}]*\bimg\s*:/i.test(c) || /<img\b/i.test(c)) throw new Error("diagrama com imagem externa");
   return c.replace(/<(?=[a-z/!?])(?!\/?br\s*\/?>)/gi, (m, i) => (/^<\w+>>/.test(c.slice(i)) && c[i - 1] === "<" ? m : "#lt;"));
+}
+// Modelo esquece as aspas, e parêntese solto em rótulo de fluxo é erro de sintaxe: `|1959 (único)|`, `A[Lista (curta)]`.
+// Põe aspas em todo rótulo sem elas. Só roda quando o Mermaid recusa o código (CA-12.17).
+const FLUXO = /^\s*(flowchart|graph)\b/i, FECHA = { "[": "]", "(": ")", "{": "}" };
+const aspas = (t) => (/^\s*".*"\s*$/.test(t) ? t : `"${t.trim().replaceAll('"', "″")}"`);
+export function consertarFluxo(codigo) {
+  if (!FLUXO.test(codigo)) return codigo;
+  return codigo.split("\n").map((l, n) => {
+    if (!n || /^\s*(%%|click\b|direction\b|end\s*$)/.test(l)) return l;
+    const sub = l.match(/^(\s*subgraph\s+)([^"[]*[^\w\s"[][^"[]*)$/);
+    if (sub) return sub[1] + aspas(sub[2]);
+    let out = "";
+    for (let i = 0; i < l.length;) {
+      const resto = l.slice(i), pronto = resto.match(/^"[^"]*"/), seta = resto.match(/^\|([^|]+)\|/), meio = resto.match(/^(--|==|-\.)(\s+)([^"|>\s-][^|>]*?)(\s+)(-->|---|==>|\.->)/);
+      if (pronto) { out += pronto[0]; i += pronto[0].length; continue; }
+      if (seta) { out += `|${aspas(seta[1])}|`; i += seta[0].length; continue; }
+      if (meio) { out += `${meio[1]} ${aspas(meio[3])} ${meio[5]}`; i += meio[0].length; continue; }
+      const abre = l[i], fecha = FECHA[abre];
+      if (fecha && /[\p{L}\p{N}_]/u.test(l[i - 1] ?? "")) { // nó: do abre até o fecha que o equilibra
+        let j = i, fundo = 0;
+        do { if (l[j] === abre) fundo++; else if (l[j] === fecha) fundo--; j++; } while (fundo && j < l.length);
+        if (!fundo) {
+          let miolo = l.slice(i + 1, j - 1), a = abre, f = fecha;
+          while (FECHA[miolo[0]] && miolo.at(-1) === FECHA[miolo[0]] && a.length < 3) { a += miolo[0]; f = miolo.at(-1) + f; miolo = miolo.slice(1, -1); } // ((x)), ([x]), [(x)], {{x}}
+          out += a + aspas(miolo) + f; i = j; continue;
+        }
+      }
+      out += l[i++];
+    }
+    return out;
+  }).join("\n");
 }
 let nDiagrama = 0;
 async function desenharDiagrama(fig) {
   fig._codigo ??= fig.querySelector("code").textContent;
   try {
-    const codigo = limparMermaid(fig._codigo), mermaid = await carregarMermaid();
+    let codigo = limparMermaid(fig._codigo);
+    const mermaid = await carregarMermaid();
     const cor = (v) => hex(css(v)), tinta = cor("--tinta"), fundo = cor("--superficie"), suave = cor("--marca-suave"), linha = cor("--tinta-2"), marca = cor("--marca");
     const escala = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [[`cScale${i}`, hex(`color-mix(in srgb, ${css(`--s${(i % 6) + 1}`)} 26%, ${fundo})`)], [`cScaleLabel${i}`, tinta], [`cScaleInv${i}`, linha]]).flat());
     const fatias = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`pie${i + 1}`, cor(`--s${(i % 6) + 1}`)]));
     mermaid.initialize({ startOnLoad: false, securityLevel: "strict", suppressErrorRendering: true, htmlLabels: false, flowchart: { htmlLabels: false }, theme: "base", fontFamily: getComputedStyle(document.body).fontFamily,
       themeVariables: { ...escala, ...fatias, background: fundo, primaryColor: suave, primaryTextColor: tinta, primaryBorderColor: marca, secondaryColor: fundo, tertiaryColor: fundo, lineColor: linha, textColor: tinta, titleColor: tinta,
         edgeLabelBackground: fundo, clusterBkg: fundo, clusterBorder: linha, noteBkgColor: suave, noteTextColor: tinta, noteBorderColor: marca, actorBkg: suave, actorTextColor: tinta, actorBorder: marca, signalColor: linha, signalTextColor: tinta, fontSize: "14px" } });
+    if (!await mermaid.parse(codigo, { suppressErrors: true })) codigo = consertarFluxo(codigo);
     const { svg } = await mermaid.render(`dd-mermaid-${++nDiagrama}`, codigo);
     const el = Object.assign(document.createElement("div"), { className: "grafico" });
     el.innerHTML = svg;

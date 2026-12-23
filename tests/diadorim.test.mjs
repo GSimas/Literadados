@@ -251,7 +251,7 @@ test("abre outra skill, desenha com os números do banco e devolve o erro do gr�
 });
 
 test("prepararGrafico recusa o que não dá para ler e acerta eixos e tipos (CA-12.16)", async () => {
-  const { prepararGrafico, limparMermaid } = await import("../web/diadorim-graficos.js");
+  const { prepararGrafico, limparMermaid, consertarFluxo } = await import("../web/diadorim-graficos.js");
   const res = (colunas, linhas) => ({ colunas, linhas, truncado: false });
   const g = prepararGrafico({ tipo: "Linha", titulo: "t", x: "ANO", y: "n", serie: "genero" }, res(["ano", "genero", "n"], [["2020", "mulher", 3], ["2021", "mulher", "4"], ["2021", "homem", null]]));
   assert.deepEqual(g.dados, [{ x: 2020, y: 3, serie: "mulher" }, { x: 2021, y: 4, serie: "mulher" }]);
@@ -269,6 +269,10 @@ test("prepararGrafico recusa o que não dá para ler e acerta eixos e tipos (CA-
   assert.equal(limparMermaid('---\nconfig:\n  theme: dark\n---\n%%{init: {"themeCSS": "*{display:none}"}}%%\nflowchart LR\n A-->B'), "flowchart LR\n A-->B");
   assert.equal(limparMermaid('flowchart LR\n A["<svg onload=x>"] --> B["um<br/>dois"]'), 'flowchart LR\n A["#lt;svg onload=x>"] --> B["um<br/>dois"]');
   assert.equal(limparMermaid("classDiagram\n A <|-- B\n <<interface>> A\n <<svg onload=x>> B"), "classDiagram\n A <|-- B\n <<interface>> A\n <#lt;svg onload=x>> B");
+  // Código como o que um modelo gratuito mandou: rótulo com parêntese sem aspas e cor fixa.
+  assert.equal(consertarFluxo(limparMermaid("flowchart TD\n A[Indicação: X<br/>1960] --> B{Ano (e categoria)}\n B -->|1959–1992 (vencedor)| D((\"fim\" (1)))\n B -- pódio (3) --> E[\"pronto (ok)\"]\n subgraph Fase (1)\n end\n style A fill:#f9f,stroke:#333")),
+    'flowchart TD\n A["Indicação: X<br/>1960"] --> B{"Ano (e categoria)"}\n B -->|"1959–1992 (vencedor)"| D(("″fim″ (1)"))\n B -- "pódio (3)" --> E["pronto (ok)"]\n subgraph "Fase (1)"\n end');
+  assert.equal(consertarFluxo("mindmap\n root((a))"), "mindmap\n root((a))");
   assert.throws(() => limparMermaid('flowchart LR\n A@{ img: "https://x.y/z.png" }'), /imagem externa/);
 });
 
@@ -294,4 +298,52 @@ test("objetosDaConsulta: só o que a consulta cita, com as dependências das vie
   const views = new Map([["v_a", "CREATE VIEW v_a AS SELECT * FROM t1 JOIN t2 USING (id)"], ["v_b", "CREATE VIEW v_b AS SELECT * FROM v_a"]]);
   assert.deepEqual(objetosDaConsulta("SELECT * FROM V_B", ["t1", "t2", "t3"], views), ["t1", "t2", "v_a", "v_b"]);
   assert.deepEqual(objetosDaConsulta("SELECT 1", ["t1"], views), []);
+});
+
+test("voz: frases curtas, sem perder texto, e tipos de problema que cabem no Worker (CA-12.21, 12.22)", async () => {
+  const { frases, PROBLEMAS } = await import("../web/diadorim-acoes.js");
+  const texto = `Oi. São 1.697 pessoas; 36% mulheres!\n${"palavra ".repeat(80)}fim ${"x".repeat(450)}`;
+  const f = frases(texto);
+  assert.deepEqual(f.slice(0, 3), ["Oi.", "São 1.697 pessoas;", "36% mulheres!"]);
+  assert.ok(f.every((p) => p.length <= 200));
+  assert.equal(f.join("").replace(/\s/g, ""), texto.replace(/\s/g, ""));
+  assert.deepEqual(frases(" \n "), []);
+  assert.ok(Object.keys(PROBLEMAS).every((k) => k.length <= 20));
+});
+
+test("marcador entre crases não vira código, e sobra de marcador some (CA-12.16)", async () => {
+  const { arrumarResposta } = await import("../web/diadorim.js");
+  const g = [{ titulo: "T", colunas: ["a"], linhas: [[1]] }], M = "[[grafico:1]]", C = "```";
+  const colada = `1. Aqui está:\n\n${C}\n${M}\n${C}\n\n**2. Contexto**\n\n- O Jabuti tem **68 edições**\n\n| P | C |\n|---|---|\n| 1959 | baixo |\n\n*Fontes:* painel.\n\n---  \n**Grafico:** \`${M}\``;
+  const h = comGraficos(arrumarResposta(colada, 1), g);
+  assert.ok(!/<pre|```|\[\[|Grafico:|<hr>/.test(h), h);
+  assert.ok(h.includes("<b>2. Contexto</b>") && h.includes("<li>O Jabuti") && h.match(/<table/g).length === 2 && h.match(/<figure/g).length === 1);
+  assert.equal(arrumarResposta(`a\n${C}text\n${M}\n\nb`, 1), `a\n\n${M}\n\nb`); // cerca que não fecha
+  assert.equal(arrumarResposta(`x\n\n[[grafico:4]]\n\ny`, 1), "x\n\ny");
+  const mermaid = `${C}mermaid\nflowchart LR\n A-->B\n${C}`, sql = `${C}sql\nSELECT 1\n${C}`;
+  assert.equal(arrumarResposta(`oi\n${sql}\n${mermaid}`, 1), `oi\n${sql}\n${mermaid}`); // código de verdade fica
+  assert.equal(arrumarResposta(`${C}markdown\n# T\n${mermaid}\n${M}\n${C}\nfim`, 1), `# T\n${mermaid}\n\n${M}\n\nfim`);
+});
+
+test("resposta cortada pelo provedor é continuada e emendada (CA-12.23)", async () => {
+  const { emendar } = await import("../web/diadorim.js");
+  assert.equal(emendar("| a | b |\n| 2001 | cresc", "| 2001 | cresceu |\nfim"), "| a | b |\n| 2001 | cresceu |\nfim");
+  assert.equal(emendar("São 380", "mulheres."), "São 380 mulheres.");
+  globalThis.location = { origin: "http://localhost:8000" };
+  const rodar = async (partes) => {
+    const pedidos = [];
+    globalThis.fetch = async (url, opt = {}) => {
+      const json = (corpo) => ({ ok: true, status: 200, json: async () => corpo });
+      if (url.startsWith("contexto-")) return json({ sistema: "R" });
+      pedidos.push(JSON.parse(opt.body).messages);
+      const [content, finish_reason] = partes[Math.min(pedidos.length, partes.length) - 1];
+      return json({ choices: [{ finish_reason, message: { role: "assistant", content } }] });
+    };
+    return { r: await responder("?", [], "k", { abertas: new Set(["eventos"]) }), pedidos };
+  };
+  const a = await rodar([["Linha um.\nLinha do", "length"], ["Linha dois.\nFim.", "stop"]]);
+  assert.deepEqual([a.r.texto, a.r.cortou, a.pedidos.length], ["Linha um.\nLinha dois.\nFim.", false, 2]);
+  assert.match(a.pedidos[1].at(-1).content, /cortada pelo limite/);
+  const b = await rodar([["sem fim", "length"]]); // não insiste para sempre e avisa
+  assert.deepEqual([b.r.cortou, b.pedidos.length], [true, 3]);
 });
