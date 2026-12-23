@@ -39,6 +39,12 @@ export const SUGESTOES_CONCURSOS = [
   "Que concursos aceitam quem mora em Pernambuco e tem 16 anos?",
   "Quantos concursos do cadastro cada tipo de organizador promove?",
 ];
+export const SUGESTOES_CLUBES = [
+  "Que clubes do livro ativos e gratuitos há no Nordeste?",
+  "Quais clubes on-line aceitam gente de qualquer lugar?",
+  "Quais clubes da rede Leia Mulheres tiveram encontro em 2026?",
+  "Quantos clubes do cadastro cada tipo de organização mantém?",
+];
 export const SUGESTOES_EDITORAS = [
   "Quantas editoras há no cadastro por região, e de quantas se sabe a sede?",
   "Quais editoras de Minas Gerais mais levaram livros aos prêmios?",
@@ -155,6 +161,12 @@ const REGRAS_LINK_CONCURSOS = `Referências (obrigatório): termine toda respost
 Nunca invente URL nem id. Diga sempre o prazo, que é cadastro ("mapeados até agora") e que a pessoa deve conferir o edital antes de se inscrever.
 O que a base não informa é "não informado": nunca suponha que é gratuito. Nunca cite nomes de tabelas, views ou colunas no texto.`;
 
+const REGRAS_LINK_CLUBES = `Referências (obrigatório): termine toda resposta com uma linha "Fontes:" seguida de links Markdown.
+- Clubes: [Nome do clube](#/clube/<id>), com o id exato vindo de uma consulta. Método: [Método dos Clubes do livro](sobre.html#clubes).
+- Fontes externas: as URLs das colunas fonte e link que sustentam a resposta.
+Nunca invente URL nem id. Diga sempre que é cadastro ("mapeados até agora") e que a pessoa deve confirmar a data no canal do clube.
+O que a base não informa é "não informado": nunca suponha que é gratuito. Nunca cite nomes de tabelas, views ou colunas no texto.`;
+
 const REGRAS_LINK_EDITORAS = `Referências (obrigatório): termine toda resposta com uma linha "Fontes:" seguida de links Markdown.
 - Editora com indicação a prêmio: [Nome](#/editora/<editora_id>), com o editora_id exato vindo de uma consulta. Método: [Método das Editoras](sobre.html#editoras).
 - Fontes externas: https://www.wikidata.org/wiki/<wikidata> e o site da editora, quando vierem da consulta.
@@ -189,6 +201,7 @@ export const SKILLS = {
   concursos: { nome: "Concursos literários", desc: "concursos do Brasil que recebem texto inscrito: prazo, quem pode, gênero, taxa, prêmio e edital", regras: REGRAS_LINK_CONCURSOS, sugestoes: SUGESTOES_CONCURSOS },
   editoras: { nome: "Editoras", desc: "editoras do Brasil: sede, fundação, grupo editorial e presença nos prêmios", regras: REGRAS_LINK_EDITORAS, sugestoes: SUGESTOES_EDITORAS },
   livrarias: { nome: "Livrarias", desc: "livrarias e sebos conferidos por cidade, e aberturas, baixas e CNPJ ativos do país", regras: REGRAS_LINK_LIVRARIAS, sugestoes: SUGESTOES_LIVRARIAS },
+  clubes: { nome: "Clubes do livro", desc: "clubes de leitura do Brasil, por cidade ou on-line: formato, o que leem, custo, onde se reúnem e como entrar", regras: REGRAS_LINK_CLUBES, sugestoes: SUGESTOES_CLUBES },
   mapeamento: { nome: "Cenário de Florianópolis", desc: "cena literária de Florianópolis: livrarias e sebos, clubes do livro, editoras, autoras, autores e obras", regras: REGRAS_LINK_MAPEAMENTO, sugestoes: SUGESTOES_MAPEAMENTO },
   acervo: { nome: "Acervo da UFSC", desc: "autoras e autores nascidos no Brasil com obra na Biblioteca Digital de Literatura da UFSC, por cidade e estado, de todas as épocas", regras: REGRAS_LINK_ACERVO, sugestoes: SUGESTOES_ACERVO },
 };
@@ -223,6 +236,7 @@ const PAGINA_POR_SQL = [ // de onde veio cada consulta (CA-12.19)
   [/\b(v_)?concurso(_edicao)?\b/i, "concursos.html", "Concursos literários"],
   [/\bv_editora_brasil\b/i, "editoras.html", "Editoras"],
   [/\b(v_)?livraria/i, "livrarias.html", "Livrarias"],
+  [/\bv_clube\b/i, "clubes.html", "Clubes do livro"],
   [/\b(clube|v_vinculo|v_pessoa_mapeada|obra_mapeada|editora_mapeada)\b/i, "mapeamento.html", "Cenário de Florianópolis"],
 ];
 export function referencias(texto, consultas = []) {
@@ -300,7 +314,7 @@ const NAO_FECHEI = "Andei demais nas consultas e não fechei a resposta. Pergunt
 // ---------- Markdown mínimo e seguro (texto escapado; links só para o painel, sobre.html ou https) ----------
 // Cada rota abre nas páginas listadas; de outra página, o link leva à 1ª (CA-12.19). Município e cidade abrem em qualquer uma (RF-41).
 const PAGINAS = { pessoa: ["premios", "mapeamento"], obra: ["premios", "mapeamento"], editora: ["premios", "mapeamento"], uf: ["premios", "leitura"], regiao: ["premios"], grafico: ["premios"],
-  livraria: ["livrarias", "mapeamento"], clube: ["mapeamento"], evento: ["eventos"], concurso: ["concursos"] };
+  livraria: ["livrarias", "mapeamento"], clube: ["clubes", "mapeamento"], evento: ["eventos"], concurso: ["concursos"] };
 const naPagina = (h, paginas) => (paginas.includes(MODULO()) ? h : `${paginas[0]}.html${h}`);
 export function hrefSeguro(u) {
   const h = String(u).trim(), [, tipo, id] = h.match(/^(?:\w+\.html)?#\/(\w+)\/([\w-]+)$/) ?? [];
@@ -310,7 +324,7 @@ export function hrefSeguro(u) {
     return ok && PAGINAS[tipo] ? naPagina(`#/${tipo}/${id}`, PAGINAS[tipo]) : null;
   }
   if (/^#(panorama|autores)$/.test(h)) return naPagina(h, ["premios"]);
-  if (/^#[\w-]+$/.test(h) || /^(sobre|premios|leitura|eventos|concursos|editoras|livrarias|mapeamento)\.html(#[\w-]+)?$/.test(h)) return h;
+  if (/^#[\w-]+$/.test(h) || /^(sobre|premios|leitura|eventos|concursos|editoras|livrarias|clubes|mapeamento)\.html(#[\w-]+)?$/.test(h)) return h;
   try { return new URL(h).protocol === "https:" ? h : null; } catch { return null; }
 }
 // O que não é desta página abre em outra aba, para a conversa ficar (CA-12.19).

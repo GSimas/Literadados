@@ -18,7 +18,7 @@ SITE = "https://literadados.gustavosimas.com"
 AUTOR = {"@type": "Person", "name": "Gustavo Simas", "url": "https://gustavosimas.com"}
 REPO = "https://github.com/GSimas/Literadados"
 LICENCA, LICENCA_URL = "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"  # dados e textos próprios (CA-36.9, D55)
-PASTAS = ["premios", "pessoas", "estados", "editoras", "perguntas", "dados-abertos", "leitura", "mapeamento", "eventos", "livrarias", "concursos"]  # inteiras geradas: o que não sai de novo é apagado
+PASTAS = ["premios", "pessoas", "estados", "editoras", "perguntas", "dados-abertos", "leitura", "mapeamento", "eventos", "livrarias", "concursos", "clubes"]  # inteiras geradas: o que não sai de novo é apagado
 SOLTOS = ["sitemap.xml", "llms.txt", "llms-full.txt"]
 
 ROT_GEN = {"mulher": "Mulher", "homem": "Homem", "nao_binario": "Não binária", "nao_identificado": "Não identificado"}
@@ -136,16 +136,16 @@ COD_UF_IBGE = {"RO": "11", "AC": "12", "AM": "13", "RR": "14", "PA": "15", "AP":
 # Módulos (D37): os mesmos links, na mesma ordem, no cabeçalho de toda página (test_cabecalho_igual_em_todas_as_paginas).
 # Agrupados em três menus (CA-31.4): módulo novo entra num grupo, não vira botão. "Sobre" é link direto, fora dos menus.
 MENUS = [("Prêmios", [("/premios.html", "Prêmios literários"), ("/concursos.html", "Concursos literários"), ("/pessoas/", "Autores")]),
-         ("Circuito", [("/eventos.html", "Eventos"), ("/editoras.html", "Editoras"), ("/livrarias.html", "Livrarias e sebos"), ("/mapeamento.html", "Cenário de Florianópolis")]),
+         ("Circuito", [("/eventos.html", "Eventos"), ("/editoras.html", "Editoras"), ("/livrarias.html", "Livrarias e sebos"), ("/clubes.html", "Clubes do livro"), ("/mapeamento.html", "Cenário de Florianópolis")]),
          ("Dados", [("/leitura.html", "Leitura")])]
 NAV = [("/premios/", "Edições"), ("/concursos/", "Concursos literários"), ("/pessoas/", "Pessoas"), ("/editoras/", "Editoras"), ("/estados/", "Estados"), ("/perguntas/", "Perguntas"),
-       ("/eventos/", "Eventos"), ("/leitura/", "Leitura"), ("/livrarias/", "Livrarias e sebos"), ("/mapeamento/", "Cenário de Florianópolis")]  # páginas de consulta: no rodapé das páginas estáticas
+       ("/eventos/", "Eventos"), ("/leitura/", "Leitura"), ("/livrarias/", "Livrarias e sebos"), ("/clubes/", "Clubes do livro"), ("/mapeamento/", "Cenário de Florianópolis")]  # páginas de consulta: no rodapé das páginas estáticas
 # Hexágono do cabeçalho (CA-19.5): o mesmo desenho do ícone da aba; cores e movimento vêm de style.css.
 LOGO = ('<svg class="logo" viewBox="0 0 64 64" aria-hidden="true">'
         + re.sub(r">\s+<", "><", re.search(r"<g .*</g>", (Path(__file__).parent / "web" / "logo.svg").read_text(encoding="utf-8"), re.S).group(0)) + "</svg>")
 # Página escrita à mão → item marcado no cabeçalho (CA-31.4). "/" marca o logotipo (portal).
 PAGINAS_CABECALHO = {"index.html": "/", "premios.html": "/premios.html", "leitura.html": "/leitura.html", "mapeamento.html": "/mapeamento.html",
-                     "mapeamento-obrigado.html": "/sobre.html", "eventos.html": "/eventos.html", "concursos.html": "/concursos.html", "editoras.html": "/editoras.html", "livrarias.html": "/livrarias.html", "sobre.html": "/sobre.html", "404.html": None}
+                     "mapeamento-obrigado.html": "/sobre.html", "eventos.html": "/eventos.html", "concursos.html": "/concursos.html", "editoras.html": "/editoras.html", "livrarias.html": "/livrarias.html", "clubes.html": "/clubes.html", "sobre.html": "/sobre.html", "404.html": None}
 
 
 # Ícone de cada módulo no cabeçalho e no portal (CA-31.2, CA-31.4): taça, calendário, prédio, livro aberto e alfinete de mapa, em traço.
@@ -155,6 +155,7 @@ ICONES_MODULO = {
     "concursos.html": "M4 20l1-4L16.5 4.5l3 3L8 19ZM14 7l3 3",
     "eventos.html": "M4 6.5h16v14H4zM4 11h16M8 3.5v5M16 3.5v5M8 15.5h3",
     "editoras.html": "M5 20.5v-17h9v17M14 9.5h5v11M3 20.5h18M8 7.5h3M8 11.5h3M8 15.5h3",
+    "clubes.html": "M4 5h16v11H10l-4 4v-4H4ZM8 9h8M8 12h5",
     "livrarias.html": "M4 10v10.5h16V10M3 10l2-6h14l2 6ZM9.5 20.5v-6h5v6",
     "leitura.html": "M12 6.5C10 4.8 7 4.2 3.5 4.5v13.5c3.5-.3 6.5.3 8.5 2 2-1.7 5-2.3 8.5-2V4.5C17 4.2 14 4.8 12 6.5ZM12 6.5V20",
     "mapeamento.html": "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
@@ -225,7 +226,7 @@ def gravar_cabecalhos(web: Path):
 
 
 # Dados lidos logo na abertura de cada página de módulo (CA-RNF-10.4). As partes por prêmio do painel vêm do dados.json.
-DADOS_ABERTURA = {"premios.html": ["dados.json", "br-uf.json"], "leitura.html": ["leitura.json"], "eventos.html": ["eventos.json"], "concursos.html": ["concursos.json", "br-uf.json"], "editoras.html": ["editoras.json", "br-uf.json"], "livrarias.html": ["livrarias.json", "br-uf.json"]}
+DADOS_ABERTURA = {"premios.html": ["dados.json", "br-uf.json"], "leitura.html": ["leitura.json"], "eventos.html": ["eventos.json"], "concursos.html": ["concursos.json", "br-uf.json"], "editoras.html": ["editoras.json", "br-uf.json"], "livrarias.html": ["livrarias.json", "br-uf.json"], "clubes.html": ["clubes.json", "br-uf.json"]}
 _IMPORT = re.compile(r'^\s*(?:import\b(?!\s*\()|export\b)[^;]*?["\']\./([\w.-]+\.js)["\']', re.M)
 
 
@@ -347,7 +348,7 @@ def ler_headers(arq: Path) -> list[tuple[str, dict]]:
     return regras
 
 def modulo_do_caminho(caminho: str):
-    for pref, mod in (("/leitura/", "/leitura.html"), ("/mapeamento/", "/mapeamento.html"), ("/eventos/", "/eventos.html"), ("/concursos/", "/concursos.html"), ("/editoras/", "/editoras.html"), ("/livrarias/", "/livrarias.html"), ("/pessoas/", "/pessoas/")):
+    for pref, mod in (("/leitura/", "/leitura.html"), ("/mapeamento/", "/mapeamento.html"), ("/eventos/", "/eventos.html"), ("/concursos/", "/concursos.html"), ("/editoras/", "/editoras.html"), ("/livrarias/", "/livrarias.html"), ("/clubes/", "/clubes.html"), ("/pessoas/", "/pessoas/")):
         if caminho.startswith(pref):
             return mod
     return "/premios.html"  # prêmios, edições, estados, perguntas, dados abertos
@@ -1061,7 +1062,7 @@ TABELAS_DOC = {
     "livraria": "livrarias e sebos conferidos, de qualquer município (tipo, rede, bairro, endereço do estabelecimento, situação, fonte, data de conferência)",
     "livraria_cidade": "cidades percorridas por inteiro à procura de livrarias: candidatas, descartadas, sem sinal público e data (cidade ausente = parcial ou ainda não conferida)",
     "livraria_cnpj_ano": "aberturas e baixas de livrarias no CNPJ, por UF e ano, com as baixas em massa da Receita à parte",
-    "clube": "mapeamento: clubes do livro (formato, local público ou sem endereço, canal público, situação, fonte)",
+    "clube": "clubes do livro de qualquer município (formato, público, custo, organização, local público ou sem endereço, canal para entrar, último encontro comprovado, situação, fonte; vazio = a fonte não informa)",
     "obra_mapeada": "mapeamento: livros registrados (ISBN, ambientação na cidade, fonte)", "editora_mapeada": "mapeamento: editoras da cidade (tipo, situação, fonte)",
     "pessoa_atuacao": "mapeamento: vínculo de atuação na cidade, com fonte", "mapeamento_autoria": "mapeamento: crédito das obras registradas",
     "concurso": "concursos literários do Brasil que recebem texto inscrito (quem organiza, cidade, site, fonte)",
@@ -1153,6 +1154,7 @@ def llms(b, qs):
           f"- [Livrarias]({SITE}/livrarias/): livrarias e sebos conferidos, por estado e cidade (cadastro em andamento, não censo)",
           f"- [Eventos]({SITE}/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições",
           f"- [Concursos literários]({SITE}/concursos/): concursos do Brasil que recebem texto inscrito, com prazo, quem pode, taxa, prêmio e edital (cadastro, não censo)",
+          f"- [Clubes do livro]({SITE}/clubes/): clubes de leitura do Brasil com encontro recente comprovado: cidade, formato, custo e como entrar (cadastro, não censo)",
           f"- [Dados abertos]({SITE}/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar",
           f"- [API e MCP]({SITE}/api/): JSON estático em {SITE}/api/v1/index.json e servidor MCP em {SITE}/mcp (só leitura, sem chave)",
           f"- [Método]({SITE}/sobre.html): fontes, definições, protocolo de raça, cobertura", "", "## Prêmios", ""]
@@ -1258,6 +1260,7 @@ def bloco_leitura_uf(con, uf):
 
 # ---------- módulo Mapeamento (CA-34.12, D40) ----------
 SIT_M = {"ativa": "ativa", "encerrada": "encerrada", "incerta": "situação incerta"}
+SIT_CB = {"ativa": "Ativo", "encerrada": "Encerrado", "incerta": "Sem prova recente de encontro"}  # clube, com as palavras do painel
 
 
 def anos_livraria(l: dict) -> str:
@@ -1278,21 +1281,22 @@ def paginas_mapeamento(con, web: Path) -> dict:
         cidades.append((cid, M))
         base = f"/mapeamento/{cid}/"
         ativas = [l for l in M["livrarias"] if l["situacao"] == "ativa"]
+        cl_ativos = sum(1 for c in M["clubes"] if c["situacao"] == "ativa")
         nasc = sum(1 for p in M["pessoas"] if p.get("nasceu")); atua = sum(1 for p in M["pessoas"] if p.get("atua"))
         li = lambda href, txt, det="": f'<li><a href="{href}">{e(txt)}</a>{f" <span class=\"muted\">{e(det)}</span>" if det else ""}</li>'
         corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Cenário de Florianópolis</p><h1>A cena literária de {lnk_mun(M["municipio"], M["nome"])}</h1>
-<p class="lead">Cadastro curado, não censo: mapeados até agora (conferido até {e(M.get("verificado_ate") or "–")}). {fmt(len(ativas))} livrarias ativas, {fmt(len(M["clubes"]))} clubes do livro,
+<p class="lead">Cadastro curado, não censo: mapeados até agora (conferido até {e(M.get("verificado_ate") or "–")}). {fmt(len(ativas))} livrarias ativas, {fmt(cl_ativos)} clubes do livro ativos,
 {fmt(len(M["editoras"]))} editoras e {fmt(len(M["pessoas"]))} autoras e autores ({fmt(nasc)} nascidos na cidade, {fmt(atua)} que vivem ou trabalham nela).</p>
 <p class="links-externos"><a class="chip-link" href="/mapeamento.html">Abrir o painel, com mapa e filtros</a></p></header>
 <h2>Livrarias e sebos</h2><ul>{"".join(li(f"{base}livrarias/{l['id']}/", l["nome"], f"{TIPO_LIV_M[l['tipo']]} · {l.get('bairro') or ''} · {SIT_M[l['situacao']]}") for l in M["livrarias"])}</ul>
-<h2>Clubes do livro</h2><ul>{"".join(li(f"{base}clubes/{c['id']}/", c["nome"], f"{'formato não informado' if c['formato'] == 'nao_informado' else c['formato']} · {SIT_M[c['situacao']]}") for c in M["clubes"])}</ul>
+<h2>Clubes do livro</h2><ul>{"".join(li(f"{base}clubes/{c['id']}/", c["nome"], f"{'formato não informado' if c['formato'] == 'nao_informado' else c['formato']} · {SIT_CB[c['situacao']].lower()}") for c in M["clubes"])}</ul>
 <h2>Editoras</h2><ul>{"".join(f'<li>{e(x["nome"])} <span class="muted">{e(x["tipo"])} · {SIT_M[x["situacao"]]}</span></li>' for x in M["editoras"])}</ul>
 <h2>Autoras e autores</h2><ul>{"".join(f'<li><a href="{f"/pessoas/{quote(p['id'])}/" if p.get("nos_premios") else f"{base}pessoas/{quote(p['id'])}/"}">{e(p["nome"])}</a> <span class="muted">{"nasceu na cidade" if p.get("nasceu") else ""}{" · " if p.get("nasceu") and p.get("atua") else ""}{"vive ou trabalha na cidade" if p.get("atua") else ""}</span></li>' for p in M["pessoas"])}</ul>
 </article>"""
         ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Cena literária de {M['nome']}", "url": f"{SITE}{base}", "inLanguage": "pt-BR",
                "about": {"@type": "City", "name": M["nome"]}}]
         paginas[f"mapeamento/{cid}/index.html"] = pagina(base, f"Livrarias, clubes do livro, editoras e escritores de {M['nome']} | Literadados",
-                                                         f"Cena literária de {M['nome']}: {len(ativas)} livrarias ativas, {len(M['clubes'])} clubes do livro, {len(M['editoras'])} editoras e {len(M['pessoas'])} autoras e autores mapeados, com fonte.",
+                                                         f"Cena literária de {M['nome']}: {len(ativas)} livrarias ativas, {cl_ativos} clubes do livro ativos, {len(M['editoras'])} editoras e {len(M['pessoas'])} autoras e autores mapeados, com fonte.",
                                                          corpo, ld, [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], base)], "/mapeamento/")
         for l in M["livrarias"]:
             end = ", ".join(x for x in (e(l.get("endereco") or ""), e(l.get("bairro") or ""), lnk_mun(M["municipio"], M["nome"])) if x)
@@ -1315,12 +1319,12 @@ def paginas_mapeamento(con, web: Path) -> dict:
         for c in M["clubes"]:
             local = {"livraria": "numa livraria", "biblioteca": "numa biblioteca", "cafe": "num café", "espaco_publico": "em espaço público", "casa": "em casa (sem endereço publicado)", "online": "on-line", "nao_informado": "em local não informado na fonte"}[c["local_tipo"]]
             corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Clube do livro{"" if c["formato"] == "nao_informado" else f" · {e(c['formato'])}"}</p><h1>{e(c["nome"])}</h1>
-<p class="lead">{e(SIT_M[c["situacao"]].capitalize())}. Encontros {e(local)}{f" ({e(c['local_nome'])})" if c.get("local_nome") else ""}{f", {e(c['bairro'])}" if c.get("bairro") else ""}{f"; {e(c['periodicidade'])}" if c.get("periodicidade") else ""}.{f" Foco: {e(c['foco'])}." if c.get("foco") else ""} Organização: {e(c["organizacao"])}.</p>
+<p class="lead">{SIT_CB[c["situacao"]]}. Encontros {e(local)}{f" ({e(c['local_nome'])})" if c.get("local_nome") else ""}{f", {e(c['bairro'])}" if c.get("bairro") else ""}{f"; {e(c['periodicidade'])}" if c.get("periodicidade") else ""}.{f" Foco: {e(c['foco'])}." if c.get("foco") else ""} Organização: {e(c["organizacao"])}.</p>
 <p class="links-externos"><a class="chip-link" href="{e(c["link"])}" rel="noopener">Canal do clube</a> <a class="chip-link" href="/mapeamento.html#/clube/{c["id"]}">Abrir no painel</a></p></header>
 <p class="muted">Fonte: <a href="{e(c["fonte"])}" rel="noopener">página consultada</a> · conferido em {e(c["verificado_em"])}.</p></article>"""
             ldc = {"@context": "https://schema.org", "@type": "Organization", "name": c["nome"], "url": f"{SITE}{base}clubes/{c['id']}/", "sameAs": c["link"]}
             paginas[f"mapeamento/{cid}/clubes/{c['id']}/index.html"] = pagina(f"{base}clubes/{c['id']}/", f"{c['nome']} (clube do livro, {M['nome']}) | Literadados",
-                f"{c['nome']}: clube do livro de {M['nome']}, {c['formato']}, {SIT_M[c['situacao']]}. Canal público e fonte no mapeamento literário do Literadados.",
+                f"{c['nome']}: clube do livro de {M['nome']}, {c['formato']}, {SIT_CB[c['situacao']].lower()}. Canal público e fonte no mapeamento literário do Literadados.",
                 corpo, [ldc], [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], base), (c["nome"], f"{base}clubes/{c['id']}/")], "/mapeamento/")
     if cidades:
         corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Cenário de Florianópolis</p><h1>Municípios mapeados</h1>
@@ -1552,6 +1556,49 @@ def paginas_concursos(con) -> dict:
     return paginas
 
 
+FORMATO_CB = {"presencial": "presencial", "online": "on-line", "hibrido": "híbrido", "nao_informado": "formato não informado"}
+LOCAL_CB = {"livraria": "numa livraria", "biblioteca": "numa biblioteca", "cafe": "num café ou bar", "espaco_publico": "em espaço público", "casa": "em casa (endereço não publicado)", "online": "on-line", "nao_informado": "não informado"}
+
+
+def paginas_clubes(con) -> dict:
+    """/clubes/ e /clubes/<id>/ (CA-45.10, D61). O clube do Cenário tem a página dele em /mapeamento/, endereço estático único do registro."""
+    cs = _linhas(con, "SELECT *, municipio IN (SELECT municipio FROM v_cenario) AS cenario FROM v_clube ORDER BY uf NULLS LAST, municipio_nome, nome, id")
+    if not cs:
+        return {}
+    dia, NI = lambda d: d.strftime("%d/%m/%Y"), "não informado"
+    onde = lambda c: f"{c['municipio_nome']} ({c['uf']})" if c["municipio"] else "on-line, sem cidade informada"
+    url = lambda c: f"/mapeamento/{slug_cidade(c['municipio_nome'])}/clubes/{c['id']}/" if c["cenario"] else f"/clubes/{c['id']}/"
+    paginas = {}
+    for c in cs:
+        if c["cenario"]:
+            continue
+        local = ", ".join(x for x in (c["local_nome"] or c["livraria_nome"] or LOCAL_CB[c["local_tipo"]], c["bairro"]) if x)
+        campos = [("Quando se reúne", c["periodicidade"]), ("O que lê", c["foco"]), ("Para quem", c["publico"]), ("Aceita gente nova", None if c["aberto"] is None else "sim" if c["aberto"] else "não"), ("Custo", None if c["gratuito"] is None else "gratuito" if c["gratuito"] else "pago"),
+                  ("Como entrar", c["como_entrar"]), ("Onde", local), ("Organização", c["organizacao"]), ("Encontro anunciado" if c["ultimo_encontro"] and c["ultimo_encontro"] > c["verificado_em"] else "Último encontro comprovado", c["ultimo_encontro"] and dia(c["ultimo_encontro"]))]
+        lugar = f"{lnk_mun(c['municipio'], c['municipio_nome'])} ({c['uf']})" if c["municipio"] else e(onde(c))
+        corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Clube do livro · {FORMATO_CB[c["formato"]]} · {lugar}</p><h1>{e(c["nome"])}</h1>
+<p class="lead">{SIT_CB[c["situacao"]]}. Conferido em {dia(c["verificado_em"])}: data e lugar mudam, confirme no canal do clube antes de ir.</p>
+<p class="links-externos"><a class="chip-link" href="{e(c["link"])}" rel="noopener">{"Onde foi anunciado" if c["link"] == c["fonte"] else "Canal para entrar"}</a> <a class="chip-link" href="/clubes.html#/clube/{c["id"]}">Abrir no painel</a></p></header>
+<div class="rolagem"><table class="tabela"><tbody>{"".join(f'<tr><th scope="row">{r}</th><td>{e(v or NI)}</td></tr>' for r, v in campos)}</tbody></table></div>
+<p class="muted">Fonte: <a href="{e(c["fonte"])}" rel="noopener">página consultada</a>.</p></article>"""
+        ld = {"@context": "https://schema.org", "@type": "Organization", "name": c["nome"], "url": f"{SITE}{url(c)}", "sameAs": c["link"]}
+        paginas[f"clubes/{c['id']}/index.html"] = pagina(url(c), f"{c['nome']}: clube do livro, {onde(c)} | Literadados",
+            f"{c['nome']}, clube do livro {FORMATO_CB[c['formato']]}, {onde(c)}: quando se reúne, o que lê, custo, onde e como entrar, com fonte e data."[:300],
+            corpo, [ld], [("Clubes do livro", "/clubes/"), (c["nome"], url(c))], "/clubes/")
+    ativos = [c for c in cs if c["situacao"] == "ativa"]
+    n_mun = len({c["municipio"] for c in ativos if c["municipio"]})
+    li = lambda c: f'<li><a href="{url(c)}">{e(c["nome"])}</a> <span class="muted">{f"{lnk_mun(c['municipio'], c['municipio_nome'])} ({c['uf']})" if c["municipio"] else e(onde(c))} · {FORMATO_CB[c["formato"]]}</span></li>'
+    incertos = [c for c in cs if c["situacao"] == "incerta"]
+    corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Clubes do livro</p><h1>Clubes do livro no Brasil</h1>
+<p class="lead">{fmt(len(ativos))} clubes ativos em {fmt(n_mun)} municípios, mapeados até agora, com encontro comprovado nos 12 meses antes da conferência. É cadastro, não censo.</p>
+<p class="links-externos"><a class="chip-link" href="/clubes.html">Achar um clube, com filtros e mapa</a></p></header>
+<h2>Ativos</h2><ul>{"".join(map(li, ativos))}</ul>{f"<h2>Sem prova recente de encontro</h2><ul>{''.join(map(li, incertos))}</ul>" if incertos else ""}</article>"""
+    paginas["clubes/index.html"] = pagina("/clubes/", "Clubes do livro no Brasil: onde, quando e como entrar | Literadados",
+        f"{len(ativos)} clubes de leitura ativos em {n_mun} municípios do Brasil: cidade, formato, o que cada um lê, custo e como entrar, com fonte e data.",
+        corpo, [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Clubes do livro no Brasil", "url": f"{SITE}/clubes/"}], [("Clubes do livro", "/clubes/")], "/clubes/")
+    return paginas
+
+
 def _portal(web: Path, b, r: dict, con):
     """Cartões do portal com os números de cada módulo (CA-31.2, D37). Módulo sem dado não ganha cartão."""
     idx = web / "index.html"
@@ -1583,6 +1630,9 @@ def _portal(web: Path, b, r: dict, con):
     n_lv, n_cid = con.execute("SELECT COUNT(*), COUNT(DISTINCT municipio) FROM livraria").fetchone()
     if (web / "livrarias.json").exists():
         cartao("livrarias.html", "Livrarias e sebos", "Lojas conferidas e cadastros oficiais do país", f"<b>{fmt(n_lv)}</b> conferidas · <b>{fmt(n_cid)}</b> cidades")
+    n_cb, n_cbm = con.execute("SELECT COUNT(*), COUNT(DISTINCT municipio) FROM v_clube WHERE situacao = 'ativa'").fetchone()
+    if n_cb:
+        cartao("clubes.html", "Clubes do livro", "Onde se reúnem, o que leem, quanto custa e como entrar", f"<b>{fmt(n_cb)}</b> ativos · <b>{fmt(n_cbm)}</b> cidades")
     n_ind, n_mun = con.execute("SELECT COUNT(DISTINCT indicador_id), COUNT(DISTINCT territorio) FILTER (WHERE length(territorio) = 7) FROM indicador_valor").fetchone()
     if n_ind:
         cartao("leitura.html", "Leitura", "Alfabetização, leitores, bibliotecas e livrarias por território", f"<b>{fmt(n_ind)}</b> indicadores · <b>{fmt(n_mun)}</b> municípios")
@@ -1618,7 +1668,7 @@ def _mosaico_portal(web: Path, con):
         f'<div class="hero-faixa" style="--dur:{120 + i * 35}s"{" data-rev" if i % 2 else ""}>{"".join(f + f)}</div>' for i, f in enumerate(faixas))
         + '<script type="application/json" id="capas-fundo">' + json.dumps([mini(u) for _, u, _ in todas]) + "</script>"
         + "<!-- /build:mosaico -->")
-    for pag in (idx, web / "editoras.html", web / "livrarias.html"):  # Editoras e Livrarias usam as mesmas capas no fundo da abertura (CA-31.12)
+    for pag in (idx, web / "editoras.html", web / "livrarias.html", web / "clubes.html"):  # Editoras, Livrarias e Clubes usam as mesmas capas no fundo da abertura (CA-31.12)
         if pag.exists():
             s = pag.read_text(encoding="utf-8")
             novo = re.sub(r"<!-- build:mosaico -->.*?<!-- /build:mosaico -->", lambda _: trecho, s, flags=re.S)
@@ -1690,6 +1740,7 @@ def gerar(con, web: Path) -> dict:
     paginas.update(paginas_eventos(con))
     paginas.update(paginas_concursos(con))
     paginas.update(paginas_livrarias(con))
+    paginas.update(paginas_clubes(con))
     paginas["perguntas/index.html"], qs = pagina_perguntas(b)
     paginas["dados-abertos/index.html"] = pagina_dados(b, con)
 
@@ -1712,7 +1763,7 @@ def gerar(con, web: Path) -> dict:
 
     urls = [(f"{SITE}/", None), (f"{SITE}/premios.html", None), *([(f"{SITE}/leitura.html", None)] if inds else []),
             *([(f"{SITE}/leitura.html?aba=livros", None)] if (web / "livros.json").exists() else []), *([(f"{SITE}/mapeamento.html", None)] if "mapeamento/index.html" in paginas else []), *([(f"{SITE}/eventos.html", None)] if "eventos/index.html" in paginas else []),
-            *([(f"{SITE}/editoras.html", None)] if (web / "editoras.json").exists() else []), *([(f"{SITE}/livrarias.html", None)] if "livrarias/index.html" in paginas else []), *([(f"{SITE}/concursos.html", None)] if "concursos/index.html" in paginas else []), (f"{SITE}/sobre.html", None)]
+            *([(f"{SITE}/editoras.html", None)] if (web / "editoras.json").exists() else []), *([(f"{SITE}/livrarias.html", None)] if "livrarias/index.html" in paginas else []), *([(f"{SITE}/concursos.html", None)] if "concursos/index.html" in paginas else []), *([(f"{SITE}/clubes.html", None)] if "clubes/index.html" in paginas else []), (f"{SITE}/sobre.html", None)]
     for rel in sorted(paginas):
         loc = f"{SITE}/{rel.removesuffix('index.html')}"
         urls.append((loc, hoje if rel in mudou or loc not in antigo else antigo[loc]))

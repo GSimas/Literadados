@@ -156,6 +156,7 @@ function perfilLivraria(l) {
       ${l.lat != null ? link(`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=18/${l.lat}/${l.lon}`, "ver no OpenStreetMap") : ""}</p>
     <p>${[l.site && link(l.site, "site"), ...(l.redes ?? "").split(" ; ").filter(Boolean).map((u) => link(u, "rede social"))].filter(Boolean).join(" · ")}</p>
     ${cen ? `<p><a href="mapeamento.html#/livraria/${esc(l.id)}">Ver no Cenário de ${esc(m.nome)}</a></p>` : ""}
+    ${(J.clubes?.[l.id] ?? []).map(([id, n]) => `<p>Clube do livro aqui: <a href="clubes.html#/clube/${esc(id)}">${esc(n)}</a></p>`).join("")}
     <p class="muted pequeno">Fonte: ${link(l.fonte, "página consultada")} · conferido em ${data(l.ver)}${conferir ? ' <span class="selo-conferir" title="Verificado há mais de 12 meses">a conferir</span>' : ""}</p>
     <p class="muted pequeno">Mudou de endereço ou fechou? <a href="sobre.html?pedido=corrigir&amp;tipo=livraria&amp;registro=${encodeURIComponent(l.nome)}#sugerir">Avise pelo formulário</a>.</p></div>`;
 }

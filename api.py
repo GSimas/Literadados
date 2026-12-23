@@ -233,7 +233,7 @@ def openapi() -> dict:
 def pagina_api(b) -> str:
     e = seo.e
     linhas = "".join(f"<tr><td><code>{e(c)}</code></td><td>{e(s)}</td></tr>" for c, _, s in CAMINHOS)
-    ferramentas = [("buscar", "acha pessoas, livros, editoras, edições, lugares, indicadores, eventos e concursos pelo nome"),
+    ferramentas = [("buscar", "acha pessoas, livros, editoras, edições, lugares, indicadores, eventos, concursos e clubes do livro pelo nome"),
                    ("perfil_pessoa", "perfil com gênero, raça autodeclarada (com fonte), nascimento, indicações e júris"),
                    ("edicao", "uma edição de prêmio; ano sem lista devolve o motivo"), ("obra", "um livro e suas indicações"),
                    ("estatisticas", "perfil de quem chega a um prêmio num recorte de anos, categoria e etapa (números do painel)"),

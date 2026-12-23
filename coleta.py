@@ -1273,8 +1273,25 @@ def _leitura_retratos():
 
 CAMPOS_LIVRARIA = ["id", "nome", "municipio", "tipo", "foco", "rede", "endereco", "bairro", "lat", "lon", "site", "redes", "situacao",
                    "ano_abertura", "ano_encerramento", "fonte", "verificado_em"]
-CAMPOS_CLUBE = ["id", "nome", "municipio", "formato", "periodicidade", "foco", "aberto", "organizacao", "local_tipo", "livraria_id", "local_nome",
-                "bairro", "lat", "lon", "link", "situacao", "fonte", "verificado_em"]
+CAMPOS_CLUBE = ["id", "nome", "municipio", "formato", "periodicidade", "foco", "publico", "aberto", "gratuito", "como_entrar", "organizacao", "organizacao_tipo", "rede",
+                "local_tipo", "livraria_id", "local_nome", "bairro", "lat", "lon", "link", "situacao", "ultimo_encontro", "encerrado_em", "ciclo", "fonte", "verificado_em"]
+
+
+def clubes_do_pais(ids: set) -> list[dict]:
+    """dados/coleta/clubes/clubes.csv (RF-45) → linhas de clube.csv. Id = nome + cidade. Sem cidade, só o on-line. Repetido é erro."""
+    codigos, clubes, arq = _codigos_ibge(_territorios()), [], BRUTO / "clubes" / "clubes.csv"
+    for r in csv.DictReader(arq.open(encoding="utf-8")) if arq.exists() else []:
+        r = {k: (v or "").strip() for k, v in r.items()}
+        mun = codigos.get((_norm_lugar(r["municipio"]), r["uf"])) if r["municipio"] else ""
+        if mun is None:
+            raise SystemExit(f"clubes.csv: município '{r['municipio']}' ({r['uf']}) não existe no IBGE")
+        base, cidade = slug(r["nome"]), slug(r["municipio"])
+        cid = base if not cidade or base.endswith("-" + cidade) else f"{base}-{cidade}"
+        if cid in ids:
+            raise SystemExit(f"clubes.csv: '{r['nome']}' em {r['municipio'] or 'on-line'} já está no cadastro ({cid})")
+        ids.add(cid)
+        clubes.append({**{c: r.get(c, "") for c in CAMPOS_CLUBE}, "id": cid, "municipio": mun})
+    return clubes
 
 
 def livrarias_do_pais(ids: set) -> list[dict]:
@@ -1353,7 +1370,8 @@ def fechar_cidade(mun: str, candidatas: list[dict], confirmadas: int, hoje: str)
 def mapeamento():
     """dados/coleta/mapeamento/<código>/livrarias.csv e clubes.csv → dados/livraria.csv e dados/clube.csv (RF-34, D40), com id em slug.
     Clube numa livraria aponta para ela pelo nome. Privacidade: clube em casa ou on-line perde bairro, local e coordenadas.
-    Livrarias das outras cidades (RF-40, D52): dados/coleta/livrarias/lojas_*.csv, com município e UF por extenso; o id leva a cidade."""
+    Livrarias das outras cidades (RF-40, D52): dados/coleta/livrarias/lojas_*.csv, com município e UF por extenso; o id leva a cidade.
+    Clubes das outras cidades (RF-45, D61): dados/coleta/clubes/clubes.csv, do mesmo jeito."""
     livs, clubes = [], []
     for pasta in sorted(p for p in (BRUTO / "mapeamento").glob("*") if p.is_dir()):
         mun, ids, por_nome = pasta.name, set(), {}
@@ -1389,6 +1407,7 @@ def mapeamento():
             c["aberto"] = {"true": "true", "1": "true", "sim": "true", "false": "false", "0": "false", "não": "false"}.get(c["aberto"].lower(), "")
             clubes.append(c)
     livs += livrarias_do_pais({l["id"] for l in livs})
+    clubes += clubes_do_pais({c["id"] for c in clubes})
     for nome, campos, linhas in (("livraria", CAMPOS_LIVRARIA, livs), ("clube", CAMPOS_CLUBE, clubes)):
         with (DADOS / f"{nome}.csv").open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=campos)

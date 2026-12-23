@@ -644,3 +644,12 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   é o único lugar que escolhe o HTML de cada perfil, usado pela janela e pela rota de `app.js`. `busca.js` e `municipio.js` o importam sob demanda, e ele só então lê `dados.json`: nenhuma página fica mais pesada.
   `metricas.rotaDePerfil(url)` reconhece o endereço com e sem `.html` (o Cloudflare tira a extensão). Os perfis do mapeamento saíram de `mapeamento.js` para `mapeamento-perfil.js`. Os arquivos lidos pelos perfis têm
   caminho absoluto (`/capas.json`, `/fotos/…`), porque a janela também abre em páginas de subpasta, como `/pessoas/<id>/`.
+- **D61** Módulo Clubes do livro (RF-45, DB-32 a DB-38, 2026-12-23).
+  - Uma tabela só: `clube`, a mesma do Cenário (RF-34), com colunas novas. `clubes.html` + `clubes.js` seguem o módulo Concursos (D59); funções puras em `metricas.js`, páginas no `seo.py`. Sem dependência nova.
+  - Origem dos dados: Florianópolis continua em `dados/coleta/mapeamento/4205407/clubes.csv`; o resto do país fica em `dados/coleta/clubes/clubes.csv`, com cidade e UF por nome. `coleta.py mapeamento` junta os dois em `dados/clube.csv`. O que falta provar fica em `dados/coleta/clubes/pistas.csv`, fora do site.
+  - `ciclo` marca o clube com data para acabar: aparece só no Cenário. `v_clube` é a tabela sem os ciclos e sem latitude e longitude, e é a que o painel, os dados abertos, a API e a Diadorim usam.
+  - A prova de 12 meses é conferida no build: `ativa` sem `ultimo_encontro` dentro de 12 meses antes de `verificado_em` para o build. `ultimo_encontro` só é data futura quando a fonte mostra que o clube já se reuniu antes (ex.: "130ª edição"); a tela então diz "Encontro anunciado".
+  - Clube on-line pode não ter município; fica fora do mapa e aparece em grupo próprio quando há filtro de lugar.
+  - Endereço estático único: o clube do Cenário fica em `/mapeamento/<cidade>/clubes/<id>/`, os outros em `/clubes/<id>/`. O `/clubes/` lista todos.
+  - O link do cartão diz "Canal para entrar" só quando é diferente da fonte; quando é a própria notícia, diz "Onde foi anunciado".
+  - Portal com nove cartões: nove colunas a partir de 1101 px, três abaixo disso; no celular o ícone vai sobre o título, para caber em 360 × 640. No tema escuro continua a lista.

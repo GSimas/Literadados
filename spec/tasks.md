@@ -498,3 +498,11 @@
 - [x] T61.1 Janela de perfil em qualquer página, a partir da busca e da janela de município (CA-44.1, CA-44.2) 🧪👁
 - [x] T61.2 Perfis do mapeamento num módulo à parte, abertos na mesma janela (CA-44.1) 👁
 - [x] T61.3 Busca da página Sobre sem itens repetidos (CA-21.4) 🧪👁
+
+## T62 Clubes do livro (dez/2026, RF-45)
+- [x] T62.1 Sondagem das fontes e spec
+- [x] Parada: decisões DB-32 a DB-38 aprovadas (23/12/2026)
+- [x] T62.2 Desenho (D61): colunas novas de `clube`, portal com nove cartões, endereços
+- [x] T62.3 Piloto: capitais e cidades do Leia Mulheres; validações e testes (CA-45.1 a 45.4) 🧪 · 106 clubes ativos em 44 cidades em 23/12/2026; 194 pistas em `dados/coleta/clubes/pistas.csv`
+- [x] T62.4 Painel, filtros e perfil (CA-45.5 a 45.9, 45.12) 🧪👁
+- [x] T62.5 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-45.10, 45.11) 🧪👁

@@ -375,7 +375,7 @@ async function perfilUF(sigla) {
   if (!cod) return null;
   const nome = nomeTerr(cod);
   let blocoEventos = "";
-  const [EVJ, CLJ] = await Promise.all(["eventos.json", "concursos.json"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+  const [EVJ, CLJ, CBJ] = await Promise.all(["eventos.json", "concursos.json", "clubes.json"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   if (EVJ) {
     const doLugar = EVJ.eventos.filter((e) => EVJ.municipios[e.municipio]?.[1] === sigla);
     if (doLugar.length) blocoEventos = `<section class="cartao"><p class="sobretitulo">Eventos</p><h3>Eventos literários no estado</h3>
@@ -385,6 +385,10 @@ async function perfilUF(sigla) {
   if (concursos.length) blocoEventos += `<section class="cartao"><p class="sobretitulo">Concursos</p><h3>Concursos literários organizados no estado</h3>
       <ul>${concursos.map((c) => `<li><a href="concursos.html#/concurso/${esc(c.id)}">${esc(c.nome)}</a> <span class="muted">${linkMunicipio(c.municipio, CLJ.lugares[c.municipio][0])}</span></li>`).join("")}</ul>
       <p><a href="concursos.html?uf=${esc(sigla)}">Concursos em que quem mora aqui pode se inscrever</a></p></section>`;
+  const clubes = CBJ?.clubes.filter((c) => c.situacao === "ativa" && CBJ.lugares[c.municipio]?.[1] === sigla) ?? [];
+  if (clubes.length) blocoEventos += `<section class="cartao"><p class="sobretitulo">Clubes do livro</p><h3>Clubes do livro ativos no estado</h3>
+      <ul>${clubes.map((c) => `<li><a href="clubes.html#/clube/${esc(c.id)}">${esc(c.nome)}</a> <span class="muted">${linkMunicipio(c.municipio, CBJ.lugares[c.municipio][0])}</span></li>`).join("")}</ul>
+      <p><a href="clubes.html?uf=${esc(sigla)}">Ver com filtros, e os on-line</a></p></section>`;
   return `<header class="perfil-cab lugar-cab"><div class="lugar-mapa"></div><div><p class="sobretitulo">Estado</p><h2 id="perfil-nome">${esc(nome)}</h2>
     <p class="muted">População (Censo 2022): ${fmt(J.territorios.find((t) => t.codigo === cod)?.populacao_2022)} · código IBGE ${esc(cod)}</p></div></header>
     <div class="perfil-lugar">${htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores para este território.</p>`}

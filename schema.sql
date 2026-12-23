@@ -369,17 +369,26 @@ CREATE TABLE livraria_cnpj_ano (
   PRIMARY KEY (uf, ano)
 );
 
--- Clube do livro: privacidade (DB-6) nos CHECKs. Encontro em casa não tem endereço nem ponto; nome de organizador
--- independente nunca é publicado (organizacao = instituição ou 'independente').
+-- Clube do livro (RF-34, RF-45): uma tabela para o Cenário e para o país. Privacidade (DB-6, DB-34) nos CHECKs e no build: encontro em
+-- casa não tem endereço nem ponto; nome de quem organiza ou media nunca é publicado (organizacao = instituição ou 'independente').
+-- Vazio = a fonte não informa. 'ativa' exige encontro comprovado nos 12 meses antes da conferência (CA-45.2, no build).
 CREATE TABLE clube (
   id             TEXT PRIMARY KEY,
   nome           TEXT NOT NULL,
-  municipio      TEXT NOT NULL REFERENCES territorio(codigo),
+  municipio      TEXT REFERENCES territorio(codigo),          -- vazio só no on-line cuja cidade a fonte não diz (DB-35)
   formato        TEXT NOT NULL CHECK (formato IN ('presencial','online','hibrido','nao_informado')),
   periodicidade  TEXT,
   foco           TEXT,
   aberto         BOOLEAN,                    -- aceita novos membros
   organizacao    TEXT NOT NULL,              -- instituição (livraria, biblioteca, editora, coletivo) ou 'independente'
+  organizacao_tipo TEXT NOT NULL CHECK (organizacao_tipo IN ('biblioteca','livraria','sesc','universidade','rede','editora','centro_cultural','poder_publico','outro','independente')),
+  rede           TEXT,                       -- rede nacional do clube, em slug: leia-mulheres
+  publico        TEXT,                       -- a quem se destina, se a fonte diz
+  gratuito       BOOLEAN,                    -- vazio NÃO é gratuito (CA-45.3)
+  como_entrar    TEXT,
+  ultimo_encontro DATE,                      -- encontro mais recente que a fonte comprova; no futuro = já anunciado
+  encerrado_em   DATE,
+  ciclo          BOOLEAN,                    -- true = ciclo único com data para acabar: fica só no Cenário (DB-32)
   local_tipo     TEXT NOT NULL CHECK (local_tipo IN ('livraria','biblioteca','cafe','espaco_publico','casa','online','nao_informado')),
   livraria_id    TEXT REFERENCES livraria(id),
   local_nome     TEXT,
@@ -393,6 +402,8 @@ CREATE TABLE clube (
   CHECK (local_tipo NOT IN ('casa','online','nao_informado') OR (bairro IS NULL AND lat IS NULL AND lon IS NULL AND local_nome IS NULL)),
   CHECK (local_tipo <> 'livraria' OR livraria_id IS NOT NULL),
   CHECK (formato <> 'online' OR local_tipo = 'online'),
+  CHECK (municipio IS NOT NULL OR formato = 'online'),
+  CHECK (encerrado_em IS NULL OR situacao = 'encerrada'),
   CHECK ((lat IS NULL) = (lon IS NULL))
 );
 
@@ -636,6 +647,12 @@ SELECT 'obra', obra_id, municipio, 'ambientacao', fonte FROM obra_mapeada WHERE 
 
 -- Municípios com cenário (módulo Mapeamento, CA-40.13): lista explícita. Livraria em outra cidade não cria cenário.
 CREATE VIEW v_cenario AS SELECT codigo AS municipio, nome FROM territorio WHERE codigo IN ('4205407');
+
+-- Clubes do livro do país (RF-45, D61): sem os ciclos com data para acabar, com cidade, UF e o nome da livraria que recebe o clube.
+CREATE VIEW v_clube AS
+SELECT c.* EXCLUDE (ciclo, lat, lon), t.nome AS municipio_nome, u.sigla AS uf, l.nome AS livraria_nome
+FROM clube c LEFT JOIN territorio t ON t.codigo = c.municipio LEFT JOIN territorio u ON u.codigo = t.pai LEFT JOIN livraria l ON l.id = c.livraria_id
+WHERE c.ciclo IS NOT TRUE;
 
 -- Livrarias por cidade (CA-40.2): cobertura, confirmadas, CNPJ ativos e população. Cidade sem linha = ainda não conferida.
 -- Percorrida volta a parcial, e perde a data, quando mais da metade das livrarias dela foi conferida há mais de 12 meses (DB-20).

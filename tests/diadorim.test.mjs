@@ -287,7 +287,7 @@ test("links de outra skill levam à página certa, em outra aba (CA-12.19)", () 
   globalThis.document = { body: { dataset: { modulo: "eventos" } } };
   try {
     for (const [de, para] of [["#/evento/flip", "#/evento/flip"], ["#/pessoa/ana", "premios.html#/pessoa/ana"], ["premios.html#/obra/x", "premios.html#/obra/x"], ["#/livraria/l1", "livrarias.html#/livraria/l1"],
-      ["#/clube/c1", "mapeamento.html#/clube/c1"], ["#/municipio/4205407", "#/municipio/4205407"], ["#/grafico/funil", "premios.html#/grafico/funil"], ["#/uf/mg", null], ["#/nada/x", null], ["evil.html#/x/y", null]])
+      ["#/clube/c1", "clubes.html#/clube/c1"], ["#/municipio/4205407", "#/municipio/4205407"], ["#/grafico/funil", "premios.html#/grafico/funil"], ["#/uf/mg", null], ["#/nada/x", null], ["evil.html#/x/y", null]])
       assert.equal(hrefSeguro(de), para, de);
     assert.ok(md("[Ana](#/pessoa/ana)").includes('href="premios.html#/pessoa/ana" target="_blank"'));
   } finally { globalThis.document = antes; }

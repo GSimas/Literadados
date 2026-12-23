@@ -87,6 +87,7 @@
 [data-modulo="concursos"], .cartao-grafico[href^="concursos"] { --mod: #c2255c; --sobre-mod: #ffffff; }
 [data-modulo="editoras"], .cartao-grafico[href^="editoras"] { --mod: var(--mostarda); --sobre-mod: var(--nanquim); }
 [data-modulo="livrarias"], .cartao-grafico[href^="livrarias"] { --mod: var(--ameixa); --sobre-mod: #ffffff; }
+[data-modulo="clubes"], .cartao-grafico[href^="clubes"] { --mod: #0f766e; --sobre-mod: #ffffff; }
 [data-modulo="leitura"], .cartao-grafico[href^="leitura"] { --mod: var(--roxo); --sobre-mod: #ffffff; }
 [data-modulo="mapeamento"], .cartao-grafico[href^="mapeamento"] { --mod: var(--limao); --sobre-mod: var(--nanquim); }
 
@@ -1169,7 +1170,7 @@ body.pagina-portal { min-height: 100svh; display: flex; flex-direction: column; 
 .portal > :not(.portal-fundo) { position: relative; z-index: 1; }
 .portal .portal-abertura { padding: clamp(1rem, 7svh, 5rem) 0; }
 .portal-abertura h1 { max-width: 16ch; margin: 0; font-size: clamp(2.2rem, 4vw + 2.4svh, 6rem); line-height: .92; }
-.portal-modulos { display: grid; grid-template-columns: var(--mod-lista, repeat(8, minmax(0, 1fr))); gap: var(--mod-vao, .5rem); align-items: end;
+.portal-modulos { display: grid; grid-template-columns: var(--mod-lista, repeat(9, minmax(0, 1fr))); gap: var(--mod-vao, .5rem); align-items: end;
   border-top: var(--mod-regua, 0); border-bottom: var(--prateleira, 14px solid var(--nanquim)); }
 .portal-modulos .cartao-grafico { isolation: isolate; overflow: visible; flex-direction: var(--mod-dir, column); flex-wrap: wrap; align-items: var(--mod-alinha, stretch); gap: .35rem 1.5rem;
   min-height: var(--mod-alt, calc(var(--alt, 1) * clamp(9rem, 33svh, 18rem))); padding: var(--mod-recuo, clamp(.9rem, 2.6svh, 1.6rem) clamp(.8rem, 1.4vw, 1.3rem) 1rem);
@@ -1181,7 +1182,7 @@ body.pagina-portal { min-height: 100svh; display: flex; flex-direction: column; 
 .portal-modulos .cartao-grafico:is(:hover, :focus-visible) { transform: var(--mod-sobe, translateY(-14px)); color: var(--mod-hover-tinta, var(--sobre-mod)); }
 .portal-modulos .cartao-grafico:is(:hover, :focus-visible)::before { background: var(--mod-hover, var(--mod)); }
 .portal-modulos > :nth-child(2) { --alt: .84; } .portal-modulos > :nth-child(3) { --alt: .93; }
-.portal-modulos > :nth-child(4) { --alt: 1.06; } .portal-modulos > :nth-child(5) { --alt: .88; } .portal-modulos > :nth-child(6) { --alt: .97; } .portal-modulos > :nth-child(7) { --alt: .9; } .portal-modulos > :nth-child(8) { --alt: 1.02; }
+.portal-modulos > :nth-child(4) { --alt: 1.06; } .portal-modulos > :nth-child(5) { --alt: .88; } .portal-modulos > :nth-child(6) { --alt: .97; } .portal-modulos > :nth-child(7) { --alt: .9; } .portal-modulos > :nth-child(8) { --alt: 1.02; } .portal-modulos > :nth-child(9) { --alt: .94; }
 .portal-modulos .ic-modulo { stroke: currentColor; }
 .portal-modulos :is(.cg-desc, .cg-num, .cg-num b) { color: inherit; }
 .portal-modulos .cg-titulo { flex: var(--mod-f1, none); display: flex; align-items: center; gap: .5rem; font-weight: var(--peso-titulo); font-size: clamp(1.2rem, 1.2vw + 1svh, 2rem); line-height: 1; letter-spacing: -.045em; }
@@ -1190,16 +1191,22 @@ body.pagina-portal { min-height: 100svh; display: flex; flex-direction: column; 
 .portal-modulos .cg-num b { font-size: 1.1em; }
 .pagina-portal .rodape { padding: .6rem 16px; margin: 0; max-width: none; border: 0; }
 .pagina-portal .rodape p { margin: 0; font-size: .85rem; }
-/* Sete lombadas lado a lado: ícone sobre o título, e corpo pela largura, para "Florianópolis" caber na sua. */
-@media (min-width: 1101px) { .portal-modulos .cg-titulo { flex-direction: var(--mod-dir, column); align-items: var(--mod-alinha, flex-start); font-size: clamp(1.05rem, 1.55vw, 2rem); } }
+/* Nove lombadas lado a lado: ícone sobre o título, e corpo pela largura, para "Florianópolis" caber na sua. */
+@media (min-width: 1101px) { .portal-modulos .cg-titulo { flex-direction: var(--mod-dir, column); align-items: var(--mod-alinha, flex-start); font-size: clamp(.9rem, 1.3vw, 2rem); } }
 @media (max-width: 1100px) {
-  .portal-modulos { grid-template-columns: var(--mod-lista, repeat(2, minmax(0, 1fr))); }
+  .portal-modulos { grid-template-columns: var(--mod-lista, repeat(3, minmax(0, 1fr))); }
   .portal-modulos .cartao-grafico { min-height: var(--mod-alt, clamp(5rem, 14svh, 9rem)); }
   .portal-modulos .cg-titulo { font-size: 1.2rem; }
 }
 @media (max-width: 700px) { .portal .portal-abertura { padding: clamp(.4rem, calc(12svh - 4.2rem), 4rem) 0; } .portal-abertura h1 { max-width: none; font-size: clamp(1.9rem, 5vw + 1.6svh, 3.4rem); } }
 @media (max-width: 520px), (max-height: 640px) { .portal-modulos .cg-desc { display: none; } }
-@media (max-width: 520px) and (max-height: 660px) { .portal-modulos :is(.cg-titulo, .cg-num) { line-height: 1.12; } .portal-modulos .cg-titulo { line-height: .95; } .pagina-portal .rodape { padding-block: .3rem; } }  /* oito cartões em 360 × 640 (CA-31.2) */
+/* Nove cartões, três por linha; no celular, o ícone vai sobre o título para caber em 360 × 640 (CA-31.2, CA-45.11). No escuro continua a lista. */
+@media (max-width: 520px) {
+  .portal-modulos .cartao-grafico { align-content: flex-start; padding: var(--mod-recuo-curto, .9rem .7rem .6rem); }
+  .portal-modulos .cg-titulo { flex-direction: var(--mod-dir, column); align-items: var(--mod-alinha, flex-start); gap: .25rem .5rem; font-size: .95rem; line-height: .95; }
+  .portal-modulos .cg-num { font-size: .8rem; line-height: 1.12; }
+}
+@media (max-width: 520px) and (max-height: 660px) { .portal-modulos .cartao-grafico { gap: .1rem; } .pagina-portal .rodape { padding-block: .3rem; } }
 @media (max-width: 1100px) and (max-height: 700px), (min-width: 701px) and (max-width: 1100px) and (max-height: 860px) { .portal-modulos .cartao-grafico { min-height: var(--mod-alt, 4.4rem); padding: var(--mod-recuo-curto, .7rem .8rem .6rem); row-gap: .15rem; } .portal-modulos .cg-desc { display: none; } }
 @media (min-width: 701px) and (max-height: 700px) { .portal .portal-abertura { padding: clamp(.4rem, 4svh, 2rem) 0; } }
 .notas-pagina { max-width: 1200px; margin: 0 auto; padding: 0 16px 1.5rem; }
@@ -1328,7 +1335,7 @@ main:has(> .modulo-fundo) { position: relative; isolation: isolate; }
 .creditos-fundo p { font-size: .85rem; }
 
 /* Módulo Editoras (RF-38): capas em retrato no fundo e lista longa com rolagem própria e cabeçalho fixo. */
-:is([data-modulo="editoras"], [data-modulo="livrarias"]) .modulo-fundo img { width: clamp(72px, 7.5vw, 110px); aspect-ratio: 2 / 3; }
+:is([data-modulo="editoras"], [data-modulo="livrarias"], [data-modulo="clubes"]) .modulo-fundo img { width: clamp(72px, 7.5vw, 110px); aspect-ratio: 2 / 3; }
 [data-modulo="editoras"] .duas + .duas { margin-top: 1rem; }
 .ed-lista .rolagem { max-height: min(70vh, 640px); overflow: auto; }
 .ed-lista thead th { position: sticky; top: 0; z-index: 1; background: var(--superficie); }
@@ -1353,6 +1360,9 @@ a.mun:is(:hover, :focus-visible) { color: var(--link); text-decoration: underlin
 #municipio .mun-leitura > :is(.kpis, p) { order: -1; margin: 0; }
 #municipio .cartao > ul, #municipio details > ul { columns: 17rem; column-gap: 2rem; }
 #municipio .cartao li { break-inside: avoid; }
+
+/* Módulo Clubes (RF-45): respiro entre os grupos da lista. */
+.cb-grupo { margin: 2rem 0 .75rem; }
 
 /* Módulo Concursos (RF-43): ações do cartão ficam por cima do título, que cobre o cartão inteiro. */
 #cl-idade { width: 5.5rem; }

@@ -253,7 +253,7 @@ export const ICONE_DO_ROTULO = {
   "Eventos mapeados": "calendario", "Edições": "camadas", "Próximas edições": "relogio",
   "Editoras": "predio", "Com obra indicada": "trofeu", "Cidades com sede": "local", "Em SP ou RJ": "mapa", "Ano mediano de fundação": "relogio", "CNPJ ativos no Brasil": "documento",
   "Livrarias ativas mapeadas": "loja", "Livrarias": "loja", "Livrarias conferidas": "loja", "Cidades com livraria conferida": "local", "Cidades percorridas por inteiro": "lista", "De rede e independentes": "camadas",
-  "Livrarias com CNPJ ativo": "documento", "CNPJ por 100 mil hab.": "barras", "Municípios com livraria": "mapa", "Aberturas e baixas": "relogio", "Clubes do livro": "pessoas", "Autoras e autores mapeados": "lapis", "Mulheres": "mulher", "Pessoas negras": "fala",
+  "Livrarias com CNPJ ativo": "documento", "CNPJ por 100 mil hab.": "barras", "Municípios com livraria": "mapa", "Aberturas e baixas": "relogio", "Clubes do livro": "fala", "Clubes ativos": "fala", "Cidades com clube": "local", "Presenciais e on-line": "lista", "Leia Mulheres": "mulher", "Autoras e autores mapeados": "lapis", "Mulheres": "mulher", "Pessoas negras": "fala",
   "Pessoas": "pessoas", "Pessoas-autoras": "pessoas", "Cobertura de raça": "barras", "Estados de nascimento": "mapa", "Nascidas no Sudeste": "mapa",
   "Indicações": "lista", "Premiadas": "trofeu", "Por milhão de hab.": "barras", "Tipo de fonte": "documento",
   "Módulos e princípios": "grade", "Como contribuir": "lapis", "Prêmios: fontes e definições": "trofeu", "Raça, gênero e fotos": "fala", "Cobertura e referências": "lista",

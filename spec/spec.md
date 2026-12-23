@@ -26,6 +26,7 @@ O Literadados reúne esses dados numa plataforma de **módulos** que compartilha
 | **Editoras** (RF-38) | Editoras do Brasil de todas as épocas: as que aparecem nos prêmios, as mapeadas e as do Wikidata conferidas, com sede, grupo, fundação e presença nos prêmios | Editoras estrangeiras ou sem país informado (ficam no módulo Prêmios); subsetor e a lista completa do SNEL, enquanto não houver autorização |
 | **Livrarias** (RF-40) | Livrarias e sebos do Brasil: cadastro conferido, cidade a cidade, e indicadores nacionais (CNPJ, MUNIC) | Lista do CNPJ não conferida; preços, vendas e estoque; papelaria e banca que vendem livro de forma secundária |
 | **Concursos** (RF-43) | Concursos literários do Brasil que recebem texto inscrito: prazo, quem pode, taxa, prêmio e edital, com o histórico | Antologias, revistas, chamadas de originais; nomes de quem venceu |
+| **Clubes do livro** (RF-45) | Clubes de leitura em atividade no Brasil: cidade ou on-line, quando se reúnem, o que leem e como entrar | Assinatura de livros por correio; nomes de quem media; clubes em prisões |
 | Plataforma (RF-31, RF-32) | Portal, território comum (códigos do IBGE), busca, Diadorim, páginas estáticas e dados abertos de todos os módulos | Países como território de indicador ou de mapeamento (DB-7) |
 
 **Módulo Prêmios**
@@ -659,6 +660,46 @@ Pedido do mantenedor em 2026-12-23: quem está em Sobre e busca uma pessoa autor
 - **CA-44.2 👁** Endereço, filtros e rolagem não mudam, e fechar devolve a pessoa ao mesmo ponto. Link de perfil dentro da janela, ou na de município, troca o conteúdo na mesma página; os outros links seguem para a página deles.
 - **CA-44.3 👁** "Link deste perfil" copia o endereço permanente (`premios.html#/pessoa/<id>`), que segue funcionando. Em Prêmios e no mapeamento, o perfil continua com rota própria. Sem conexão, a janela diz que não carregou e como tentar de novo.
 
+### RF-45 Módulo Clubes do livro (Brasil)
+> Pedido do mantenedor em 2026-12-21. Desenho: D61. Decisões DB-32 a DB-38 aprovadas pelo mantenedor em 2026-12-23. **Fase atual:** piloto (capitais e cidades do Leia Mulheres).
+
+Cadastro curado de clubes de leitura em atividade no Brasil, para a pessoa achar um clube perto dela ou on-line e saber quando se reúne, o que lê e como entrar. É cadastro, não censo.
+
+**O que a sondagem mostrou** (2026-12-23)
+- Não achamos lista pública nacional. Um artigo de 2026 da UFRJ registra que não há estatística oficial, e o levantamento acadêmico que achamos (Revista Delos, 2024) partiu de buscas no Google em 2022: 124 clubes, 53 respostas.
+- O Mapa dos Eventos Literários do MinC aceita clubes, mas tinha 15 em junho de 2026, segundo a imprensa. É um painel, sem planilha para baixar.
+- A rede Leia Mulheres publica a lista de cidades no próprio site: 103 lugares em 23 UFs (faltam AC, AM, MA e TO). A página foi alterada pela última vez em junho de 2023 e já não bate com a realidade: o clube de Diadema se reuniu em 2026 e não está nela. Serve de pista, não de prova.
+- O que é verificável vem de instituições: bibliotecas públicas (São Paulo, Campinas, Blumenau, Itanhaém), Sesc (AL, GO, SP, TO), universidades e livrarias, com página própria ou notícia de 2026.
+- Muitos clubes independentes só existem no Instagram, que não é consultado por robô. Eles entram quando outra fonte pública os confirma ou quando o próprio clube se cadastra.
+- O projeto já tem 21 clubes de Florianópolis conferidos (`clube`, RF-34), com as regras de privacidade prontas.
+
+**Base e build**
+- **CA-45.1 🧪** A tabela `clube` do RF-34 é a única: ganha `rede` (ex.: `leia-mulheres`), `publico`, `gratuito`, `como_entrar`, `ultimo_encontro` (data do encontro mais recente que a fonte comprova) e `encerrado_em`. Os 21 clubes de Florianópolis continuam no Cenário; os que cumprem DB-32 e DB-33 aparecem também aqui, sem registro repetido (Trilogia da Terra e Entre Páginas e Sinal são ciclos com data para acabar e ficam só no Cenário).
+- **CA-45.2 🧪** Clube `ativa` exige encontro comprovado nos 12 meses anteriores à conferência. Sem isso é `incerta`, e fica fora da lista principal. O build falha com clube sem fonte, com data futura de conferência, município inexistente ou nome repetido na mesma cidade.
+- **CA-45.3 🧪** Campo que a fonte não diz fica vazio e aparece como "não informado". `gratuito` vazio nunca vira "gratuito".
+- **CA-45.4 🧪** Privacidade: nome de quem media ou organiza, telefone, e-mail pessoal e link de grupo de WhatsApp não entram na base. Encontro em casa não tem endereço, bairro nem ponto no mapa (DB-6).
+
+**Painel (`clubes.html`)**
+- **CA-45.5 🧪👁** Abre com a busca por cidade e os cartões dos clubes ativos: cidade, formato, periodicidade, o que lê, público, custo, onde se reúne e o canal para entrar, com a data da conferência.
+- **CA-45.6 🧪👁** Filtros por UF, município, formato (presencial, on-line, híbrido), organização (biblioteca, livraria, Sesc, universidade, rede, independente) e gratuitos, guardados na URL. Filtrar por UF mostra os clubes de lá e, em grupo separado, os on-line abertos a todo o Brasil.
+- **CA-45.7 👁** Mapa por UF e município, números do cadastro com o seu n (clubes ativos, cidades, formatos, organização) e tabela com exportação.
+- **CA-45.8 🧪👁** Perfil (`#/clube/<id>`): dados, situação, fonte e, quando se reúne em livraria do cadastro, o link para ela. O perfil da livraria leva aos clubes que ela recebe.
+- **CA-45.9 👁** "Cadastre ou corrija um clube" abre o formulário do Sobre com o assunto preenchido. Nada entra no site sem conferência.
+
+**Plataforma**
+- **CA-45.10 🧪👁** Menu Circuito, portal, busca, perfil de município e de estado, páginas estáticas `/clubes/` e `/clubes/<id>/`, `sitemap.xml`, dados abertos, API, Diadorim e Sobre incluem o módulo. As páginas de clube em `/mapeamento/florianopolis/clubes/` continuam abrindo.
+- **CA-45.11 👁** O portal passa a nove cartões e continua cabendo em 360 × 640 px (CA-31.2).
+- **CA-45.12 🧪** Clube conferido há mais de 12 meses aparece com o aviso "conferido há mais de um ano", sem novo build.
+
+**Decisões** (2026-12-23, aprovadas pelo mantenedor)
+- **DB-32 O que é clube:** grupo que se reúne de forma recorrente para conversar sobre livros, aberto a novas pessoas ou ligado a uma instituição. Ficam fora assinatura de livros por correio, oficina de escrita, sarau, grupo de estudo de disciplina, clube interno de escola e ciclo único com data para acabar.
+- **DB-33 Prova de atividade:** encontro comprovado nos últimos 12 meses. Lista de rede e guia servem de pista, nunca de fonte única.
+- **DB-34 Pessoas:** nomes de quem media não entram, nem quando o site da rede os publica. Só a instituição ou "independente".
+- **DB-35 On-line:** entra se for feito no Brasil e aberto a pessoas de qualquer lugar. Fica no município de quem organiza, quando a fonte diz; se não diz, fica sem município e fora do mapa.
+- **DB-36 Prisões:** clubes de remição de pena não entram como registro, porque não são abertos ao público e expõem quem participa. Se houver dado agregado oficial, vira indicador em Leitura.
+- **DB-37 Piloto:** as 27 capitais (bibliotecas públicas, Sesc, universidades e livrarias) e as cidades da lista do Leia Mulheres, só com prova de 2026. Depois, outras cidades por estado.
+- **DB-38 Instagram:** não é lido por robô. O perfil público pode ser o link do clube, mas a prova vem de outra fonte ou do próprio clube pelo formulário.
+
 ## 5. Requisitos não funcionais
 
 - **RNF-01 Simplicidade:** sem etapa de build no frontend. Bibliotecas com versão fixa via CDN. O backend usa apenas `duckdb`. A IA roda no navegador, pelo OpenRouter, com a chave de quem entrou.
@@ -696,7 +737,6 @@ Pedido do mantenedor em 2026-12-23: quem está em Sobre e busca uma pessoa autor
 | Indicadores e mapeamento por país | O território já aceita país (DB-7), mas as fontes são outras e o foco agora é o Brasil |
 | Eventos fora do Brasil, congressos acadêmicos e saraus semanais | Outro recorte (DB-8); o modelo de evento serve se entrarem depois |
 | Mapeamento de outros municípios | Exige quem mantenha os registros de cada cidade; o modelo já é por município (DB-3). Livrarias têm módulo próprio (RF-40) |
-| Clubes do livro no Brasil todo | Pedido em 2026-12-21; terá o seu RF, depois dos concursos (RF-43) |
 | Bibliotecas, feiras, saraus e eventos no mapeamento | Primeiro as cinco entidades pedidas; bibliotecas públicas e comunitárias são as candidatas da 2ª versão |
 | Páginas estáticas por município (5.570) | Depois que o perfil de município (CA-32.4) se mostrar útil |
 | Outras fontes de indicadores (Sistema Nacional de Bibliotecas Públicas, MUNIC, PNAD Contínua, SAEB, INAF, Produção e Vendas do Setor Editorial) | Entram uma a uma, cada uma com o seu CA, como os prêmios no RF-26 |
