@@ -404,7 +404,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
 - **D46** API e MCP (RF-36, 2026-12-11). `api.py`, chamado pelo `build.py` depois do `seo.gerar`, monta os JSON de `web/api/v1/` com a
   mesma `seo.Base` das páginas estáticas e o mesmo `seo.resumo` (paridade por construção); apaga a pasta e escreve de novo. Licença em
-  `api.LICENCA` (None → "a definir"). Leitura: um arquivo por indicador e território de 1º nível (`BR` traz país, regiões e UFs; cada UF
+  `seo.LICENCA`, com as exceções do D55. Leitura: um arquivo por indicador e território de 1º nível (`BR` traz país, regiões e UFs; cada UF
   traz a UF e seus municípios), para não gerar 33 mil arquivos. O MCP é `worker/index.js`, sem dependências: JSON-RPC escrito à mão
   (o protocolo sem estado são cinco métodos), dados lidos do próprio site pelo binding `ASSETS` e guardados na memória do isolate;
   `estatisticas`, `comparar_premios` e `buscar` importam `web/metricas.js` (o wrangler empacota). Versões do protocolo aceitas:
@@ -598,3 +598,6 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Perfis de lugar (CA-32.6).** `metricas.quadroLeitura` monta a comparação, e `municipio.js` desenha (`htmlIndicadores` e `ligarIndicadores`, `mapaBrasil`): os três perfis usam o mesmo código. O d3 entrou
   em `ui.BIBLIOTECAS`, e só baixa ao abrir um perfil numa página que não o tem.
+- **D55** Licenças (CA-36.9, 2026-12-22; opções e fontes em `proposta-licenca.md`). `LICENSE` (MIT) vale para o código e fica puro, para o GitHub reconhecer; `LICENSE-DADOS.md` traz a CC BY 4.0 dos dados e textos
+  e a lista do que é de terceiros. No código, `seo.LICENCA` é o padrão e `seo.LICENCA_TABELA` são as exceções por tabela: tabela nova sem entrada sai como CC BY 4.0, então **ao criar tabela com material de
+  terceiros, acrescente a exceção**. Na API, `envelope(licenca=...)` muda por resposta: Leitura sempre diz os termos da fonte. O Worker repete a constante, e o teste do MCP confere que é a mesma.

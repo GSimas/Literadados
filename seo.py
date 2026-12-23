@@ -17,6 +17,7 @@ from urllib.parse import quote
 SITE = "https://literadados.gustavosimas.com"
 AUTOR = {"@type": "Person", "name": "Gustavo Simas", "url": "https://gustavosimas.com"}
 REPO = "https://github.com/GSimas/Literadados"
+LICENCA, LICENCA_URL = "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"  # dados e textos próprios (CA-36.9, D55)
 PASTAS = ["premios", "pessoas", "estados", "editoras", "perguntas", "dados-abertos", "leitura", "mapeamento", "eventos", "livrarias"]  # inteiras geradas: o que não sai de novo é apagado
 SOLTOS = ["sitemap.xml", "llms.txt", "llms-full.txt"]
 
@@ -1067,11 +1068,21 @@ TABELAS_DOC = {
 }
 
 
+# Tabelas que não são (ou não são só) CC BY 4.0 (CA-36.9, D55); as outras são. O detalhe está em LICENSE-DADOS.md.
+LICENCA_TABELA = {
+    "indicador_valor": "termos da fonte de cada indicador", "territorio": "IBGE, com crédito", "uf": "IBGE, com crédito",
+    "livraria_cnpj_ano": "Receita Federal, com crédito", "editora_wikidata": "CC0 (Wikidata)", "obra_ano": "Open Library",
+    "pessoa": f"{LICENCA}, menos os trechos citados", "pessoa_midia": f"{LICENCA}; cada foto tem a sua licença",
+    "pessoa_foto": f"{LICENCA}; as fotos, não", "obra_capa": f"{LICENCA}; as capas, não", "editora_logo": f"{LICENCA}; os logotipos, não",
+}
+
+
 def pagina_dados(b, con):
     r = resumo(b.autores)
+    licenca_ld = lambda t: {"license": f"{SITE}/dados-abertos/#licenca"} if t in LICENCA_TABELA else {}  # exceção à licença do conjunto
     anos = [a for _, a in b.com_dados]
     contagens = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in TABELAS_DOC}
-    linhas = "".join(f'<tr><td><code>{t}</code></td><td>{e(d)}</td><td class="num">{fmt(contagens[t])}</td>'
+    linhas = "".join(f'<tr><td><code>{t}</code></td><td>{e(d)}</td><td class="num">{fmt(contagens[t])}</td><td>{e(LICENCA_TABELA.get(t, LICENCA))}</td>'
                      f'<td><a href="/banco/{t}.parquet">Parquet</a> · <a href="{REPO}/{"tree/main/dados/indicador_valor" if t == "indicador_valor" else f"blob/main/dados/{t}.csv"}">CSV</a></td></tr>'
                      for t, d in TABELAS_DOC.items())
     nomes_p = " e ".join(p["nome"] for p in b.premios if b.anos(p["id"]))
@@ -1081,25 +1092,29 @@ def pagina_dados(b, con):
 <p class="lead">{e(desc)}</p></header>
 <h2>Tabelas</h2>
 <p>Os CSVs em <a href="{REPO}/tree/main/dados">dados/</a> são a fonte da verdade; o build gera o banco DuckDB, os Parquet abaixo e o painel. O esquema completo está em <a href="{REPO}/blob/main/schema.sql">schema.sql</a>.</p>
-<div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Tabela</th><th scope="col">Conteúdo</th><th class="num" scope="col">Linhas</th><th scope="col">Baixar</th></tr></thead><tbody>{linhas}</tbody></table></div>
+<div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Tabela</th><th scope="col">Conteúdo</th><th class="num" scope="col">Linhas</th><th scope="col">Licença</th><th scope="col">Baixar</th></tr></thead><tbody>{linhas}</tbody></table></div>
 <p>Para programas e assistentes de IA: <a href="/api/">API em JSON e servidor MCP</a>, com os mesmos números do site.</p>
 <h2>Regras de uso dos números</h2>
 <ul><li>Raça só por autodeclaração pública, com link e trecho; o número de pessoas negras é um piso, e "sem declaração" não quer dizer branca.</li>
 <li>Gênero com fonte; sem fonte, atribuído pelo primeiro nome e marcado (<code>genero_evidencia = 'atribuicao'</code>).</li>
 <li>Estado = UF de nascimento. Mostre sempre o n junto do percentual. Compare edições em proporção (as vagas mudam).</li>
 <li>Não some percentuais de prêmios diferentes: formatos e períodos diferem.</li></ul>
+<h2 id="licenca">Licença</h2>
+<p>Os dados e textos próprios do Literadados estão sob <a href="{LICENCA_URL}deed.pt-br" rel="license noopener">{LICENCA}</a>: use, adapte e republique, inclusive para fins comerciais, com crédito ao Literadados. O código está sob <a href="{REPO}/blob/main/LICENSE" rel="noopener">MIT</a>.</p>
+<ul><li>O que é de terceiros segue a licença de cada fonte: valores dos indicadores de leitura, fotos, capas, logotipos, mapas e trechos citados. A lista completa está em <a href="{REPO}/blob/main/LICENSE-DADOS.md" rel="noopener">LICENSE-DADOS.md</a>.</li>
+<li>A licença trata de direito autoral e não autoriza qualquer uso de dados de pessoas. Raça é dado sensível: mantenha a evidência e a fonte junto.</li></ul>
 <h2>Como citar</h2>
 <p>SIMAS, Gustavo. <i>Literadados</i>: dados sobre literatura e leitura. {date.today().year}. Disponível em: <a href="{SITE}/">{SITE}/</a>.</p>
 <p class="muted pequeno">Correções, com fonte pública: <a href="/sobre.html#sugerir">formulário da página Sobre</a>. <a href="/sobre.html">Método e referências</a>.</p>
 </article>"""
     ld = [{"@context": "https://schema.org", "@type": "Dataset", "name": "Literadados — quem chega aos prêmios literários", "description": desc,
-           "url": f"{SITE}/dados-abertos/", "sameAs": REPO, "inLanguage": "pt-BR", "creator": AUTOR, "publisher": AUTOR, "isAccessibleForFree": True,
+           "url": f"{SITE}/dados-abertos/", "sameAs": REPO, "inLanguage": "pt-BR", "creator": AUTOR, "publisher": AUTOR, "isAccessibleForFree": True, "license": LICENCA_URL,
            "keywords": ["prêmios literários", "literatura brasileira", "literatura de língua portuguesa", "diversidade", "gênero", "raça", "autodeclaração", *[p["nome"] for p in b.premios]],
            "temporalCoverage": f"{min(anos)}/{max(anos)}", "spatialCoverage": {"@type": "Place", "name": "Brasil e países de língua portuguesa"},
            "variableMeasured": ["gênero", "raça autodeclarada", "UF de nascimento", "país de nascimento", "ano de nascimento", "categoria", "colocação", "editora"],
            "citation": f"SIMAS, Gustavo. Literadados: quem chega aos prêmios literários. Disponível em: {SITE}/.",
-           "distribution": [{"@type": "DataDownload", "name": t, "encodingFormat": "application/vnd.apache.parquet", "contentUrl": f"{SITE}/banco/{t}.parquet"} for t in TABELAS_DOC]
-           + [{"@type": "DataDownload", "name": f"{t}.csv", "encodingFormat": "text/csv", "contentUrl": f"https://raw.githubusercontent.com/GSimas/Literadados/main/dados/{t}.csv"} for t in TABELAS_DOC]}]
+           "distribution": [{"@type": "DataDownload", "name": t, "encodingFormat": "application/vnd.apache.parquet", "contentUrl": f"{SITE}/banco/{t}.parquet", **licenca_ld(t)} for t in TABELAS_DOC]
+           + [{"@type": "DataDownload", "name": f"{t}.csv", "encodingFormat": "text/csv", "contentUrl": f"https://raw.githubusercontent.com/GSimas/Literadados/main/dados/{t}.csv", **licenca_ld(t)} for t in TABELAS_DOC]}]
     return pagina("/dados-abertos/", "Dados abertos: prêmios literários, gênero, raça e origem dos autores | Literadados", desc[:300], corpo, ld, [("Dados abertos", "/dados-abertos/")], "/dados-abertos/")
 
 
@@ -1112,6 +1127,7 @@ def llms(b, qs):
          f"de {fmt(r['pessoas'])} pessoas-autoras em {fmt(r['indicacoes'])} indicações, cada dado com fonte. Painel interativo, perfis e uma IA (Diadorim) que consulta a base.", "",
          "Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, \"pelo menos\"; \"sem declaração\" não quer dizer branca); "
          "gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.", "",
+         f"Licença: dados e textos próprios {LICENCA} ({LICENCA_URL}), com crédito ao Literadados; indicadores de leitura, fotos e trechos citados seguem a de cada fonte ({SITE}/dados-abertos/#licenca).", "",
          "## Números principais", ""]
     s += [f"- Base inteira: {fmt(r['pessoas'])} pessoas-autoras; {fmt_pct(r['pctMulheres'])} mulheres ({fmt(r['mulheres'])}); pelo menos {fmt(r['negras'])} pessoas negras ({fmt_pct(r['pctNegras'])})."]
     for p in ativos:
@@ -1136,7 +1152,7 @@ def llms(b, qs):
     s += [f"- [{p['nome']}]({SITE}/premios/{p['id']}/)" for p in ativos]
     s += ["", "## Optional", "", f"- [Texto completo: premiadas de cada edição e contexto]({SITE}/llms-full.txt)",
           f"- [Painel interativo]({SITE}/premios.html): gráficos, filtros e a Diadorim", ""]
-    full = ["# Literadados — texto completo", "", s[2], "", s[4], ""]
+    full = ["# Literadados — texto completo", "", s[2], "", s[4], "", s[6], ""]
     full += ["## Perguntas frequentes", ""]
     for q, a in qs:
         full += [f"### {q}", "", html.unescape(re.sub(r"<[^>]+>", "", a)), ""]

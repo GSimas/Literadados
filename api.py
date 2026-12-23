@@ -8,7 +8,8 @@ from pathlib import Path
 import seo
 
 VERSAO = "1"
-LICENCA = None  # decisão do mantenedor (T43.0); None → "a definir"
+LICENCA_PESSOA = f"{seo.LICENCA}, menos a foto e o trecho citado"  # CA-36.9: material de terceiros não sai como nosso
+LICENCA_LEITURA = "termos da fonte de cada indicador (fonte_nome)"
 CITAR = f"SIMAS, Gustavo. Literadados: dados sobre literatura e leitura. Disponível em: {seo.SITE}/."
 AVISO_NEGRAS = "Pessoas negras são piso: só entra raça autodeclarada publicamente (ou de fonte curada), e 'sem_declaracao' não quer dizer branca."
 AVISO_GENERO = "Gênero sem fonte é atribuído pelo primeiro nome (genero_atribuido = true) e entra nas contagens."
@@ -21,8 +22,8 @@ inteiro = lambda x: int(x) if isinstance(x, float) and x.is_integer() else x  # 
 COLUNAS_LEITURA = ["territorio", "ano", "dimensao", "categoria", "valor", "numerador", "denominador", "amostra", "margem", "suprimido"]
 
 
-def envelope(dados, link=None, fontes=(), avisos=()):
-    return {"versao": VERSAO, "licenca": LICENCA or "a definir", "citar_como": CITAR, "link": link and seo.SITE + link,
+def envelope(dados, link=None, fontes=(), avisos=(), licenca=seo.LICENCA):
+    return {"versao": VERSAO, "licenca": licenca, "citar_como": CITAR, "link": link and seo.SITE + link,
             "dados": dados, "fontes": sorted({f for x in fontes if x for f in str(x).split(" ; ") if f.startswith("http")}), "avisos": list(avisos)}
 
 
@@ -139,7 +140,8 @@ def gerar(con, web: Path) -> int:
         indice.append({"id": pid, "nome": x["nome"], "indicacoes": len(x["indicacoes"]), "juri": len(x["juri"]), "api": f"/api/v1/pessoas/{pid}.json"})
         gravar(f"pessoas/{pid}.json", envelope(x, pagina(f"/pessoas/{pid}/"),
                                               [x["genero_fonte"], x["raca_fonte"], x["nascimento_fonte"], x["wikidata"] and f"https://www.wikidata.org/wiki/{x['wikidata']}"],
-                                              [AVISO_NEGRAS, AVISO_GENERO] if x["raca"] == "sem_declaracao" or x["genero_atribuido"] else []))
+                                              [AVISO_NEGRAS, AVISO_GENERO] if x["raca"] == "sem_declaracao" or x["genero_atribuido"] else [],
+                                              LICENCA_PESSOA if x["foto"] or x["raca_trecho"] else seo.LICENCA))
     gravar("pessoas.json", envelope(indice, "/pessoas/"))
     for oid, ls in part_o.items():
         gravar(f"obras/{oid}.json", envelope({"id": oid, "titulo": ls[0]["titulo"], "ano_publicacao": ls[0]["ano_publicacao"], "indicacoes": indicacoes(b, ls)},
@@ -176,8 +178,9 @@ def gerar(con, web: Path) -> int:
                 "territorios": {c: {"nome": terr[c]["nome"], "tipo": terr[c]["tipo"]} for c in sorted({v["territorio"] for v in vs})},
                 "fontes_valores": fontes_v, "colunas": [*COLUNAS_LEITURA, "fonte"],
                 "linhas": [[*(inteiro(v[c]) for c in COLUNAS_LEITURA), pos.get(v["fonte_url"])] for v in vs],
-            }, f"/leitura/{i['id']}/", [i["fonte_url"], *fontes_v], [i["limitacoes"]] if i["limitacoes"] else []))
-    gravar("leitura/indicadores.json", envelope(catalogo, "/leitura/", [i["fonte_url"] for i in inds]))
+            }, f"/leitura/{i['id']}/", [i["fonte_url"], *fontes_v], [i["limitacoes"]] if i["limitacoes"] else [],
+               f"termos da fonte: {i['fonte_nome']}"))
+    gravar("leitura/indicadores.json", envelope(catalogo, "/leitura/", [i["fonte_url"] for i in inds], licenca=LICENCA_LEITURA))
 
     gravar("index.json", envelope({
         "descricao": "API do Literadados: prêmios literários (quem chega a eles: gênero, raça autodeclarada, origem) e indicadores de leitura. "
@@ -218,7 +221,7 @@ def openapi() -> dict:
         "dados": {}, "fontes": {"type": "array", "items": {"type": "string"}}, "avisos": {"type": "array", "items": {"type": "string"}}}}
     return {"openapi": "3.1.0",
             "info": {"title": "API do Literadados", "version": VERSAO, "description": "Só leitura, sem chave. JSON estático: " + " ".join(AVISOS_NUMEROS),
-                     "license": {"name": LICENCA or "a definir"}},
+                     "license": {"name": f"{seo.LICENCA} (exceções no campo licenca de cada resposta)", "url": seo.LICENCA_URL}},
             "servers": [{"url": seo.SITE}],
             "components": {"schemas": {"Envelope": envelope_schema}},
             "paths": {c: {"get": {"summary": s, "parameters": [{"name": p, "in": "path", "required": True, "schema": {"type": PARAMS[p][0]}, "description": PARAMS[p][1]} for p in ps],
@@ -236,12 +239,11 @@ def pagina_api(b) -> str:
                    ("estatisticas", "perfil de quem chega a um prêmio num recorte de anos, categoria e etapa (números do painel)"),
                    ("comparar_premios", "os mesmos números, uma linha por prêmio, nunca somados"),
                    ("indicadores_leitura", "catálogo dos indicadores de leitura"), ("serie_leitura", "série de um indicador no Brasil, numa UF ou num município")]
-    lic = LICENCA or "ainda a definir: até lá, cite a fonte e consulte o responsável antes de republicar"
     corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">API e MCP</p><h1>Os dados do Literadados para programas e assistentes de IA</h1>
 <p class="lead">Os mesmos números e as mesmas regras do site, só leitura e sem chave: uma API em JSON e um servidor MCP para assistentes de IA.</p></header>
 <h2>Regras de uso</h2>
 <ul>{"".join(f"<li>{e(a)}</li>" for a in AVISOS_NUMEROS)}<li>Não some percentuais de prêmios diferentes: formatos e períodos diferem.</li></ul>
-<p>Licença: {e(lic)}. Toda resposta traz <code>citar_como</code>, <code>link</code> (a página do site) e <code>fontes</code>.</p>
+<p>Licença: <a href="{seo.LICENCA_URL}deed.pt-br" rel="license noopener">{seo.LICENCA}</a> para os dados e textos próprios, com crédito ao Literadados. Indicadores de leitura, fotos e trechos citados seguem a de cada fonte: confira o campo <code>licenca</code> da resposta e as <a href="/dados-abertos/#licenca">exceções</a>. Toda resposta traz <code>citar_como</code>, <code>link</code> (a página do site) e <code>fontes</code>.</p>
 <h2>API</h2>
 <p>Arquivos JSON estáticos, atualizados a cada publicação do site. Descrição em <a href="/api/openapi.json">OpenAPI</a>; catálogo em <a href="/api/v1/index.json">/api/v1/index.json</a>.</p>
 <div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Endereço</th><th scope="col">Conteúdo</th></tr></thead><tbody>{linhas}</tbody></table></div>

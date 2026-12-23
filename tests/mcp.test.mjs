@@ -98,6 +98,19 @@ test("buscar acha editora e descreve o livro com autoria, prêmio e categoria", 
   assert.ok((await achar({ texto: "itamar vieira junior", tipo: "Livro" })).some((l) => l.id === "torto-arado"), "livro pelo nome do autor");
 });
 
+test("toda resposta com dados diz a licença, e a de Leitura é a da fonte (CA-36.9)", async () => {
+  const lic = async (nome, args) => (await chamar(nome, args)).structuredContent.licenca;
+  const padrao = (await lerJson("api/v1/index.json")).licenca;
+  assert.equal(padrao, "CC BY 4.0");
+  assert.equal(await lic("estatisticas", { premio: "jabuti", de: 2020, ate: 2020 }), padrao);
+  assert.equal(await lic("comparar_premios", { de: 2020, ate: 2020 }), padrao);
+  assert.equal(await lic("edicao", { premio: "jabuti", ano: 2020 }), padrao);
+  assert.equal(await lic("obra", { id: "torto-arado" }), padrao);
+  assert.match(await lic("perfil_pessoa", { id: "conceicao-evaristo" }), /menos a foto e o trecho/);
+  assert.match(await lic("indicadores_leitura", {}), /^termos da fonte/);
+  assert.match(await lic("serie_leitura", { indicador: "leitores", territorio: "BR" }), /^termos da fonte: .*Pró-Livro/);
+});
+
 test("edicao: ano sem lista devolve o motivo", async () => {
   const r = (await chamar("edicao", { premio: "abl", ano: 2018 })).structuredContent;
   assert.equal(r.sem_lista, true);

@@ -396,8 +396,8 @@ Cadastro curado de eventos literários do Brasil (festivais, feiras, bienais, fe
 - **DB-10 Datas:** "passado" e "futuro" são calculados no navegador pela data de hoje; a situação gravada (`prevista`, `realizada`) é a da última conferência, e edição prevista cuja data já passou aparece como "a conferir" até ser atualizada.
 
 ### RF-36 API pública e servidor MCP
-> Pedido do mantenedor em 2026-12-11 (plano em `spec/proposta-api-mcp.md`, aprovado). Desenho: D46. Licença dos dados ainda a decidir:
-> até lá, a API diz "a definir" no campo `licenca`.
+> Pedido do mantenedor em 2026-12-11 (plano em `spec/proposta-api-mcp.md`, aprovado). Desenho: D46. Licença decidida em 2026-12-22
+> (`spec/proposta-licenca.md`, D55): dados e textos próprios em CC BY 4.0, código em MIT.
 
 Os mesmos dados e as mesmas regras do painel, para programas (API) e para assistentes de IA (MCP), só leitura e sem conta.
 
@@ -421,6 +421,8 @@ Os mesmos dados e as mesmas regras do painel, para programas (API) e para assist
   `comparar_premios` dá uma linha por prêmio, nunca a soma. Erro de entrada volta como resultado com `isError`, não como falha do protocolo.
 - **CA-36.7 🧪** Limites: 60 chamadas por minuto por IP (binding de rate limiting; 429), corpo acima de 64 KB → 413, listas com até 200 itens.
 - **CA-36.8 👁** Um cliente MCP de verdade (MCP Inspector ou Claude) lista e chama as ferramentas no endereço publicado.
+- **CA-36.9 🧪** Licença: toda resposta da API e do MCP que traz dados diz a sua no campo `licenca`: CC BY 4.0 no que é próprio e "termos da fonte" em toda resposta
+  de Leitura. Perfil com foto ou trecho citado diz que eles ficam de fora. A página Dados abertos traz a licença de cada tabela e os avisos sobre terceiros e dados pessoais.
 
 ### RF-37 Aviso mensal de novas editoras
 Todo mês, o projeto verifica se apareceram editoras novas na lista do Guia de Editoras (SNEL e NielsenIQ BookData) e no Wikidata, e propõe as candidatas para revisão humana.
@@ -522,7 +524,7 @@ Por isso o módulo tem **duas leituras que nunca se somam**: os indicadores do p
 **Decisões** (aprovadas pelo mantenedor em 2026-12-21)
 - **DB-17 O que publicar:** só livraria confirmada. Substitui a ideia inicial de publicar o CNPJ inteiro marcado como "não conferido": pela amostra de Florianópolis, a maior parte da lista não seria livraria em funcionamento, e parte exporia pessoas.
 - **DB-18 Ordem da coleta:** (1) redes, pelas listas oficiais de lojas, que rendem muitas cidades de uma vez (no CNPJ, 64 empresas têm 5 ou mais estabelecimentos ativos, 682 ao todo; nem todas são livrarias); (2) uma capital-piloto, para medir o esforço por cidade; (3) as demais capitais, com São Paulo (2.756 no CNPJ) e Rio de Janeiro (1.021) por último; (4) as outras cidades, por sugestão do formulário. Revê a DB-3 só para livrarias.
-- **DB-19 OpenStreetMap:** é fonte de candidatas e de coordenadas, com crédito. A licença (ODbL) pede que uma base derivada saia sob a mesma licença. Antes de publicar coordenadas do OSM nos dados abertos, o mantenedor define a licença desse arquivo; até lá, a coluna sai do CSV nas livrarias novas.
+- **DB-19 OpenStreetMap:** é fonte de candidatas e de coordenadas, com crédito. A licença (ODbL) pede que uma base derivada saia sob a mesma licença. Resolvida em 2026-12-22 (D55): as 37 coordenadas publicadas (29 livrarias e 8 clubes) ficam, com crédito, por serem trecho não substancial (menos de 100 elementos) na orientação da fundação do OSM. Coordenada nova vem do site da loja ou de outra fonte; as do OSM, se um dia forem necessárias em escala, vão para um arquivo separado sob ODbL.
 - **DB-20 Manutenção:** livraria sem conferência há mais de 12 meses aparece como "a conferir" (CA-34.2), e a cidade volta a `parcial` quando mais da metade das suas livrarias estiver assim. A regra fica na view `v_livraria_cidade`, com a data do dia do build.
 
 ### RF-41 Perfil de município em qualquer página

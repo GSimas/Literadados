@@ -168,4 +168,8 @@ A IA e o banco rodam no navegador de quem pergunta. O DuckDB-WASM é montado a p
 
 ## Licença
 
-O repositório ainda não declara licença. Até que declare, o código e os dados são públicos para consulta, mas sem permissão explícita de reúso; para citar, use a referência em [Dados abertos](https://literadados.gustavosimas.com/dados-abertos/).
+- **Código:** [MIT](LICENSE).
+- **Dados e textos próprios:** [CC BY 4.0](LICENSE-DADOS.md), com crédito ao Literadados.
+- **Material de terceiros** (indicadores de leitura, fotos, capas, logotipos, mapas, trechos citados): a licença de cada fonte, listada em [LICENSE-DADOS.md](LICENSE-DADOS.md).
+
+Para citar, use a referência em [Dados abertos](https://literadados.gustavosimas.com/dados-abertos/).

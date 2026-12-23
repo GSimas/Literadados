@@ -4,6 +4,7 @@
 import * as M from "../web/metricas.js";
 
 const SITE = "https://literadados.gustavosimas.com";
+const LICENCA = "CC BY 4.0"; // a de seo.LICENCA (CA-36.9, conferida em tests/mcp.test.mjs)
 const VERSOES = ["2025-11-25", "2025-06-18", "2025-03-26"]; // a pedida, se aceita; senão a mais nova
 const MAX_CORPO = 64 * 1024;
 const MAX_ITENS = 200;
@@ -26,6 +27,7 @@ Regras para usar os números:
 - Nunca some percentuais de prêmios diferentes: formatos e períodos diferem (use comparar_premios, uma linha por prêmio).
 - Em alguns prêmios os anos antigos só têm premiados, sem lista: comparar lista e premiadas na série toda mistura regimes.
 - Pesquisas amostrais (Retratos da Leitura, INAF, PNAD) têm margem; diferença dentro da margem não é diferença.
+Licença: dados e textos próprios em ${LICENCA}, com crédito ao Literadados; indicadores de leitura, fotos e trechos citados seguem a de cada fonte (campo licenca; ${SITE}/dados-abertos/#licenca). Raça é dado pessoal sensível: use sempre com a evidência e a fonte.
 Cite o Literadados e o link de cada resposta.`;
 
 class Entrada extends Error {} // erro de quem chamou: volta como resultado com isError (CA-36.6)
@@ -67,7 +69,7 @@ const arred = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ty
 async function api(env, caminho, nao) {
   const j = await ler(env, `/api/v1/${caminho}.json`);
   if (!j) throw new Entrada(nao);
-  return { ...j.dados, link: j.link, fontes: j.fontes, avisos: j.avisos };
+  return { ...j.dados, licenca: j.licenca, link: j.link, fontes: j.fontes, avisos: j.avisos };
 }
 
 // API dos resultados de busca: a partir do href do site
@@ -132,7 +134,7 @@ export const FERRAMENTAS = [
       const p = id(a.premio, "premio"), y = ano(a.ano);
       if (y == null) throw new Entrada("ano obrigatório");
       const j = await ler(env, `/api/v1/premios/${p}/${y}.json`);
-      if (j) return { ...j.dados, link: j.link, fontes: j.fontes, avisos: j.avisos };
+      if (j) return { ...j.dados, licenca: j.licenca, link: j.link, fontes: j.fontes, avisos: j.avisos };
       const pr = await ler(env, `/api/v1/premios/${p}.json`);
       if (!pr) throw new Entrada(`prêmio desconhecido: ${p}. Veja literadados://premios.`);
       const sem = pr.dados.sem_lista.find((s) => s.ano === y);
@@ -161,7 +163,7 @@ export const FERRAMENTAS = [
       const { ls, etapa } = recorte(linhas, a);
       if (!ls.length) throw new Entrada("nenhuma indicação nesse recorte (confira o id do prêmio, a categoria e os anos)");
       return { recorte: { premio: a.premio, de: a.de ?? null, ate: a.ate ?? null, categoria: a.categoria ?? null, etapa, papel: a.papel ?? "autor" },
-        ...numeros(ls), link: `${SITE}/premios/${a.premio}/`, regras: "Negras = piso; gênero atribuído entra nas contagens; UF de nascimento. Veja literadados://metodo." };
+        ...numeros(ls), licenca: LICENCA, link: `${SITE}/premios/${a.premio}/`, regras: "Negras = piso; gênero atribuído entra nas contagens; UF de nascimento. Veja literadados://metodo." };
     },
   },
   {
@@ -178,7 +180,7 @@ export const FERRAMENTAS = [
       const linhasPor = ids.map((p) => ({ p, ...recorte(linhas, { ...a, premio: p }) }));
       return { recorte: { de: a.de ?? null, ate: a.ate ?? null, etapa: a.etapa ?? "lista" },
         premios: linhasPor.map(({ p, ls }) => ({ premio: p, nome: D.premios.find((x) => x.id === p)?.nome ?? null, ...(ls.length ? numeros(ls) : { n_pessoas: 0 }) })),
-        aviso: "Uma linha por prêmio: formatos, períodos e etapas diferem, então não some nem tire média entre prêmios." };
+        licenca: LICENCA, aviso: "Uma linha por prêmio: formatos, períodos e etapas diferem, então não some nem tire média entre prêmios." };
     },
   },
   {
@@ -187,7 +189,7 @@ export const FERRAMENTAS = [
     inputSchema: { type: "object", properties: { tema: texto("Opcional: habitos, alfabetizacao, escola, mercado ou bibliotecas.") } },
     async run(a, env) {
       const j = await ler(env, "/api/v1/leitura/indicadores.json");
-      return { indicadores: j.dados.filter((i) => !a.tema || i.tema === a.tema).map(({ territorios, ...i }) => i), fontes: j.fontes };
+      return { indicadores: j.dados.filter((i) => !a.tema || i.tema === a.tema).map(({ territorios, ...i }) => i), licenca: j.licenca, fontes: j.fontes };
     },
   },
   {
@@ -212,7 +214,7 @@ export const FERRAMENTAS = [
         .filter((v) => v.territorio === codigo && v.dimensao === dim && (cat == null || v.categoria === cat));
       if (!valores.length) throw new Entrada(`nada para ${t} com dimensao=${dim}${cat ? `, categoria=${cat}` : ""}`);
       return { indicador: ind, nome: j.dados.nome, unidade: j.dados.unidade, territorio: { codigo, ...territorios[codigo] },
-        valores: valores.slice(0, MAX_ITENS), cortado: valores.length > MAX_ITENS || undefined, link: j.link, avisos: j.avisos };
+        valores: valores.slice(0, MAX_ITENS), cortado: valores.length > MAX_ITENS || undefined, licenca: j.licenca, link: j.link, avisos: j.avisos };
     },
   },
 ];
