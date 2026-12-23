@@ -156,7 +156,11 @@ ICONES_MODULO = {
     "leitura.html": "M12 6.5C10 4.8 7 4.2 3.5 4.5v13.5c3.5-.3 6.5.3 8.5 2 2-1.7 5-2.3 8.5-2V4.5C17 4.2 14 4.8 12 6.5ZM12 6.5V20",
     "mapeamento.html": "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
     "sobre.html": "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 11v5.5M12 7.8v.1",
+    # os dois menus sem módulo próprio: pontos ligados (Circuito) e barras (Dados); Prêmios usa a taça
+    "Circuito": "M5.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8 5.5h7.5a3.25 3.25 0 0 1 0 6.5h-7a3.25 3.25 0 0 0 0 6.5H16",
+    "Dados": "M3.5 20.5h17M7 17v-5M12 17V5M17 17V9",
 }
+ICONES_MODULO["Prêmios"] = ICONES_MODULO["premios.html"]
 
 
 def icone_modulo(pag: str) -> str:
@@ -166,7 +170,7 @@ def icone_modulo(pag: str) -> str:
 def cabecalho(atual=None) -> str:
     """Cabeçalho único de todas as páginas (CA-31.4, D37): logotipo, módulos, Método, busca e tema; muda só o destaque."""
     cur = lambda c: ' aria-current="page"' if c == atual else ""
-    itens = "".join(f'<div class="nav-grupo"><button type="button" aria-expanded="false" aria-controls="nav-{i}">{g}</button><ul id="nav-{i}" aria-label="{g}">'
+    itens = "".join(f'<div class="nav-grupo"><button type="button" aria-expanded="false" aria-controls="nav-{i}">{icone_modulo(g)}{g}</button><ul id="nav-{i}" aria-label="{g}">'
                     + "".join(f'<li><a href="{c}"{cur(c)}>{icone_modulo(c[1:])}{r}</a></li>' for c, r in links) + "</ul></div>" for i, (g, links) in enumerate(MENUS))
     itens += f'<a href="/sobre.html"{cur("/sobre.html")}>{icone_modulo("sobre.html")}Sobre</a>'
     return f"""<header class="barra" id="barra">

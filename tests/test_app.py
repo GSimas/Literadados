@@ -706,7 +706,7 @@ def test_cabecalho_igual_em_todas_as_paginas():  # CA-31.4, D37
         assert "#historia" not in h and "Edições" not in h, arq  # nada de atalho de seção no cabeçalho
         blocos[arq] = tirar(h)
         assert "montarTema()" in txt or "montarTema(" in "".join((web / m).read_text(encoding="utf-8") for m in re.findall(r'<script type="module" src="/?([\w.-]+)"', txt)), arq  # sem isso, os menus não abrem
-    assert re.findall(r'aria-controls="nav-\d">([^<]+)<', blocos["index.html"]) == ["Prêmios", "Circuito", "Dados"]
+    assert re.findall(r'aria-controls="nav-\d"><svg class="ic-modulo".*?</svg>([^<]+)<', blocos["index.html"]) == ["Prêmios", "Circuito", "Dados"]
     assert re.search(r'</div><a href="/sobre.html"[^>]*><svg.*?</svg>Sobre</a></nav>', blocos["index.html"])  # link próprio, fora dos menus
     assert all((web / c.strip("/")).exists() for c in re.findall(r'<li><a href="([^"]+)"', blocos["index.html"]))
     assert re.search(r'<a class="marca"[^>]*><svg class="logo".*?</svg><span class="marca-texto">', blocos["index.html"])  # CA-19.5: hexágono à esquerda do nome

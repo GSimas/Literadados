@@ -1035,6 +1035,7 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
 .nav button[aria-expanded="true"]::after, .nav-abrir[aria-expanded="true"]::after { transform: translateY(.12em) rotate(225deg); }
 .nav button:hover, .nav-abrir:hover, .nav button[aria-expanded="true"], .nav-abrir[aria-expanded="true"] { background: var(--superficie-2); }
 .nav-grupo:has([aria-current="page"]) > button { color: var(--link); background: var(--marca-suave); }
+.nav-grupo > button .ic-modulo, .nav > a .ic-modulo { stroke: currentColor; }
 .nav-grupo > ul { display: none; list-style: none; margin: 0; padding: .35rem; }
 .nav-abrir { display: none; text-transform: lowercase; }
 @media (min-width: 701px) {
@@ -1057,7 +1058,7 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
 .ic-modulo { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: var(--link); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nav a { display: flex; align-items: center; gap: .55rem; color: var(--tinta); padding: .55rem .65rem; }
 /* "Sobre", fora dos menus: na barra tem a cara dos botões; no celular, a dos itens da lista. */
-@media (min-width: 701px) { .nav > a { font-size: .95rem; font-weight: 600; padding: .4rem .75rem; } .nav > a .ic-modulo { display: none; } }
+@media (min-width: 701px) { .nav > a { font-size: .95rem; font-weight: 600; padding: .4rem .75rem; gap: .4rem; } }
 @media (max-width: 700px) { .nav > a { margin: .35rem; } }
 /* Módulo Leitura (D39) */
 .kpi .val.kpi-texto { font-size: 1.25rem; line-height: 1.3; }
