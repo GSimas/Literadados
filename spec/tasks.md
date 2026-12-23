@@ -484,3 +484,12 @@
 - [x] T59.3 Joinhas com janela e gravação no D1 (CA-12.22) 🧪👁
 - [x] T59.5 Marcador entre crases e resposta cortada (CA-12.16, CA-12.23) 🧪👁
 - [ ] T59.4 Conferir uma avaliação gravada em produção, depois de publicar 👁
+
+## T60 Concursos literários (dez/2026, RF-43, D59)
+- [x] T60.1 Sondagem das fontes e spec
+- [x] Parada: decisões DB-26 a DB-31 aprovadas (23/12/2026)
+- [x] T60.2 Piloto: concursos abertos agora e de 2026, conferidos no edital; tabelas, validações e testes (CA-43.1 a 43.4) 🧪 · 79 concursos, 8 com prazo aberto em 23/12/2026; 27 pistas pendentes em `dados/coleta/concursos/pistas.csv`
+- [x] T60.3 Painel, filtros, perfil e lembrete (CA-43.5 a 43.9, 43.12) 🧪👁
+- [x] T60.4 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-43.10) 🧪👁
+- [ ] T60.5 Aviso semanal de pistas, depois do acordo com o blog (CA-43.11) 🧪
+- [ ] T60.6 Histórico das séries que se repetem (DB-30)

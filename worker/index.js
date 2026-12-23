@@ -109,7 +109,7 @@ const inteiro = (descricao) => ({ type: "integer", description: descricao });
 export const FERRAMENTAS = [
   {
     name: "buscar", title: "Buscar no Literadados",
-    description: "Acha pessoas (autoras, autores, jurados), livros, editoras, edições de prêmio, estados, municípios, indicadores de leitura e eventos pelo nome. Devolve o id e o link de cada resultado, para usar nas outras ferramentas.",
+    description: "Acha pessoas (autoras, autores, jurados), livros, editoras, edições de prêmio, estados, municípios, indicadores de leitura, eventos e concursos literários pelo nome. Devolve o id e o link de cada resultado, para usar nas outras ferramentas.",
     inputSchema: { type: "object", properties: { texto: texto("Nome ou trecho (sem acento funciona)."), tipo: texto("Opcional: Pessoa, Livro, Editora, Edição, Estado, Município, Indicador, Evento…"), limite: inteiro("Até 20 (padrão 10).") }, required: ["texto"] },
     async run(a, env) {
       if (typeof a.texto !== "string" || !a.texto.trim()) throw new Entrada("texto vazio");

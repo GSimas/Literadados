@@ -236,3 +236,7 @@ antigo deixar de valer, corrija a linha dele e diga desde quando. Se a lição v
 - 2026-12-23 — Mermaid com `securityLevel: strict` não dispensa limpar o código do modelo: tag HTML vira texto antes de desenhar, e o link passa pela mesma regra dos links da resposta. O CSP é a segunda barreira, não a primeira.
 - 2026-12-23 — Modelo pequeno ignora a regra das aspas no Mermaid: `|1959 (vencedor)|` é erro de sintaxe. Instrução no prompt não basta; o chat conserta o rótulo e tenta de novo.
 - 2026-12-23 — O marcador `[[grafico:1]]` veio dentro de um bloco de crases; ao trocar o marcador pela figura, a crase que sobrou transformou o resto da resposta em código. Limpar a saída do modelo antes de separar o texto pelo marcador.
+- 2026-12-23 — Concurso literário: o prazo do edital envelhece. Em Belo Horizonte o edital dizia 20/02 e uma notícia da prefeitura reabriu até 27/02. Procure prorrogação na página de notícias de quem organiza; se a pista fala em prorrogação e a página oficial não confirma, o registro fica pendente.
+- 2026-12-23 — `CHECK (premio_maior IS NULL OR dinheiro)` deixa passar `dinheiro` vazio: em SQL, `NULL` no CHECK conta como aprovado. Use `COALESCE(dinheiro, FALSE)`.
+- 2026-12-23 — Confira por programa os links externos antes de publicar: o "Edital" do concurso da UniRV leva a um endereço quebrado no próprio site de quem organiza. Sem edital válido, o cartão mostra "Página oficial".
+- 2026-12-23 — Concurso de trova quase nunca informa a data de abertura: o calendário mostra um ponto no fim do prazo, com legenda, e não uma barra inventada.

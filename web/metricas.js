@@ -624,7 +624,7 @@ export function facetar(linhas, fn, ordem = [], nomes = {}) {
 }
 
 // ---------- busca determinística (RF-21, D23) ----------
-const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC"];
+const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Concurso literário", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC"];
 // "&" vale "e" (CA-21.1): "livros e livros" acha "Livros & Livros", e vice-versa.
 export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/&/g, " e ").replace(/\s+/g, " ").trim();
 
@@ -1005,6 +1005,52 @@ export function eventosParaTexto(f, anoPadrao) {
   return q.toString();
 }
 
+// ---------- módulo Concursos literários (RF-43, D59) ----------
+// "hoje" é parâmetro (AAAA-MM-DD). O prazo vale até o fim do dia em Brasília, onde quer que a pessoa esteja (CA-43.5).
+export const GENEROS_CONCURSO = { conto: "Conto", cronica: "Crônica", poesia: "Poesia", trova: "Trova", haicai: "Haicai", romance: "Romance", novela: "Novela", dramaturgia: "Dramaturgia",
+  infantil: "Infantil", juvenil: "Juvenil", ensaio: "Ensaio", cordel: "Cordel", carta: "Carta", microconto: "Microconto", quadrinhos: "Quadrinhos", outro: "Outro" };
+export const TIPOS_ORGANIZADOR = { prefeitura: "Prefeitura ou órgão municipal", estado: "Órgão estadual", uniao: "Órgão federal", academia: "Academia de letras", universidade: "Universidade ou instituto",
+  empresa: "Editora ou empresa", associacao: "Associação ou coletivo", outro: "Outro" };
+export const SITUACOES_CONCURSO = { aberta: "Inscrições abertas", abre: "Vai abrir", encerrada: "Encerradas", suspensa: "Suspenso", cancelada: "Cancelado" };
+export const FORMAS_CONCURSO = { online: "pela internet", email: "por e-mail", correio: "pelos Correios", presencial: "em mãos" };
+export const hojeBrasilia = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+export const situacaoConcurso = (e, hoje) => (e.situacao !== "anunciada" ? e.situacao : e.fim < hoje ? "encerrada" : e.inicio > hoje ? "abre" : "aberta");
+export const diasAte = (fim, hoje) => Math.round((Date.parse(fim) - Date.parse(hoje)) / 864e5);
+// Campo não informado não elimina a edição por UF nem idade (a pessoa confere no edital); "gratuito" e "em dinheiro" exigem que o edital diga (CA-43.3).
+export function filtrarConcursos(J, f = {}, hoje) {
+  return J.edicoes.filter((e) => (!f.genero || e.generos?.includes(f.genero)) && (!f.uf || !e.ufs || e.ufs.includes(f.uf))
+    && (!f.idade || ((e.idade_min ?? 0) <= f.idade && (e.idade_max ?? 999) >= f.idade)) && (!f.gratis || e.taxa === 0) && (!f.dinheiro || e.dinheiro === true)
+    && (!f.sit || situacaoConcurso(e, hoje) === f.sit) && (!f.ano || (e.inicio ?? e.fim).slice(0, 4) <= f.ano && e.fim.slice(0, 4) >= f.ano));
+}
+export function resumoConcursos(edicoes, hoje) {
+  const premios = edicoes.map((e) => e.premio_maior).filter(Boolean).sort((a, b) => a - b), m = premios.length >> 1;
+  const conta = (fn) => edicoes.filter(fn).length;
+  return { concursos: new Set(edicoes.map((e) => e.concurso)).size, edicoes: edicoes.length, abertas: conta((e) => situacaoConcurso(e, hoje) === "aberta"),
+    gratuitas: conta((e) => e.taxa === 0), comTaxa: conta((e) => e.taxa != null), dinheiro: conta((e) => e.dinheiro === true), comDinheiro: conta((e) => e.dinheiro != null),
+    mediana: premios.length ? (premios.length % 2 ? premios[m] : (premios[m - 1] + premios[m]) / 2) : null, comValor: premios.length };
+}
+export function concursosDeTexto(texto) {
+  const q = new URLSearchParams(texto ?? ""), idade = Math.trunc(+q.get("idade"));
+  return { genero: GENEROS_CONCURSO[q.get("genero")] ? q.get("genero") : "", uf: /^[A-Z]{2}$/.test(q.get("uf") ?? "") ? q.get("uf") : "", idade: idade > 0 && idade < 121 ? idade : "",
+    gratis: q.get("gratis") === "1", dinheiro: q.get("dinheiro") === "1", sit: SITUACOES_CONCURSO[q.get("sit")] ? q.get("sit") : "" };
+}
+export function concursosParaTexto(f) {
+  const q = new URLSearchParams();
+  for (const k of ["genero", "uf", "idade", "sit"]) if (f[k]) q.set(k, f[k]);
+  for (const k of ["gratis", "dinheiro"]) if (f[k]) q.set(k, "1");
+  return q.toString();
+}
+// Lembrete de prazo (CA-43.9): evento de dia inteiro no último dia, com alarme 3 dias antes. Linha dobrada em 60 caracteres: com acentos, cabe nos 75 bytes do formato.
+export function icsConcurso(nome, e, url, agora = new Date()) {
+  const txt = (t) => String(t).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n"), dia = (d) => d.replaceAll("-", "");
+  const seguinte = new Date(Date.parse(e.fim) + 864e5).toISOString().slice(0, 10);
+  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Literadados//Concursos//PT-BR", "BEGIN:VEVENT", `UID:${e.concurso}-${e.fim}@literadados`,
+    `DTSTAMP:${agora.toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${dia(e.fim)}`, `DTEND;VALUE=DATE:${dia(seguinte)}`,
+    `SUMMARY:${txt(`Último dia: ${nome}`)}`, `DESCRIPTION:${txt(`Confira o edital antes de se inscrever: ${e.edital ?? e.fonte}`)}`, `URL:${url}`,
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${txt(`Faltam 3 dias: ${nome}`)}`, "TRIGGER:-P3D", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
+  return `${linhas.map((l) => l.match(/.{1,60}/gu).join("\r\n ")).join("\r\n")}\r\n`;
+}
+
 // ---------- módulo Editoras (RF-38, D49) ----------
 export const ORIGENS_EDITORA = { premio: "Com obra indicada a prêmio", mapa: "Mapeadas em Florianópolis", wikidata: "Só no Wikidata" };
 export const SEM_SEDE = "sem";  // valor do filtro de UF para editora sem estado informado
@@ -1151,10 +1197,11 @@ const UF_IBGE = { 11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17
   31: "MG", 32: "ES", 33: "RJ", 35: "SP", 41: "PR", 42: "SC", 43: "RS", 50: "MS", 51: "MT", 52: "GO", 53: "DF" };
 export const ufDoMunicipio = (cod) => UF_IBGE[String(cod).slice(0, 2)] ?? null;
 // Registros dos módulos num município. Evento conta pela sede ou por ter tido edição ali; editora, da mais indicada para a menos.
-export function registrosDoMunicipio(cod, { L, E, V }) {
+export function registrosDoMunicipio(cod, { L, E, V, K }) {
   const nome = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
   const comEdicao = new Set((V?.edicoes ?? []).filter((e) => e.municipio === cod).map((e) => e.evento));
   return { livrarias: (L?.livrarias ?? []).filter((l) => l.mun === cod).sort(nome),
     editoras: (E?.editoras ?? []).filter((e) => e.mun === cod).sort((a, b) => (b.ind ?? 0) - (a.ind ?? 0) || nome(a, b)),
-    eventos: (V?.eventos ?? []).filter((e) => e.municipio === cod || comEdicao.has(e.id)).sort(nome) };
+    eventos: (V?.eventos ?? []).filter((e) => e.municipio === cod || comEdicao.has(e.id)).sort(nome),
+    concursos: (K?.concursos ?? []).filter((c) => c.municipio === cod).sort(nome) };
 }

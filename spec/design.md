@@ -634,3 +634,9 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   - O histórico virou uma lista de turnos `{pergunta, resposta}`: gerar de novo manda ao modelo só os turnos anteriores e troca a resposta daquele turno.
   - Avaliação: `POST /feedback` (JSON) no Worker, tabela `feedback` no D1 que já existia (`PEDIDOS`), sem e-mail por voto. Só aceita `application/json`, o que impede envio por formulário de outro site. Limite de 5 por minuto por IP, contado à parte do formulário. Ler: painel do Cloudflare, D1, `SELECT * FROM feedback ORDER BY id DESC`.
   - Rótulo de fluxo sem aspas (CA-12.17): `consertarFluxo` só roda quando `mermaid.parse` recusa o código.
+- **D59** Módulo Concursos (RF-43, DB-26 a DB-31, 2026-12-23).
+  - Segue o módulo Eventos (D41): duas tabelas em CSV, view `v_concurso_edicao`, `concursos.html` + `concursos.js`, funções puras em `metricas.js` e páginas no `seo.py`. Sem dependência nova.
+  - Aberto ou encerrado é calculado no navegador pela data; o CSV guarda só datas e a situação que o edital declara.
+  - Gêneros em lista separada por ` ; `, como nos outros CSVs, com vocabulário fechado conferido no build.
+  - Pistas: `coleta.py concursos_novos` lê o feed público do blog (título com prazo, UF e prêmio) e grava `dados/coleta/concursos/pistas.csv`, fora do site. A edição só vai para `dados/concurso_edicao.csv` depois de conferida na página de quem organiza.
+  - Nome de concurso muda de ano para ano ("XXXIV", "| 2026", "Prorrogado"): o vínculo da série é decidido à mão, nunca só por semelhança.

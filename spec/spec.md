@@ -25,6 +25,7 @@ O Literadados reúne esses dados numa plataforma de **módulos** que compartilha
 | **Eventos** (RF-35) | Festivais, feiras, bienais, festas e encontros literários no Brasil todo: edições passadas e futuras, com datas, cidade, local e fonte | Eventos de uma escola só, lançamentos de livro, saraus semanais; países fora do Brasil |
 | **Editoras** (RF-38) | Editoras do Brasil de todas as épocas: as que aparecem nos prêmios, as mapeadas e as do Wikidata conferidas, com sede, grupo, fundação e presença nos prêmios | Editoras estrangeiras ou sem país informado (ficam no módulo Prêmios); subsetor e a lista completa do SNEL, enquanto não houver autorização |
 | **Livrarias** (RF-40) | Livrarias e sebos do Brasil: cadastro conferido, cidade a cidade, e indicadores nacionais (CNPJ, MUNIC) | Lista do CNPJ não conferida; preços, vendas e estoque; papelaria e banca que vendem livro de forma secundária |
+| **Concursos** (RF-43) | Concursos literários do Brasil que recebem texto inscrito: prazo, quem pode, taxa, prêmio e edital, com o histórico | Antologias, revistas, chamadas de originais; nomes de quem venceu |
 | Plataforma (RF-31, RF-32) | Portal, território comum (códigos do IBGE), busca, Diadorim, páginas estáticas e dados abertos de todos os módulos | Países como território de indicador ou de mapeamento (DB-7) |
 
 **Módulo Prêmios**
@@ -614,6 +615,43 @@ aparece no OAI-PMH.
 - **DB-24 Lacunas dos prêmios:** a UFSC não preenche `pessoa` agora. Fica para depois, à parte e com revisão humana.
 - **DB-25 Divergências** (depois do piloto): o que diverge de outra fonte é ocultado, não corrigido.
 
+### RF-43 Módulo Concursos literários (Brasil)
+> Pedido do mantenedor em 2026-12-23. Desenho: D59. Decisões DB-26 a DB-31 aprovadas pelo mantenedor no mesmo dia. **Fase atual:** piloto (concursos abertos agora e de 2026).
+
+Cadastro curado de concursos que recebem texto inscrito por quem escreve, com o que a pessoa precisa para decidir se participa (prazo, quem pode, gênero, taxa, prêmio, edital) e com o histórico de cada concurso. É cadastro, não censo.
+
+**O que a sondagem mostrou** (2026-12-23)
+- Não há base pública oficial. O Mapa da Cultura (MinC) bloqueia acesso automático, e a proteção não é contornada.
+- O blog Concursos Literários (voluntário, desde 2011; só divulga seleção sem taxa) tem 5.552 publicações, 3.241 delas com o prazo no título. Tirando antologias, revistas, chamadas de originais e Portugal, são uns 1.470 nomes; 99 aparecem em três anos ou mais. A contagem é por semelhança de nome, então é aproximada.
+- Em 2026 o blog tem 117 concursos por esse filtro, alguns deles de fora do Brasil. 109 têm link para fora do blog, e em 103 o link abriu. É o suficiente para conferir cada um na origem.
+- O site concursosliterarios.net.br recusa robôs como o nosso no `robots.txt` e não é usado.
+
+**Base e build**
+- **CA-43.1 🧪** Tabela `concurso` (id, nome, organizador, tipo de organizador ∈ `prefeitura`, `estado`, `uniao`, `academia`, `universidade`, `empresa`, `associacao`, `outro`; município do organizador em `territorio`; site; ano da 1ª edição; situação ∈ `ativo`, `encerrado`, `incerto`; prêmio do módulo Prêmios, se for o mesmo; fonte; `verificado_em`).
+- **CA-43.2 🧪** Tabela `concurso_edicao` (concurso, ano, número, abertura e fim das inscrições, prazo prorrogado, gêneros, quem pode ∈ `mundo`, `brasil`, `uf`, `municipio`, com o território e a idade mínima e máxima, público reservado, taxa em reais, prêmio em dinheiro, publicação da obra, forma de inscrição, link do edital, link do resultado, situação ∈ `anunciada`, `cancelada`, `suspensa`, fonte, `verificado_em`). O build falha com edição sem fim das inscrições ou sem fonte, com fim antes da abertura, município inexistente ou edição repetida.
+- **CA-43.3 🧪** Campo que o edital não diz fica vazio e aparece como "não informado". Taxa vazia nunca vira "gratuito".
+- **CA-43.4 🧪** Toda edição publicada tem como fonte a página ou o edital de quem organiza. Agregador e notícia servem de pista, nunca de fonte única. O texto do edital não é copiado: entram os fatos, com o link.
+
+**Painel (`concursos.html`)**
+- **CA-43.5 🧪👁** Abre com os concursos de **inscrição aberta hoje** (data do navegador, fim do dia em Brasília), por prazo, com os dias que faltam. Depois, os que vão abrir. Cada cartão mostra prazo, gêneros, quem pode, taxa, prêmio e o link do edital, com a data da última conferência e o aviso de conferir o edital antes de se inscrever.
+- **CA-43.6 🧪👁** Filtros por gênero, UF em que a pessoa mora, idade, só gratuitos, só com prêmio em dinheiro e situação, guardados na URL. O filtro de UF inclui os concursos abertos ao Brasil todo.
+- **CA-43.7 👁** Calendário do ano (uma barra por período de inscrição), mapa por UF de quem organiza e números do cadastro: concursos, edições, gratuitos, com prêmio em dinheiro e o valor mediano, cada um com o seu n.
+- **CA-43.8 🧪👁** Perfil (`#/concurso/<id>`): dados do concurso, todas as edições da mais nova para a mais antiga, edital e resultado de cada uma. Concurso que também está em Prêmios leva ao prêmio, e o prêmio leva a ele.
+- **CA-43.9 👁** Lembrete de prazo em arquivo de calendário (`.ics`), gerado no navegador, sem cadastro nem e-mail.
+
+**Plataforma**
+- **CA-43.10 🧪👁** Menu Prêmios, portal, busca, perfil de município e de estado, páginas estáticas `/concursos/` e `/concursos/<id>/`, `sitemap.xml`, dados abertos, API, Diadorim (skill e gráficos) e Sobre incluem o módulo. O portal continua cabendo em 360 × 640 px (CA-31.2).
+- **CA-43.11 🧪** Aviso semanal de novidades: uma rotina lê o índice público do blog, separa o que ainda não está no cadastro e abre um PR com as pistas. Nada entra no site sozinho (como o RF-37).
+- **CA-43.12 🧪** Edição com prazo vencido sai de "abertas" sozinha, sem novo build, inclusive na página estática, que mostra a data e não a palavra "aberto".
+
+**Decisões** (2026-12-23, aprovadas pelo mantenedor)
+- **DB-26 Recorte:** concurso organizado no Brasil que recebe texto de ficção, poesia, crônica, dramaturgia ou literatura infantojuvenil. Ficam fora antologias, revistas, chamadas de originais de editora, redação escolar e bolsas de fomento.
+- **DB-27 Prêmios e concursos:** prêmio só de livro publicado (Jabuti, Oceanos) segue em Prêmios. Prêmio que aceita obra inédita (Sesc, Barco a Vapor, Cidade de Belo Horizonte) entra aqui. As contagens dos dois módulos nunca se somam.
+- **DB-28 Taxa:** concurso com taxa entra, com o valor à vista e filtro de gratuitos. Fica fora o que obriga quem vence a pagar para publicar ou a comprar exemplares.
+- **DB-29 Pessoas:** nomes de quem venceu não entram nesta versão, só o link do resultado. Muitos concursos premiam crianças e adolescentes, e a maioria das pessoas premiadas não é figura pública.
+- **DB-30 Período:** piloto com os concursos abertos agora e os de 2026. Depois, o histórico das séries que se repetem, até onde houver fonte de quem organiza.
+- **DB-31 Blog Concursos Literários:** é usado como índice de pistas e creditado no Sobre. Antes da rotina semanal, o mantenedor escreve à equipe do blog para avisar e pedir o acordo dela.
+
 ## 5. Requisitos não funcionais
 
 - **RNF-01 Simplicidade:** sem etapa de build no frontend. Bibliotecas com versão fixa via CDN. O backend usa apenas `duckdb`. A IA roda no navegador, pelo OpenRouter, com a chave de quem entrou.
@@ -651,7 +689,7 @@ aparece no OAI-PMH.
 | Indicadores e mapeamento por país | O território já aceita país (DB-7), mas as fontes são outras e o foco agora é o Brasil |
 | Eventos fora do Brasil, congressos acadêmicos e saraus semanais | Outro recorte (DB-8); o modelo de evento serve se entrarem depois |
 | Mapeamento de outros municípios | Exige quem mantenha os registros de cada cidade; o modelo já é por município (DB-3). Livrarias têm módulo próprio (RF-40) |
-| Concursos literários e clubes do livro no Brasil todo | Pedidos em 2026-12-21; cada um terá o seu RF, depois das livrarias |
+| Clubes do livro no Brasil todo | Pedido em 2026-12-21; terá o seu RF, depois dos concursos (RF-43) |
 | Bibliotecas, feiras, saraus e eventos no mapeamento | Primeiro as cinco entidades pedidas; bibliotecas públicas e comunitárias são as candidatas da 2ª versão |
 | Páginas estáticas por município (5.570) | Depois que o perfil de município (CA-32.4) se mostrar útil |
 | Outras fontes de indicadores (Sistema Nacional de Bibliotecas Públicas, MUNIC, PNAD Contínua, SAEB, INAF, Produção e Vendas do Setor Editorial) | Entram uma a uma, cada uma com o seu CA, como os prêmios no RF-26 |

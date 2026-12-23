@@ -140,6 +140,12 @@ SELECT d.evento_id AS evento, e.nome AS evento_nome, e.tipo, d.numero, d.ano, d.
 FROM evento_edicao d JOIN evento e ON e.id = d.evento_id
 JOIN territorio t ON t.codigo = d.municipio JOIN territorio u ON u.codigo = t.pai;
 
+CREATE VIEW v_concurso_edicao AS
+SELECT d.concurso_id AS concurso, c.nome AS concurso_nome, c.organizador, c.tipo_organizador, c.municipio, t.nome AS municipio_nome, u.sigla AS uf,
+       d.* EXCLUDE (concurso_id)
+FROM concurso_edicao d JOIN concurso c ON c.id = d.concurso_id
+JOIN territorio t ON t.codigo = c.municipio JOIN territorio u ON u.codigo = t.pai;
+
 CREATE VIEW v_editora_brasil AS
 WITH premiadas AS (
   SELECT editora_id, COUNT(*) AS indicacoes, COUNT(*) FILTER (WHERE premiada) AS premiadas, COUNT(*) FILTER (WHERE vencedora) AS vencedoras

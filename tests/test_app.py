@@ -1042,6 +1042,73 @@ def test_build_falha_evento(mini, muda, erro):  # CA-35.1, DB-10
         _build(mini)
 
 
+# ---------- RF-43 Concursos literários (D59) ----------
+CO = {"id": "trovas", "nome": "Concurso de Trovas", "organizador": "Prefeitura", "tipo_organizador": "prefeitura", "municipio": "4205407", "site": "", "ano_inicio": "",
+      "situacao": "ativo", "premio_id": "", "fonte": "http://f", "verificado_em": "2026-12-20"}
+CE = {"concurso_id": "trovas", "ano": "2027", "numero": "2", "inicio": "2026-12-01", "fim": "2027-01-31", "prorrogado": "false", "generos": "trova ; conto", "obras": "inedita", "abrangencia": "municipio",
+      "territorio": "4205407", "quem_pode": "", "idade_min": "", "idade_max": "", "publico": "", "taxa": "", "dinheiro": "", "premio_maior": "", "publicacao": "", "forma": "online", "edital": "", "resultado": "",
+      "situacao": "anunciada", "fonte": "http://f", "verificado_em": "2026-12-20"}
+
+
+def _base_concursos(mini, *edicoes, concurso=CO):
+    _territorio_mini(mini)
+    _csv(mini / "concurso.csv", [concurso])
+    _csv(mini / "concurso_edicao.csv", list(edicoes) or [CE])
+
+
+def test_concursos_json(mini):  # CA-43.1 a CA-43.3
+    """Taxa que o edital não diz sai nula, e a que ele diz ser zero sai zero; o território vira UF para o filtro."""
+    _base_concursos(mini, CE, {**CE, "ano": "2026", "numero": "1", "inicio": "", "fim": "2026-01-31", "taxa": "0", "abrangencia": "brasil", "territorio": ""})
+    _build(mini)
+    J = json.loads((mini.parent / "concursos.json").read_text(encoding="utf-8"))
+    nova, velha = sorted(J["edicoes"], key=lambda e: e["fim"], reverse=True)
+    assert nova.get("taxa") is None and velha["taxa"] == 0
+    assert nova["generos"] == ["trova", "conto"] and nova["ufs"] == ["SC"] and not velha.get("ufs")
+    assert J["lugares"]["4205407"] == ["Florianópolis", "SC"]
+
+
+@pytest.mark.parametrize("muda, erro", [
+    ({"fim": ""}, "concurso_edicao"),
+    ({"fonte": ""}, "concurso_edicao"),
+    ({"inicio": "2027-02-01"}, "concurso_edicao"),                        # fim antes da abertura
+    ({"ano": "2026"}, "concurso_edicao"),                                  # ano diferente do do fim
+    ({"generos": "haikai"}, "concurso_edicao"),                            # gênero fora do vocabulário
+    ({"premio_maior": "500"}, "concurso_edicao"),                          # valor sem dizer que é em dinheiro
+    ({"territorio": ""}, "concurso_edicao"),                               # só do município, sem dizer qual
+    ({"territorio": "9999999"}, "território"),
+    ({"fonte": "https://www.concursos-literarios.blogspot.com/x"}, "agregador"),  # CA-43.4
+    ({"verificado_em": "2999-01-01"}, "futuro"),
+])
+def test_build_falha_concurso(mini, muda, erro):  # CA-43.2, CA-43.4
+    _base_concursos(mini, {**CE, **muda})
+    with pytest.raises(build.BuildError, match=erro):
+        _build(mini)
+
+
+def test_build_falha_edicao_de_concurso_repetida(mini):  # CA-43.2
+    _base_concursos(mini, CE, {**CE, "fim": "2027-02-10"})
+    with pytest.raises(build.BuildError, match="edição"):
+        _build(mini)
+
+
+def test_concursos_no_site():
+    """CA-43.8, CA-43.10 e CA-43.12: vocabulário igual no banco e na tela, página de cada concurso sem dizer que está aberto, e prêmio e concurso ligados."""
+    web = RAIZ / "web"
+    js = re.search(r"GENEROS_CONCURSO = \{(.*?)\};", (web / "metricas.js").read_text(encoding="utf-8"), re.S).group(1)
+    banco = re.search(r"generos\s+TEXT CHECK \(list_has_all\(\[(.*?)\]", (RAIZ / "schema.sql").read_text(encoding="utf-8")).group(1)
+    import seo
+    assert re.findall(r"(\w+):", js) == re.findall(r"'(\w+)'", banco) == list(seo.GENERO_CL)
+    J = json.loads((web / "concursos.json").read_text(encoding="utf-8"))
+    for c in J["concursos"]:
+        txt = (web / "concursos" / c["id"] / "index.html").read_text(encoding="utf-8")
+        corpo = re.search(r"<article.*?</article>", txt, re.S).group(0)
+        assert not re.search(r"inscriç\w+ abert|\baberto", corpo.replace(c["nome"], ""), re.I), c["id"]
+        assert f"/concursos.html#/concurso/{c['id']}" in corpo
+        if c.get("premio_id"):
+            assert f"/premios/{c['premio_id']}/" in corpo
+            assert f"/concursos/{c['id']}/" in (web / "premios" / c["premio_id"] / "index.html").read_text(encoding="utf-8")
+
+
 def test_rodape_igual_em_todas_as_paginas():  # CA-31.11
     """O rodapé é o mesmo em toda página: Literadados e o crédito de quem desenvolveu."""
     import seo
@@ -1115,7 +1182,7 @@ def test_icones_dos_blocos():  # CA-19.13
     icones = dict(re.findall(r'(\w+): "(M[^"]+)"', parte("ICONES")))
     rotulos = dict(re.findall(r'"([^"]+)": "(\w+)"', parte("ICONE_DO_ROTULO")))
     assert set(rotulos.values()) <= set(icones)
-    for pag, nome in {"premios.html": "trofeu", "eventos.html": "calendario", "editoras.html": "predio", "livrarias.html": "loja", "leitura.html": "livro", "mapeamento.html": "local"}.items():
+    for pag, nome in {"premios.html": "trofeu", "concursos.html": "lapis", "eventos.html": "calendario", "editoras.html": "predio", "livrarias.html": "loja", "leitura.html": "livro", "mapeamento.html": "local"}.items():
         assert icones[nome] == seo.ICONES_MODULO[pag], pag
     usados = {r for p in web.glob("*.js") for r in re.findall(r'cartaoKpi\("([^"]+)"', p.read_text(encoding="utf-8"))}
     usados |= set(re.findall(r'data-titulo="([^"]+)"', (web / "sobre.html").read_text(encoding="utf-8")))
@@ -1234,7 +1301,7 @@ def test_cobertura_por_modulo_e_contato():  # CA-13.1, CA-13.2, CA-18.1
     """Sobre: os seis módulos com números, fontes de todos eles, e o formulário antes do e-mail."""
     web = RAIZ / "web"
     F = json.loads((web / "fontes.json").read_text(encoding="utf-8"))
-    assert [m["modulo"] for m in F["modulos"]] == ["Prêmios", "Eventos", "Editoras", "Livrarias", "Leitura", "Cenário de Florianópolis"]
+    assert [m["modulo"] for m in F["modulos"]] == ["Prêmios", "Concursos literários", "Eventos", "Editoras", "Livrarias", "Leitura", "Cenário de Florianópolis"]
     assert all(all(n > 0 for n in m["registros"].values()) for m in F["modulos"])
     assert set(F["ausentes"].values()) <= {"nao_atribuido", "sem_edicao", "aguardando_resultado"}
     assert {"flip.org.br", "premiojabuti.com.br"} <= {f["dominio"] for f in F["fontes"]}
@@ -1276,13 +1343,13 @@ def test_nome_de_municipio_abre_o_perfil_nas_paginas_estaticas():
     # Toda página carrega a busca, e a busca carrega a janela: nenhum script novo por página (D53).
     assert 'from "./municipio.js"' in (web / "busca.js").read_text(encoding="utf-8")
     assert all("busca.js" in p.read_text(encoding="utf-8") or "app.js" in p.read_text(encoding="utf-8") or any(
-        f'src="{m}.js"' in p.read_text(encoding="utf-8") for m in ("leitura", "eventos", "editoras-painel", "livrarias", "mapeamento", "sobre")) for p in web.glob("*.html") if p.name != "metodo.html")
+        f'src="{m}.js"' in p.read_text(encoding="utf-8") for m in ("leitura", "eventos", "editoras-painel", "livrarias", "mapeamento", "concursos", "sobre")) for p in web.glob("*.html") if p.name != "metodo.html")
 
 
 def test_diadorim_conhece_a_tabela_de_municipios():
     """CA-41.3: a regra do link de município pede o código à tabela territorio; todo módulo tem de carregá-la e mostrar as colunas."""
     arqs = sorted((RAIZ / "web").glob("contexto-*.json"))
-    assert len(arqs) == 7
+    assert len(arqs) == 8
     for arq in arqs:
         J = json.loads(arq.read_text(encoding="utf-8"))
         assert "territorio" in J["tabelas"] and "CREATE TABLE territorio (" in J["sistema"], arq.name

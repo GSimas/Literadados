@@ -258,6 +258,7 @@ export const ICONE_DO_ROTULO = {
   "Indicações": "lista", "Premiadas": "trofeu", "Por milhão de hab.": "barras", "Tipo de fonte": "documento",
   "Módulos e princípios": "grade", "Como contribuir": "lapis", "Prêmios: fontes e definições": "trofeu", "Raça, gênero e fotos": "fala", "Cobertura e referências": "lista",
   "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario", "Acervo da UFSC": "pessoas",
+  "Concursos literários": "lapis", "Concursos": "lapis", "Inscrições abertas": "relogio", "Gratuitos": "etiqueta", "Com prêmio em dinheiro": "trofeu", "Maior prêmio, valor mediano": "barras",
   "Obras": "livro", "De grupo editorial": "camadas", "Ano de publicação conferido": "relogio",
 };
 export const icone = (nome) => (ICONES[nome] ? `<svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[nome]}"/></svg>` : "");
