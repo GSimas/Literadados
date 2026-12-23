@@ -1,7 +1,7 @@
 // Perfil de município em qualquer página (RF-41, D53): uma janela própria, aberta por qualquer link #/municipio/<código> ou
 // #/cidade/<código>, ou elemento com data-municipio, sem trocar de página. busca.js importa este módulo, e toda página carrega a busca.
 import * as M from "./metricas.js";
-import { esc, fmt, css, tabela, largura, larguraTexto, estilo, desenhar, cartaoKpi, carregarGraficos, fecharPerfilAoClicarFora, movimentoReduzido } from "./ui.js";
+import { esc, fmt, css, tabela, largura, larguraTexto, estilo, desenhar, cartaoKpi, carregarGraficos, fecharPerfilAoClicarFora, linkMunicipio, movimentoReduzido } from "./ui.js";
 
 // ---------- indicadores de leitura: formatação e cartões, usados também pelo módulo Leitura ----------
 export const DIMS = { total: "Sem recorte", sexo: "Sexo", cor_raca: "Cor ou raça", faixa_etaria: "Faixa etária", escolaridade: "Escolaridade", rede: "Rede (escolas)", situacao: "Situação do domicílio", canal: "Canal de venda" };
@@ -190,8 +190,22 @@ function blocoUfsc(xs, consulta) {
   return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(xs.length, "pessoa nascida aqui", "pessoas nascidas aqui")}`, `
     ${lista(xs, ([nome, n, m, obras, url, id]) => `${id ? `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(nome)}</a>` : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}\u00a0↗</a>`}
       <span class="muted">${[vida(n, m), id ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${plural(obras, "obra", "obras").replace(" ", "\u00a0")}\u00a0↗</a>` : plural(obras, "obra", "obras")].filter(Boolean).join(" · ")}</span>`)}
-    <p class="muted pequeno">É um catálogo histórico, não um censo: mostra quem tem obra registrada nele. Datas e cidades são as da UFSC. Quando divergem da Wikipédia ou do nosso cadastro, o ano não aparece, e quem teria nascido em outra cidade sai desta lista até ser conferido. Muitos nomes não têm outra fonte para comparar, e pode haver erro. Quem está aqui não necessariamente concorreu a prêmio.</p>
-    <p class="muted pequeno">Fonte: ${CREDITO_UFSC}, consulta em ${data(consulta)}.</p>`);
+    ${rodapeUfsc(consulta)}`);
+}
+const rodapeUfsc = (consulta) => `<p class="muted pequeno">É um catálogo histórico, não um censo: mostra quem tem obra registrada nele. Datas e cidades são as da UFSC. Quando divergem da Wikipédia ou do nosso cadastro, o ano não aparece, e quem teria nascido em outra cidade sai desta lista até ser conferido. Muitos nomes não têm outra fonte para comparar, e pode haver erro. Quem está aqui não necessariamente concorreu a prêmio.</p>
+    <p class="muted pequeno">Fonte: ${CREDITO_UFSC}, consulta em ${data(consulta)}.</p>`;
+// O mesmo acervo no perfil do estado, em Prêmios e em Leitura: total, cidades com mais nomes e quem só tem o estado (CA-42.9). Vazio se não há dado.
+export async function blocoUfscEstado(uf) {
+  const [U, T] = await Promise.all([talvez(`/autores-ufsc/${uf}.json`), talvez(`/leitura/municipios/${uf}.json`)]);
+  if (!U || !T) return "";
+  const nomes = new Map(T.municipios), cidades = Object.entries(U.municipios).map(([cod, xs]) => [cod, xs.length]).sort((a, b) => b[1] - a[1] || nomes.get(a[0]).localeCompare(nomes.get(b[0]), "pt-BR"));
+  const total = cidades.reduce((s, [, n]) => s + n, U.so_estado);
+  if (!total) return "";
+  return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(total, "pessoa nascida no estado", "pessoas nascidas no estado")}`, `
+    ${cidades.length ? `<p>Em ${plural(cidades.length, "município", "municípios")}, do que tem mais nomes para o que tem menos:</p>
+    ${lista(cidades, ([cod, n]) => `${linkMunicipio(cod, nomes.get(cod))} <span class="muted">${plural(n, "pessoa", "pessoas")}</span>`)}` : ""}
+    ${U.so_estado ? `<p>${plural(U.so_estado, "pessoa tem", "pessoas têm")} só o estado, sem a cidade.</p>` : ""}
+    ${rodapeUfsc(U.consultado_em)}`);
 }
 // "N obras na Biblioteca Digital da UFSC" no perfil de quem está nas duas bases (CA-42.11). O arquivo só é pedido quando um perfil abre.
 export async function ligarUfsc(raiz, id) {

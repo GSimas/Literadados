@@ -3,7 +3,7 @@ import json
 import os
 import re
 import sys
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -743,24 +743,35 @@ def exportar_leitura(con, web: Path):
 
 
 def exportar_ufsc(con, web: Path):
-    """autores-ufsc/<UF>.json ({consultado_em, municipios: {código: [[nome, nascimento, morte, obras, url, pessoa_id]]}}), as 27 sempre, e
-    pessoas.json ({pessoa_id: [obras, url]}) para o perfil de quem está nas duas bases (RF-42, D56). Nada daqui entra no dados.json (CA-42.6)."""
+    """autores-ufsc/<UF>.json ({consultado_em, so_estado, municipios: {código: [[nome, nascimento, morte, obras, url, pessoa_id]]}}), as 27 sempre;
+    pessoas.json ({pessoa_id: [obras, url]}) para o perfil de quem está nas duas bases; e busca.json, só com quem não tem perfil aqui: {l: [lugares],
+    e: [[nome, u, nascimento, morte, índice do lugar ou -1]]}, de mais para menos obras, com u lido por metricas.entradasUfsc (RF-42, D56). Nada daqui entra no dados.json (CA-42.6)."""
     pasta = web / "autores-ufsc"
     pasta.mkdir(exist_ok=True)
     escrever = lambda arq, obj: (pasta / arq).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    ufs = {u: {"consultado_em": None, "municipios": {}} for (u,) in con.execute("SELECT uf FROM uf WHERE uf <> 'EX'").fetchall()}
-    pessoas = {}
-    for r in _linhas(con, """SELECT a.* REPLACE (consultado_em::VARCHAR AS consultado_em, coalesce(p.nome, a.nome) AS nome) FROM autor_ufsc a
-                              LEFT JOIN pessoa p ON p.id = a.pessoa_id ORDER BY strip_accents(lower(coalesce(p.nome, a.nome))), a.id"""):
+    ufs = {u: {"consultado_em": None, "so_estado": 0, "municipios": {}} for (u,) in con.execute("SELECT uf FROM uf WHERE uf <> 'EX'").fetchall()}
+    pessoas, lugares, busca = {}, {}, []
+    pagina, recurso = "https://literaturabrasileira.ufsc.br/autores/?id=", "https://dados.literaturabrasileira.ufsc.br/resource/"
+    for r in _linhas(con, """SELECT a.* REPLACE (consultado_em::VARCHAR AS consultado_em, coalesce(p.nome, a.nome) AS nome),
+                                    CASE WHEN a.municipio IS NULL THEN e.nome ELSE m.nome || ' (' || a.uf || ')' END AS lugar FROM autor_ufsc a
+                              LEFT JOIN pessoa p ON p.id = a.pessoa_id LEFT JOIN territorio m ON m.codigo = a.municipio
+                              LEFT JOIN territorio e ON e.sigla = a.uf AND e.tipo = 'uf' ORDER BY strip_accents(lower(coalesce(p.nome, a.nome))), a.id"""):
         if r["pessoa_id"]:
             pessoas[r["pessoa_id"]] = [r["obras"], r["url"]]
-        if r["municipio"]:
+        else:
+            u = r["url"].removeprefix(recurso)
+            u = int(r["url"].removeprefix(pagina)) if r["url"].startswith(pagina) else 0 if unquote(u) == r["nome"].replace(" ", "_") else unquote(u)
+            busca.append([r["nome"], u, r["ano_nascimento"] or 0, r["ano_morte"] or 0, lugares.setdefault(r["lugar"], len(lugares)) if r["lugar"] else -1, r["obras"]])
+        if r["uf"]:
             u = ufs[r["uf"]]
             u["consultado_em"] = max(u["consultado_em"] or "", r["consultado_em"])
+            u["so_estado"] += not r["municipio"]
+        if r["municipio"]:
             u["municipios"].setdefault(r["municipio"], []).append([r[k] for k in ("nome", "ano_nascimento", "ano_morte", "obras", "url", "pessoa_id")])
     for uf, dados in ufs.items():
         escrever(f"{uf}.json", dados)
     escrever("pessoas.json", pessoas)
+    escrever("busca.json", {"l": list(lugares), "e": [x[:5] for x in sorted(busca, key=lambda x: -x[5])]})  # quem tem mais obras vem antes no empate
 
 
 def exportar_mapeamento(con, web: Path):

@@ -624,7 +624,7 @@ export function facetar(linhas, fn, ordem = [], nomes = {}) {
 }
 
 // ---------- busca determinística (RF-21, D23) ----------
-const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção"];
+const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC"];
 // "&" vale "e" (CA-21.1): "livros e livros" acha "Livros & Livros", e vice-versa.
 export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/&/g, " e ").replace(/\s+/g, " ").trim();
 
@@ -633,6 +633,16 @@ export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}
 export function entradasBusca(J, pular = null) {
   return J.e.filter((x) => !pular || !x[3].startsWith(pular)).map(([t, rotulo, sub, href, extra = ""]) =>
     ({ tipo: J.tipos[t], rotulo, sub, href, nome: normalizar(rotulo), chave: normalizar(`${rotulo} ${J.tipos[t] === "Livro" ? sub : extra}`) }));
+}
+// Entradas de autores-ufsc/busca.json (CA-42.10): quem está no acervo da UFSC e não tem perfil aqui. Ficam num índice à parte e abrem a página da UFSC.
+// u: número = página da biblioteca digital; 0 = recurso com o próprio nome; texto = recurso com outro nome.
+export function entradasUfsc(J) {
+  const recurso = (x) => `https://dados.literaturabrasileira.ufsc.br/resource/${encodeURIComponent(x)}`;
+  return J.e.map(([rotulo, u, n, m, l], ordem) => {
+    const vida = n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "", nome = normalizar(rotulo);
+    return { tipo: "Acervo da UFSC", rotulo, sub: [vida, J.l[l], "abre no site da UFSC ↗"].filter(Boolean).join(" · "), nome, chave: nome, ordem, // o arquivo vem do maior para o menor número de obras
+      href: typeof u === "string" ? recurso(u) : u ? `https://literaturabrasileira.ufsc.br/autores/?id=${u}` : recurso(rotulo.replaceAll(" ", "_")) };
+  });
 }
 const DESTINOS = [
   ["Gráfico", "Linha do tempo", "composição de cada edição e vencedoras", "#/grafico/linha-do-tempo"],
@@ -703,7 +713,7 @@ export function indiceBusca(D) {
 }
 
 // Pontuação: 0 nome exato · 1 começo do nome · 2 começo de palavra · 3 toda palavra digitada começa uma palavra do nome ·
-// 4 trecho do nome · 5 só nos termos extras (ex.: livro achado pelo nome do autor). Desempate: tipo, tamanho, ordem alfabética.
+// 4 trecho do nome · 5 só nos termos extras (ex.: livro achado pelo nome do autor). Desempate: tipo, número de obras (só no acervo da UFSC), tamanho, ordem alfabética.
 export function buscar(indice, termo, n = 12) {
   const t = normalizar(termo);
   if (!t) return [];
@@ -717,7 +727,7 @@ export function buscar(indice, termo, n = 12) {
     res.push([s, e]);
   }
   return res.sort(([sa, a], [sb, b]) => sa - sb || TIPOS_BUSCA.indexOf(a.tipo) - TIPOS_BUSCA.indexOf(b.tipo)
-    || a.rotulo.length - b.rotulo.length || a.rotulo.localeCompare(b.rotulo, "pt-BR")).slice(0, n).map(([, e]) => e);
+    || (a.ordem ?? 0) - (b.ordem ?? 0) || a.rotulo.length - b.rotulo.length || a.rotulo.localeCompare(b.rotulo, "pt-BR")).slice(0, n).map(([, e]) => e);
 }
 
 // ---------- perfil de UF ou região (RF-22, D23) ----------

@@ -6,7 +6,7 @@ import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
-import { DIMS, fmtValor, textoN, htmlIndicadores, ligarIndicadores, mapaBrasil, abrirMunicipio } from "./municipio.js";
+import { DIMS, fmtValor, textoN, htmlIndicadores, ligarIndicadores, mapaBrasil, abrirMunicipio, blocoUfscEstado } from "./municipio.js";
 
 const J = await fetch("leitura.json").then((r) => { if (!r.ok) throw new Error(`leitura.json: ${r.status}`); return r.json(); });
 const IND = new Map(J.indicadores.map((i) => [i.id, i]));
@@ -384,7 +384,7 @@ async function perfilUF(sigla) {
   return `<header class="perfil-cab lugar-cab"><div class="lugar-mapa"></div><div><p class="sobretitulo">Estado</p><h2 id="perfil-nome">${esc(nome)}</h2>
     <p class="muted">População (Censo 2022): ${fmt(J.territorios.find((t) => t.codigo === cod)?.populacao_2022)} · código IBGE ${esc(cod)}</p></div></header>
     <div class="perfil-lugar">${htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores para este território.</p>`}
-    <section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>${blocoEventos}</div>`;
+    <section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>${await blocoUfscEstado(sigla)}${blocoEventos}</div>`;
 }
 
 let fundo = "";

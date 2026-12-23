@@ -615,4 +615,9 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Saída.** `web/autores-ufsc/<UF>.json`, os 27 sempre, para o perfil não pedir arquivo que não existe, e `web/autores-ufsc/pessoas.json` (`{pessoa_id: [obras, url]}`), lido ao abrir o perfil de alguém. Nada vai para o `dados.json`.
 
+  **Busca (CA-42.10).** `web/autores-ufsc/busca.json` = `{l: [lugares], e: [[nome, u, nascimento, morte, índice do lugar]]}`, só com quem não tem `pessoa_id`. `u` encurta o link: número = página da biblioteca digital; 0 = `/resource/` + o nome;
+  texto = `/resource/` + o texto. `metricas.entradasUfsc` monta as entradas, num índice separado do principal (`busca.js` junta as duas listas), então nem a ordem dos resultados do Literadados nem a busca do MCP mudam.
+
+  **Estado (CA-42.9).** `so_estado` em `<UF>.json` conta quem só tem o estado. `municipio.blocoUfscEstado` serve às duas janelas de estado (`lugares.js` e `leitura.js`).
+
   **Link.** A página da pessoa na biblioteca digital (`/autores/?id=N`), quando os dados ligados a informam; senão, a dos dados ligados (`/resource/<nome>`).

@@ -1292,11 +1292,16 @@ def test_autor_ufsc_sai_a_parte_e_nao_muda_o_resto(mini):  # CA-42.1, CA-42.6, C
     _build(mini)
     antes = ler_tudo()
     assert len(list((web / "autores-ufsc").glob("??.json"))) == 27  # sem dado, os arquivos existem do mesmo jeito
-    _csv(mini / "autor_ufsc.csv", [UFSC, {**UFSC, "id": "B", "nome": "B", "pessoa_id": "b", "obras": "1"}, {**UFSC, "id": "SoUF", "municipio": ""}])
+    _csv(mini / "autor_ufsc.csv", [UFSC, {**UFSC, "id": "B", "nome": "B", "pessoa_id": "b", "obras": "1"}, {**UFSC, "id": "SoUF", "nome": "Só Estado", "municipio": "", "ano_morte": "",
+                                                                                                                       "url": "https://dados.literaturabrasileira.ufsc.br/resource/S%C3%B3_Estado"},
+                                      {**UFSC, "id": "Sem", "nome": "Sem Lugar", "municipio": "", "uf": "", "url": "https://dados.literaturabrasileira.ufsc.br/resource/Outro_(poeta)"}])
     _build(mini)
     assert ler_tudo() == antes
     sc = json.loads((web / "autores-ufsc" / "SC.json").read_text(encoding="utf-8"))
     assert sc["consultado_em"] == "2026-12-22" and [x[0] for x in sc["municipios"]["4205407"]] == ["B", "Fulana"]
+    assert sc["so_estado"] == 1  # CA-42.9
+    assert json.loads((web / "autores-ufsc" / "busca.json").read_text(encoding="utf-8")) == {"l": ["Florianópolis (SC)", "Santa Catarina"], "e": [  # CA-42.10: sem quem já tem perfil
+        ["Fulana", 1, 1850, 1900, 0], ["Sem Lugar", "Outro_(poeta)", 1850, 1900, -1], ["Só Estado", 0, 1850, 0, 1]]}
     assert json.loads((web / "autores-ufsc" / "pessoas.json").read_text(encoding="utf-8")) == {"b": [1, UFSC["url"]]}
     assert "1 obra na Biblioteca Digital da UFSC" in (web / "pessoas" / "b" / "index.html").read_text(encoding="utf-8")
 

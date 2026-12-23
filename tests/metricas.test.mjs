@@ -769,3 +769,13 @@ test("registrosDoMunicipio: livrarias, editoras e eventos do lugar; edição iti
   assert.deepEqual([r.livrarias, r.editoras, r.eventos].map((xs) => xs.map((x) => x.id)), [["a", "b"], ["z", "x"], ["g"]]);
   assert.deepEqual(M.registrosDoMunicipio("9", { L: null, E: null, V: null }), { livrarias: [], editoras: [], eventos: [] }); // arquivo que não carregou
 });
+
+test("acervo da UFSC na busca: link, detalhe e índice à parte (CA-42.10)", () => {
+  const ix = M.entradasUfsc({ l: ["Florianópolis (SC)"], e: [["Fulana", 7, 1850, 1900, 0], ["Só D'Eça", 0, 1850, 0, -1], ["Beltrano", "Beltrano_(poeta)", 0, 0, -1]] });
+  assert.deepEqual(ix.map((e) => e.sub), ["1850–1900 · Florianópolis (SC) · abre no site da UFSC ↗", "nasc. 1850 · abre no site da UFSC ↗", "abre no site da UFSC ↗"]);
+  assert.deepEqual(ix.map((e) => e.href), ["https://literaturabrasileira.ufsc.br/autores/?id=7", "https://dados.literaturabrasileira.ufsc.br/resource/S%C3%B3_D'E%C3%A7a",
+    "https://dados.literaturabrasileira.ufsc.br/resource/Beltrano_(poeta)"]);
+  assert.equal(M.buscar(ix, "d'eca")[0].rotulo, "Só D'Eça");
+  const az = M.entradasUfsc({ l: [], e: [["Aluísio de Azevedo", 1, 0, 0, -1], ["Ana Azevedo", 2, 0, 0, -1]] });
+  assert.equal(M.buscar(az, "azevedo", 1)[0].rotulo, "Aluísio de Azevedo"); // mais obras antes do nome mais curto
+});

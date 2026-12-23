@@ -539,8 +539,8 @@ Ficam como estão: nome que é parte de outro nome ("Feira do Livro de Porto Ale
 
 ### RF-42 Autores do acervo da UFSC
 > Proposta e medições em `spec/proposta-autores-ufsc.md`, aprovada pelo mantenedor em 2026-12-22 (DB-21 a DB-24). Desenho: D56.
-> **Fase atual:** o Brasil inteiro no perfil dos municípios (CA-42.1 a 42.8, 42.11, 42.13, 42.15 e 42.16), depois do piloto em
-> Florianópolis. Perfil de estado, busca, dados abertos e Diadorim (CA-42.9, 42.10, 42.12 e 42.14) são as próximas etapas.
+> **Fase atual:** o Brasil inteiro no perfil dos municípios e dos estados e na busca (CA-42.1 a 42.11, 42.13, 42.15 e 42.16), depois do piloto em
+> Florianópolis. Dados abertos e Diadorim (CA-42.12 e 42.14) são as próximas etapas.
 
 Quem nasceu no Brasil e tem obra no catálogo da Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC), em cadastro
 separado dos prêmios. O NUPILL autorizou o uso, com citação da fonte (dezembro de 2026).
@@ -577,10 +577,12 @@ separado dos prêmios. O NUPILL autorizou o uso, com citação da fonte (dezembr
 - **CA-42.8 🧪👁** O perfil de município ganha o bloco "No acervo da UFSC: N pessoas nascidas aqui", separado do bloco de
   Prêmios, com nome, anos de vida, número de obras e link. Quem já está no Literadados abre o perfil daqui. O bloco traz o
   crédito e uma frase com o limite: catálogo histórico, não um censo. Lista longa mostra os 12 primeiros e um botão para o resto, como nos outros blocos.
-- **CA-42.9 👁** O perfil de estado mostra o total e os municípios com mais nomes, e diz quantas pessoas têm só o estado.
-- **CA-42.10 🧪👁** A busca do cabeçalho acha essas pessoas pelo nome, com o rótulo "Acervo da UFSC" e depois dos resultados
-  do Literadados. Quem está nas duas bases aparece uma vez. O índice é um arquivo à parte (cerca de 0,86 MB, 0,22 MB
-  comprimido), pedido só quando alguém digita.
+- **CA-42.9 🧪👁** O perfil de estado, em Prêmios e em Leitura, mostra o total e os municípios com mais nomes, cada um com link para o
+  seu perfil, e diz quantas pessoas têm só o estado. Traz o mesmo crédito e o mesmo aviso do bloco do município.
+- **CA-42.10 🧪👁** A busca do cabeçalho acha essas pessoas pelo nome a partir de 3 letras, com o rótulo "Acervo da UFSC", anos e lugar. Até 6
+  nomes, no empate os de mais obras primeiro, vêm depois dos resultados do Literadados, sem tirar o lugar de nenhum. Quem está nas duas bases aparece uma vez, com o perfil daqui;
+  os outros abrem a página da UFSC em nova aba, e a linha avisa. O índice é um arquivo à parte (menos de 1 MB), pedido só quando
+  alguém digita. Os resultados do Literadados não esperam por ele, e sem ele a busca funciona como antes.
 - **CA-42.11 👁** O perfil de quem está nas duas bases ganha a linha "N obras na Biblioteca Digital da UFSC", com link.
 
 **Uso por terceiros e direitos das pessoas**
