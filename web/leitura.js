@@ -6,7 +6,7 @@ import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
-import { DIMS, fmtValor, textoN, htmlIndicadores, ligarIndicadores, mapaBrasil, abrirMunicipio } from "./municipio.js";
+import { DIMS, fmtValor, textoN, htmlIndicadores, ligarIndicadores, mapaBrasil, abrirMunicipio, blocoUfscEstado } from "./municipio.js";
 
 const J = await fetch("leitura.json").then((r) => { if (!r.ok) throw new Error(`leitura.json: ${r.status}`); return r.json(); });
 const IND = new Map(J.indicadores.map((i) => [i.id, i]));
@@ -375,16 +375,20 @@ async function perfilUF(sigla) {
   if (!cod) return null;
   const nome = nomeTerr(cod);
   let blocoEventos = "";
-  const EVJ = await fetch("eventos.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [EVJ, CLJ] = await Promise.all(["eventos.json", "concursos.json"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   if (EVJ) {
     const doLugar = EVJ.eventos.filter((e) => EVJ.municipios[e.municipio]?.[1] === sigla);
     if (doLugar.length) blocoEventos = `<section class="cartao"><p class="sobretitulo">Eventos</p><h3>Eventos literários no estado</h3>
       <ul>${doLugar.map((e) => `<li><a href="eventos.html#/evento/${esc(e.id)}">${esc(e.nome)}</a> <span class="muted">${linkMunicipio(e.municipio, EVJ.municipios[e.municipio][0])}</span></li>`).join("")}</ul></section>`;
   }
+  const concursos = CLJ?.concursos.filter((c) => CLJ.lugares[c.municipio][1] === sigla) ?? [];
+  if (concursos.length) blocoEventos += `<section class="cartao"><p class="sobretitulo">Concursos</p><h3>Concursos literários organizados no estado</h3>
+      <ul>${concursos.map((c) => `<li><a href="concursos.html#/concurso/${esc(c.id)}">${esc(c.nome)}</a> <span class="muted">${linkMunicipio(c.municipio, CLJ.lugares[c.municipio][0])}</span></li>`).join("")}</ul>
+      <p><a href="concursos.html?uf=${esc(sigla)}">Concursos em que quem mora aqui pode se inscrever</a></p></section>`;
   return `<header class="perfil-cab lugar-cab"><div class="lugar-mapa"></div><div><p class="sobretitulo">Estado</p><h2 id="perfil-nome">${esc(nome)}</h2>
     <p class="muted">População (Censo 2022): ${fmt(J.territorios.find((t) => t.codigo === cod)?.populacao_2022)} · código IBGE ${esc(cod)}</p></div></header>
     <div class="perfil-lugar">${htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores para este território.</p>`}
-    <section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>${blocoEventos}</div>`;
+    <section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>${await blocoUfscEstado(sigla)}${blocoEventos}</div>`;
 }
 
 let fundo = "";

@@ -153,6 +153,7 @@ export function htmlPerfil(id, { D, midiaPorId }) {
   const links = [
     m?.wikipedia_pt && `<a href="https://pt.wikipedia.org/wiki/${encodeURIComponent(m.wikipedia_pt.replace(/ /g, "_"))}" target="_blank" rel="noopener noreferrer">Wikipédia</a>`,
     p.wikidata && `<a href="https://www.wikidata.org/wiki/${esc(p.wikidata)}" target="_blank" rel="noopener noreferrer">Wikidata ${esc(p.wikidata)}</a>`,
+    `<span data-ufsc="${esc(id)}" hidden></span>`, // vira link em ligarUfsc, se a pessoa está no acervo (CA-42.11)
     `<a href="/pessoas/${encodeURIComponent(id)}/">Página permanente</a>`, // página estática, indexável (RF-27)
     `<a href="#/pessoa/${esc(id)}" data-copiar="${esc(id)}">Link deste perfil</a>`,
   ].filter(Boolean).join("");

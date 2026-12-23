@@ -1,4 +1,4 @@
-// Literadados no Cloudflare Workers (RNF-07, D47). web/ vai como arquivos estáticos; o script (worker/index.js) só atende /mcp (RF-36, D46) e /formulario (CA-34.11).
+// Literadados no Cloudflare Workers (RNF-07, D47). web/ vai como arquivos estáticos; o script (worker/index.js) só atende /mcp (RF-36, D46), /formulario (CA-34.11) e /feedback (CA-12.22).
 // Cabeçalhos das páginas: web/_headers (gravado pelo build.py). Deploy: Workers Builds ligado ao repositório, comando `npx wrangler deploy`.
 {
   "name": "literadados",
@@ -9,15 +9,15 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/mcp", "/formulario"]
+    "run_worker_first": ["/mcp", "/formulario", "/feedback"]
   },
   // 60 chamadas por minuto por IP no MCP (CA-36.7). namespace_id: inteiro único na conta.
-  // 5 envios por minuto por IP no formulário (CA-34.11).
+  // 5 envios por minuto por IP no formulário (CA-34.11) e, contados à parte, na avaliação da Diadorim (CA-12.22).
   "ratelimits": [
     { "name": "LIMITE", "namespace_id": "4301", "simple": { "limit": 60, "period": 60 } },
     { "name": "LIMITE_FORM", "namespace_id": "4302", "simple": { "limit": 5, "period": 60 } }
   ],
-  // Pedidos do formulário (CA-34.11, D54). D1 sem id: o primeiro deploy cria o banco e o mantém ligado. Ler: painel, Storage & Databases, D1, tabela `pedido`.
+  // Pedidos do formulário (CA-34.11, D54). D1 sem id: o primeiro deploy cria o banco e o mantém ligado. Ler: painel, Storage & Databases, D1, tabelas `pedido` e `feedback`.
   "d1_databases": [{ "binding": "PEDIDOS" }],
   // Aviso de cada pedido: sai de aviso.guma.digital para contato@guma.digital (domínio de envio e destino verificados no Email Service).
   "send_email": [{ "name": "AVISO" }],

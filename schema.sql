@@ -482,6 +482,55 @@ CREATE TABLE evento_homenageado (
   FOREIGN KEY (evento_id, data_inicio) REFERENCES evento_edicao (evento_id, data_inicio)
 );
 
+-- ========== Módulo Concursos literários (RF-43, D59) ==========
+-- Cadastro curado de concursos do Brasil que recebem texto inscrito. Campo que o edital não diz fica NULL ("não informado").
+CREATE TABLE concurso (
+  id                TEXT PRIMARY KEY,
+  nome              TEXT NOT NULL,
+  organizador       TEXT NOT NULL,
+  tipo_organizador  TEXT NOT NULL CHECK (tipo_organizador IN ('prefeitura','estado','uniao','academia','universidade','empresa','associacao','outro')),
+  municipio         TEXT NOT NULL REFERENCES territorio(codigo),   -- de quem organiza
+  site              TEXT,
+  ano_inicio        INTEGER,                                       -- 1ª edição
+  situacao          TEXT NOT NULL CHECK (situacao IN ('ativo','encerrado','incerto')),
+  premio_id         TEXT REFERENCES premio(id),                    -- quando é o mesmo do módulo Prêmios
+  fonte             TEXT NOT NULL CHECK (fonte LIKE 'http%'),
+  verificado_em     DATE NOT NULL
+);
+
+CREATE TABLE concurso_edicao (
+  concurso_id    TEXT NOT NULL REFERENCES concurso(id),
+  ano            INTEGER NOT NULL,                       -- do fim das inscrições
+  numero         INTEGER,
+  inicio         DATE,                                   -- abertura das inscrições
+  fim            DATE NOT NULL,                          -- fim das inscrições, já com a prorrogação
+  prorrogado     BOOLEAN NOT NULL,
+  generos        TEXT CHECK (list_has_all(['conto','cronica','poesia','trova','haicai','romance','novela','dramaturgia','infantil','juvenil','ensaio','cordel','carta','microconto','quadrinhos','outro'], string_split(generos, ' ; '))),
+  obras          TEXT CHECK (obras IN ('inedita','publicada','ambas')),
+  abrangencia    TEXT CHECK (abrangencia IN ('mundo','brasil','uf','municipio')),  -- quem pode se inscrever
+  territorio     TEXT,                                   -- códigos do IBGE separados por ' ; ', só em uf e municipio
+  quem_pode      TEXT,
+  idade_min      INTEGER CHECK (idade_min BETWEEN 0 AND 100),
+  idade_max      INTEGER CHECK (idade_max BETWEEN 0 AND 120),
+  publico        TEXT,                                   -- quando o concurso inteiro é reservado (mulheres, estudantes…)
+  taxa           DECIMAL(8,2) CHECK (taxa >= 0),         -- R$; 0 = o edital diz que é gratuito; NULL = não informado
+  dinheiro       BOOLEAN,                                -- paga prêmio em dinheiro
+  premio_maior   DECIMAL(10,2) CHECK (premio_maior > 0), -- maior valor pago a uma pessoa ou obra, em R$
+  publicacao     BOOLEAN,                                -- prevê publicar os textos
+  forma          TEXT CHECK (list_has_all(['online','email','correio','presencial'], string_split(forma, ' ; '))),
+  edital         TEXT CHECK (edital LIKE 'http%'),
+  resultado      TEXT CHECK (resultado LIKE 'http%'),
+  situacao       TEXT NOT NULL CHECK (situacao IN ('anunciada','cancelada','suspensa')),
+  fonte          TEXT NOT NULL CHECK (fonte LIKE 'http%'),   -- página ou edital de quem organiza (CA-43.4)
+  verificado_em  DATE NOT NULL,
+  PRIMARY KEY (concurso_id, fim),
+  CHECK (inicio IS NULL OR fim >= inicio),
+  CHECK (ano = year(fim)),
+  CHECK (idade_max IS NULL OR idade_min IS NULL OR idade_max >= idade_min),
+  CHECK (premio_maior IS NULL OR COALESCE(dinheiro, FALSE)),
+  CHECK ((territorio IS NOT NULL) = (COALESCE(abrangencia, '') IN ('uf','municipio')))
+);
+
 -- ========== Módulo Leitura (RF-33, D39) ==========
 -- Catálogo de indicadores (dados/indicador.csv, editado à mão). limitacoes vai para o Método.
 CREATE TABLE indicador (
@@ -623,6 +672,13 @@ SELECT d.evento_id AS evento, e.nome AS evento_nome, e.tipo, d.numero, d.ano, d.
 FROM evento_edicao d JOIN evento e ON e.id = d.evento_id
 JOIN territorio t ON t.codigo = d.municipio JOIN territorio u ON u.codigo = t.pai;
 
+-- Edições de concursos com o nome, quem organiza e o município (CA-43.10).
+CREATE VIEW v_concurso_edicao AS
+SELECT d.concurso_id AS concurso, c.nome AS concurso_nome, c.organizador, c.tipo_organizador, c.municipio, t.nome AS municipio_nome, u.sigla AS uf,
+       d.* EXCLUDE (concurso_id)
+FROM concurso_edicao d JOIN concurso c ON c.id = d.concurso_id
+JOIN territorio t ON t.codigo = c.municipio JOIN territorio u ON u.codigo = t.pai;
+
 INSERT INTO uf (uf, nome, regiao) VALUES
   ('AC','Acre','Norte'), ('AP','Amapá','Norte'), ('AM','Amazonas','Norte'), ('PA','Pará','Norte'),
   ('RO','Rondônia','Norte'), ('RR','Roraima','Norte'), ('TO','Tocantins','Norte'),
@@ -672,3 +728,21 @@ WHERE COALESCE(e.uf_sede, '') <> 'EX' AND e.nome NOT LIKE '%(país não informad
 UNION ALL
 SELECT NULL, wikidata, nome, NULL, municipio, uf, ano_fundacao, ano_encerramento, site, 0, 0, 0, FALSE
 FROM editora_wikidata WHERE editora_id IS NULL;
+
+-- ========== Autores do acervo da UFSC (RF-42, D56) ==========
+-- Quem nasceu no Brasil e tem obra no catálogo da Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC). Cadastro à parte:
+-- nunca se soma a pessoa. pessoa_id só liga quem está nas duas bases. municipio vazio = a fonte só dá o estado, ou o nome não casou.
+CREATE TABLE autor_ufsc (
+  id              TEXT PRIMARY KEY,   -- recurso em dados.literaturabrasileira.ufsc.br/resource/<id>
+  nome            TEXT NOT NULL,      -- nome literário, nunca o civil
+  genero          TEXT CHECK (genero IN ('homem', 'mulher')),
+  ano_nascimento  INTEGER CHECK (ano_nascimento BETWEEN 1500 AND 2100),
+  ano_morte       INTEGER CHECK (ano_morte BETWEEN 1500 AND 2100),
+  municipio       TEXT REFERENCES territorio(codigo),
+  uf              TEXT REFERENCES uf(uf),
+  obras           INTEGER NOT NULL CHECK (obras >= 1),
+  url             TEXT NOT NULL CHECK (regexp_matches(url, '^https://(dados\.)?literaturabrasileira\.ufsc\.br/')),
+  pessoa_id       TEXT UNIQUE REFERENCES pessoa(id),
+  consultado_em   DATE NOT NULL,
+  CHECK (ano_morte - ano_nascimento BETWEEN 0 AND 110)
+);

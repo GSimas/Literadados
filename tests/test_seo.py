@@ -83,11 +83,13 @@ def test_paginas_geradas(site):  # CA-27.1
               + con.execute("SELECT COUNT(DISTINCT pessoa_id) FROM v_pessoa_mapeada WHERE pessoa_id NOT IN (SELECT pessoa_id FROM autoria)").fetchone()[0]) if muns else 0
     n_ev = con.execute("SELECT COUNT(*) FROM evento").fetchone()[0]  # módulo Eventos (CA-35.8)
     n_ev = n_ev + 1 if n_ev else 0
+    n_cl = con.execute("SELECT COUNT(*) FROM concurso").fetchone()[0]  # módulo Concursos (CA-43.10)
+    n_cl = n_cl + 1 if n_cl else 0
     # Livrarias (CA-40.12): índice, uma página por cidade com livraria e por livraria; as do Cenário têm a delas em /mapeamento/.
     n_liv, n_cid = con.execute("SELECT COUNT(*), COUNT(DISTINCT municipio) FROM livraria WHERE municipio NOT IN (SELECT municipio FROM v_cenario)").fetchone()
     lojas = [Pagina(t) for p, t in pags.items() if p.startswith("livrarias/") and p.count("/") == 4]
     assert len(lojas) == n_liv and all(x.ld[0]["@type"] == "BookStore" for x in lojas) and "livrarias/sc/florianopolis/index.html" not in pags
-    assert len(pags) == len(pessoas) + len(edicoes) + len(ufs) + len(eds) + len(premios) + 6 + (len(inds) + 1 if inds else 0) + n_mapa + n_ev + 1 + n_cid + n_liv  # nada além disso
+    assert len(pags) == len(pessoas) + len(edicoes) + len(ufs) + len(eds) + len(premios) + 6 + (len(inds) + 1 if inds else 0) + n_mapa + n_ev + n_cl + 1 + n_cid + n_liv  # nada além disso
 
 
 def test_marcas_editoras_e_catalogo_separado(site):  # CA-29.4, RNF-06
@@ -193,7 +195,7 @@ def test_numeros_iguais_ao_painel(site):  # CA-27.4, CA-28.2
 def test_sitemap_estavel_e_textos_para_ias(site):  # CA-27.5
     mapa = (site / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", mapa)
-    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios.html", f"{seo.SITE}/leitura.html", *([f"{seo.SITE}/leitura.html?aba=livros"] if (site / "livros.json").exists() else []), f"{seo.SITE}/mapeamento.html", f"{seo.SITE}/livrarias.html", *([f"{seo.SITE}/eventos.html"] if (site / "eventos.json").exists() else []), f"{seo.SITE}/editoras.html", f"{seo.SITE}/sobre.html", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site))}
+    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios.html", f"{seo.SITE}/leitura.html", *([f"{seo.SITE}/leitura.html?aba=livros"] if (site / "livros.json").exists() else []), f"{seo.SITE}/mapeamento.html", f"{seo.SITE}/livrarias.html", *([f"{seo.SITE}/eventos.html"] if (site / "eventos.json").exists() else []), *([f"{seo.SITE}/concursos.html"] if (site / "concursos.json").exists() else []), f"{seo.SITE}/editoras.html", f"{seo.SITE}/sobre.html", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site))}
     antes = {p: p.stat().st_mtime_ns for p in site.rglob("*.html")}
     con = duckdb.connect(str(site.parent / "s.duckdb"), read_only=True)
     # Página que não mudou não é regravada e mantém o lastmod; página que mudou ganha a data de hoje.
@@ -303,7 +305,7 @@ def test_portal_numeros_do_build(site):  # CA-31.2, D37
     assert not com_eventos or f"<b>{seo.fmt(n_ev)}</b> eventos ·" in idx
     assert not com_eventos or f"com {n_ev} eventos e" in build.prompt_eventos(con)
     assert not com_eventos or next(m for m in build.cobertura_modulos(con) if m["modulo"] == "Eventos")["registros"]["eventos"] == n_ev
-    assert idx.count('class="cartao-grafico"') == 2 + com_leitura + com_mapa + com_eventos + (site / "editoras.json").exists() + (site / "livrarias.json").exists()  # módulo sem dado não ganha cartão
+    assert idx.count('class="cartao-grafico"') == 2 + com_leitura + com_mapa + com_eventos + (site / "editoras.json").exists() + (site / "livrarias.json").exists() + (site / "concursos.json").exists()  # módulo sem dado não ganha cartão
     assert ('href="leitura.html"' in idx) == com_leitura
     assert "dados.json" not in idx and 'href="premios.html"' in idx
 

@@ -4,6 +4,7 @@ import * as M from "./metricas.js";
 import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
+import { ligarUfsc } from "./municipio.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
 import { TIPO_LIV, TIPO_ED, SIT, LOCAL, data, perfisDoMapeamento } from "./mapeamento-perfil.js";
@@ -188,8 +189,9 @@ function rota() {
   const m = location.hash.match(/^#\/(livraria|clube|pessoa|obra|editora)\/([\w-]+)$/), dlg = $("#perfil");
   if (!m || !MP) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
   const html = perfil(m[1], m[2]);
-  if (!html) { if (/pessoa|obra|editora/.test(m[1])) location.replace(`premios.html${location.hash}`); return; } // só nos prêmios: abre lá
+  if (!html) { if (m[1] !== "clube") location.replace(`${m[1] === "livraria" ? "livrarias" : "premios"}.html${location.hash}`); return; } // só nos prêmios, ou livraria de outra cidade: abre lá
   $("#perfil-corpo").innerHTML = html;
+  if (m[1] === "pessoa") ligarUfsc($("#perfil-corpo"), m[2]);
   if (!dlg.open) dlg.showModal();
 }
 $("#perfil").addEventListener("close", () => { if (/^#\/(livraria|clube|pessoa|obra|editora)\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });

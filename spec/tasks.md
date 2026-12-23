@@ -462,6 +462,38 @@
 - [x] T56.1 Faixa "Prêmio da história" na largura toda, sem a folga do botão que saiu 👁
 - [x] T56.2 Linha do tempo do mais recente para o mais antigo (CA-26.23) 👁
 
+## T57 Autores do acervo da UFSC (dez/2026, RF-42, D56; plano em `proposta-autores-ufsc.md`)
+- [x] T57.1 Coleta por município, tabela, validações e testes (CA-42.1 a 42.5, 42.7, 42.13) 🧪
+- [x] T57.2 Piloto: Florianópolis conferida à mão (CA-42.4, CA-42.5). **Não passou** no critério de datas e cidades: ver o resultado na proposta, §9
+- [x] T57.3 Bloco no perfil do município e linha no perfil da pessoa (CA-42.6, 42.8, 42.11) 🧪👁
+- [x] T57.3b Ocultar ano e cidade que divergem de outra fonte (CA-42.15, DB-25) 🧪👁
+- [ ] Parada: o mantenedor avalia o piloto. Antes de publicar, `autor_ufsc` entra em `LICENSE-DADOS.md` como material de terceiros
+- [x] T57.4 Brasil: 13.591 nomes em 1.501 municípios, conferência com a Wikipédia e revisão do relatório (CA-42.3, 42.15, 42.16; resultado na proposta, §10)
+- [x] T57.5 Perfil de estado e busca (CA-42.9, 42.10) 🧪👁
+- [x] T57.6 Dados abertos, licença, Sobre e Diadorim (CA-42.12, 42.14) 🧪👁
+
+## T58 Diadorim com skills, gráficos e diagramas (dez/2026, RF-12, D57)
+- [x] T58.1 Skills e todos os dados em qualquer página (CA-12.14, 12.15, 12.19) 🧪👁
+- [x] T58.2 Gráficos e mapa no chat (CA-12.16) 🧪👁
+- [x] T58.3 Mermaid e tabelas em Markdown (CA-12.17, 12.18) 🧪👁
+- [x] T58.4 Engrenagem e tela cheia com transição (CA-12.20) 👁
+
+## T59 Ações, avaliação e conserto de diagramas na Diadorim (dez/2026, RF-12, D58)
+- [x] T59.1 Consertar rótulo de fluxo sem aspas e ignorar cor fixa (CA-12.17) 🧪👁
+- [x] T59.2 Copiar, ler em voz alta e gerar novamente (CA-12.21) 👁
+- [x] T59.3 Joinhas com janela e gravação no D1 (CA-12.22) 🧪👁
+- [x] T59.5 Marcador entre crases e resposta cortada (CA-12.16, CA-12.23) 🧪👁
+- [ ] T59.4 Conferir uma avaliação gravada em produção, depois de publicar 👁
+
+## T60 Concursos literários (dez/2026, RF-43, D59)
+- [x] T60.1 Sondagem das fontes e spec
+- [x] Parada: decisões DB-26 a DB-31 aprovadas (23/12/2026)
+- [x] T60.2 Piloto: concursos abertos agora e de 2026, conferidos no edital; tabelas, validações e testes (CA-43.1 a 43.4) 🧪 · 79 concursos, 8 com prazo aberto em 23/12/2026; 27 pistas pendentes em `dados/coleta/concursos/pistas.csv`
+- [x] T60.3 Painel, filtros, perfil e lembrete (CA-43.5 a 43.9, 43.12) 🧪👁
+- [x] T60.4 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-43.10) 🧪👁
+- [ ] T60.5 Aviso semanal de pistas, depois do acordo com o blog (CA-43.11) 🧪
+- [ ] T60.6 Histórico das séries que se repetem (DB-30)
+
 ## T61 Perfil da busca na mesma página (dez/2026, RF-44, D60)
 - [x] T61.1 Janela de perfil em qualquer página, a partir da busca e da janela de município (CA-44.1, CA-44.2) 🧪👁
 - [x] T61.2 Perfis do mapeamento num módulo à parte, abertos na mesma janela (CA-44.1) 👁

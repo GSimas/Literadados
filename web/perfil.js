@@ -7,6 +7,7 @@ import { htmlPerfil, htmlObra, carregarCapas, ligarMunicipios, blocoMapeamento, 
 import { htmlEdicao, carregarContextos } from "./edicoes.js";
 import { htmlEditora, carregarLogos } from "./editoras.js";
 import { htmlLugar } from "./lugares.js";
+import { ligarUfsc } from "./municipio.js";
 import { perfisDoMapeamento } from "./mapeamento-perfil.js";
 import { montarCapas3D } from "./capas-3d.js";
 
@@ -76,6 +77,7 @@ export async function abrirPerfil(url) {
     corpo.innerHTML = r.html;
     for (const a of corpo.querySelectorAll("a[href]")) a.href = absoluto(a.getAttribute("href")).href; // nova aba e "copiar endereço" levam à página certa
     dlg.setAttribute("aria-label", corpo.querySelector("h2").textContent);
+    if (tipo === "pessoa") ligarUfsc(corpo, chave);
     if (pagina === "premios") {
       ligarMunicipios(corpo);
       if (["pessoa", "obra", "editora"].includes(tipo)) blocoMapeamento(corpo, tipo, chave);

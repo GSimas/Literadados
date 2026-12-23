@@ -645,6 +645,36 @@ test("eventos: próximos, calendário, filtro, resumo e URL (CA-35.4 a CA-35.6)"
   assert.deepEqual(M.eventosDeTexto("tipo=xx&uf=sc", 2026), { tipo: "", uf: "", ano: 2026, sit: "" });
 });
 
+// ---------- módulo Concursos (RF-43) ----------
+const CL = (x) => ({ concurso: "c", inicio: "2026-12-01", fim: "2027-01-31", situacao: "anunciada", generos: ["conto"], fonte: "https://a.org", ...x });
+test("concursos: situação pela data de Brasília, e o prazo vence sozinho (CA-43.5, CA-43.12)", () => {
+  assert.equal(M.hojeBrasilia(new Date("2027-02-01T02:59:00Z")), "2027-01-31");  // 23h59 do último dia em Brasília
+  assert.deepEqual(["2026-11-30", "2026-12-01", "2027-01-31", "2027-02-01"].map((h) => M.situacaoConcurso(CL(), h)), ["abre", "aberta", "aberta", "encerrada"]);
+  assert.equal(M.situacaoConcurso(CL({ inicio: undefined }), "2026-12-23"), "aberta");
+  assert.equal(M.situacaoConcurso(CL({ situacao: "suspensa" }), "2026-12-23"), "suspensa");
+  assert.deepEqual([M.diasAte("2027-01-31", "2027-01-31"), M.diasAte("2027-01-01", "2026-12-23")], [0, 9]);
+});
+test("concursos: filtros e números; não informado nunca vira gratuito (CA-43.3, CA-43.6)", () => {
+  const J = { edicoes: [CL({ concurso: "gratis", taxa: 0, dinheiro: true, premio_maior: 1000 }), CL({ concurso: "calado", ufs: ["PE"] }), CL({ concurso: "pago", taxa: 50, idade_min: 18, dinheiro: true, premio_maior: 3000, generos: ["trova"] })] };
+  const ids = (f) => M.filtrarConcursos(J, f, "2026-12-23").map((e) => e.concurso);
+  assert.deepEqual(ids({ gratis: true }), ["gratis"]);
+  assert.deepEqual(ids({ uf: "SC" }), ["gratis", "pago"]);   // aberto ao Brasil todo entra em qualquer UF
+  assert.deepEqual(ids({ uf: "PE", idade: 16 }), ["gratis", "calado"]);
+  assert.deepEqual(ids({ genero: "trova" }), ["pago"]);
+  assert.deepEqual(ids({ sit: "encerrada" }), []);
+  const r = M.resumoConcursos(J.edicoes, "2026-12-23");
+  assert.deepEqual([r.concursos, r.abertas, r.gratuitas, r.comTaxa, r.dinheiro, r.comDinheiro, r.mediana, r.comValor], [3, 3, 1, 2, 2, 2, 2000, 2]);
+  const f = { genero: "poesia", uf: "SC", idade: 16, gratis: true, dinheiro: true, sit: "aberta" };
+  assert.deepEqual(M.concursosDeTexto(M.concursosParaTexto(f)), f);
+  assert.equal(M.concursosParaTexto(M.concursosDeTexto("genero=x&uf=sc&idade=999&sit=y")), "");
+});
+test("concursos: lembrete em .ics no último dia, com linhas dentro de 75 bytes (CA-43.9)", () => {
+  const ics = M.icsConcurso("Prêmio de Ficção, Poesia; e Crônica da Região Serrana Fluminense", CL({ edital: "https://a.org/e.pdf" }), "https://x.org/#/concurso/c", new Date("2026-12-23T12:00:00Z"));
+  assert.ok(ics.includes("DTSTART;VALUE=DATE:20270131\r\n") && ics.includes("DTEND;VALUE=DATE:20270201\r\n") && ics.includes("DTSTAMP:20261223T120000Z\r\n") && ics.includes("TRIGGER:-P3D"));
+  assert.ok(ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75) && ics.endsWith("END:VCALENDAR\r\n"));
+  assert.ok(ics.replaceAll("\r\n ", "").includes("Prêmio de Ficção\\, Poesia\\; e Crônica"));
+});
+
 test("situacaoAno: ano sem lista diz o que houve, com fonte, e nunca inventa (CA-28.5)", () => {
   const f = ["https://a.org"];
   const na = M.situacaoAno({ situacao: "nao_atribuido", motivo: "Falta de qualidade.", fontes: f, conferido_em: "2026-12-11" });
@@ -765,9 +795,21 @@ test("registrosDoMunicipio: livrarias, editoras e eventos do lugar; edição iti
   const L = { livrarias: [{ id: "b", nome: "Beta", mun: "1" }, { id: "a", nome: "Alfa", mun: "1" }, { id: "c", nome: "Gama", mun: "2" }] };
   const E = { editoras: [{ id: "x", nome: "Xis", mun: "1" }, { id: "z", nome: "Zê", mun: "1", ind: 3 }] };
   const V = { eventos: [{ id: "f", nome: "Feira", municipio: "2" }, { id: "g", nome: "Gira", municipio: "3" }], edicoes: [{ evento: "g", municipio: "1" }] };
-  const r = M.registrosDoMunicipio("1", { L, E, V });
+  const K = { concursos: [{ id: "k", nome: "Trovas", municipio: "1" }, { id: "w", nome: "Contos", municipio: "2" }] };
+  const r = M.registrosDoMunicipio("1", { L, E, V, K });
+  assert.deepEqual(r.concursos.map((x) => x.id), ["k"]);
   assert.deepEqual([r.livrarias, r.editoras, r.eventos].map((xs) => xs.map((x) => x.id)), [["a", "b"], ["z", "x"], ["g"]]);
-  assert.deepEqual(M.registrosDoMunicipio("9", { L: null, E: null, V: null }), { livrarias: [], editoras: [], eventos: [] }); // arquivo que não carregou
+  assert.deepEqual(M.registrosDoMunicipio("9", { L: null, E: null, V: null }), { livrarias: [], editoras: [], eventos: [], concursos: [] }); // arquivo que não carregou
+});
+
+test("acervo da UFSC na busca: link, detalhe e índice à parte (CA-42.10)", () => {
+  const ix = M.entradasUfsc({ l: ["Florianópolis (SC)"], e: [["Fulana", 7, 1850, 1900, 0], ["Só D'Eça", 0, 1850, 0, -1], ["Beltrano", "Beltrano_(poeta)", 0, 0, -1]] });
+  assert.deepEqual(ix.map((e) => e.sub), ["1850–1900 · Florianópolis (SC) · abre no site da UFSC ↗", "nasc. 1850 · abre no site da UFSC ↗", "abre no site da UFSC ↗"]);
+  assert.deepEqual(ix.map((e) => e.href), ["https://literaturabrasileira.ufsc.br/autores/?id=7", "https://dados.literaturabrasileira.ufsc.br/resource/S%C3%B3_D'E%C3%A7a",
+    "https://dados.literaturabrasileira.ufsc.br/resource/Beltrano_(poeta)"]);
+  assert.equal(M.buscar(ix, "d'eca")[0].rotulo, "Só D'Eça");
+  const az = M.entradasUfsc({ l: [], e: [["Aluísio de Azevedo", 1, 0, 0, -1], ["Ana Azevedo", 2, 0, 0, -1]] });
+  assert.equal(M.buscar(az, "azevedo", 1)[0].rotulo, "Aluísio de Azevedo"); // mais obras antes do nome mais curto
 });
 
 test("rotaDePerfil: perfis dos prêmios e do mapeamento, com e sem .html (RF-44)", () => {

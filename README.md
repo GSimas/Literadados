@@ -144,7 +144,7 @@ Toda mudança de comportamento segue a ordem `spec/spec.md` (requisito e critér
 | `coleta.py` | `normalizar`, `aplicar_pessoas`, `wikidata`, `verificar` (trechos de raça), `midia` (fotos livres), `miniaturas`, `capas`, `imagens` (fotos e capas com direitos reservados), `malha` (UFs), `contexto` (textos das edições) |
 | `server.py` | Servidor estático para desenvolvimento local (o site publicado não precisa dele) |
 | `api.py` | API estática `web/api/v1/`, `openapi.json` e a página `/api/` (chamado pelo build) |
-| `worker/index.js`, `wrangler.jsonc` | Cloudflare Workers: `web/` como arquivos estáticos, o servidor MCP em `/mcp` e o formulário da página Sobre em `/formulario`, que guarda no D1 e avisa por e-mail (D54) |
+| `worker/index.js`, `wrangler.jsonc` | Cloudflare Workers: `web/` como arquivos estáticos, o servidor MCP em `/mcp` e o formulário da página Sobre em `/formulario` e as avaliações da Diadorim em `/feedback`, que guardam no D1 e avisa por e-mail (D54) |
 | `netlify.toml` | Cópia de `web/` no Netlify; sai depois do primeiro envio do formulário conferido no Cloudflare (T55.4) |
 | `web/` | Frontend sem etapa de build: Observable Plot e d3 via CDN, módulos ES. Páginas geradas em `web/premios/`, `web/pessoas/`, `web/editoras/`, `web/estados/`, `web/perguntas/` e `web/dados-abertos/` (não edite à mão) |
 | `docs/` | Logotipo em PNG para o README (temas claro e escuro) |

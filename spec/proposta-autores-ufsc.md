@@ -1,8 +1,7 @@
 # Proposta: autores do acervo da UFSC (RF-42)
 
-Rascunho para decisão (22/12/2026). Nada aqui foi implementado. Se aprovado, segue o caminho de sempre: requisito e
-critérios em `spec.md`, decisão em `design.md`, tarefas em `tasks.md`, depois código. Os números RF-42, D56, T57 e
-DB-21 são os próximos livres hoje; confira antes de copiar.
+Aprovada em 22/12/2026, com as recomendações do §7 (RF-42, D56, T57, DB-21 a DB-24). O que vale é o texto da `spec.md`;
+este arquivo guarda as medições e o porquê.
 
 ## 1. Recomendação
 
@@ -158,3 +157,38 @@ conferidos em outra fonte, no máximo 1 tiver a cidade ou o ano errado.
 - Dados ligados: https://dados.literaturabrasileira.ufsc.br/sparql e `/resource/<nome>`. OAI-PMH: https://literaturabrasileira.ufsc.br/oai
 - Limites de arquivos do Cloudflare: https://developers.cloudflare.com/workers/platform/limits/#static-assets
 - Medições próprias em 22/12/2026, sobre a base local do mesmo dia.
+
+## 9. Resultado do piloto (Florianópolis, 22/12/2026)
+
+84 pessoas com obra no catálogo: 26 já estavam no Literadados e 58 são novas.
+
+| Critério | Resultado |
+|---|---|
+| Nenhuma pessoa duplicada | Passou |
+| Nenhum casamento errado | Passou. 22 casaram sozinhos e 4 por decisão humana (`casamentos.csv`) |
+| No sorteio de 20 nomes, no máximo 1 com ano ou cidade errados | **Não passou.** Só 11 dos 20 puderam ser conferidos em outra fonte, e 4 deles têm outro ano de nascimento (1 ou 2 anos de diferença) |
+
+Para não depender só do sorteio, os 50 nomes com verbete e ano na Wikipédia foram comparados: 9 têm outro ano de nascimento (4 por
+um ano, 5 por dois a seis) e 2 têm outra cidade (José Artur Boiteux, em Tijucas, e Edmundo da Luz Pinto, no Rio de Janeiro). Ao todo,
+10 de 50 divergem. Divergir não prova qual lado errou: para Delminda Silveira, um guia da cidade também dá 1854, o ano da UFSC.
+Anos de morte não foram comparados de forma sistemática, mas dois também divergem (Boiteux e João Justino de Proença).
+
+**Depois do piloto** (decisão DB-25: ocultar o que diverge, CA-42.15). A coleta passou a comparar cada nome com a Wikipédia e com o
+Literadados. Na recoleta do mesmo dia a UFSC já devolvia 86 pessoas, com ids regravados e obras a mais. São 83 na lista da cidade; 3
+saíram até conferência (Boiteux, Edmundo da Luz Pinto e Franklin Cascaes, de São José). Os casos estão em `dados/coleta/ufsc/revisar.csv`.
+Quem não tem verbete continua sem segunda fonte.
+
+## 10. Resultado do Brasil (23/12/2026)
+
+13.591 pessoas com obra no catálogo: 11.254 com município (1.501 cidades), 1.461 só com o estado e 876 sem lugar. Já estavam no
+Literadados 517. Os arquivos por estado somam 1,4 MB, e o maior (RJ) tem 290 KB. `dados.json` não mudou.
+
+- **Segunda fonte:** 3.448 pessoas têm verbete na Wikipédia. A comparação ocultou 299 anos de nascimento e 86 de morte e tirou 250
+  pessoas do lugar. Muitos são erros da UFSC (Marilena Chaui e Pagu na capital de São Paulo, Autran Dourado em Patos, PB). Outros são
+  bairro, distrito ou cidade que se separou, e voltam com uma linha em `nomes_antigos.csv`.
+- **Sem segunda fonte:** cerca de 10 mil pessoas ficam com o que a UFSC diz. Para estimar o erro, procuramos parte delas no Wikidata.
+  Dos 110 verbetes achados sob outro título, 4 tinham outro ano de nascimento e 2 outra cidade. Só entraram nascimentos com até 3 anos
+  de diferença, então erros maiores não aparecem nessa conta. Num sorteio à parte, 4 de 52 cidades divergiram. Um exemplo que ficou:
+  Miguel Vieira Ferreira, de São Luís (MA), está em São Luiz do Anauá (RR). O perfil avisa que muitos nomes não têm outra fonte.
+- **Nome literário:** o rótulo da UFSC às vezes é o nome civil. O nome publicado vem do `id` ("Chacal").
+- **À espera de decisão humana:** 4 nomes parecidos com pessoas do Literadados, 2 possíveis repetições e 2 vidas impossíveis, em `revisar.csv`.
