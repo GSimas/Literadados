@@ -101,12 +101,16 @@ export const botaoExportarGrafico = () => {
 // Versão fixa + SRI (CA-RNF-10.1): se o jsDelivr servir outro arquivo, o navegador recusa.
 const BIBLIOTECAS = [["https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js", "sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"],
   ["https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js", "sha384-XzQ+KW4LBWHv6FLjiPA1vjDz//oGlY8We4XROgpir5jHgg2+Qvo/6fT5TjbnqyYi"],
-  ["https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js", "sha384-SM54CE5h+qdDI046d2Y5ym7wq1kq4uxcQ1cqGq5/+5jrE5tPLeDJSq711Q8sIska"]];
-let carregando = null;
+  ["https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js", "sha384-SM54CE5h+qdDI046d2Y5ym7wq1kq4uxcQ1cqGq5/+5jrE5tPLeDJSq711Q8sIska"],
+  ["https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js", "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"]];
+const carregarScript = ([src, integrity]) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
+  { src, integrity, crossOrigin: "anonymous", onload: ok, onerror: () => erro(new Error(`não carregou ${src}`)) })));
+let carregando = null, mermaid = null;
+// Mermaid (CA-12.17): só quando a Diadorim responde com um diagrama.
+export const carregarMermaid = () => (mermaid ??= carregarScript(BIBLIOTECAS.at(-1)).then(() => globalThis.mermaid, (e) => { mermaid = null; throw e; }));
 export function carregarGraficos() {
-  const um = ([src, integrity]) => new Promise((ok, erro) => document.head.append(Object.assign(document.createElement("script"),
-    { src, integrity, crossOrigin: "anonymous", onload: ok, onerror: () => { carregando = null; erro(new Error(`não carregou ${src}`)); } })));
-  const [d3js, ...resto] = BIBLIOTECAS; // o d3 vem antes: já está nas páginas com gráfico, e nas outras só entra ao abrir um perfil
+  const um = (b) => carregarScript(b).catch((e) => { carregando = null; throw e; });
+  const [d3js, ...resto] = BIBLIOTECAS.slice(0, -1); // o d3 vem antes: já está nas páginas com gráfico, e nas outras só entra ao abrir um perfil
   carregando ??= (globalThis.d3 ? Promise.resolve() : um(d3js)).then(() => Promise.all(resto.map(um)));
   return carregando;
 }
@@ -168,7 +172,7 @@ export const dica = {
 export const urlFoto = (arquivo, w = 320) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}?width=${w}`;
 export const temFoto = (m) => !!(m?.imagem || m?.foto_url);
 // Miniatura WebP servida pelo site (coleta.py miniaturas, RNF-08) quando existe; senão, o Commons; senão, a fonte da foto.
-export const srcFoto = (id, m, w) => (m.miniatura ? `fotos/${id}-${w <= 160 ? 160 : 480}.webp` : m.imagem ? urlFoto(m.imagem, w) : m.foto_url);
+export const srcFoto = (id, m, w) => (m.miniatura ? `/fotos/${id}-${w <= 160 ? 160 : 480}.webp` : m.imagem ? urlFoto(m.imagem, w) : m.foto_url);
 export const paginaArquivo = (arquivo) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(arquivo.replace(/ /g, "_"))}`;
 export function foto(p, midia, { w = 320, classe = "foto" } = {}) {
   const avatar = `<span class="avatar" aria-hidden="true" data-iniciais="${esc(M.iniciais(p.nome))}" style="--h:${M.corAvatar(p.id)}"></span>`;
@@ -249,11 +253,12 @@ export const ICONE_DO_ROTULO = {
   "Eventos mapeados": "calendario", "Edições": "camadas", "Próximas edições": "relogio",
   "Editoras": "predio", "Com obra indicada": "trofeu", "Cidades com sede": "local", "Em SP ou RJ": "mapa", "Ano mediano de fundação": "relogio", "CNPJ ativos no Brasil": "documento",
   "Livrarias ativas mapeadas": "loja", "Livrarias": "loja", "Livrarias conferidas": "loja", "Cidades com livraria conferida": "local", "Cidades percorridas por inteiro": "lista", "De rede e independentes": "camadas",
-  "Livrarias com CNPJ ativo": "documento", "CNPJ por 100 mil hab.": "barras", "Municípios com livraria": "mapa", "Aberturas e baixas": "relogio", "Clubes do livro": "pessoas", "Autoras e autores mapeados": "lapis", "Mulheres": "mulher", "Pessoas negras": "fala",
+  "Livrarias com CNPJ ativo": "documento", "CNPJ por 100 mil hab.": "barras", "Municípios com livraria": "mapa", "Aberturas e baixas": "relogio", "Clubes do livro": "fala", "Clubes ativos": "fala", "Cidades com clube": "local", "Presenciais e on-line": "lista", "Leia Mulheres": "mulher", "Autoras e autores mapeados": "lapis", "Mulheres": "mulher", "Pessoas negras": "fala",
   "Pessoas": "pessoas", "Pessoas-autoras": "pessoas", "Cobertura de raça": "barras", "Estados de nascimento": "mapa", "Nascidas no Sudeste": "mapa",
   "Indicações": "lista", "Premiadas": "trofeu", "Por milhão de hab.": "barras", "Tipo de fonte": "documento",
   "Módulos e princípios": "grade", "Como contribuir": "lapis", "Prêmios: fontes e definições": "trofeu", "Raça, gênero e fotos": "fala", "Cobertura e referências": "lista",
-  "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario",
+  "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario", "Acervo da UFSC": "pessoas",
+  "Concursos literários": "lapis", "Concursos": "lapis", "Inscrições abertas": "relogio", "Gratuitos": "etiqueta", "Com prêmio em dinheiro": "trofeu", "Maior prêmio, valor mediano": "barras",
   "Obras": "livro", "De grupo editorial": "camadas", "Ano de publicação conferido": "relogio",
 };
 export const icone = (nome) => (ICONES[nome] ? `<svg class="ic-modulo" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[nome]}"/></svg>` : "");

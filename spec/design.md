@@ -276,7 +276,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Cabeçalho (CA-31.4).** Uma fonte só: `seo.cabecalho(atual)` gera o bloco (logotipo, módulos, Método, busca, tema e a barra de progresso), as páginas estáticas o usam no molde e `seo.gravar_cabecalhos` o grava nas páginas escritas à mão a cada build (troca o `<header class="barra">` inteiro; `PAGINAS_CABECALHO` diz o item atual de cada uma). Links e `busca.json` usam caminhos absolutos, para valer em qualquer pasta; as páginas estáticas ganham o módulo de tema e busca. `test_cabecalho_igual_em_todas_as_paginas` exige o mesmo bloco em todas, fora o `aria-current`.
 
-  **Busca (CA-31.5).** O build grava `web/busca.json` com as entradas que não dependem de `dados.json` (`{tipo, rotulo, sub, href}`, `href` absoluto para a página do módulo): municípios, indicadores, livrarias, clubes, pessoas e editoras (nome e UF · ano, para o portal e os outros módulos acharem gente da base). `busca.js` carrega o arquivo no primeiro foco do campo e pontua com o mesmo `metricas.buscar`. Em `premios.html`, o índice rico de `metricas.indiceBusca(D)` continua, e as entradas de `busca.json` com o mesmo `href` são descartadas. O build escolhe o `href` pelo que `dividir()` manda ao painel: quem não está lá aponta para `mapeamento.html`. As rotas `#/pessoa`, `#/obra` e `#/editora` das duas páginas se redirecionam quando o perfil só existe na outra (`pessoas.perfilNoMapeamento`).
+  **Busca (CA-31.5).** O build grava `web/busca.json` com as entradas que não dependem de `dados.json` (`{tipo, rotulo, sub, href}`, `href` absoluto para a página do módulo; do município, só o código): municípios, indicadores, livrarias, clubes, pessoas e editoras (nome e UF · ano, para o portal e os outros módulos acharem gente da base). `busca.js` carrega o arquivo no primeiro foco do campo e pontua com o mesmo `metricas.buscar`. Em `premios.html`, o índice rico de `metricas.indiceBusca(D)` continua, e as entradas de `busca.json` com o mesmo `href` são descartadas. O build escolhe o `href` pelo que `dividir()` manda ao painel: quem não está lá aponta para `mapeamento.html`. As rotas `#/pessoa`, `#/obra` e `#/editora` das duas páginas se redirecionam quando o perfil só existe na outra (`pessoas.perfilNoMapeamento`).
 
   **Diadorim por módulo (CA-31.7).** `<body data-modulo="premios|leitura|mapeamento">`. O build grava `web/contexto-<módulo>.json` (`{tabelas, views, sistema}`, de `build.modulos_banco` e `build.prompt_sistema(con, modulo)`: regras gerais, regras do módulo e DDL só das tabelas dele); cada Parquet continua um arquivo só em `web/banco/`, e `views.sql` tem todas as views (o navegador cria só as do módulo). `banco.js` carrega só as tabelas do módulo da página, cria só as views dele e trava a configuração como hoje (D26). O portal não tem Diadorim. Perguntas que cruzam módulos ficam para depois (o território comum já permite).
 
@@ -601,3 +601,55 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 - **D55** Licenças (CA-36.9, 2026-12-22; opções e fontes em `proposta-licenca.md`). `LICENSE` (MIT) vale para o código e fica puro, para o GitHub reconhecer; `LICENSE-DADOS.md` traz a CC BY 4.0 dos dados e textos
   e a lista do que é de terceiros. No código, `seo.LICENCA` é o padrão e `seo.LICENCA_TABELA` são as exceções por tabela: tabela nova sem entrada sai como CC BY 4.0, então **ao criar tabela com material de
   terceiros, acrescente a exceção**. Na API, `envelope(licenca=...)` muda por resposta: Leitura sempre diz os termos da fonte. O Worker repete a constante, e o teste do MCP confere que é a mesma.
+
+- **D56** Autores do acervo da UFSC (RF-42, 2026-12-22; medições em `proposta-autores-ufsc.md`).
+
+  **Tabela à parte.** `autor_ufsc` não entra em `pessoa`, que alimenta sem filtro o `dados.json` (941 KB, com teto de 1 MB), as páginas e a API. `pessoa_id` só liga quem está nas duas. Na Diadorim, entra nos módulos
+  Prêmios e Leitura, os dois que mostram o acervo nas janelas de cidade e estado.
+
+  **Coleta.** `coleta.py ufsc` faz uma consulta SPARQL por estado, mais uma para quem só tem "Brasil", com 5 s entre elas, e refaz a tabela inteira. A UFSC liga a pessoa à cidade e ao estado em linhas separadas; `juntar_ufsc` as reúne. Se vier menos gente que na coleta anterior, para sem gravar; `--forcar` aceita, depois de conferir. Decisões em `dados/coleta/ufsc/`: `casamentos.csv` (`pessoa_id` vazio = não
+  é a mesma pessoa), `excluidos.csv` (só o id, CA-42.13), `repetidos.csv` (id que sai e id que fica, CA-42.16), `municipios.csv` (grafia da UFSC → código do IBGE), `nomes_antigos.csv` (nome anterior da cidade), `verbetes.csv` (verbete que a busca pelo nome não acha) e `conferidos.csv` (ids cujo dado da UFSC foi confirmado e que não passam mais pela comparação). A UFSC regrava os ids (aconteceu durante o piloto), então as decisões comparam sem pontuação, e a coleta para se um id excluído não vier. `revisar.csv` é refeito a cada coleta.
+
+  **Comparação com a Wikipédia (CA-42.15).** Vê quais verbetes existem (50 por pedido), lê a introdução desses (20 por pedido) e tira cidade e anos do primeiro parêntese com ano. Só o texto da introdução, porque é o que dá para reler e discordar. Nome antigo de cidade
+  (Desterro) fica em `nomes_antigos.csv`. A Wikipédia aceita 10 pedidos por minuto de programa que não informa contato e 200 do que informa; como o contato exporia o projeto, a coleta espera 6,5 s entre pedidos e leva uns 50 minutos. Verbete que só cita o estado ou o país não diverge. Quem diverge na cidade continua na tabela, sem `municipio` e sem `uf`, para o perfil da pessoa não perder o link do acervo.
+
+  **Saída.** `web/autores-ufsc/<UF>.json`, os 27 sempre, para o perfil não pedir arquivo que não existe, e `web/autores-ufsc/pessoas.json` (`{pessoa_id: [obras, url]}`), lido ao abrir o perfil de alguém. Nada vai para o `dados.json`.
+
+  **Busca (CA-42.10).** `web/autores-ufsc/busca.json` = `{l: [lugares], e: [[nome, u, nascimento, morte, índice do lugar]]}`, só com quem não tem `pessoa_id`. `u` encurta o link: número = página da biblioteca digital; 0 = `/resource/` + o nome;
+  texto = `/resource/` + o texto. `metricas.entradasUfsc` monta as entradas, num índice separado do principal (`busca.js` junta as duas listas), então nem a ordem dos resultados do Literadados nem a busca do MCP mudam.
+
+  **Estado (CA-42.9).** `so_estado` em `<UF>.json` conta quem só tem o estado. `municipio.blocoUfscEstado` serve às duas janelas de estado (`lugares.js` e `leitura.js`).
+
+  **Diadorim (CA-42.14).** `REGRAS_UFSC` (build.py) vai nos dois prompts, sem números, para o contexto não mudar com a tabela. O que não pode depender do modelo fica no código: `validarSQL` recusa consulta que cite
+  `autor_ufsc` e uma tabela de prêmio; `referencias` acrescenta a frase do acervo (se faltar), o link da fonte e o do método, e não sugere gráfico de prêmio; a regra da resposta seca, que lista participações em prêmios, não vale para o acervo.
+
+  **Link.** A página da pessoa na biblioteca digital (`/autores/?id=N`), quando os dados ligados a informam; senão, a dos dados ligados (`/resource/<nome>`).
+- **D57** Skills, gráficos e diagramas na Diadorim (RF-12, CA-12.14 a 12.20, 2026-12-23).
+  - Skill = um `contexto-<skill>.json` do build (regras e esquema) mais a ficha em `SKILLS` (`diadorim.js`: nome, descrição, regras de link, sugestões). São os módulos da D37 e o `acervo`, que não tem página. O prompt leva a lista de todas e, abertas por inteiro, a da página e as 3 últimas pedidas na conversa.
+  - Tabelas sob demanda: `banco/tabelas.json` lista os Parquet; `consultarSQL` acha no SQL os nomes de tabelas e views (as views puxam as delas) e carrega só o que falta. `allowed_paths` com esses arquivos é definido **antes** de `enable_external_access = false` e da trava, porque depois dela nada mais muda; arquivo fora da lista e URL continuam recusados. Assim uma consulta funciona mesmo que o modelo não abra a skill.
+  - `criar_grafico({tipo, titulo, sql, x, y, serie, unidade})` roda o SQL e guarda o resultado; o modelo recebe o marcador `[[grafico:n]]` para posicionar o gráfico no texto (sem marcador, vai para o fim). Desenho em `diadorim-graficos.js`, importado só quando há gráfico ou diagrama, com o Plot de `ui.carregarGraficos`.
+  - Mermaid 11.17.2 num arquivo só (`mermaid.min.js`), com SRI, na lista de `ui.js` (CA-RNF-10.1): o módulo ES vem em dezenas de pedaços sem SRI. `securityLevel: "strict"`, `htmlLabels: false` (exporta sem `foreignObject`); diretivas `%%{…}%%` e cabeçalho YAML saem antes de desenhar, imagem em nó é recusada e links passam por `hrefSeguro`.
+  - Tela cheia: classe `.cheia` com transição de CSS em largura, altura e posição; um `ResizeObserver` redesenha os gráficos ao fim.
+- **D58** Ações e avaliação das mensagens da Diadorim (CA-12.21, CA-12.22, 2026-12-23). `diadorim-acoes.js` tem os ícones, a voz (`speechSynthesis`, frase a frase, porque o Chrome corta fala longa) e a janela, criada no primeiro uso.
+  - O histórico virou uma lista de turnos `{pergunta, resposta}`: gerar de novo manda ao modelo só os turnos anteriores e troca a resposta daquele turno.
+  - Avaliação: `POST /feedback` (JSON) no Worker, tabela `feedback` no D1 que já existia (`PEDIDOS`), sem e-mail por voto. Só aceita `application/json`, o que impede envio por formulário de outro site. Limite de 5 por minuto por IP, contado à parte do formulário. Ler: painel do Cloudflare, D1, `SELECT * FROM feedback ORDER BY id DESC`.
+  - Rótulo de fluxo sem aspas (CA-12.17): `consertarFluxo` só roda quando `mermaid.parse` recusa o código.
+- **D59** Módulo Concursos (RF-43, DB-26 a DB-31, 2026-12-23).
+  - Segue o módulo Eventos (D41): duas tabelas em CSV, view `v_concurso_edicao`, `concursos.html` + `concursos.js`, funções puras em `metricas.js` e páginas no `seo.py`. Sem dependência nova.
+  - Aberto ou encerrado é calculado no navegador pela data; o CSV guarda só datas e a situação que o edital declara.
+  - Gêneros em lista separada por ` ; `, como nos outros CSVs, com vocabulário fechado conferido no build.
+  - Pistas: `coleta.py concursos_novos` lê o feed público do blog (título com prazo, UF e prêmio) e grava `dados/coleta/concursos/pistas.csv`, fora do site. A edição só vai para `dados/concurso_edicao.csv` depois de conferida na página de quem organiza.
+  - Nome de concurso muda de ano para ano ("XXXIV", "| 2026", "Prorrogado"): o vínculo da série é decidido à mão, nunca só por semelhança.
+- **D60** Perfil da busca na mesma página (RF-44, 2026-12-23). `web/perfil.js` segue o padrão da janela de município (D53): `<dialog>` próprio, criado ao abrir, sem mexer no hash. `htmlDoPerfil(tipo, chave, {D, midiaPorId})`
+  é o único lugar que escolhe o HTML de cada perfil, usado pela janela e pela rota de `app.js`. `busca.js` e `municipio.js` o importam sob demanda, e ele só então lê `dados.json`: nenhuma página fica mais pesada.
+  `metricas.rotaDePerfil(url)` reconhece o endereço com e sem `.html` (o Cloudflare tira a extensão). Os perfis do mapeamento saíram de `mapeamento.js` para `mapeamento-perfil.js`. Os arquivos lidos pelos perfis têm
+  caminho absoluto (`/capas.json`, `/fotos/…`), porque a janela também abre em páginas de subpasta, como `/pessoas/<id>/`.
+- **D61** Módulo Clubes do livro (RF-45, DB-32 a DB-38, 2026-12-23).
+  - Uma tabela só: `clube`, a mesma do Cenário (RF-34), com colunas novas. `clubes.html` + `clubes.js` seguem o módulo Concursos (D59); funções puras em `metricas.js`, páginas no `seo.py`. Sem dependência nova.
+  - Origem dos dados: Florianópolis continua em `dados/coleta/mapeamento/4205407/clubes.csv`; o resto do país fica em `dados/coleta/clubes/clubes.csv`, com cidade e UF por nome. `coleta.py mapeamento` junta os dois em `dados/clube.csv`. O que falta provar fica em `dados/coleta/clubes/pistas.csv`, fora do site.
+  - `ciclo` marca o clube com data para acabar: aparece só no Cenário. `v_clube` é a tabela sem os ciclos e sem latitude e longitude, e é a que o painel, os dados abertos, a API e a Diadorim usam.
+  - A prova de 12 meses é conferida no build: `ativa` sem `ultimo_encontro` dentro de 12 meses antes de `verificado_em` para o build. `ultimo_encontro` só é data futura quando a fonte mostra que o clube já se reuniu antes (ex.: "130ª edição"); a tela então diz "Encontro anunciado".
+  - Clube on-line pode não ter município; fica fora do mapa e aparece em grupo próprio quando há filtro de lugar.
+  - Endereço estático único: o clube do Cenário fica em `/mapeamento/<cidade>/clubes/<id>/`, os outros em `/clubes/<id>/`. O `/clubes/` lista todos.
+  - O link do cartão diz "Canal para entrar" só quando é diferente da fonte; quando é a própria notícia, diz "Onde foi anunciado".
+  - Portal com nove cartões: nove colunas a partir de 1101 px, três abaixo disso; no celular o ícone vai sobre o título, para caber em 360 × 640. No tema escuro continua a lista.

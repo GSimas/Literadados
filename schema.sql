@@ -369,17 +369,26 @@ CREATE TABLE livraria_cnpj_ano (
   PRIMARY KEY (uf, ano)
 );
 
--- Clube do livro: privacidade (DB-6) nos CHECKs. Encontro em casa não tem endereço nem ponto; nome de organizador
--- independente nunca é publicado (organizacao = instituição ou 'independente').
+-- Clube do livro (RF-34, RF-45): uma tabela para o Cenário e para o país. Privacidade (DB-6, DB-34) nos CHECKs e no build: encontro em
+-- casa não tem endereço nem ponto; nome de quem organiza ou media nunca é publicado (organizacao = instituição ou 'independente').
+-- Vazio = a fonte não informa. 'ativa' exige encontro comprovado nos 12 meses antes da conferência (CA-45.2, no build).
 CREATE TABLE clube (
   id             TEXT PRIMARY KEY,
   nome           TEXT NOT NULL,
-  municipio      TEXT NOT NULL REFERENCES territorio(codigo),
+  municipio      TEXT REFERENCES territorio(codigo),          -- vazio só no on-line cuja cidade a fonte não diz (DB-35)
   formato        TEXT NOT NULL CHECK (formato IN ('presencial','online','hibrido','nao_informado')),
   periodicidade  TEXT,
   foco           TEXT,
   aberto         BOOLEAN,                    -- aceita novos membros
   organizacao    TEXT NOT NULL,              -- instituição (livraria, biblioteca, editora, coletivo) ou 'independente'
+  organizacao_tipo TEXT NOT NULL CHECK (organizacao_tipo IN ('biblioteca','livraria','sesc','universidade','rede','editora','centro_cultural','poder_publico','outro','independente')),
+  rede           TEXT,                       -- rede nacional do clube, em slug: leia-mulheres
+  publico        TEXT,                       -- a quem se destina, se a fonte diz
+  gratuito       BOOLEAN,                    -- vazio NÃO é gratuito (CA-45.3)
+  como_entrar    TEXT,
+  ultimo_encontro DATE,                      -- encontro mais recente que a fonte comprova; no futuro = já anunciado
+  encerrado_em   DATE,
+  ciclo          BOOLEAN,                    -- true = ciclo único com data para acabar: fica só no Cenário (DB-32)
   local_tipo     TEXT NOT NULL CHECK (local_tipo IN ('livraria','biblioteca','cafe','espaco_publico','casa','online','nao_informado')),
   livraria_id    TEXT REFERENCES livraria(id),
   local_nome     TEXT,
@@ -393,6 +402,8 @@ CREATE TABLE clube (
   CHECK (local_tipo NOT IN ('casa','online','nao_informado') OR (bairro IS NULL AND lat IS NULL AND lon IS NULL AND local_nome IS NULL)),
   CHECK (local_tipo <> 'livraria' OR livraria_id IS NOT NULL),
   CHECK (formato <> 'online' OR local_tipo = 'online'),
+  CHECK (municipio IS NOT NULL OR formato = 'online'),
+  CHECK (encerrado_em IS NULL OR situacao = 'encerrada'),
   CHECK ((lat IS NULL) = (lon IS NULL))
 );
 
@@ -480,6 +491,55 @@ CREATE TABLE evento_homenageado (
   pessoa_id    TEXT REFERENCES pessoa(id),
   PRIMARY KEY (evento_id, data_inicio, nome),
   FOREIGN KEY (evento_id, data_inicio) REFERENCES evento_edicao (evento_id, data_inicio)
+);
+
+-- ========== Módulo Concursos literários (RF-43, D59) ==========
+-- Cadastro curado de concursos do Brasil que recebem texto inscrito. Campo que o edital não diz fica NULL ("não informado").
+CREATE TABLE concurso (
+  id                TEXT PRIMARY KEY,
+  nome              TEXT NOT NULL,
+  organizador       TEXT NOT NULL,
+  tipo_organizador  TEXT NOT NULL CHECK (tipo_organizador IN ('prefeitura','estado','uniao','academia','universidade','empresa','associacao','outro')),
+  municipio         TEXT NOT NULL REFERENCES territorio(codigo),   -- de quem organiza
+  site              TEXT,
+  ano_inicio        INTEGER,                                       -- 1ª edição
+  situacao          TEXT NOT NULL CHECK (situacao IN ('ativo','encerrado','incerto')),
+  premio_id         TEXT REFERENCES premio(id),                    -- quando é o mesmo do módulo Prêmios
+  fonte             TEXT NOT NULL CHECK (fonte LIKE 'http%'),
+  verificado_em     DATE NOT NULL
+);
+
+CREATE TABLE concurso_edicao (
+  concurso_id    TEXT NOT NULL REFERENCES concurso(id),
+  ano            INTEGER NOT NULL,                       -- do fim das inscrições
+  numero         INTEGER,
+  inicio         DATE,                                   -- abertura das inscrições
+  fim            DATE NOT NULL,                          -- fim das inscrições, já com a prorrogação
+  prorrogado     BOOLEAN NOT NULL,
+  generos        TEXT CHECK (list_has_all(['conto','cronica','poesia','trova','haicai','romance','novela','dramaturgia','infantil','juvenil','ensaio','cordel','carta','microconto','quadrinhos','outro'], string_split(generos, ' ; '))),
+  obras          TEXT CHECK (obras IN ('inedita','publicada','ambas')),
+  abrangencia    TEXT CHECK (abrangencia IN ('mundo','brasil','uf','municipio')),  -- quem pode se inscrever
+  territorio     TEXT,                                   -- códigos do IBGE separados por ' ; ', só em uf e municipio
+  quem_pode      TEXT,
+  idade_min      INTEGER CHECK (idade_min BETWEEN 0 AND 100),
+  idade_max      INTEGER CHECK (idade_max BETWEEN 0 AND 120),
+  publico        TEXT,                                   -- quando o concurso inteiro é reservado (mulheres, estudantes…)
+  taxa           DECIMAL(8,2) CHECK (taxa >= 0),         -- R$; 0 = o edital diz que é gratuito; NULL = não informado
+  dinheiro       BOOLEAN,                                -- paga prêmio em dinheiro
+  premio_maior   DECIMAL(10,2) CHECK (premio_maior > 0), -- maior valor pago a uma pessoa ou obra, em R$
+  publicacao     BOOLEAN,                                -- prevê publicar os textos
+  forma          TEXT CHECK (list_has_all(['online','email','correio','presencial'], string_split(forma, ' ; '))),
+  edital         TEXT CHECK (edital LIKE 'http%'),
+  resultado      TEXT CHECK (resultado LIKE 'http%'),
+  situacao       TEXT NOT NULL CHECK (situacao IN ('anunciada','cancelada','suspensa')),
+  fonte          TEXT NOT NULL CHECK (fonte LIKE 'http%'),   -- página ou edital de quem organiza (CA-43.4)
+  verificado_em  DATE NOT NULL,
+  PRIMARY KEY (concurso_id, fim),
+  CHECK (inicio IS NULL OR fim >= inicio),
+  CHECK (ano = year(fim)),
+  CHECK (idade_max IS NULL OR idade_min IS NULL OR idade_max >= idade_min),
+  CHECK (premio_maior IS NULL OR COALESCE(dinheiro, FALSE)),
+  CHECK ((territorio IS NOT NULL) = (COALESCE(abrangencia, '') IN ('uf','municipio')))
 );
 
 -- ========== Módulo Leitura (RF-33, D39) ==========
@@ -588,6 +648,12 @@ SELECT 'obra', obra_id, municipio, 'ambientacao', fonte FROM obra_mapeada WHERE 
 -- Municípios com cenário (módulo Mapeamento, CA-40.13): lista explícita. Livraria em outra cidade não cria cenário.
 CREATE VIEW v_cenario AS SELECT codigo AS municipio, nome FROM territorio WHERE codigo IN ('4205407');
 
+-- Clubes do livro do país (RF-45, D61): sem os ciclos com data para acabar, com cidade, UF e o nome da livraria que recebe o clube.
+CREATE VIEW v_clube AS
+SELECT c.* EXCLUDE (ciclo, lat, lon), t.nome AS municipio_nome, u.sigla AS uf, l.nome AS livraria_nome
+FROM clube c LEFT JOIN territorio t ON t.codigo = c.municipio LEFT JOIN territorio u ON u.codigo = t.pai LEFT JOIN livraria l ON l.id = c.livraria_id
+WHERE c.ciclo IS NOT TRUE;
+
 -- Livrarias por cidade (CA-40.2): cobertura, confirmadas, CNPJ ativos e população. Cidade sem linha = ainda não conferida.
 -- Percorrida volta a parcial, e perde a data, quando mais da metade das livrarias dela foi conferida há mais de 12 meses (DB-20).
 CREATE VIEW v_livraria_cidade AS
@@ -622,6 +688,13 @@ SELECT d.evento_id AS evento, e.nome AS evento_nome, e.tipo, d.numero, d.ano, d.
        d.fonte, d.verificado_em
 FROM evento_edicao d JOIN evento e ON e.id = d.evento_id
 JOIN territorio t ON t.codigo = d.municipio JOIN territorio u ON u.codigo = t.pai;
+
+-- Edições de concursos com o nome, quem organiza e o município (CA-43.10).
+CREATE VIEW v_concurso_edicao AS
+SELECT d.concurso_id AS concurso, c.nome AS concurso_nome, c.organizador, c.tipo_organizador, c.municipio, t.nome AS municipio_nome, u.sigla AS uf,
+       d.* EXCLUDE (concurso_id)
+FROM concurso_edicao d JOIN concurso c ON c.id = d.concurso_id
+JOIN territorio t ON t.codigo = c.municipio JOIN territorio u ON u.codigo = t.pai;
 
 INSERT INTO uf (uf, nome, regiao) VALUES
   ('AC','Acre','Norte'), ('AP','Amapá','Norte'), ('AM','Amazonas','Norte'), ('PA','Pará','Norte'),
@@ -672,3 +745,21 @@ WHERE COALESCE(e.uf_sede, '') <> 'EX' AND e.nome NOT LIKE '%(país não informad
 UNION ALL
 SELECT NULL, wikidata, nome, NULL, municipio, uf, ano_fundacao, ano_encerramento, site, 0, 0, 0, FALSE
 FROM editora_wikidata WHERE editora_id IS NULL;
+
+-- ========== Autores do acervo da UFSC (RF-42, D56) ==========
+-- Quem nasceu no Brasil e tem obra no catálogo da Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC). Cadastro à parte:
+-- nunca se soma a pessoa. pessoa_id só liga quem está nas duas bases. municipio vazio = a fonte só dá o estado, ou o nome não casou.
+CREATE TABLE autor_ufsc (
+  id              TEXT PRIMARY KEY,   -- recurso em dados.literaturabrasileira.ufsc.br/resource/<id>
+  nome            TEXT NOT NULL,      -- nome literário, nunca o civil
+  genero          TEXT CHECK (genero IN ('homem', 'mulher')),
+  ano_nascimento  INTEGER CHECK (ano_nascimento BETWEEN 1500 AND 2100),
+  ano_morte       INTEGER CHECK (ano_morte BETWEEN 1500 AND 2100),
+  municipio       TEXT REFERENCES territorio(codigo),
+  uf              TEXT REFERENCES uf(uf),
+  obras           INTEGER NOT NULL CHECK (obras >= 1),
+  url             TEXT NOT NULL CHECK (regexp_matches(url, '^https://(dados\.)?literaturabrasileira\.ufsc\.br/')),
+  pessoa_id       TEXT UNIQUE REFERENCES pessoa(id),
+  consultado_em   DATE NOT NULL,
+  CHECK (ano_morte - ano_nascimento BETWEEN 0 AND 110)
+);

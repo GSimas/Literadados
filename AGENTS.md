@@ -33,7 +33,7 @@ node --test tests/*.test.mjs         # testes das métricas do frontend (Node 24
 ## Atualização automática (D42)
 `.github/workflows/atualizar-dados.yml` roda no dia 1 de cada mês (e por "Run workflow" no GitHub): `coleta.py territorio`, `leitura alfabetizacao`, `leitura pnad`, `malha_cidade 4205407` e `editoras_novas` (RF-37, D48: candidatas em `dados/coleta/editoras/novas.csv`, nada entra no site sozinho), depois `build.py`, e abre um PR (`atualizar-dados`) para revisão. **Nunca publica sozinha**: o deploy só sai no merge. Build com `BuildError` = job vermelho, sem PR; fontes sem mudança = sem PR. Só roda o que está em `main`.
 - Automático: só coletas de API pública que reescrevem o arquivo inteiro (IBGE localidades/SIDRA, OpenStreetMap).
-- Manual: listas de prêmios, raça por autodeclaração, Retratos da Leitura, INAF, SAEB, PISA, mercado do livro, SNBP/MUNIC (`leitura arquivo`), mapeamento e eventos (curadoria humana); `leitura cnpj` e `leitura escolas_biblioteca` (downloads de GB em cache local, pesados demais para o runner); `malha` e `malha_municipios` (mudam só com nova malha do IBGE).
+- Manual: listas de prêmios, raça por autodeclaração, Retratos da Leitura, INAF, SAEB, PISA, mercado do livro, SNBP/MUNIC (`leitura arquivo`), mapeamento, eventos, concursos literários e clubes do livro (curadoria humana); `leitura cnpj` e `leitura escolas_biblioteca` (downloads de GB em cache local, pesados demais para o runner); `malha` e `malha_municipios` (mudam só com nova malha do IBGE).
 
 ## Regras inegociáveis
 - Raça só com autodeclaração pública (ou fonte curada por identidade) + URL + trecho literal. Nunca inferir. Indicador de negros é **piso** ("pelo menos").

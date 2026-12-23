@@ -40,7 +40,7 @@ for (const [nome, T] of [["claro", claro], ["escuro", escuro]]) {
 test("cor de cada módulo dá contraste AA com o texto dela (CA-19.14)", () => {
   const cor = (v) => v.startsWith("#") ? v : claro[v.slice(6, -1)];
   const mods = [...css.matchAll(/--mod: ([^;]+); --sobre-mod: ([^;]+);/g)];
-  assert.equal(mods.length, 7);
+  assert.equal(mods.length, 9);
   for (const [, m, t] of mods) assert.ok(contraste(cor(m), cor(t)) >= 4.5, `${t} sobre ${m}: ${contraste(cor(m), cor(t)).toFixed(2)}`);
 });
 

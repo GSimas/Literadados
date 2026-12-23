@@ -25,6 +25,8 @@ O Literadados reúne esses dados numa plataforma de **módulos** que compartilha
 | **Eventos** (RF-35) | Festivais, feiras, bienais, festas e encontros literários no Brasil todo: edições passadas e futuras, com datas, cidade, local e fonte | Eventos de uma escola só, lançamentos de livro, saraus semanais; países fora do Brasil |
 | **Editoras** (RF-38) | Editoras do Brasil de todas as épocas: as que aparecem nos prêmios, as mapeadas e as do Wikidata conferidas, com sede, grupo, fundação e presença nos prêmios | Editoras estrangeiras ou sem país informado (ficam no módulo Prêmios); subsetor e a lista completa do SNEL, enquanto não houver autorização |
 | **Livrarias** (RF-40) | Livrarias e sebos do Brasil: cadastro conferido, cidade a cidade, e indicadores nacionais (CNPJ, MUNIC) | Lista do CNPJ não conferida; preços, vendas e estoque; papelaria e banca que vendem livro de forma secundária |
+| **Concursos** (RF-43) | Concursos literários do Brasil que recebem texto inscrito: prazo, quem pode, taxa, prêmio e edital, com o histórico | Antologias, revistas, chamadas de originais; nomes de quem venceu |
+| **Clubes do livro** (RF-45) | Clubes de leitura em atividade no Brasil: cidade ou on-line, quando se reúnem, o que leem e como entrar | Assinatura de livros por correio; nomes de quem media; clubes em prisões |
 | Plataforma (RF-31, RF-32) | Portal, território comum (códigos do IBGE), busca, Diadorim, páginas estáticas e dados abertos de todos os módulos | Países como território de indicador ou de mapeamento (DB-7) |
 
 **Módulo Prêmios**
@@ -150,8 +152,9 @@ Os CSVs em `dados/` são a fonte da verdade e seguem `schema.sql`. Um comando ge
 ### RF-21 Busca no cabeçalho
 - **CA-21.1 🧪** Busca **determinística** (sem IA) sobre um índice montado dos dados: pessoas, livros, editoras, estados, regiões, categorias, edições, gráficos e seções. Ela ignora acentos e maiúsculas, e cada palavra digitada precisa aparecer. A ordem é fixa: nome exato, começo do nome, começo de palavra, trecho; o desempate é pelo tipo, depois pelo tamanho do nome, depois pela ordem alfabética. A mesma busca dá sempre o mesmo resultado. "&" vale "e": "livros e livros" acha "Livros & Livros".
 - **CA-21.2 👁** Campo no cabeçalho das duas páginas, que abre com `/` ou Ctrl/⌘+K. Os resultados aparecem numa lista própria com o tipo, o nome com o trecho encontrado destacado e um detalhe (UF · ano, autores · edição, sede…). A lista funciona por teclado (setas, Enter, Esc) e por mouse.
-- **CA-21.3 👁** Cada resultado leva ao lugar certo: pessoa → perfil; livro → perfil de quem escreveu; estado/região → perfil do lugar (RF-22); editora → gráfico de editoras; categoria → gráfico de categorias; edição → linha do tempo; gráfico → janela; seção → âncora ou `metodo.html`.
+- **CA-21.3 👁** Cada resultado leva ao lugar certo (perfil abre sem trocar de página: RF-44): pessoa → perfil; livro → perfil de quem escreveu; estado/região → perfil do lugar (RF-22); editora → gráfico de editoras; categoria → gráfico de categorias; edição → linha do tempo; gráfico → janela; seção → âncora ou `metodo.html`.
 - **CA-21.3a 👁** Digitar numa busca (a do cabeçalho ou a de uma lista da página) não rola a página, mesmo quando a lista encolhe perto do fim. Pedido de 2026-12-21.
+- **CA-21.4 🧪👁** Cada endereço aparece uma vez só na lista, em qualquer página. Pedido de 2026-12-23.
 
 ### RF-22 Perfis de estados e regiões
 - **CA-22.1 👁** Cada UF (`#/uf/<UF>`) e cada região (`#/regiao/<Região>`) tem perfil próprio, com link compartilhável, aberto na mesma janela dos perfis de pessoas. O perfil traz: mapa com o lugar em destaque; números (pessoas-autoras nascidas ali e a parcela do total com UF conhecida, indicações, pessoas premiadas e vencedoras, % mulheres com o asterisco do gênero atribuído, piso de % negras, pessoas por milhão de habitantes comparadas à média do Brasil); parcela por edição (gráfico com o n); parcela por categoria; na região, as pessoas por UF; e a lista de pessoas em chips que abrem os perfis.
@@ -267,6 +270,16 @@ Chat flutuante chamado **Diadorim**, em referência à personagem de *Grande Ser
 - **CA-12.11 👁** Configuração do modelo: a lista de **todos os modelos do OpenRouter** vem ao vivo de `GET /api/v1/models`, com busca por nome, filtros "só gratuitos" e "só com ferramentas" (ligado por padrão), preço por milhão de tokens e tamanho do contexto. O padrão é `openrouter/free`. A escolha fica salva no navegador e aparece no cabeçalho do chat.
 - **CA-12.12 🧪** Nunca resposta seca: pergunta sobre os dados respondida só com o número (menos de 25 palavras fora das fontes, com consulta feita) leva a Diadorim a insistir uma vez com o modelo, pedindo as linhas por trás do número e o contexto. Se a resposta continuar seca, o Literadados detalha sozinho a contagem (`consultaDeDetalhe`) e mostra o bloco "Quem são" (nome com link, UF, ano, categoria, obra e colocação, e a contagem por estado), marcado como contexto montado pelo Literadados. Vale para qualquer modelo.
 - **CA-12.13 🧪** Chamada de ferramenta escrita como texto (`<invoke name=…>`, `<tool_call>{…}</tool_call>`, comum em modelos gratuitos) é executada como chamada normal e nunca aparece na resposta. Na última rodada, o modelo é avisado de que não há mais consultas; se ainda assim só devolver marcação de ferramenta, a Diadorim diz que não fechou a resposta em vez de mostrar código. O campo de pergunta diz o assunto do módulo da página (não "prêmios" em Leitura, Mapeamento ou Eventos).
+- **CA-12.14 🧪👁** Skills (dez/2026): Prêmios, Leitura e livros, Eventos, Editoras, Livrarias, Cenário de Florianópolis e Acervo da UFSC. Cada skill tem nome, descrição, regras, esquema e perguntas de exemplo. A Diadorim começa com a skill da página aberta, conhece a lista das outras e abre as que a pergunta pedir (`abrir_skill`), em **qualquer página**. Skill aberta continua valendo na conversa até "Nova conversa". Ela nunca responde "isso está em outra página" sobre um dado que está no banco.
+- **CA-12.15 🧪** Todos os dados: toda tabela e view de `schema.sql` pertence a pelo menos uma skill e vai descrita nela, e toda tabela carregada por uma skill está descrita. O navegador baixa só as tabelas que a consulta cita, na hora em que cita; as travas de CA-12.4 continuam (um só `SELECT`/`WITH`, sem acesso externo, configuração travada). O acervo da UFSC segue à parte dos prêmios (CA-42.14).
+- **CA-12.16 🧪👁** Gráficos no chat (`criar_grafico`): barras, barras empilhadas, linha, área, dispersão, cartões de número e mapa por UF. A IA escolhe a forma e escreve a consulta; **os números vêm sempre do banco**, nunca do texto dela. Cada gráfico tem título, dica no hover, tabela equivalente, legenda com 2 ou mais séries, exportação de imagem (CA-14.2) e as cores do painel (a mesma cor por grupo). Pedido inválido (coluna que não existe, sem número, séries demais) volta como erro para a IA corrigir. Se a biblioteca não carregar, fica a tabela. Marcador do gráfico escrito entre crases, repetido ou inventado pela IA não estraga o resto da resposta.
+- **CA-12.17 🧪👁** Diagramas em Mermaid: bloco ```` ```mermaid ```` na resposta vira diagrama (fluxo, linha do tempo, mapa mental etc.) nas cores do tema, com botão de exportar imagem. Rótulo de fluxo sem aspas (parêntese solto) é consertado antes de desistir, e cor fixa escrita pela IA é ignorada; diagrama que siga inválido mostra o código, sem quebrar a resposta. Texto do diagrama não vira HTML, link nem imagem externa.
+- **CA-12.18 🧪👁** Tabelas em Markdown: com ou sem barras nas pontas, `|` escapado e alinhamento de coluna (`---:`), com rolagem lateral e exportação.
+- **CA-12.19 🧪👁** Links de qualquer skill abrem o perfil certo a partir de qualquer página. O que está em outra página abre em outra aba, para não perder a conversa.
+- **CA-12.20 👁** Botão de configuração com ícone de engrenagem. Botão de tela cheia no cabeçalho do chat, com transição animada na ida e na volta (sem animação com `prefers-reduced-motion`); os gráficos se redesenham na nova largura. Esc fecha primeiro a configuração, depois a tela cheia, depois o chat. No celular o chat já ocupa a tela, e o botão não aparece.
+- **CA-12.21 👁** Ações em ícones no fim de cada mensagem. Nas respostas: copiar (Markdown, com os links de "Onde conferir"), ler em voz alta, joinha para cima, joinha para baixo e gerar novamente. Na pergunta de quem usa e nos avisos do chat: copiar e ler. A leitura usa a voz do navegador, em português, para ao segundo clique e ao fechar o chat; navegador sem voz não mostra o botão. Gerar novamente refaz a resposta no mesmo lugar, com a conversa até ali, e, se falhar, mantém a resposta anterior.
+- **CA-12.22 🧪👁** Joinha abre uma janela com comentário opcional de até 4.000 caracteres; no negativo, também uma lista opcional de tipos de problema. O voto só vale depois de enviado. A pessoa escolhe se a pergunta, a resposta e as consultas vão junto (marcado de início) e lê isso antes de enviar. Nome, conta e IP não são guardados. Se não gravou, a janela diz isso e mantém o que foi escrito.
+- **CA-12.23 🧪👁** Resposta cortada pelo limite do provedor: o chat pede o resto e emenda, até 2 vezes. Se ainda faltar, avisa que o modelo parou antes do fim.
 
 ### RF-13 Metodologia e transparência
 Sobre (o que é o Literadados), Como contribuir, Método e Referências (RF-18) ficam numa **página própria**, `sobre.html` (desde 2026-11-21; a antiga `metodo.html` redireciona preservando a âncora), com o mesmo cabeçalho, logotipo e tema. O item "Sobre" da navegação leva a essa página.
@@ -537,6 +550,156 @@ Pedido do mantenedor em 2026-12-21. Todo município do Brasil tem um perfil, e t
 
 Ficam como estão: nome que é parte de outro nome ("Feira do Livro de Porto Alegre", "Cenário de Florianópolis", nome de loja), a trilha de navegação, as opções dos filtros, cidade de fora do Brasil e o texto corrido vindo de fonte. Ali o nome sozinho não diz se é a cidade, o estado ou outra coisa: "São Paulo", "Vitória" e "Natal" são exemplos.
 
+### RF-42 Autores do acervo da UFSC
+> Proposta e medições em `spec/proposta-autores-ufsc.md`, aprovada pelo mantenedor em 2026-12-22 (DB-21 a DB-24). Desenho: D56.
+> **Fase atual:** o Brasil inteiro no perfil dos municípios e dos estados e na busca (CA-42.1 a 42.11, 42.13, 42.15 e 42.16), depois do piloto em
+> Florianópolis. Também em Dados abertos, na página Sobre e na Diadorim.
+
+Quem nasceu no Brasil e tem obra no catálogo da Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC), em cadastro
+separado dos prêmios. O NUPILL autorizou o uso, com citação da fonte (dezembro de 2026).
+
+**Base e coleta**
+- **CA-42.1 🧪** Tabela `autor_ufsc` (`dados/autor_ufsc.csv`): `id` (recurso da UFSC), `nome` (o literário, que vem no `id`, não o civil; quem já está no Literadados aparece com o nome daqui),
+  `genero`, `ano_nascimento`, `ano_morte`, `municipio` (código do IBGE), `uf`, `obras` (quantidade no catálogo), `url`,
+  `pessoa_id` (quando já está no Literadados) e `consultado_em`. O build falha com linha sem `url` ou sem data, com código
+  de território inexistente ou com `pessoa_id` inexistente ou repetido.
+- **CA-42.2 🧪** Só entra quem nasceu no Brasil e tem ao menos uma obra no catálogo. Biografias, fotos e nome civil não são
+  copiados: biografias podem vir de obras protegidas, e as fotos têm licença própria.
+- **CA-42.3 🧪** Município casado por nome e estado, como no CA-32.3. O que não casa (14 grafias no país, como "Parati" e "Açu")
+  vai para conferência humana, e a decisão fica registrada. Sem decisão, a pessoa fica só no estado. Quem tem mais de uma cidade na
+  UFSC também fica só no estado, e quem tem mais de um estado fica sem lugar.
+- **CA-42.4 🧪** Ano impossível fica vazio e vai para o relatório: nascimento antes de 1500 ou no futuro, morte antes do
+  nascimento, vida de mais de 110 anos.
+- **CA-42.15 🧪** Cada nome é comparado com a introdução do verbete na Wikipédia em português e com o cadastro do Literadados
+  (DB-25). Ano que diverge, por um que seja, fica vazio. Cidade que diverge deixa a pessoa sem município e sem estado: ela sai da
+  lista da cidade até alguém conferir. Os dois casos vão para o relatório, com os dois valores. Quem não tem verbete fica com os
+  dados da UFSC. Quem só tem o estado passa pela mesma comparação, com o estado. Verbete achado só pelo nome vale se a cidade ou o ano de nascimento bater; senão, pode ser um homônimo.
+- **CA-42.16 🧪** Registro sem nome de pessoa ("* * *", "F. L.") não entra. A mesma pessoa cadastrada duas vezes na UFSC aparece uma
+  vez, com o registro que tem mais obras. A coleta avisa sobre pares novos (mesma cidade, mesmo ano de nascimento e nome parecido),
+  e a decisão é humana.
+- **CA-42.5 🧪** Casamento com `pessoa`, nesta ordem: decisão humana, página da Wikipédia, nome igual. O nome igual só casa sozinho
+  quando o ano de nascimento (até um ano de diferença) ou o município também bate; senão, vira candidato para conferência. Nome
+  parecido também vira candidato ("Osvaldo Ferreira de Melo" e "Osvaldo Ferreira de Melo Filho" são um exemplo real).
+
+**Separação dos prêmios**
+- **CA-42.6 🧪** Com ou sem `autor_ufsc`, os números de Prêmios, de Mapeamento e dos perfis existentes são idênticos.
+  Nenhum total soma as duas bases.
+- **CA-42.7 🧪** Nada da UFSC preenche ou corrige `pessoa` automaticamente (DB-24).
+
+**Telas**
+- **CA-42.8 🧪👁** O perfil de município ganha o bloco "No acervo da UFSC: N pessoas nascidas aqui", separado do bloco de
+  Prêmios, com nome, anos de vida, número de obras e link. Quem já está no Literadados abre o perfil daqui. O bloco traz o
+  crédito e uma frase com o limite: catálogo histórico, não um censo. Lista longa mostra os 12 primeiros e um botão para o resto, como nos outros blocos.
+- **CA-42.9 🧪👁** O perfil de estado, em Prêmios e em Leitura, mostra o total e os municípios com mais nomes, cada um com link para o
+  seu perfil, e diz quantas pessoas têm só o estado. Traz o mesmo crédito e o mesmo aviso do bloco do município.
+- **CA-42.10 🧪👁** A busca do cabeçalho acha essas pessoas pelo nome a partir de 3 letras, com o rótulo "Acervo da UFSC", anos e lugar. Até 6
+  nomes, no empate os de mais obras primeiro, vêm depois dos resultados do Literadados, sem tirar o lugar de nenhum. Quem está nas duas bases aparece uma vez, com o perfil daqui;
+  os outros abrem a página da UFSC em nova aba, e a linha avisa. O índice é um arquivo à parte (menos de 1 MB), pedido só quando
+  alguém digita. Os resultados do Literadados não esperam por ele, e sem ele a busca funciona como antes.
+- **CA-42.11 👁** O perfil de quem está nas duas bases ganha a linha "N obras na Biblioteca Digital da UFSC", com link.
+
+**Uso por terceiros e direitos das pessoas**
+- **CA-42.12 🧪👁** A tabela sai em Dados abertos (Parquet e CSV) com o crédito, e a página Sobre explica de onde vem, o que é escondido e o que pode ter erro. `LICENSE-DADOS.md` lista a tabela entre os materiais de
+  terceiros: ela não sai como CC BY do Literadados.
+- **CA-42.13 🧪** Pedido de remoção é atendido (DB-6): o id vai para uma lista de exclusão, sem motivo, e a próxima
+  coleta não o traz de volta.
+- **CA-42.14 🧪** A Diadorim responde sobre essa tabela em Prêmios e em Leitura, sempre dizendo que é o acervo da UFSC e com o link da fonte,
+  mesmo que o modelo esqueça. Consulta que junte o acervo às tabelas dos prêmios é recusada.
+
+**Fora deste requisito:** as obras, quem nasceu fora do Brasil, as 5.198 pessoas sem local de
+nascimento, API e MCP. As obras merecem um requisito próprio: a consulta SPARQL não traz o ano de publicação, que só
+aparece no OAI-PMH.
+
+**Decisões** (2026-12-22, pelo mantenedor)
+- **DB-21 Recorte:** só quem tem ao menos uma obra no catálogo.
+- **DB-22 Página própria:** não há. O nome leva à página da UFSC.
+- **DB-23 Pessoas vivas:** nome literário, ano e cidade de nascimento são publicados, com remoção a pedido.
+- **DB-24 Lacunas dos prêmios:** a UFSC não preenche `pessoa` agora. Fica para depois, à parte e com revisão humana.
+- **DB-25 Divergências** (depois do piloto): o que diverge de outra fonte é ocultado, não corrigido.
+
+### RF-43 Módulo Concursos literários (Brasil)
+> Pedido do mantenedor em 2026-12-23. Desenho: D59. Decisões DB-26 a DB-31 aprovadas pelo mantenedor no mesmo dia. **Fase atual:** piloto (concursos abertos agora e de 2026).
+
+Cadastro curado de concursos que recebem texto inscrito por quem escreve, com o que a pessoa precisa para decidir se participa (prazo, quem pode, gênero, taxa, prêmio, edital) e com o histórico de cada concurso. É cadastro, não censo.
+
+**O que a sondagem mostrou** (2026-12-23)
+- Não há base pública oficial. O Mapa da Cultura (MinC) bloqueia acesso automático, e a proteção não é contornada.
+- O blog Concursos Literários (voluntário, desde 2011; só divulga seleção sem taxa) tem 5.552 publicações, 3.241 delas com o prazo no título. Tirando antologias, revistas, chamadas de originais e Portugal, são uns 1.470 nomes; 99 aparecem em três anos ou mais. A contagem é por semelhança de nome, então é aproximada.
+- Em 2026 o blog tem 117 concursos por esse filtro, alguns deles de fora do Brasil. 109 têm link para fora do blog, e em 103 o link abriu. É o suficiente para conferir cada um na origem.
+- O site concursosliterarios.net.br recusa robôs como o nosso no `robots.txt` e não é usado.
+
+**Base e build**
+- **CA-43.1 🧪** Tabela `concurso` (id, nome, organizador, tipo de organizador ∈ `prefeitura`, `estado`, `uniao`, `academia`, `universidade`, `empresa`, `associacao`, `outro`; município do organizador em `territorio`; site; ano da 1ª edição; situação ∈ `ativo`, `encerrado`, `incerto`; prêmio do módulo Prêmios, se for o mesmo; fonte; `verificado_em`).
+- **CA-43.2 🧪** Tabela `concurso_edicao` (concurso, ano, número, abertura e fim das inscrições, prazo prorrogado, gêneros, quem pode ∈ `mundo`, `brasil`, `uf`, `municipio`, com o território e a idade mínima e máxima, público reservado, taxa em reais, prêmio em dinheiro, publicação da obra, forma de inscrição, link do edital, link do resultado, situação ∈ `anunciada`, `cancelada`, `suspensa`, fonte, `verificado_em`). O build falha com edição sem fim das inscrições ou sem fonte, com fim antes da abertura, município inexistente ou edição repetida.
+- **CA-43.3 🧪** Campo que o edital não diz fica vazio e aparece como "não informado". Taxa vazia nunca vira "gratuito".
+- **CA-43.4 🧪** Toda edição publicada tem como fonte a página ou o edital de quem organiza. Agregador e notícia servem de pista, nunca de fonte única. O texto do edital não é copiado: entram os fatos, com o link.
+
+**Painel (`concursos.html`)**
+- **CA-43.5 🧪👁** Abre com os concursos de **inscrição aberta hoje** (data do navegador, fim do dia em Brasília), por prazo, com os dias que faltam. Depois, os que vão abrir. Cada cartão mostra prazo, gêneros, quem pode, taxa, prêmio e o link do edital, com a data da última conferência e o aviso de conferir o edital antes de se inscrever.
+- **CA-43.6 🧪👁** Filtros por gênero, UF em que a pessoa mora, idade, só gratuitos, só com prêmio em dinheiro e situação, guardados na URL. O filtro de UF inclui os concursos abertos ao Brasil todo.
+- **CA-43.7 👁** Calendário do ano (uma barra por período de inscrição), mapa por UF de quem organiza e números do cadastro: concursos, edições, gratuitos, com prêmio em dinheiro e o valor mediano, cada um com o seu n.
+- **CA-43.8 🧪👁** Perfil (`#/concurso/<id>`): dados do concurso, todas as edições da mais nova para a mais antiga, edital e resultado de cada uma. Concurso que também está em Prêmios leva ao prêmio, e o prêmio leva a ele.
+- **CA-43.9 👁** Lembrete de prazo em arquivo de calendário (`.ics`), gerado no navegador, sem cadastro nem e-mail.
+
+**Plataforma**
+- **CA-43.10 🧪👁** Menu Prêmios, portal, busca, perfil de município e de estado, páginas estáticas `/concursos/` e `/concursos/<id>/`, `sitemap.xml`, dados abertos, API, Diadorim (skill e gráficos) e Sobre incluem o módulo. O portal continua cabendo em 360 × 640 px (CA-31.2).
+- **CA-43.11 🧪** Aviso semanal de novidades: uma rotina lê o índice público do blog, separa o que ainda não está no cadastro e abre um PR com as pistas. Nada entra no site sozinho (como o RF-37).
+- **CA-43.12 🧪** Edição com prazo vencido sai de "abertas" sozinha, sem novo build, inclusive na página estática, que mostra a data e não a palavra "aberto".
+
+**Decisões** (2026-12-23, aprovadas pelo mantenedor)
+- **DB-26 Recorte:** concurso organizado no Brasil que recebe texto de ficção, poesia, crônica, dramaturgia ou literatura infantojuvenil. Ficam fora antologias, revistas, chamadas de originais de editora, redação escolar e bolsas de fomento.
+- **DB-27 Prêmios e concursos:** prêmio só de livro publicado (Jabuti, Oceanos) segue em Prêmios. Prêmio que aceita obra inédita (Sesc, Barco a Vapor, Cidade de Belo Horizonte) entra aqui. As contagens dos dois módulos nunca se somam.
+- **DB-28 Taxa:** concurso com taxa entra, com o valor à vista e filtro de gratuitos. Fica fora o que obriga quem vence a pagar para publicar ou a comprar exemplares.
+- **DB-29 Pessoas:** nomes de quem venceu não entram nesta versão, só o link do resultado. Muitos concursos premiam crianças e adolescentes, e a maioria das pessoas premiadas não é figura pública.
+- **DB-30 Período:** piloto com os concursos abertos agora e os de 2026. Depois, o histórico das séries que se repetem, até onde houver fonte de quem organiza.
+- **DB-31 Blog Concursos Literários:** é usado como índice de pistas e creditado no Sobre. Antes da rotina semanal, o mantenedor escreve à equipe do blog para avisar e pedir o acordo dela.
+
+### RF-44 Perfil da busca na mesma página
+Pedido do mantenedor em 2026-12-23: quem está em Sobre e busca uma pessoa autora vê o perfil sem ir para Prêmios.
+- **CA-44.1 🧪👁** Resultado de pessoa, livro, editora, estado, região ou edição na busca do cabeçalho abre o perfil numa janela por cima da página atual, em qualquer página. Vale também para quem só está no Cenário de Florianópolis.
+- **CA-44.2 👁** Endereço, filtros e rolagem não mudam, e fechar devolve a pessoa ao mesmo ponto. Link de perfil dentro da janela, ou na de município, troca o conteúdo na mesma página; os outros links seguem para a página deles.
+- **CA-44.3 👁** "Link deste perfil" copia o endereço permanente (`premios.html#/pessoa/<id>`), que segue funcionando. Em Prêmios e no mapeamento, o perfil continua com rota própria. Sem conexão, a janela diz que não carregou e como tentar de novo.
+
+### RF-45 Módulo Clubes do livro (Brasil)
+> Pedido do mantenedor em 2026-12-21. Desenho: D61. Decisões DB-32 a DB-38 aprovadas pelo mantenedor em 2026-12-23. **Fase atual:** piloto (capitais e cidades do Leia Mulheres).
+
+Cadastro curado de clubes de leitura em atividade no Brasil, para a pessoa achar um clube perto dela ou on-line e saber quando se reúne, o que lê e como entrar. É cadastro, não censo.
+
+**O que a sondagem mostrou** (2026-12-23)
+- Não achamos lista pública nacional. Um artigo de 2026 da UFRJ registra que não há estatística oficial, e o levantamento acadêmico que achamos (Revista Delos, 2024) partiu de buscas no Google em 2022: 124 clubes, 53 respostas.
+- O Mapa dos Eventos Literários do MinC aceita clubes, mas tinha 15 em junho de 2026, segundo a imprensa. É um painel, sem planilha para baixar.
+- A rede Leia Mulheres publica a lista de cidades no próprio site: 103 lugares em 23 UFs (faltam AC, AM, MA e TO). A página foi alterada pela última vez em junho de 2023 e já não bate com a realidade: o clube de Diadema se reuniu em 2026 e não está nela. Serve de pista, não de prova.
+- O que é verificável vem de instituições: bibliotecas públicas (São Paulo, Campinas, Blumenau, Itanhaém), Sesc (AL, GO, SP, TO), universidades e livrarias, com página própria ou notícia de 2026.
+- Muitos clubes independentes só existem no Instagram, que não é consultado por robô. Eles entram quando outra fonte pública os confirma ou quando o próprio clube se cadastra.
+- O projeto já tem 21 clubes de Florianópolis conferidos (`clube`, RF-34), com as regras de privacidade prontas.
+
+**Base e build**
+- **CA-45.1 🧪** A tabela `clube` do RF-34 é a única: ganha `rede` (ex.: `leia-mulheres`), `publico`, `gratuito`, `como_entrar`, `ultimo_encontro` (data do encontro mais recente que a fonte comprova) e `encerrado_em`. Os 21 clubes de Florianópolis continuam no Cenário; os que cumprem DB-32 e DB-33 aparecem também aqui, sem registro repetido (Trilogia da Terra e Entre Páginas e Sinal são ciclos com data para acabar e ficam só no Cenário).
+- **CA-45.2 🧪** Clube `ativa` exige encontro comprovado nos 12 meses anteriores à conferência. Sem isso é `incerta`, e fica fora da lista principal. O build falha com clube sem fonte, com data futura de conferência, município inexistente ou nome repetido na mesma cidade.
+- **CA-45.3 🧪** Campo que a fonte não diz fica vazio e aparece como "não informado". `gratuito` vazio nunca vira "gratuito".
+- **CA-45.4 🧪** Privacidade: nome de quem media ou organiza, telefone, e-mail pessoal e link de grupo de WhatsApp não entram na base. Encontro em casa não tem endereço, bairro nem ponto no mapa (DB-6).
+
+**Painel (`clubes.html`)**
+- **CA-45.5 🧪👁** Abre com a busca por cidade e os cartões dos clubes ativos: cidade, formato, periodicidade, o que lê, público, custo, onde se reúne e o canal para entrar, com a data da conferência.
+- **CA-45.6 🧪👁** Filtros por UF, município, formato (presencial, on-line, híbrido), organização (biblioteca, livraria, Sesc, universidade, rede, independente) e gratuitos, guardados na URL. Filtrar por UF mostra os clubes de lá e, em grupo separado, os on-line abertos a todo o Brasil.
+- **CA-45.7 👁** Mapa por UF e município, números do cadastro com o seu n (clubes ativos, cidades, formatos, organização) e tabela com exportação.
+- **CA-45.8 🧪👁** Perfil (`#/clube/<id>`): dados, situação, fonte e, quando se reúne em livraria do cadastro, o link para ela. O perfil da livraria leva aos clubes que ela recebe.
+- **CA-45.9 👁** "Cadastre ou corrija um clube" abre o formulário do Sobre com o assunto preenchido. Nada entra no site sem conferência.
+
+**Plataforma**
+- **CA-45.10 🧪👁** Menu Circuito, portal, busca, perfil de município e de estado, páginas estáticas `/clubes/` e `/clubes/<id>/`, `sitemap.xml`, dados abertos, API, Diadorim e Sobre incluem o módulo. As páginas de clube em `/mapeamento/florianopolis/clubes/` continuam abrindo.
+- **CA-45.11 👁** O portal passa a nove cartões e continua cabendo em 360 × 640 px (CA-31.2).
+- **CA-45.12 🧪** Clube conferido há mais de 12 meses aparece com o aviso "conferido há mais de um ano", sem novo build.
+
+**Decisões** (2026-12-23, aprovadas pelo mantenedor)
+- **DB-32 O que é clube:** grupo que se reúne de forma recorrente para conversar sobre livros, aberto a novas pessoas ou ligado a uma instituição. Ficam fora assinatura de livros por correio, oficina de escrita, sarau, grupo de estudo de disciplina, clube interno de escola e ciclo único com data para acabar.
+- **DB-33 Prova de atividade:** encontro comprovado nos últimos 12 meses. Lista de rede e guia servem de pista, nunca de fonte única.
+- **DB-34 Pessoas:** nomes de quem media não entram, nem quando o site da rede os publica. Só a instituição ou "independente".
+- **DB-35 On-line:** entra se for feito no Brasil e aberto a pessoas de qualquer lugar. Fica no município de quem organiza, quando a fonte diz; se não diz, fica sem município e fora do mapa.
+- **DB-36 Prisões:** clubes de remição de pena não entram como registro, porque não são abertos ao público e expõem quem participa. Se houver dado agregado oficial, vira indicador em Leitura.
+- **DB-37 Piloto:** as 27 capitais (bibliotecas públicas, Sesc, universidades e livrarias) e as cidades da lista do Leia Mulheres, só com prova de 2026. Depois, outras cidades por estado.
+- **DB-38 Instagram:** não é lido por robô. O perfil público pode ser o link do clube, mas a prova vem de outra fonte ou do próprio clube pelo formulário.
+
 ## 5. Requisitos não funcionais
 
 - **RNF-01 Simplicidade:** sem etapa de build no frontend. Bibliotecas com versão fixa via CDN. O backend usa apenas `duckdb`. A IA roda no navegador, pelo OpenRouter, com a chave de quem entrou.
@@ -574,7 +737,6 @@ Ficam como estão: nome que é parte de outro nome ("Feira do Livro de Porto Ale
 | Indicadores e mapeamento por país | O território já aceita país (DB-7), mas as fontes são outras e o foco agora é o Brasil |
 | Eventos fora do Brasil, congressos acadêmicos e saraus semanais | Outro recorte (DB-8); o modelo de evento serve se entrarem depois |
 | Mapeamento de outros municípios | Exige quem mantenha os registros de cada cidade; o modelo já é por município (DB-3). Livrarias têm módulo próprio (RF-40) |
-| Concursos literários e clubes do livro no Brasil todo | Pedidos em 2026-12-21; cada um terá o seu RF, depois das livrarias |
 | Bibliotecas, feiras, saraus e eventos no mapeamento | Primeiro as cinco entidades pedidas; bibliotecas públicas e comunitárias são as candidatas da 2ª versão |
 | Páginas estáticas por município (5.570) | Depois que o perfil de município (CA-32.4) se mostrar útil |
 | Outras fontes de indicadores (Sistema Nacional de Bibliotecas Públicas, MUNIC, PNAD Contínua, SAEB, INAF, Produção e Vendas do Setor Editorial) | Entram uma a uma, cada uma com o seu CA, como os prêmios no RF-26 |

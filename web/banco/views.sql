@@ -109,6 +109,11 @@ SELECT 'obra', obra_id, municipio, 'ambientacao', fonte FROM obra_mapeada WHERE 
 
 CREATE VIEW v_cenario AS SELECT codigo AS municipio, nome FROM territorio WHERE codigo IN ('4205407');
 
+CREATE VIEW v_clube AS
+SELECT c.* EXCLUDE (ciclo, lat, lon), t.nome AS municipio_nome, u.sigla AS uf, l.nome AS livraria_nome
+FROM clube c LEFT JOIN territorio t ON t.codigo = c.municipio LEFT JOIN territorio u ON u.codigo = t.pai LEFT JOIN livraria l ON l.id = c.livraria_id
+WHERE c.ciclo IS NOT TRUE;
+
 CREATE VIEW v_livraria_cidade AS
 SELECT t.codigo AS municipio, t.nome, u.sigla AS uf,
        CASE WHEN any_value(c.conferido_em) IS NULL OR 2 * COUNT(l.id) FILTER (WHERE l.verificado_em < current_date - INTERVAL 12 MONTH) > COUNT(l.id)
@@ -139,6 +144,12 @@ SELECT d.evento_id AS evento, e.nome AS evento_nome, e.tipo, d.numero, d.ano, d.
        d.fonte, d.verificado_em
 FROM evento_edicao d JOIN evento e ON e.id = d.evento_id
 JOIN territorio t ON t.codigo = d.municipio JOIN territorio u ON u.codigo = t.pai;
+
+CREATE VIEW v_concurso_edicao AS
+SELECT d.concurso_id AS concurso, c.nome AS concurso_nome, c.organizador, c.tipo_organizador, c.municipio, t.nome AS municipio_nome, u.sigla AS uf,
+       d.* EXCLUDE (concurso_id)
+FROM concurso_edicao d JOIN concurso c ON c.id = d.concurso_id
+JOIN territorio t ON t.codigo = c.municipio JOIN territorio u ON u.codigo = t.pai;
 
 CREATE VIEW v_editora_brasil AS
 WITH premiadas AS (

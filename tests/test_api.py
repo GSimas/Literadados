@@ -67,6 +67,9 @@ def test_licenca_em_toda_resposta_e_tabela():
     assert set(seo.LICENCA_TABELA) <= set(seo.TABELAS_DOC)
     for t in seo.TABELAS_DOC:
         assert re.search(rf"<code>{t}</code></td><td>.*?</td><td class=\"num\">[^<]*</td><td>{re.escape(seo.e(seo.LICENCA_TABELA.get(t, seo.LICENCA)))}</td>", pagina), t
+    assert "NUPILL/UFSC, com crédito" in pagina and "https://literaturabrasileira.ufsc.br/" in pagina  # CA-42.12
+    sobre = (WEB / "sobre.html").read_text(encoding="utf-8")
+    assert 'id="acervo-ufsc"' in sobre and "literaturabrasileira.ufsc.br" in sobre
     assert 'id="licenca"' in pagina and "dado sensível" in pagina and "a definir" not in (WEB / "api" / "index.html").read_text(encoding="utf-8")
     assert (RAIZ / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
     dados = (RAIZ / "LICENSE-DADOS.md").read_text(encoding="utf-8")
@@ -92,11 +95,11 @@ def test_openapi_pagina_e_llms():
 
 
 def test_wrangler_publica_web_e_so_mcp_e_formulario_no_script():
-    """CA-RNF-07.1: static assets em web/, 404 do site, script só em /mcp e /formulario, limite de taxa ligado."""
+    """CA-RNF-07.1: static assets em web/, 404 do site, script só em /mcp, /formulario e /feedback, limite de taxa ligado."""
     cfg = json.loads(re.sub(r"^\s*//.*$", "", (RAIZ / "wrangler.jsonc").read_text(encoding="utf-8"), flags=re.M))
     assert cfg["main"] == "worker/index.js"
     assert cfg["assets"]["directory"] == "web" and cfg["assets"]["not_found_handling"] == "404-page"
-    assert cfg["assets"]["run_worker_first"] == ["/mcp", "/formulario"]
+    assert cfg["assets"]["run_worker_first"] == ["/mcp", "/formulario", "/feedback"]
     assert cfg["ratelimits"][0]["name"] == "LIMITE" and cfg["ratelimits"][0]["simple"] == {"limit": 60, "period": 60}
     assert cfg["ratelimits"][1]["name"] == "LIMITE_FORM"
     form = (WEB / "sobre.html").read_text(encoding="utf-8")  # CA-34.11: envia ao Worker, que guarda no D1; só assunto e mensagem são de preencher

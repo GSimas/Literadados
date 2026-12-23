@@ -37,20 +37,25 @@ function segurarRolagem() {
 
 // prefixo: "" no painel; "premios.html" nas outras páginas (as rotas #/… vivem no painel de prêmios).
 // D: dados do painel de prêmios (índice rico), ou null nas páginas que não o carregam (portal, outros módulos).
-// busca.json (CA-31.5) entra no primeiro foco ou digitação; no painel de prêmios, só o que não é do próprio painel.
+// busca.json (CA-31.5) entra no primeiro foco ou digitação, só com o que o índice da página ainda não tem (CA-21.4).
 export function montarBusca(D, prefixo = "") {
   segurarRolagem();
   const indice = D ? M.indiceBusca(D) : [];
   const campo = $("#busca-global"), lista = $("#busca-resultados");
   let extra = null;
   const carregarExtra = () => (extra ??= fetch("/busca.json").then((r) => r.ok ? r.json() : { tipos: [], e: [] })
-    .then((J) => { indice.push(...M.entradasBusca(J, prefixo ? null : "/premios.html")); }).catch(() => {}));
+    .then((J) => { indice.push(...M.entradasBusca(J, indice)); }).catch(() => {}));
+  // Acervo da UFSC (CA-42.10): arquivo à parte, pedido ao digitar; os resultados daqui não esperam por ele.
+  let acervo = null, pedido = null;
+  const carregarAcervo = () => (pedido ??= fetch("/autores-ufsc/busca.json").then((r) => r.ok ? r.json() : { l: [], e: [] }).catch(() => ({ l: [], e: [] }))
+    .then((J) => { acervo = M.entradasUfsc(J); if (!lista.hidden && campo.value.trim()) mostrar(true); }));
   let itens = [], ativo = -1;
 
   const ir = (e) => {
     fechar();
     campo.value = "";
     campo.blur();
+    if (/^https:/.test(e.href)) { window.open(e.href, "_blank", "noopener,noreferrer"); return; }
     const mun = M.codigoMunicipio(e.href);
     if (mun) return abrirMunicipio(mun);
     // "#…" e "?…" (filtro na URL) vivem no painel: fora dele ganham o prefixo "premios.html".
@@ -63,6 +68,8 @@ export function montarBusca(D, prefixo = "") {
       for (const [k, v] of destino.searchParams) q.set(k, v);
       destino.search = q.toString();
     }
+    // Perfil abre por cima da página em que a pessoa está (RF-44); se a janela não carregar, o endereço leva até ele.
+    if (M.rotaDePerfil(destino)) return void import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
     location.assign(destino.href);
   };
   const marcar = (i) => {
@@ -74,17 +81,19 @@ export function montarBusca(D, prefixo = "") {
     if (li) lista.scrollTop = Math.min(li.offsetTop, Math.max(lista.scrollTop, li.offsetTop + li.offsetHeight - lista.clientHeight));
   };
   const fechar = () => { if (lista.hidden) return; campo.setAttribute("aria-expanded", "false"); fecharAnimado(lista); };
-  const mostrar = async () => {
+  const mostrar = async (manter) => {
     await carregarExtra();
-    itens = M.buscar(indice, campo.value, 12);
-    if (!campo.value.trim()) return fechar();
+    const termo = campo.value.trim(), noAcervo = termo.length > 2, antes = manter === true ? itens[ativo] : null; // o acervo chegou depois: a linha marcada continua
+    if (!termo) return fechar();
+    if (noAcervo) carregarAcervo();
+    itens = [...M.buscar(indice, termo, 12), ...(noAcervo && acervo ? M.buscar(acervo, termo, 6) : [])];
     lista.innerHTML = itens.length
       ? itens.map((e, i) => `<li id="busca-op-${i}" role="option" aria-selected="false" data-i="${i}">
-          <span class="busca-tipo">${esc(e.tipo)}</span><span class="busca-txt"><b>${destacar(e.rotulo, campo.value)}</b><small>${esc(e.sub)}</small></span></li>`).join("")
-      : `<li class="busca-vazio" role="option" aria-disabled="true">Nada encontrado para “${esc(campo.value.trim())}”.</li>`;
+          <span class="busca-tipo">${esc(e.tipo)}${/^https:/.test(e.href) ? "\u00a0↗" : ""}</span><span class="busca-txt"><b>${destacar(e.rotulo, campo.value)}</b><small>${esc(e.sub)}</small></span></li>`).join("")
+      : `<li class="busca-vazio" role="option" aria-disabled="true">${noAcervo && !acervo ? "Procurando no acervo da UFSC…" : `Nada encontrado para “${esc(termo)}”.`}</li>`;
     lista.hidden = false;
     campo.setAttribute("aria-expanded", "true");
-    marcar(itens.length ? 0 : -1);
+    marcar(itens.length ? Math.max(0, itens.indexOf(antes)) : -1);
   };
 
   campo.addEventListener("input", mostrar);

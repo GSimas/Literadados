@@ -18,6 +18,8 @@ def test_casa_capa_exige_titulo_e_autor():
 
 # ---------- casamento entre prêmios (CA-26.5, design D31) ----------
 import csv
+import io
+import json
 
 import pytest
 
@@ -423,3 +425,123 @@ def test_nenhuma_funcao_de_modulo_definida_duas_vezes():  # uma segunda `_norm` 
     for arq in ("coleta.py", "build.py", "seo.py"):
         nomes = [n.name for n in ast.parse((raiz / arq).read_text(encoding="utf-8")).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
         assert len(nomes) == len(set(nomes)), (arq, sorted({n for n in nomes if nomes.count(n) > 1}))
+
+
+def test_linhas_ufsc():  # CA-42.2, CA-42.4, CA-42.5, CA-42.13
+    R = coleta.UFSC + "/resource/"
+    pessoas = {p["id"]: p for p in [
+        {"id": "ana", "nome": "Ana Lima", "ano_nascimento": "1900", "municipio_nascimento": "", "uf_nascimento": ""},
+        {"id": "luis", "nome": "Luís Delfino", "ano_nascimento": "1834", "municipio_nascimento": "Florianópolis", "uf_nascimento": "SC"},
+        {"id": "osvaldo", "nome": "Osvaldo de Melo", "ano_nascimento": "1929", "municipio_nascimento": "Florianópolis", "uf_nascimento": "SC"},
+        {"id": "rui", "nome": "Rui Sá", "ano_nascimento": "1950", "municipio_nascimento": "Recife", "uf_nascimento": "PE"},
+        {"id": "eva", "nome": "Eva Reis", "ano_nascimento": "", "municipio_nascimento": "", "uf_nascimento": ""}]}
+    a = lambda s, nome, **k: {"id": coleta.urllib.parse.unquote(s), "municipio": "4205407", "uf": "SC", "nome": nome, "obras": "2", "genero": "F", **k}
+    nomes = {"4205407": "Florianópolis"}
+    linhas, revisar = coleta.linhas_ufsc([
+        a("Ana_Lima", "Ana Lima", nasc="1901"),                              # ano a um de distância: casa
+        a("Luiz", "Luiz Delfino", nasc="1834", iguais="http://pt.dbpedia.org/resource/Lu%C3%ADs_Delfino"),  # casa pela Wikipédia
+        a("Osvaldo_Filho", "Osvaldo de Melo Filho", nasc="1929"),            # parecido: só candidato
+        a("Rui_S%C3%A1", "Rui Sá", nasc="1890"),                             # mesmo nome, ano diverge: não casa
+        a("Eva_Reis", "Eva Reis", nasc="1880"),                              # mesmo nome sem ano nem cidade para conferir: não casa
+        a("Futuro", "Zilda", nasc="2999", morte="1950"), a("Velha", "Zoé", nasc="1700", morte="1900"),  # anos impossíveis
+        a("D%26%2339%3BE%C3%A7a", "Othon d\\'Eça; Padre Othon", paginas="https://literaturabrasileira.ufsc.br/autores/?id=7"),
+        a("*_*_*", "* * *"), a("F._L.", "F. L."),                             # sem nome de pessoa: fora
+        a("Removida", "Removida")],
+        nomes, pessoas, {"luis-delfino": "luis"}, {}, {"removida"}, "2026-12-22")
+    L = {l["id"]: l for l in linhas}
+    assert {i: l["pessoa_id"] for i, l in L.items() if l["pessoa_id"]} == {"Ana_Lima": "ana", "Luiz": "luis"}
+    assert not {"Removida", "*_*_*", "F._L."} & set(L) and "Removida" not in str(revisar)
+    assert {(r["id"], r["pessoa_id"]) for r in revisar if r["pessoa_id"]} == {("Osvaldo_Filho", "osvaldo"), ("Rui_Sá", "rui"), ("Eva_Reis", "eva")}
+    assert L["Futuro"]["ano_nascimento"] == "" and L["Velha"]["ano_nascimento"] == L["Velha"]["ano_morte"] == ""
+    assert {r["id"] for r in revisar if not r["pessoa_id"]} == {"Futuro", "Velha"}
+    eca = L["D&#39;Eça"]
+    assert eca["nome"] == "D'Eça" and eca["url"].endswith("?id=7") and L["Rui_Sá"]["url"] == R + "Rui_S%C3%A1"
+    nome = coleta._nome_literario
+    assert nome("Chacal_(poeta)", "Ricardo de Carvalho Duarte") == "Chacal" and nome("Irineu_de_Sousa", "Barão de Mauá") == "Irineu de Sousa, Barão de Mauá"
+    # A decisão humana vale nos dois sentidos, e duas pessoas da UFSC nunca ficam com o mesmo perfil.
+    d, _ = coleta.linhas_ufsc([a("Osvaldo_Filho", "Osvaldo de Melo Filho"), a("Ana_Lima", "Ana Lima", nasc="1900")],
+                              nomes, pessoas, {}, {"osvaldo-filho": "osvaldo", "ana-lima": ""}, set(), "2026-12-22")
+    assert [l["pessoa_id"] for l in d] == ["osvaldo", ""]
+    dois, r = coleta.linhas_ufsc([a("Ana_Lima", "Ana Lima", nasc="1900"), a("Ana_Lima_2", "Ana Lima", nasc="1900")], nomes, pessoas, {}, {}, set(), "2026-12-22")
+    assert [l["pessoa_id"] for l in dois] == ["", ""] and len(r) == 2
+
+
+def test_repetidos_ufsc():  # CA-42.16
+    l = lambda i, nome, ano=1895, mun="1": {"id": i, "nome": nome, "ano_nascimento": ano, "municipio": mun, "pessoa_id": ""}
+    r = coleta.repetidos_ufsc([l("a", "Dionélio Machado"), l("b", "Dyonélio Machado"), l("c", "Rui Machado"), l("d", "Dionélio Machado", 1896), l("e", "Dionélio Machado", mun="2"), l("f", "Dionélio Machado", "")])
+    assert [(x["id"], x["motivo"]) for x in r] == [("a", "talvez repetido na UFSC: b")]
+
+
+def test_wiki_repete_depois_de_queda_de_rede(monkeypatch):  # CA-42.15
+    respostas = [TimeoutError("caiu"), {"query": {"redirects": [{"from": "Fulana", "to": "Fulana de Tal"}], "pages": {
+        "1": {"title": "Fulana de Tal", "extract": "F"}, "-1": {"title": "Ninguém", "missing": ""}, "2": {"title": "Silva", "pageprops": {"disambiguation": ""}}}}}]
+    def urlopen(*a, **k):
+        r = respostas.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return io.BytesIO(json.dumps(r).encode())
+    monkeypatch.setattr(coleta.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(coleta.time, "sleep", lambda s: None)
+    assert {k: v["title"] for k, v in coleta._wiki(["Fulana", "Ninguém", "Silva", "a|b"], 50).items()} == {"Fulana": "Fulana de Tal"}
+
+
+def test_verbete_le_cidade_e_anos():  # CA-42.15
+    v = lambda x: tuple(coleta._verbete(x).get(k) for k in ("lugar", "nasc", "morte"))
+    assert v("Trajano (Desterro, atual Florianópolis, 16 de janeiro de 1889, — Florianópolis, 14 de fevereiro de 1946) foi") == ("Desterro, atual Florianópolis", {1889}, {1946})
+    assert v("Artur (30 de agosto de 1909 — 2 de março de 2000) foi") == ("", {1909}, {2000})
+    assert v("Liberato (dito Neto) (Florianópolis, 29 de outubro de 1948) é") == ("Florianópolis", {1948}, set())
+    assert v("João (Santa Catarina, 1844 - Rio de Janeiro, 1916) foi") == ("Santa Catarina", {1844}, {1916})
+    assert v("Zé (Recife, 1850 ou 1851 — ?) foi")[1] == {1850, 1851}
+    assert v("Chacal (pseudônimo de Ricardo Duarte; Rio de Janeiro, 1951) é")[0] == "Rio de Janeiro"
+    assert coleta._verbete("Sem parêntese") == {} == coleta._verbete("Gláucia é escritora (Salvador, Bahia), premiada (2008).")
+
+
+def test_cidade_bate():  # CA-42.15
+    mun, ufs = {"4205407": ["Florianópolis", "Desterro"], "3304557": ["Rio de Janeiro"], "2607901": ["Bom Jardim"]}, {"SC": "Santa Catarina", "RJ": "Rio de Janeiro", "PE": "Pernambuco"}
+    b = lambda lugar, m, uf: coleta._cidade_bate(lugar, m, uf, mun, ufs)
+    assert b("cidade de Desterro, hoje Florianópolis", "4205407", "SC") and b("Rio de Janeiro, Brasil", "3304557", "RJ")
+    assert b("Bom Jardim, Rio de Janeiro", "2607901", "PE") is False  # mesma cidade no nome, outro estado
+    assert b("Rio de Janeiro, DF", "3304557", "RJ") and b("Desterro-SC", "4205407", "SC") and b("Ribeirão, distrito de Florianópolis", "4205407", "SC")
+    assert b("Niterói, Rio de Janeiro", "3304557", "RJ") is False  # o estado não vale como cidade
+    assert b("Santa Catarina, Brasil", "4205407", "SC") is None and b("", "4205407", "SC") is None
+    assert b("Recife, Pernambuco", "", "SC") is False and b("Tijucas", "", "SC") is None and b("Tijucas, SC", "", "SC") is None  # só com estado
+
+
+def test_juntar_ufsc():  # CA-42.2, CA-42.3
+    a = lambda i, cidade=None, **k: {"s": f"{coleta.UFSC}/resource/{i}", "nome": i, "obras": "1", **({"cidade": cidade} if cidade else {}), **k}
+    codigos = {(coleta._norm_lugar("Recife"), "PE"): "26", (coleta._norm_lugar("Olinda"), "PE"): "27", (coleta._norm_lugar("Natal"), "RN"): "24"}
+    pessoas, revisar = coleta.juntar_ufsc({
+        "PE": [a("Ana"), a("Ana", "Recife (Pernambuco)"), a("Bia"), a("Duas", "Recife"), a("Duas", "Olinda"), a("Longe", "Recife"), a("Velha", "Vila Velha"), a("Nova", "Sumida")],
+        "RN": [a("Longe", "Natal")], "": [a("Brasil")]}, codigos, {("Vila Velha", "PE"): "26"})
+    assert {p["id"]: (p["municipio"], p["uf"]) for p in pessoas} == {"Ana": ("26", "PE"), "Bia": ("", "PE"), "Duas": ("", "PE"), "Longe": ("", ""), "Velha": ("26", "PE"),
+                                                                    "Nova": ("", "PE"), "Brasil": ("", "")}
+    assert {(r["id"], r["motivo"].split(":")[0]) for r in revisar} == {("", "cidade sem código do IBGE"), ("Duas", "mais de um lugar de nascimento na UFSC"), ("Longe", "mais de um lugar de nascimento na UFSC")}
+
+
+def test_conferir_ufsc_oculta_o_que_diverge():  # CA-42.15
+    l = lambda i, nasc="", morte="", pid="": {"id": i, "nome": i, "ano_nascimento": nasc, "ano_morte": morte, "municipio": "4205407", "uf": "SC", "pessoa_id": pid}
+    linhas = [l("igual", 1850, 1900), l("ano", 1854, 1932), l("cidade", 1898), l("so_estado", 1844), l("homonimo", 1950), l("achado_pelo_nome", 1950),
+              l("na_base", 1865, pid="p"), l("sem_verbete", 1911), l("Já conferido", 1854), l("vazio")]
+    textos = {"igual": "I (Desterro, 1850 — Rio de Janeiro, 1900) foi", "ano": "A (Desterro, 1856 — Florianópolis, 1932) foi", "cidade": "C (Rio de Janeiro, 1898) foi",
+              "so_estado": "S (Santa Catarina, Brasil, 1844) foi", "homonimo": "H (Recife, 1820) foi", "achado_pelo_nome": "N (Tijucas, 1950) foi",
+              "Já conferido": "J (Tijucas, 1856) foi", "vazio": "V (Florianópolis, 1901) foi"}
+    r = coleta.conferir_ufsc(linhas, textos, {"igual", "ano", "cidade", "so_estado", "Já conferido", "vazio"}, {"4205407": ["Florianópolis", "Desterro"]}, {"SC": "Santa Catarina"},
+                             {"p": {"ano_nascimento": "1863", "municipio_nascimento": "Florianópolis", "uf_nascimento": "SC"}}, {"ja-conferido"})
+    L = {x["id"]: x for x in linhas}
+    assert {i for i, x in L.items() if not x["municipio"]} == {i for i, x in L.items() if not x["uf"]} == {"cidade", "achado_pelo_nome"}
+    assert {i for i, x in L.items() if not x["ano_nascimento"]} == {"ano", "na_base", "vazio"} and L["ano"]["ano_morte"] == 1932  # só o que diverge; vazio não é preenchido
+    assert [(x["id"], x["motivo"]) for x in r] == [("ano", "nascimento oculto: 1854 na UFSC, 1856 na Wikipédia"), ("cidade", "fora do lugar: Florianópolis, SC na UFSC, Rio de Janeiro na Wikipédia"),
+                                                  ("achado_pelo_nome", "fora do lugar: Florianópolis, SC na UFSC, Tijucas na Wikipédia"), ("na_base", "nascimento oculto: 1865 na UFSC, 1863 no Literadados")]
+
+
+def test_ufsc_para_se_quem_pediu_para_sair_mudou_de_id(bruto, monkeypatch):  # CA-42.13
+    assert coleta._chave_ufsc("d&#39;Eça_Neto") == coleta._chave_ufsc("d'Eça Neto")
+    resposta = {"results": {"bindings": [{"s": {"value": coleta.UFSC + "/resource/Fulana_Nova"}, "nome": {"value": "Fulana"}, "obras": {"value": "1"}}]}}
+    monkeypatch.setattr(coleta.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(json.dumps(resposta).encode()))
+    monkeypatch.setattr(coleta, "_territorios", lambda: {"4205407": {"tipo": "municipio", "nome": "Florianópolis", "pai": "42"}, "42": {"tipo": "uf", "nome": "Santa Catarina", "sigla": "SC", "pai": "1"}})
+    monkeypatch.setattr(coleta, "_ufsc_csv", lambda n: [{"id": "Fulana_Velha"}] if n == "excluidos" else [])
+    monkeypatch.setattr(coleta.time, "sleep", lambda s: None)
+    monkeypatch.setattr(coleta, "gravar", lambda *a: pytest.fail("gravou"))
+    monkeypatch.setattr(coleta.sys, "argv", ["coleta.py", "ufsc"])
+    with pytest.raises(SystemExit, match="fulana-velha"):
+        coleta.ufsc()

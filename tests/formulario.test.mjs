@@ -69,3 +69,21 @@ test("abrir /formulario direto leva ao formulário", async () => {
   const r = await worker.fetch(new Request("https://x.test/formulario"), {});
   assert.equal(r.headers.get("location"), "https://x.test/sobre.html#sugerir");
 });
+
+// Avaliação das respostas da Diadorim (CA-12.22)
+test("feedback: grava o voto cortado no tamanho, recusa o que não serve e não finge gravar", async () => {
+  const PEDIDOS = d1(), linhas = [];
+  const batch = PEDIDOS.batch;
+  PEDIDOS.batch = async (cs) => { linhas.push(cs[1].v); return batch(cs); };
+  const mandar = (corpo, env = {}, cab = { "content-type": "application/json" }) => worker.fetch(new Request("https://x.test/feedback", { method: "POST", headers: cab, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo) }), { PEDIDOS, ...env }, {});
+  assert.equal((await mandar({ voto: "ruim", categoria: "grafico", comentario: "x".repeat(5000), pergunta: "p", intruso: "1" })).status, 201);
+  assert.equal((await mandar({ voto: "bom", comentario: { a: 1 } })).status, 201);
+  assert.deepEqual([linhas[0][1], linhas[0][2], linhas[0][3].length, linhas[1][3]], ["ruim", "grafico", 4000, ""]);
+  assert.equal((await mandar({ voto: "talvez" })).status, 400);
+  assert.equal((await mandar("null")).status, 400);
+  assert.equal((await mandar("{")).status, 400);
+  assert.equal((await mandar({ voto: "bom" }, {}, { "content-type": "text/plain" })).status, 415);
+  assert.equal((await mandar({ voto: "bom" }, { LIMITE_FORM: { limit: async () => ({ success: false }) } })).status, 429);
+  assert.equal((await mandar({ voto: "bom" }, { PEDIDOS: undefined })).status, 502);
+  assert.equal(linhas.length, 2);
+});

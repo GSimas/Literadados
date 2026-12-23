@@ -153,6 +153,7 @@ export function htmlPerfil(id, { D, midiaPorId }) {
   const links = [
     m?.wikipedia_pt && `<a href="https://pt.wikipedia.org/wiki/${encodeURIComponent(m.wikipedia_pt.replace(/ /g, "_"))}" target="_blank" rel="noopener noreferrer">Wikipédia</a>`,
     p.wikidata && `<a href="https://www.wikidata.org/wiki/${esc(p.wikidata)}" target="_blank" rel="noopener noreferrer">Wikidata ${esc(p.wikidata)}</a>`,
+    `<span data-ufsc="${esc(id)}" hidden></span>`, // vira link em ligarUfsc, se a pessoa está no acervo (CA-42.11)
     `<a href="/pessoas/${encodeURIComponent(id)}/">Página permanente</a>`, // página estática, indexável (RF-27)
     `<a href="#/pessoa/${esc(id)}" data-copiar="${esc(id)}">Link deste perfil</a>`,
   ].filter(Boolean).join("");
@@ -205,7 +206,7 @@ let capas = null;
 // Município de nascimento ou da sede → perfil do município, na mesma página (RF-41). O código vem de pessoa-municipio.json e
 // editora-municipio.json, carregados só quando um perfil abre (o dados.json não comporta o código: RNF-06).
 const codigosMunicipio = {};
-const lerCodigos = (tipo) => (codigosMunicipio[tipo] ??= fetch(`${tipo}-municipio.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+const lerCodigos = (tipo) => (codigosMunicipio[tipo] ??= fetch(`/${tipo}-municipio.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 export async function ligarMunicipios(raiz) {
   for (const el of raiz.querySelectorAll("[data-municipio-de]")) {
     const [tipo, id] = el.dataset.municipioDe.split(":"), c = (await lerCodigos(tipo))[id];
@@ -215,8 +216,8 @@ export async function ligarMunicipios(raiz) {
 
 // Bloco "Em <cidade>" (CA-34.9, D40): pessoa, livro ou editora com vínculo num município mapeado ganha link para o mapeamento.
 let indiceMapa = null;
-const lerIndiceMapa = () => (indiceMapa ??= fetch("mapeamento/indice.json").then((r) => (r.ok ? r.json() : null)).catch(() => null));
-const urlMapeamento = (m, tipo, id) => `mapeamento.html${m === "4205407" ? "" : `?m=${m}`}#/${tipo}/${encodeURIComponent(id)}`;
+const lerIndiceMapa = () => (indiceMapa ??= fetch("/mapeamento/indice.json").then((r) => (r.ok ? r.json() : null)).catch(() => null));
+const urlMapeamento = (m, tipo, id) => `/mapeamento.html${m === "4205407" ? "" : `?m=${m}`}#/${tipo}/${encodeURIComponent(id)}`;
 // Perfil que só existe no mapeamento: o endereço dele, ou null (CA-31.5).
 export async function perfilNoMapeamento(tipo, id) {
   const m = (await lerIndiceMapa())?.[tipo]?.[id]?.[0];
@@ -232,7 +233,7 @@ export async function blocoMapeamento(raiz, tipo, id) {
 }
 
 export async function carregarCapas() {
-  capas ??= fetch("capas.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  capas ??= fetch("/capas.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return capas;
 }
 // Capa compacta (build._capa_compacta) → URLs da imagem e da página na fonte; `sites` remonta os prefixos (SITES_CAPA).

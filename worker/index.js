@@ -1,5 +1,5 @@
 // Literadados no Cloudflare Workers (RNF-07, D47). Os arquivos de web/ são servidos pelo Cloudflare sem passar por aqui
-// (run_worker_first só em /mcp e /formulario); este script recebe o formulário da página Sobre (CA-34.11) e é o servidor MCP (RF-36, D46): Streamable HTTP sem estado, JSON-RPC escrito à mão,
+// (run_worker_first só em /mcp, /formulario e /feedback); este script recebe o formulário da página Sobre (CA-34.11) e é o servidor MCP (RF-36, D46): Streamable HTTP sem estado, JSON-RPC escrito à mão,
 // só leitura. Os dados vêm do próprio site (binding ASSETS) e ficam na memória do isolate; as contas são as do painel (metricas.js).
 import * as M from "../web/metricas.js";
 
@@ -50,7 +50,8 @@ function dadosPainel(env) {
     M.juntar(D, await Promise.all((D.partes ?? []).map((p) => ler(env, `/${p}`))));
     D.participacao = M.expandir(D); // antes do índice: ele lê editora, prêmio e categoria das linhas expandidas
     const busca = (await ler(env, "/busca.json")) ?? { tipos: [], e: [] };
-    const indice = [...M.indiceBusca(D), ...M.entradasBusca(busca, "/premios.html")];
+    const indice = M.indiceBusca(D);
+    indice.push(...M.entradasBusca(busca, indice));
     return { D, linhas: D.participacao, indice };
   })().catch((e) => { painel = null; throw e; });
   return painel;
@@ -109,7 +110,7 @@ const inteiro = (descricao) => ({ type: "integer", description: descricao });
 export const FERRAMENTAS = [
   {
     name: "buscar", title: "Buscar no Literadados",
-    description: "Acha pessoas (autoras, autores, jurados), livros, editoras, edições de prêmio, estados, municípios, indicadores de leitura e eventos pelo nome. Devolve o id e o link de cada resultado, para usar nas outras ferramentas.",
+    description: "Acha pessoas (autoras, autores, jurados), livros, editoras, edições de prêmio, estados, municípios, indicadores de leitura, eventos, concursos literários e clubes do livro pelo nome. Devolve o id e o link de cada resultado, para usar nas outras ferramentas.",
     inputSchema: { type: "object", properties: { texto: texto("Nome ou trecho (sem acento funciona)."), tipo: texto("Opcional: Pessoa, Livro, Editora, Edição, Estado, Município, Indicador, Evento…"), limite: inteiro("Até 20 (padrão 10).") }, required: ["texto"] },
     async run(a, env) {
       if (typeof a.texto !== "string" || !a.texto.trim()) throw new Entrada("texto vazio");
@@ -313,10 +314,36 @@ async function formulario(req, env, ctx) {
   return Response.redirect(new URL("/mapeamento-obrigado.html", req.url).href, 303);
 }
 
+// ---------- avaliação das respostas da Diadorim (CA-12.22, D58) ----------
+// Só guarda, na tabela `feedback` do mesmo D1; sem e-mail por voto. O IP serve ao limite de envios e não é gravado.
+const CAMPOS_FEEDBACK = { voto: 4, categoria: 20, comentario: 4000, pergunta: 1000, resposta: 8000, consultas: 6000, modelo: 120, pagina: 20 };
+const TABELA_FEEDBACK = `CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, recebido_em TEXT NOT NULL, voto TEXT NOT NULL, categoria TEXT, comentario TEXT, pergunta TEXT, resposta TEXT,
+  consultas TEXT, modelo TEXT, pagina TEXT)`;
+async function feedback(req, env) {
+  const dizer = (status, erro) => new Response(JSON.stringify(erro ? { erro } : { ok: true }), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  if (req.method !== "POST") return dizer(405, "use POST");
+  if (!/^application\/json\b/i.test(req.headers.get("content-type") ?? "")) return dizer(415, "use application/json"); // outro site não consegue mandar isto sem permissão (CORS)
+  if (env.LIMITE_FORM && !(await env.LIMITE_FORM.limit({ key: `feedback:${req.headers.get("cf-connecting-ip") ?? "sem-ip"}` })).success) return dizer(429, "muitos envios em pouco tempo");
+  if (+(req.headers.get("content-length") ?? 0) > MAX_CORPO) return dizer(413, "texto longo demais");
+  let veio;
+  try { veio = JSON.parse(await req.text()); } catch { return dizer(400, "JSON inválido"); }
+  const p = Object.entries(CAMPOS_FEEDBACK).map(([k, max]) => (typeof veio?.[k] === "string" ? veio[k].trim().slice(0, max) : ""));
+  if (!["bom", "ruim"].includes(p[0])) return dizer(400, "voto deve ser bom ou ruim");
+  try {
+    await env.PEDIDOS.batch([env.PEDIDOS.prepare(TABELA_FEEDBACK),
+      env.PEDIDOS.prepare("INSERT INTO feedback (recebido_em, voto, categoria, comentario, pergunta, resposta, consultas, modelo, pagina) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), ...p)]);
+  } catch (e) {
+    console.error("feedback não gravado:", e.message);
+    return dizer(502, "não foi gravado");
+  }
+  return dizer(201);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/formulario") return formulario(req, env, ctx);
+    if (url.pathname === "/feedback") return feedback(req, env);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CABECALHOS });
     if (req.method !== "POST") return new Response("MCP do Literadados: use POST com JSON-RPC (Streamable HTTP, sem estado). Documentação: " + SITE + "/api/",

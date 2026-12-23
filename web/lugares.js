@@ -2,7 +2,7 @@
 // Números de metricas.perfilLugar (testada) sobre o recorte completo de autores; gráficos desenhados depois de o diálogo abrir.
 import * as M from "./metricas.js";
 import { esc, fmt, fmtPct, css, largura, estilo, desenhar, tabela, astGenero, nPequeno, nomesPremios, cartaoKpi } from "./ui.js";
-import { htmlIndicadores, ligarIndicadores, mapaBrasil } from "./municipio.js";
+import { htmlIndicadores, ligarIndicadores, mapaBrasil, blocoUfscEstado } from "./municipio.js";
 
 const ehBR = (u) => u.uf !== "EX";
 
@@ -12,7 +12,7 @@ let leituraJ = null;
 async function blocoLeitura() {
   const el = document.getElementById("lugar-leitura");
   if (!el) return;
-  leituraJ ??= fetch("leitura.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  leituraJ ??= fetch("/leitura.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const J = await leituraJ;
   if (!J) return;
   const t = el.dataset.tipo === "uf" ? J.territorios.find((x) => x.tipo === "uf" && x.sigla === el.dataset.territorio)
@@ -69,6 +69,7 @@ export function htmlLugar(tipo, chave, { D, linhas }) {
       ${uf ? "" : `<section><h3>Pessoas-autoras por estado</h3><div class="grafico" id="lugar-ufs"></div>
         <p class="chips">${ufsDoLugar.map((u) => `<a class="chip-link" href="#/uf/${u.uf}">${esc(u.nome)}</a>`).join("")}</p></section>`}
       <section id="lugar-leitura" data-territorio="${uf ? esc(uf.uf) : esc(chave)}" data-tipo="${uf ? "uf" : "regiao"}"></section>
+      ${uf ? `<div id="lugar-ufsc" hidden></div>` : ""}
       <section><h3>Quem nasceu ${uf ? "aqui" : "na região"} (${fmt(pessoas.length)})</h3>
         <p class="chips">${pessoas.map((x) => `<button type="button" class="link-pessoa" data-pessoa="${esc(x.id)}">${esc(x.nome)}${x.vitorias ? " <span aria-hidden='true'>★</span>" : ""}</button>`).join("") || "<span class='muted'>Ninguém no recorte.</span>"}</p></section>
     </div>
@@ -76,6 +77,8 @@ export function htmlLugar(tipo, chave, { D, linhas }) {
 
   const desenharTudo = () => {
     blocoLeitura();
+    const elUfsc = document.getElementById("lugar-ufsc");
+    if (elUfsc) blocoUfscEstado(uf.uf).then((h) => { if (h) elUfsc.outerHTML = h; });
     const corpo = document.querySelector(".lugar-corpo");
     const w = (id) => largura(document.getElementById(id));
     // Mini-mapa: o lugar em destaque; as demais UFs levam aos próprios perfis.

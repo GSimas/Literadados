@@ -624,15 +624,27 @@ export function facetar(linhas, fn, ordem = [], nomes = {}) {
 }
 
 // ---------- busca determinística (RF-21, D23) ----------
-const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção"];
+const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Concurso literário", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC"];
 // "&" vale "e" (CA-21.1): "livros e livros" acha "Livros & Livros", e vice-versa.
 export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/&/g, " e ").replace(/\s+/g, " ").trim();
 
 // Entradas de busca.json (CA-31.5, D37): {tipos, e: [[índice do tipo, rótulo, detalhe, href, termos extras?]]}, gravado pelo
-// build para todas as páginas. No livro, o detalhe é a autoria e também é pesquisável. `pular`: prefixo de href que a página já cobre com um índice mais rico (o painel de prêmios).
-export function entradasBusca(J, pular = null) {
-  return J.e.filter((x) => !pular || !x[3].startsWith(pular)).map(([t, rotulo, sub, href, extra = ""]) =>
+// build para todas as páginas. No livro, o detalhe é a autoria e também é pesquisável. `indice`: o que a página já tem (metricas.indiceBusca);
+// o mesmo endereço não entra duas vezes (CA-21.4). href numérico = código do município: o endereço repetido 5.571 vezes custava 140 KB.
+export function entradasBusca(J, indice = []) {
+  const tem = new Set(indice.map((e) => (e.href.startsWith("#") ? `/premios.html${e.href}` : e.href)));
+  return J.e.map(([t, rotulo, sub, h, extra]) => [t, rotulo, sub, typeof h === "number" ? `/leitura.html#/municipio/${h}` : h, extra]).filter((x) => !tem.has(x[3])).map(([t, rotulo, sub, href, extra = ""]) =>
     ({ tipo: J.tipos[t], rotulo, sub, href, nome: normalizar(rotulo), chave: normalizar(`${rotulo} ${J.tipos[t] === "Livro" ? sub : extra}`) }));
+}
+// Entradas de autores-ufsc/busca.json (CA-42.10): quem está no acervo da UFSC e não tem perfil aqui. Ficam num índice à parte e abrem a página da UFSC.
+// u: número = página da biblioteca digital; 0 = recurso com o próprio nome; texto = recurso com outro nome.
+export function entradasUfsc(J) {
+  const recurso = (x) => `https://dados.literaturabrasileira.ufsc.br/resource/${encodeURIComponent(x)}`;
+  return J.e.map(([rotulo, u, n, m, l], ordem) => {
+    const vida = n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "", nome = normalizar(rotulo);
+    return { tipo: "Acervo da UFSC", rotulo, sub: [vida, J.l[l], "abre no site da UFSC ↗"].filter(Boolean).join(" · "), nome, chave: nome, ordem, // o arquivo vem do maior para o menor número de obras
+      href: typeof u === "string" ? recurso(u) : u ? `https://literaturabrasileira.ufsc.br/autores/?id=${u}` : recurso(rotulo.replaceAll(" ", "_")) };
+  });
 }
 const DESTINOS = [
   ["Gráfico", "Linha do tempo", "composição de cada edição e vencedoras", "#/grafico/linha-do-tempo"],
@@ -703,7 +715,7 @@ export function indiceBusca(D) {
 }
 
 // Pontuação: 0 nome exato · 1 começo do nome · 2 começo de palavra · 3 toda palavra digitada começa uma palavra do nome ·
-// 4 trecho do nome · 5 só nos termos extras (ex.: livro achado pelo nome do autor). Desempate: tipo, tamanho, ordem alfabética.
+// 4 trecho do nome · 5 só nos termos extras (ex.: livro achado pelo nome do autor). Desempate: tipo, número de obras (só no acervo da UFSC), tamanho, ordem alfabética.
 export function buscar(indice, termo, n = 12) {
   const t = normalizar(termo);
   if (!t) return [];
@@ -717,7 +729,7 @@ export function buscar(indice, termo, n = 12) {
     res.push([s, e]);
   }
   return res.sort(([sa, a], [sb, b]) => sa - sb || TIPOS_BUSCA.indexOf(a.tipo) - TIPOS_BUSCA.indexOf(b.tipo)
-    || a.rotulo.length - b.rotulo.length || a.rotulo.localeCompare(b.rotulo, "pt-BR")).slice(0, n).map(([, e]) => e);
+    || (a.ordem ?? 0) - (b.ordem ?? 0) || a.rotulo.length - b.rotulo.length || a.rotulo.localeCompare(b.rotulo, "pt-BR")).slice(0, n).map(([, e]) => e);
 }
 
 // ---------- perfil de UF ou região (RF-22, D23) ----------
@@ -995,6 +1007,83 @@ export function eventosParaTexto(f, anoPadrao) {
   return q.toString();
 }
 
+// ---------- módulo Concursos literários (RF-43, D59) ----------
+// "hoje" é parâmetro (AAAA-MM-DD). O prazo vale até o fim do dia em Brasília, onde quer que a pessoa esteja (CA-43.5).
+export const GENEROS_CONCURSO = { conto: "Conto", cronica: "Crônica", poesia: "Poesia", trova: "Trova", haicai: "Haicai", romance: "Romance", novela: "Novela", dramaturgia: "Dramaturgia",
+  infantil: "Infantil", juvenil: "Juvenil", ensaio: "Ensaio", cordel: "Cordel", carta: "Carta", microconto: "Microconto", quadrinhos: "Quadrinhos", outro: "Outro" };
+export const TIPOS_ORGANIZADOR = { prefeitura: "Prefeitura ou órgão municipal", estado: "Órgão estadual", uniao: "Órgão federal", academia: "Academia de letras", universidade: "Universidade ou instituto",
+  empresa: "Editora ou empresa", associacao: "Associação ou coletivo", outro: "Outro" };
+export const SITUACOES_CONCURSO = { aberta: "Inscrições abertas", abre: "Vai abrir", encerrada: "Encerradas", suspensa: "Suspenso", cancelada: "Cancelado" };
+export const FORMAS_CONCURSO = { online: "pela internet", email: "por e-mail", correio: "pelos Correios", presencial: "em mãos" };
+export const hojeBrasilia = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+export const situacaoConcurso = (e, hoje) => (e.situacao !== "anunciada" ? e.situacao : e.fim < hoje ? "encerrada" : e.inicio > hoje ? "abre" : "aberta");
+export const diasAte = (fim, hoje) => Math.round((Date.parse(fim) - Date.parse(hoje)) / 864e5);
+// Campo não informado não elimina a edição por UF nem idade (a pessoa confere no edital); "gratuito" e "em dinheiro" exigem que o edital diga (CA-43.3).
+export function filtrarConcursos(J, f = {}, hoje) {
+  return J.edicoes.filter((e) => (!f.genero || e.generos?.includes(f.genero)) && (!f.uf || !e.ufs || e.ufs.includes(f.uf))
+    && (!f.idade || ((e.idade_min ?? 0) <= f.idade && (e.idade_max ?? 999) >= f.idade)) && (!f.gratis || e.taxa === 0) && (!f.dinheiro || e.dinheiro === true)
+    && (!f.sit || situacaoConcurso(e, hoje) === f.sit) && (!f.ano || (e.inicio ?? e.fim).slice(0, 4) <= f.ano && e.fim.slice(0, 4) >= f.ano));
+}
+export function resumoConcursos(edicoes, hoje) {
+  const premios = edicoes.map((e) => e.premio_maior).filter(Boolean).sort((a, b) => a - b), m = premios.length >> 1;
+  const conta = (fn) => edicoes.filter(fn).length;
+  return { concursos: new Set(edicoes.map((e) => e.concurso)).size, edicoes: edicoes.length, abertas: conta((e) => situacaoConcurso(e, hoje) === "aberta"),
+    gratuitas: conta((e) => e.taxa === 0), comTaxa: conta((e) => e.taxa != null), dinheiro: conta((e) => e.dinheiro === true), comDinheiro: conta((e) => e.dinheiro != null),
+    mediana: premios.length ? (premios.length % 2 ? premios[m] : (premios[m - 1] + premios[m]) / 2) : null, comValor: premios.length };
+}
+export function concursosDeTexto(texto) {
+  const q = new URLSearchParams(texto ?? ""), idade = Math.trunc(+q.get("idade"));
+  return { genero: GENEROS_CONCURSO[q.get("genero")] ? q.get("genero") : "", uf: /^[A-Z]{2}$/.test(q.get("uf") ?? "") ? q.get("uf") : "", idade: idade > 0 && idade < 121 ? idade : "",
+    gratis: q.get("gratis") === "1", dinheiro: q.get("dinheiro") === "1", sit: SITUACOES_CONCURSO[q.get("sit")] ? q.get("sit") : "" };
+}
+export function concursosParaTexto(f) {
+  const q = new URLSearchParams();
+  for (const k of ["genero", "uf", "idade", "sit"]) if (f[k]) q.set(k, f[k]);
+  for (const k of ["gratis", "dinheiro"]) if (f[k]) q.set(k, "1");
+  return q.toString();
+}
+// Lembrete de prazo (CA-43.9): evento de dia inteiro no último dia, com alarme 3 dias antes. Linha dobrada em 60 caracteres: com acentos, cabe nos 75 bytes do formato.
+export function icsConcurso(nome, e, url, agora = new Date()) {
+  const txt = (t) => String(t).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n"), dia = (d) => d.replaceAll("-", "");
+  const seguinte = new Date(Date.parse(e.fim) + 864e5).toISOString().slice(0, 10);
+  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Literadados//Concursos//PT-BR", "BEGIN:VEVENT", `UID:${e.concurso}-${e.fim}@literadados`,
+    `DTSTAMP:${agora.toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${dia(e.fim)}`, `DTEND;VALUE=DATE:${dia(seguinte)}`,
+    `SUMMARY:${txt(`Último dia: ${nome}`)}`, `DESCRIPTION:${txt(`Confira o edital antes de se inscrever: ${e.edital ?? e.fonte}`)}`, `URL:${url}`,
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${txt(`Faltam 3 dias: ${nome}`)}`, "TRIGGER:-P3D", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
+  return `${linhas.map((l) => l.match(/.{1,60}/gu).join("\r\n ")).join("\r\n")}\r\n`;
+}
+
+// ---------- módulo Clubes do livro (RF-45, D61) ----------
+export const FORMATOS_CLUBE = { presencial: "Presencial", online: "On-line", hibrido: "Híbrido", nao_informado: "Formato não informado" };
+export const ORGS_CLUBE = { biblioteca: "Biblioteca", livraria: "Livraria", sesc: "Sesc", universidade: "Universidade", rede: "Rede de clubes", editora: "Editora", centro_cultural: "Centro cultural", poder_publico: "Órgão público",
+  outro: "Outra instituição", independente: "Independente" };
+export const LOCAIS_CLUBE = { livraria: "Em livraria", biblioteca: "Em biblioteca", cafe: "Em café ou bar", espaco_publico: "Em espaço público", casa: "Em casa (endereço não publicado)", online: "On-line", nao_informado: "Local não informado" };
+// Vazio nunca vira gratuito (CA-45.3).
+export const custoClube = (c) => (c.gratuito == null ? "Custo não informado" : c.gratuito ? "Gratuito" : "Pago");
+// {aqui, online}: com um lugar escolhido (UF, município ou cidade na busca), os on-line de fora que aceitam gente nova vão num grupo separado (CA-45.6).
+export function filtrarClubes(J, f = {}) {
+  const lug = (c) => J.lugares[c.municipio] ?? [], q = normalizar(f.q);
+  const base = J.clubes.filter((c) => (!f.formato || c.formato === f.formato) && (!f.org || (f.org === "rede" ? c.organizacao_tipo === "rede" || !!c.rede : c.organizacao_tipo === f.org)) && (!f.gratis || c.gratuito === true));
+  const aqui = base.filter((c) => (!f.uf || lug(c)[1] === f.uf) && (!f.mun || c.municipio === f.mun) && (!q || normalizar([c.nome, c.foco, c.organizacao, c.publico, c.bairro, ...lug(c)].join(" ")).includes(q)));
+  const lugar = f.uf || f.mun || (q && Object.values(J.lugares).some(([n]) => normalizar(n).includes(q)));
+  return { aqui, online: lugar ? base.filter((c) => c.formato === "online" && c.situacao === "ativa" && c.aberto !== false && !aqui.includes(c)) : [] };
+}
+export function resumoClubes(cs) {
+  const conta = (fn) => cs.filter(fn).length;
+  return { clubes: cs.length, cidades: new Set(cs.map((c) => c.municipio).filter(Boolean)).size, presenciais: conta((c) => c.formato === "presencial"), online: conta((c) => c.formato === "online"), hibridos: conta((c) => c.formato === "hibrido"),
+    gratuitos: conta((c) => c.gratuito === true), comCusto: conta((c) => c.gratuito != null), independentes: conta((c) => c.organizacao_tipo === "independente"), rede: conta((c) => c.rede === "leia-mulheres") };
+}
+export function clubesDeTexto(texto, J) {
+  const q = new URLSearchParams(texto ?? ""), mun = J.lugares[q.get("mun")] ? q.get("mun") : "", uf = mun ? J.lugares[mun][1] : J.ufs[q.get("uf")] ? q.get("uf") : "";
+  return { q: (q.get("q") ?? "").trim().slice(0, 80), uf, mun, formato: FORMATOS_CLUBE[q.get("formato")] ? q.get("formato") : "", org: ORGS_CLUBE[q.get("org")] ? q.get("org") : "", gratis: q.get("gratis") === "1" };
+}
+export function clubesParaTexto(f) {
+  const q = new URLSearchParams();
+  for (const k of ["q", "uf", "mun", "formato", "org"]) if (f[k] && !(k === "uf" && f.mun)) q.set(k, f[k]);
+  if (f.gratis) q.set("gratis", "1");
+  return q.toString();
+}
+
 // ---------- módulo Editoras (RF-38, D49) ----------
 export const ORIGENS_EDITORA = { premio: "Com obra indicada a prêmio", mapa: "Mapeadas em Florianópolis", wikidata: "Só no Wikidata" };
 export const SEM_SEDE = "sem";  // valor do filtro de UF para editora sem estado informado
@@ -1135,16 +1224,23 @@ export function obrasParaTexto(f) {
 
 // ---------- perfil de município em qualquer página (RF-41, D53) ----------
 // Código IBGE de um endereço de perfil (#/municipio/<código> ou o antigo #/cidade/<código>); null se não for um.
+// Endereço de um perfil dos prêmios ou do mapeamento → { pagina, mapa, tipo, chave }, ou null (RF-44). O site no ar tira o ".html".
+export function rotaDePerfil(url) {
+  const p = /^\/(premios|mapeamento)(?:\.html)?$/.exec(url.pathname)?.[1], h = /^#\/(pessoa|obra|editora|uf|regiao|edicao)\/(.+)$/.exec(url.hash);
+  return p && h ? { pagina: p, mapa: url.searchParams.get("m") || "4205407", tipo: h[1], chave: decodeURIComponent(h[2]) } : null;
+}
 export const codigoMunicipio = (href) => /#\/(?:municipio|cidade)\/(\d{7})$/.exec(href ?? "")?.[1] ?? null;
 // Os dois primeiros dígitos do código do IBGE são a UF.
 const UF_IBGE = { 11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17: "TO", 21: "MA", 22: "PI", 23: "CE", 24: "RN", 25: "PB", 26: "PE", 27: "AL", 28: "SE", 29: "BA",
   31: "MG", 32: "ES", 33: "RJ", 35: "SP", 41: "PR", 42: "SC", 43: "RS", 50: "MS", 51: "MT", 52: "GO", 53: "DF" };
 export const ufDoMunicipio = (cod) => UF_IBGE[String(cod).slice(0, 2)] ?? null;
 // Registros dos módulos num município. Evento conta pela sede ou por ter tido edição ali; editora, da mais indicada para a menos.
-export function registrosDoMunicipio(cod, { L, E, V }) {
+export function registrosDoMunicipio(cod, { L, E, V, K, B }) {
   const nome = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
   const comEdicao = new Set((V?.edicoes ?? []).filter((e) => e.municipio === cod).map((e) => e.evento));
   return { livrarias: (L?.livrarias ?? []).filter((l) => l.mun === cod).sort(nome),
     editoras: (E?.editoras ?? []).filter((e) => e.mun === cod).sort((a, b) => (b.ind ?? 0) - (a.ind ?? 0) || nome(a, b)),
-    eventos: (V?.eventos ?? []).filter((e) => e.municipio === cod || comEdicao.has(e.id)).sort(nome) };
+    eventos: (V?.eventos ?? []).filter((e) => e.municipio === cod || comEdicao.has(e.id)).sort(nome),
+    concursos: (K?.concursos ?? []).filter((c) => c.municipio === cod).sort(nome),
+    clubes: (B?.clubes ?? []).filter((c) => c.municipio === cod && c.situacao === "ativa").sort(nome) };
 }

@@ -1,7 +1,7 @@
 // Perfil de município em qualquer página (RF-41, D53): uma janela própria, aberta por qualquer link #/municipio/<código> ou
 // #/cidade/<código>, ou elemento com data-municipio, sem trocar de página. busca.js importa este módulo, e toda página carrega a busca.
 import * as M from "./metricas.js";
-import { esc, fmt, css, tabela, largura, larguraTexto, estilo, desenhar, cartaoKpi, carregarGraficos, fecharPerfilAoClicarFora, movimentoReduzido } from "./ui.js";
+import { esc, fmt, css, tabela, largura, larguraTexto, estilo, desenhar, cartaoKpi, carregarGraficos, fecharPerfilAoClicarFora, linkMunicipio, movimentoReduzido } from "./ui.js";
 
 // ---------- indicadores de leitura: formatação e cartões, usados também pelo módulo Leitura ----------
 export const DIMS = { total: "Sem recorte", sexo: "Sexo", cor_raca: "Cor ou raça", faixa_etaria: "Faixa etária", escolaridade: "Escolaridade", rede: "Rede (escolas)", situacao: "Situação do domicílio", canal: "Canal de venda" };
@@ -183,16 +183,46 @@ function blocoLivrarias(cod, uf, nome, L, C, ls) {
     <p><a class="botao" href="/sobre.html?tipo=livraria&amp;cidade=${encodeURIComponent(`${nome} (${uf})`)}#sugerir">Sugerir uma livraria</a></p>`);
 }
 
+// Acervo da UFSC (RF-42): cadastro à parte dos prêmios, com o crédito pedido pelo NUPILL e o limite do que ele diz.
+const CREDITO_UFSC = `<a href="https://literaturabrasileira.ufsc.br/" target="_blank" rel="noopener noreferrer">Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)</a>`;
+function blocoUfsc(xs, consulta) {
+  const vida = (n, m) => (n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "");
+  return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(xs.length, "pessoa nascida aqui", "pessoas nascidas aqui")}`, `
+    ${lista(xs, ([nome, n, m, obras, url, id]) => `${id ? `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(nome)}</a>` : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}\u00a0↗</a>`}
+      <span class="muted">${[vida(n, m), id ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${plural(obras, "obra", "obras").replace(" ", "\u00a0")}\u00a0↗</a>` : plural(obras, "obra", "obras")].filter(Boolean).join(" · ")}</span>`)}
+    ${rodapeUfsc(consulta)}`);
+}
+const rodapeUfsc = (consulta) => `<p class="muted pequeno">É um catálogo histórico, não um censo: mostra quem tem obra registrada nele. Datas e cidades são as da UFSC. Quando divergem da Wikipédia ou do nosso cadastro, o ano não aparece, e quem teria nascido em outra cidade sai desta lista até ser conferido. Muitos nomes não têm outra fonte para comparar, e pode haver erro. Quem está aqui não necessariamente concorreu a prêmio.</p>
+    <p class="muted pequeno">Fonte: ${CREDITO_UFSC}, consulta em ${data(consulta)}.</p>`;
+// O mesmo acervo no perfil do estado, em Prêmios e em Leitura: total, cidades com mais nomes e quem só tem o estado (CA-42.9). Vazio se não há dado.
+export async function blocoUfscEstado(uf) {
+  const [U, T] = await Promise.all([talvez(`/autores-ufsc/${uf}.json`), talvez(`/leitura/municipios/${uf}.json`)]);
+  if (!U || !T) return "";
+  const nomes = new Map(T.municipios), cidades = Object.entries(U.municipios).map(([cod, xs]) => [cod, xs.length]).sort((a, b) => b[1] - a[1] || nomes.get(a[0]).localeCompare(nomes.get(b[0]), "pt-BR"));
+  const total = cidades.reduce((s, [, n]) => s + n, U.so_estado);
+  if (!total) return "";
+  return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(total, "pessoa nascida no estado", "pessoas nascidas no estado")}`, `
+    ${cidades.length ? `<p>Em ${plural(cidades.length, "município", "municípios")}, do que tem mais nomes para o que tem menos:</p>
+    ${lista(cidades, ([cod, n]) => `${linkMunicipio(cod, nomes.get(cod))} <span class="muted">${plural(n, "pessoa", "pessoas")}</span>`)}` : ""}
+    ${U.so_estado ? `<p>${plural(U.so_estado, "pessoa tem", "pessoas têm")} só o estado, sem a cidade.</p>` : ""}
+    ${rodapeUfsc(U.consultado_em)}`);
+}
+// "N obras na Biblioteca Digital da UFSC" no perfil de quem está nas duas bases (CA-42.11). O arquivo só é pedido quando um perfil abre.
+export async function ligarUfsc(raiz, id) {
+  const [obras, url] = (await talvez("/autores-ufsc/pessoas.json"))?.[id] ?? [], alvo = raiz.querySelector(`[data-ufsc="${CSS.escape(id)}"]`);
+  if (obras && alvo) alvo.outerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${plural(obras, "obra", "obras")} na Biblioteca Digital da UFSC</a>`;
+}
+
 async function preencher(corpo, cod, atual) {
   const uf = M.ufDoMunicipio(cod);
-  const [T, L, C, E, V] = await Promise.all([ler(`/leitura/municipios/${uf}.json`), talvez("/livrarias.json"), talvez(`/leitura/livrarias_cnpj/${uf}.json`), talvez("/editoras.json"), talvez("/eventos.json")]);
+  const [T, L, C, E, V, U, K, B] = await Promise.all([ler(`/leitura/municipios/${uf}.json`), talvez("/livrarias.json"), talvez(`/leitura/livrarias_cnpj/${uf}.json`), talvez("/editoras.json"), talvez("/eventos.json"), talvez(`/autores-ufsc/${uf}.json`), talvez("/concursos.json"), talvez("/clubes.json")]);
   if (!atual()) return;
   const mun = T.municipios.find((x) => x[0] === cod);
   if (!mun) throw new Error(`município ${cod} fora da lista de ${uf}`);
-  const [, nome, pop] = mun, pessoas = T.pessoas[cod] ?? [], r = M.registrosDoMunicipio(cod, { L, E, V });
+  const [, nome, pop] = mun, pessoas = T.pessoas[cod] ?? [], r = M.registrosDoMunicipio(cod, { L, E, V, K, B });
   const cenario = L?.cenario.includes(cod) ? await talvez(`/mapeamento/${cod}.json`) : null;
   if (!atual()) return;
-  const vazios = [!pessoas.length && "pessoas-autoras nascidas aqui", E && !r.editoras.length && "editoras", V && !r.eventos.length && "eventos literários"].filter(Boolean);
+  const vazios = [!pessoas.length && "pessoas-autoras nascidas aqui", E && !r.editoras.length && "editoras", V && !r.eventos.length && "eventos literários", K && !r.concursos.length && "concursos literários", B && !r.clubes.length && !cenario && "clubes do livro"].filter(Boolean);
   const nomeUF = (s) => L?.ufs[s]?.[1] ?? s;
   corpo.innerHTML = `<header class="perfil-cab lugar-cab"><div class="lugar-mapa duplo"></div>
       <div><p class="sobretitulo">Município · <a class="mun" href="${linkUF(uf)}" title="Abrir o perfil do estado">${esc(nomeUF(uf))}</a></p><h2 id="municipio-nome">${esc(nome)}</h2>
@@ -201,9 +231,13 @@ async function preencher(corpo, cod, atual) {
       ${cenario ? cartao("Cenário de Florianópolis", "Cena literária mapeada", `<p>${fmt(cenario.livrarias.filter((x) => x.situacao === "ativa").length)} livrarias ativas · ${fmt(cenario.clubes.length)} clubes do livro · ${fmt(cenario.editoras.length)} editoras · ${fmt(cenario.pessoas.length)} autoras e autores</p>
         <p><a class="botao" href="/mapeamento.html">Abrir o mapeamento →</a></p>`) : ""}
       ${pessoas.length ? cartao("Prêmios", `Pessoas-autoras nascidas aqui: ${fmt(pessoas.length)}`, lista(pessoas, ([id, n]) => `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(n)}</a>`)) : ""}
+      ${U?.municipios[cod] ? blocoUfsc(U.municipios[cod], U.consultado_em) : ""}
       ${r.editoras.length ? cartao("Editoras", `Editoras com sede aqui: ${fmt(r.editoras.length)}`, `${lista(r.editoras, (x) => `<a href="${x.ind ? rota("premios", `#/editora/${encodeURIComponent(x.id)}`) : `/editoras.html?q=${encodeURIComponent(x.nome)}`}">${esc(x.nome)}</a>${x.ind ? ` <span class="muted">${plural(x.ind, "indicação", "indicações")} a prêmios</span>` : ""}`)}
         <p class="muted pequeno">Mapeadas até agora; não é censo.</p>`) : ""}
       ${r.eventos.length ? cartao("Eventos", `Eventos literários: ${fmt(r.eventos.length)}`, lista(r.eventos, (x) => `<a href="${rota("eventos", `#/evento/${esc(x.id)}`)}">${esc(x.nome)}</a> <span class="muted">${esc(M.TIPOS_EVENTO[x.tipo])}</span>`)) : ""}
+      ${r.concursos.length ? cartao("Concursos", `Concursos literários: ${fmt(r.concursos.length)}`, lista(r.concursos, (x) => `<a href="${rota("concursos", `#/concurso/${esc(x.id)}`)}">${esc(x.nome)}</a>`)) : ""}
+      ${r.clubes.length ? cartao("Clubes do livro", `Clubes do livro ativos: ${fmt(r.clubes.length)}`, `${lista(r.clubes, (x) => `<a href="${rota("clubes", `#/clube/${esc(x.id)}`)}">${esc(x.nome)}</a>${x.periodicidade ? ` <span class="muted">${esc(x.periodicidade)}</span>` : ""}`)}
+        <p class="muted pequeno">Mapeados até agora; não é censo.</p>`) : ""}
       ${L ? blocoLivrarias(cod, uf, nome, L, C, r.livrarias) : ""}
       ${vazios.length ? `<p class="muted">Sem registro no Literadados até agora: ${vazios.join(", ")}. Isso não quer dizer que não existam na cidade.</p>` : ""}
       <div class="mun-leitura" aria-live="polite"><p class="muted">Carregando os indicadores de leitura…</p></div></div>`;
@@ -234,7 +268,15 @@ function montar() {
   fecharPerfilAoClicarFora(dlg);
   dlg.addEventListener("close", () => { vez++; }); // o que ainda estiver chegando não escreve mais
   // Link de dentro leva a outro perfil ou página: a janela sai da frente. (Outro município troca o conteúdo; ver o clique, abaixo.)
-  dlg.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (a && /^[/#]/.test(a.getAttribute("href")) && !comTecla(e)) dlg.close(); });
+  dlg.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || !/^[/#]/.test(a.getAttribute("href")) || comTecla(e)) return;
+    dlg.close();
+    const destino = new URL(a.href);
+    if (!M.rotaDePerfil(destino)) return;
+    e.preventDefault(); // pessoa, editora ou estado: perfil na mesma página (RF-44)
+    import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
+  });
 }
 export async function abrirMunicipio(cod) {
   if (!dlg) montar();
