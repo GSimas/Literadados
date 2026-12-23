@@ -16,7 +16,7 @@ RAIZ = Path(__file__).parent
 TABELAS = ["territorio", "municipio_casamento", "indicador", "recorte", "indicador_valor", "premio", "edicao", "edicao_contexto", "edicao_ausente", "editora", "editora_logo", "pessoa", "pessoa_midia", "pessoa_foto", "obra", "obra_capa", "obra_ano", "obra_audiolivro", "autoria",
            "categoria_edicao", "indicacao", "jurado", "distincao",
            "livraria", "livraria_cidade", "livraria_cnpj_ano", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria",
-           "evento", "evento_edicao", "evento_homenageado", "editora_wikidata"]  # ordem das FKs
+           "evento", "evento_edicao", "evento_homenageado", "editora_wikidata", "autor_ufsc"]  # ordem das FKs
 
 
 class BuildError(Exception):
@@ -173,6 +173,11 @@ def checar(con):
     for r in _linhas(con, """SELECT w.wikidata, w.nome FROM editora_wikidata w LEFT JOIN territorio m ON m.codigo = w.municipio LEFT JOIN territorio u ON u.codigo = m.pai
                              WHERE GREATEST(w.ano_fundacao, w.ano_encerramento) > year(current_date) OR (w.municipio IS NOT NULL AND u.sigla IS DISTINCT FROM w.uf) ORDER BY 1"""):
         erros.append(f"editora_wikidata {r['wikidata']} ({r['nome']}): ano no futuro ou UF diferente da do município")
+    # Acervo da UFSC (CA-42.1): UF é a do município; nada no futuro.
+    for r in _linhas(con, """SELECT a.id FROM autor_ufsc a LEFT JOIN territorio m ON m.codigo = a.municipio LEFT JOIN territorio u ON u.codigo = m.pai
+                             WHERE (a.municipio IS NOT NULL AND (m.tipo <> 'municipio' OR u.sigla IS DISTINCT FROM a.uf))
+                                OR a.consultado_em > ?::DATE OR GREATEST(a.ano_nascimento, a.ano_morte) > year(current_date) ORDER BY 1""", [hoje]):
+        erros.append(f"autor_ufsc {r['id']}: município de outra UF, ou data no futuro")
     # Colocação repetida é legítima (empates: Livro do Ano Não Ficção 2016, 3º lugar de Contos 2014);
     # o total de premiadas já é conferido contra vagas_premio acima.
     if erros:
@@ -556,7 +561,7 @@ def prompt_sistema(con, modulo: str = "premios") -> str:
     ddl = _ddl([t for t in re.findall(r"CREATE (?:TABLE|VIEW) (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
                 if t not in ("indicador", "recorte", "indicador_valor", "v_indicador", "municipio_casamento", "livraria", "clube",
                              "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade",
-                             "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "editora_wikidata", "v_editora_brasil")])
+                             "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "editora_wikidata", "v_editora_brasil", "autor_ufsc")])
     premios = _linhas(con, """SELECT p.id, p.nome, p.organizador, p.abrangencia, p.obras, MIN(i.ano) AS de, MAX(i.ano) AS ate,
                                      COUNT(DISTINCT i.ano) AS edicoes, string_agg(DISTINCT c.categoria, ', ' ORDER BY c.categoria) AS cats
                               FROM premio p JOIN indicacao i ON i.premio_id = p.id
@@ -644,7 +649,7 @@ def modulos_banco(con) -> dict:
     so_outros = {"indicador", "recorte", "indicador_valor"} | set(leitura["views"]) | {"livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao",
                                                                        "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade",
                                                                        "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao",
-                                                                       "editora_wikidata", "v_editora_brasil"}
+                                                                       "editora_wikidata", "v_editora_brasil", "autor_ufsc"}  # autor_ufsc: fora da Diadorim até a T57.6 (CA-42.14)
     mods = {"premios": {"tabelas": ["uf", *[t for t in TABELAS if t not in so_outros]], "views": [v for v in views if v not in so_outros]}}
     if con is None or con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:
         mods["leitura"] = leitura
@@ -735,6 +740,27 @@ def exportar_leitura(con, web: Path):
                                     "por_uf": sorted({f"{i}/{u}" for i, u in por_arquivo})})
     escrever(web / "pessoa-municipio.json", dict(con.execute("SELECT pessoa_id, codigo FROM v_pessoa_municipio ORDER BY 1").fetchall()))
     escrever(web / "editora-municipio.json", dict(con.execute("SELECT editora_id, codigo FROM v_editora_municipio ORDER BY 1").fetchall()))  # sede, nos perfis do painel de prêmios (RF-41)
+
+
+def exportar_ufsc(con, web: Path):
+    """autores-ufsc/<UF>.json ({consultado_em, municipios: {código: [[nome, nascimento, morte, obras, url, pessoa_id]]}}), as 27 sempre, e
+    pessoas.json ({pessoa_id: [obras, url]}) para o perfil de quem está nas duas bases (RF-42, D56). Nada daqui entra no dados.json (CA-42.6)."""
+    pasta = web / "autores-ufsc"
+    pasta.mkdir(exist_ok=True)
+    escrever = lambda arq, obj: (pasta / arq).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ufs = {u: {"consultado_em": None, "municipios": {}} for (u,) in con.execute("SELECT uf FROM uf WHERE uf <> 'EX'").fetchall()}
+    pessoas = {}
+    for r in _linhas(con, """SELECT a.* REPLACE (consultado_em::VARCHAR AS consultado_em, coalesce(p.nome, a.nome) AS nome) FROM autor_ufsc a
+                              LEFT JOIN pessoa p ON p.id = a.pessoa_id ORDER BY strip_accents(lower(coalesce(p.nome, a.nome))), a.id"""):
+        if r["pessoa_id"]:
+            pessoas[r["pessoa_id"]] = [r["obras"], r["url"]]
+        if r["municipio"]:
+            u = ufs[r["uf"]]
+            u["consultado_em"] = max(u["consultado_em"] or "", r["consultado_em"])
+            u["municipios"].setdefault(r["municipio"], []).append([r[k] for k in ("nome", "ano_nascimento", "ano_morte", "obras", "url", "pessoa_id")])
+    for uf, dados in ufs.items():
+        escrever(f"{uf}.json", dados)
+    escrever("pessoas.json", pessoas)
 
 
 def exportar_mapeamento(con, web: Path):
@@ -1018,6 +1044,7 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         exportar_busca(con, saida.parent, payload)
         exportar_leitura(con, saida.parent)
         exportar_mapeamento(con, saida.parent)
+        exportar_ufsc(con, saida.parent)
         exportar_eventos(con, saida.parent)
         exportar_editoras(con, saida.parent)
         exportar_livrarias(con, saida.parent)

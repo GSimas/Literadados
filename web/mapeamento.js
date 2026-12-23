@@ -4,6 +4,7 @@ import * as M from "./metricas.js";
 import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
+import { ligarUfsc } from "./municipio.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
 
@@ -213,6 +214,7 @@ function perfil(tipo, id) {
       <div class="perfil-lugar"><p><b>Gênero:</b> ${esc({ mulher: "Mulher", homem: "Homem", nao_binario: "Não binária" }[p.genero] ?? "Não identificado")}${p.genero_evidencia === "atribuicao" ? " * (atribuído pelo primeiro nome)" : ""}
       · <b>Raça:</b> ${p.raca && p.raca !== "sem_declaracao" ? `${esc(ROT_RACA[p.raca])} — “${esc(p.raca_trecho ?? "")}” ${fonte(p.raca_fonte)}` : "sem declaração pública"}${p.ano_nascimento ? ` · nascida(o) em ${p.ano_nascimento}` : ""}</p>
       <h3>Obras no cadastro</h3><ul>${obras.map((o) => `<li><a href="#/obra/${o.id}">${esc(o.titulo)}</a>${o.ano_publicacao ? ` (${o.ano_publicacao})` : ""}</li>`).join("") || "<li class='muted'>Nenhuma.</li>"}</ul>
+      <p class="links-externos"><span data-ufsc="${esc(id)}" hidden></span></p>
       ${p.nos_premios ? `<p><a class="botao" href="premios.html#/pessoa/${esc(id)}">Trajetória nos prêmios →</a></p>` : ""}</div>`; }
   if (tipo === "obra" && OBR.has(id)) { const o = OBR.get(id);
     return `<header class="perfil-cab simples"><p class="sobretitulo">Livro · ${esc(o.vinculos.map((v) => ({ autoria: "autoria da cidade", editora: "editora da cidade", ambientacao: "ambientado na cidade" }[v])).join(" · "))}</p><h2 id="perfil-nome">${esc(o.titulo)}</h2>
@@ -239,6 +241,7 @@ function rota() {
   const html = perfil(m[1], m[2]);
   if (!html) { if (/pessoa|obra|editora/.test(m[1])) location.replace(`premios.html${location.hash}`); return; } // só nos prêmios: abre lá
   $("#perfil-corpo").innerHTML = html;
+  if (m[1] === "pessoa") ligarUfsc($("#perfil-corpo"), m[2]);
   if (!dlg.open) dlg.showModal();
 }
 $("#perfil").addEventListener("close", () => { if (/^#\/(livraria|clube|pessoa|obra|editora)\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });

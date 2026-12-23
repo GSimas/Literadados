@@ -7,12 +7,15 @@
   python coleta.py anos         # ano de publicação das obras sem ano: Google Books e Open Library, com fonte (RF-39, DB-16) → dados/obra_ano.csv
   python coleta.py imagens      # fotos e capas com direitos reservados (dados/coleta/imagens/*, D34) → dados/pessoa_foto.csv, dados/obra_capa.csv
   python coleta.py editoras_novas  # editoras que apareceram no SNEL e no Wikidata → dados/coleta/editoras/novas.csv (RF-37)
+  python coleta.py ufsc [--forcar]  # autores do acervo da UFSC nascidos no Brasil → dados/autor_ufsc.csv (RF-42; uns 50 min, por causa do limite da Wikipédia)
   python coleta.py malha        # limites das UFs (IBGE, malha mínima) → web/br-uf.json
 """
 import csv
+import difflib
 import glob
 import hashlib
 import html
+import itertools
 import json
 import re
 import subprocess
@@ -38,6 +41,7 @@ CAMPOS = {
     "editora": ["id", "nome", "grupo", "municipio_sede", "uf_sede"],
     "editora_wikidata": ["wikidata", "editora_id", "nome", "municipio", "uf", "ano_fundacao", "ano_encerramento", "site"],
     "livraria_cidade": ["municipio", "candidatas", "descartadas", "sem_sinal", "conferido_em", "observacao"],
+    "autor_ufsc": ["id", "nome", "genero", "ano_nascimento", "ano_morte", "municipio", "uf", "obras", "url", "pessoa_id", "consultado_em"],
     "obra": ["id", "titulo", "editora_id", "ano_publicacao"],
     "obra_ano": ["obra_id", "ano", "fonte", "pagina"],
     "autoria": ["premio_id", "obra_id", "pessoa_id", "papel"],
@@ -1664,7 +1668,312 @@ def editoras_wikidata():
     print(f"{len(qids)} itens, {sum(bool(l['editora_id']) for l in linhas)} já na base, {sum(bool(l['uf']) for l in linhas)} com UF, {sum(bool(l['ano_fundacao']) for l in linhas)} com fundação")
 
 
+# ---------- autores do acervo da UFSC (RF-42, D56) ----------
+UFSC = "https://dados.literaturabrasileira.ufsc.br"
+# Quem nasceu numa cidade ou num estado, uma linha por lugar: a UFSC liga a pessoa à cidade e ao estado ao mesmo tempo.
+UFSC_CONSULTA = """PREFIX o: <http://dbpedia.org/ontology/> PREFIX p: <http://dbpedia.org/property/> PREFIX f: <http://xmlns.com/foaf/0.1/>
+PREFIX rs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX w: <http://www.w3.org/2002/07/owl#>
+SELECT ?s ?cidade (SAMPLE(?l) AS ?nome) (SAMPLE(?g) AS ?genero) (GROUP_CONCAT(DISTINCT ?y;separator=" ") AS ?nasc) (GROUP_CONCAT(DISTINCT ?m;separator=" ") AS ?morte)
+  (GROUP_CONCAT(DISTINCT ?t;separator=" ") AS ?paginas) (GROUP_CONCAT(DISTINCT ?d;separator=" ") AS ?iguais) (COUNT(DISTINCT ?ob) AS ?obras) WHERE {
+  %s
+  ?s a o:Writer ; p:birthPlace ?c ; rs:label ?l . ?ob o:author ?s .
+  OPTIONAL { ?s p:birthYear ?y } OPTIONAL { ?s p:deathYear ?m } OPTIONAL { ?s f:gender ?g } OPTIONAL { ?s f:isPrimaryTopicOf ?t } OPTIONAL { ?s w:sameAs ?d }
+} GROUP BY ?s ?cidade"""
+UFSC_NO_ESTADO = """{ ?c a o:City ; rs:label ?cidade ; o:subdivision ?e } UNION { ?c a o:State . BIND(?c AS ?e) } ?e a o:State ; rs:label ?el . FILTER(STR(?el) = "%s")"""
+UFSC_SO_BRASIL = f"""VALUES ?c {{ <{UFSC}/resource/Brasil> }} FILTER NOT EXISTS {{ ?s p:birthPlace ?x . ?x a o:State }}"""
+
+
+def _chave_ufsc(i: str) -> str:
+    """A UFSC regrava os ids ("Antonieta_de_Barros" virou "Antonieta de Barros", "d&#39;Eça" virou "d'Eça"): as decisões comparam sem pontuação."""
+    return slug(html.unescape(i).replace("_", " "))
+
+
+def _nome_literario(i: str, rotulo: str) -> str:
+    """O id traz o nome conhecido ("Chacal_(poeta)"); o rótulo, muitas vezes o civil, que não é publicado (CA-42.1). Título de nobreza vai junto."""
+    nome = " ".join(re.sub(r"\s*\([^)]*\)\s*$", "", html.unescape(i).replace("_", " ")).split()).rstrip(".")
+    nobre = re.match(r"(?:\S+ )?(?:Barão|Baronesa|Visconde|Viscondessa|Marquês|Marquesa|Conde|Condessa|Duque|Duquesa) d", rotulo)
+    return f"{nome}, {rotulo}" if nobre and not _palavras(slug(nome)) & _palavras(slug(rotulo)) else nome
+
+
+def _ufsc_csv(nome: str) -> list[dict]:
+    p = BRUTO / "ufsc" / f"{nome}.csv"
+    return list(csv.DictReader(p.open(encoding="utf-8"))) if p.exists() else []
+
+
+def juntar_ufsc(por_uf: dict, codigos: dict, decididos: dict) -> tuple[list[dict], list[dict]]:
+    """{sigla: linhas da consulta} → (uma linha por pessoa com `id`, `municipio` e `uf`, relatório). `codigos`: _codigos_ibge; `decididos`:
+    {(cidade como a UFSC escreve, UF): código, ou "" quando não há município certo} (CA-42.3)."""
+    pessoas, sem_codigo = {}, {}
+    for uf, linhas in por_uf.items():
+        for a in linhas:
+            i = urllib.parse.unquote(a["s"].rsplit("/resource/", 1)[1])
+            p = pessoas.setdefault(i, {**a, "id": i, "ufs": set(), "muns": set()})
+            p["ufs"].add(uf)
+            if a.get("cidade"):
+                nome = re.sub(r"\s*\(.*", "", a["cidade"])
+                cod = decididos.get((nome, uf), codigos.get((_norm_lugar(nome), uf)))
+                if cod is None:
+                    sem_codigo.setdefault((nome, uf), []).append(i)
+                elif cod:
+                    p["muns"].add(cod)
+    revisar = [{"id": "", "nome": f"{nome} ({uf})", "motivo": f"cidade sem código do IBGE: {len(ids)} pessoas", "pessoa_id": ""} for (nome, uf), ids in sorted(sem_codigo.items())]
+    for p in pessoas.values():
+        ufs, muns = p.pop("ufs"), p.pop("muns")
+        p["uf"], p["municipio"] = next(iter(ufs)) if len(ufs) == 1 else "", next(iter(muns)) if len(muns) == 1 and len(ufs) == 1 else ""
+        if len(ufs) > 1 or len(muns) > 1:
+            revisar.append({"id": p["id"], "nome": p["nome"], "motivo": f"mais de um lugar de nascimento na UFSC: {', '.join(sorted(ufs | muns))}", "pessoa_id": ""})
+    return list(pessoas.values()), revisar
+
+
+def linhas_ufsc(achados, nomes_mun, pessoas, wiki, decisoes, excluidos, hoje) -> tuple[list[dict], list[dict]]:
+    """Pessoas de juntar_ufsc → (linhas de autor_ufsc, relatório para conferência). `nomes_mun`: {código: nome}; `wiki`: {verbete da pt.wikipedia
+    em slug: pessoa_id}; `decisoes`: {id: pessoa_id, ou "" quando não é ninguém da base} (CA-42.4, CA-42.5)."""
+    por_nome, por_palavra = {}, {}
+    for p in pessoas.values():
+        por_nome.setdefault(slug(p["nome"]), []).append(p)
+    for s in por_nome:
+        for x in _palavras(s):
+            por_palavra.setdefault(x, set()).add(s)
+    linhas, revisar = [], []
+    for a in achados:
+        i, mun, uf = a["id"], a["municipio"], a["uf"]
+        if _chave_ufsc(i) in excluidos:
+            continue
+        nomes_a = [n.strip() for n in html.unescape(a["nome"]).replace("\\'", "'").split(";") if n.strip()]  # a fonte junta as variantes com ";"
+        nome = _nome_literario(i, nomes_a[0])
+        if max(map(len, slug(nome).split("-"))) < 2 or "ilegivel" in slug(nome):  # "* * *", "F. L.": obra sem autoria identificada, não uma pessoa
+            continue
+        avisar = lambda motivo, pid="": revisar.append({"id": i, "nome": nome, "motivo": motivo, "pessoa_id": pid})
+        anos = {}
+        for campo in ("nasc", "morte"):
+            vs = a.get(campo, "").split()
+            anos[campo] = int(vs[0]) if len(vs) == 1 and vs[0].isdigit() and 1500 <= int(vs[0]) <= int(hoje[:4]) else None
+            if vs and anos[campo] is None:
+                avisar(f"ano impossível ou repetido ({campo}): {' '.join(vs)}")
+        n, m = anos["nasc"], anos["morte"]
+        if n and m and not 0 <= m - n <= 110:
+            avisar(f"vida impossível: {n}–{m}")
+            n = m = None
+        paginas = a.get("paginas", "").split()
+        verbetes = {slug(x) for x in _titulos_wiki(a)}
+        lugar_bate = lambda p: bool(mun) and _norm_lugar(p["municipio_nascimento"]) == _norm_lugar(nomes_mun[mun]) and p["uf_nascimento"] == uf
+        dista = lambda p: abs(n - int(p["ano_nascimento"])) if n and p["ano_nascimento"] else None
+        chaves = {slug(html.unescape(x).replace("_", " ")) for x in [*nomes_a, i]} | verbetes  # o id e o verbete trazem outra grafia do nome
+        pid = decisoes.get(_chave_ufsc(i))
+        if pid is None:
+            pid = next((wiki[v] for v in sorted(verbetes) if v in wiki), "")
+            iguais = {p["id"]: p for c in chaves for p in por_nome.get(c, [])}
+            if not pid and len(iguais) == 1:
+                p = next(iter(iguais.values()))
+                if (dista(p) or 0) <= 1 and (lugar_bate(p) or dista(p) is not None):
+                    pid = p["id"]
+            if not pid:
+                perto = {s for c in chaves for x in _palavras(c) for s in por_palavra.get(x, ())}
+                for s in sorted(perto):
+                    if any(c == s or _nome_contido(c, s) or _parecidos(c, s) for c in chaves):
+                        for p in por_nome[s]:  # nome só parecido precisa de ano próximo ou, sem ano, do mesmo estado; o igual sempre vai para conferência
+                            if s in chaves or (dista(p) <= 3 if dista(p) is not None else p["uf_nascimento"] == uf != ""):
+                                avisar(f"parecido com {p['nome']} ({p['ano_nascimento'] or 's/ano'}, {p['municipio_nascimento'] or 's/cidade'})", p["id"])
+        if pid and pid not in pessoas:
+            raise ValueError(f"casamentos.csv: {i} aponta para {pid}, que não existe")
+        linhas.append({"id": i, "nome": nome, "genero": {"M": "homem", "F": "mulher"}.get(a.get("genero"), ""), "ano_nascimento": n or "", "ano_morte": m or "",
+                       "municipio": mun, "uf": uf, "obras": a["obras"], "pessoa_id": pid, "consultado_em": hoje,
+                       "url": next((u for u in paginas if u.startswith("https://literaturabrasileira.ufsc.br/")), f"{UFSC}/resource/{urllib.parse.quote(i)}")})
+    vezes = {}
+    for l in linhas:
+        vezes.setdefault(l["pessoa_id"], []).append(l)
+    for pid, ls in vezes.items():
+        if pid and len(ls) > 1:  # dois registros da UFSC para a mesma pessoa: ninguém casa até alguém decidir
+            for l in ls:
+                revisar.append({"id": l["id"], "nome": l["nome"], "motivo": f"{len(ls)} registros da UFSC casam com a mesma pessoa", "pessoa_id": pid})
+                l["pessoa_id"] = ""
+    return linhas, revisar
+
+
+def repetidos_ufsc(linhas) -> list[dict]:
+    """Relatório dos registros que parecem a mesma pessoa duas vezes na UFSC: mesma cidade, mesmo ano de nascimento e nome parecido (CA-42.16)."""
+    grupos, revisar = {}, []
+    for l in linhas:
+        if l["municipio"] and l["ano_nascimento"]:
+            grupos.setdefault((l["municipio"], l["ano_nascimento"]), []).append(l)
+    for ls in grupos.values():
+        for a, b in itertools.combinations(ls, 2):
+            x, y = slug(a["nome"]), slug(b["nome"])
+            if x == y or _parecidos(x, y) or _nome_contido(x, y):
+                revisar.append({"id": a["id"], "nome": a["nome"], "motivo": f"talvez repetido na UFSC: {b['id']}", "pessoa_id": a["pessoa_id"] or b["pessoa_id"]})
+    return revisar
+
+
+def _titulos_wiki(a: dict) -> list[str]:
+    """Verbetes da Wikipédia em português que a própria UFSC liga à pessoa."""
+    return [urllib.parse.unquote(u.rsplit("/", 1)[1]).replace("\\", "").replace("_", " ") for u in f"{a.get('paginas', '')} {a.get('iguais', '')}".split()
+            if re.match(r"https?://pt\.(wikipedia|dbpedia)\.org/", u)]
+
+
+def _verbete(texto: str) -> dict:
+    """Introdução de um verbete → {lugar, nasc, morte}, do primeiro parêntese com ano antes do verbo: "Fulano (Cidade, 1 de maio de 1850 — Cidade, 1900) foi…".
+    Os anos vêm em conjunto, porque o verbete às vezes dá mais de um ("1850 ou 1851")."""
+    texto, antes = " ".join(texto.split())[:600], 0
+    for m in re.finditer(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)", texto):
+        if re.search(r"\b(?:foi|é|era|nasceu)\b", texto[antes:m.start()]):  # depois do verbo, o ano é de outra coisa
+            break
+        dentro, antes = m[1], m.end()
+        lados = re.split(r"[—–]|\s-\s", dentro, maxsplit=1)
+        anos = [{int(a) for a in re.findall(r"\b(?:1[5-9]|20)\d\d\b", x)} for x in lados]
+        if any(anos):
+            return {"lugar": re.split(r"\d", lados[0])[0].strip(" ,;").split(";")[-1].strip(), "nasc": anos[0], "morte": anos[1] if len(anos) > 1 else set()}
+    return {}
+
+
+UF_DE_ORIGEM = {"RJ": {"DF"}, "TO": {"GO"}, "MS": {"MT"}, "AP": {"PA"}, "RR": {"AM"}, "RO": {"AM", "MT"}, "AC": {"AM"}}  # a mesma cidade já foi de outra unidade
+
+
+def _cidade_bate(lugar: str, mun: str, uf: str, nomes_mun: dict, nomes_uf: dict):
+    """O texto diz a cidade `mun` (ou, sem ela, o estado `uf`)? True, False, ou None quando ele só cita o estado, o país ou nada. `nomes_mun`: {código: [nome, nomes antigos]}."""
+    partes = [slug(x) for x in re.split(r"[,;/()]|\batual(?:mente)?\b|\bhoje\b|\bentão\b|\s-\s", lugar) if re.search(r"[A-ZÀ-Ý]", x)]
+    partes = [re.sub(r"^(?:(?:cidade|vila|municipio|distrito|provincia|capitania|estado|freguesia|em|de|da|do)-)+|-(?:em|ca)$", "", x) for x in partes]
+    partes = [re.sub(rf"(?<=.)-{uf.lower()}$", "", x) for x in partes]  # "Macau-RN"
+    aqui, estados = {slug(x) for x in nomes_mun.get(mun, ())}, {slug(n): u for u, n in nomes_uf.items()} | {u.lower(): u for u in nomes_uf}
+    partes = [x for x in partes if x not in ("brasil", "imperio-do-brasil", "brasil-colonial", "brasil-colonia")]
+    uf_ou_antiga = {uf} | UF_DE_ORIGEM.get(uf, set())
+    if not mun:  # a UFSC só sabe o estado
+        citados = {estados[x] for x in partes if x in estados}
+        return False if citados and not citados & uf_ou_antiga else None
+    if any(x in aqui and (k == 0 or x not in estados) for k, x in enumerate(partes)):
+        citados = {estados[x] for x in partes[1:] if x in estados}
+        return not citados or bool(citados & uf_ou_antiga)  # mesma cidade, mas de outro estado
+    return None if all(estados.get(x) == uf for x in partes) else False
+
+
+def conferir_ufsc(linhas, textos, ligados, nomes_mun, nomes_uf, pessoas, conferidos) -> list[dict]:
+    """Oculta em `linhas` o que diverge da Wikipédia ou do Literadados e devolve o relatório (CA-42.15). `textos`: {id: introdução do verbete};
+    `ligados`: ids cujo verbete veio da própria UFSC. Os outros foram achados pelo nome e podem ser de um homônimo."""
+    revisar = []
+    for l in linhas:
+        if _chave_ufsc(l["id"]) in conferidos:
+            continue
+        bate = lambda lugar: _cidade_bate(lugar, l["municipio"], l["uf"], nomes_mun, nomes_uf) if l["uf"] else None
+        refs, v = [], _verbete(textos.get(l["id"], ""))
+        if v and (l["id"] in ligados or bate(v["lugar"]) or l["ano_nascimento"] in v["nasc"]):
+            refs.append(("na Wikipédia", v))
+        if l["pessoa_id"]:
+            p = pessoas[l["pessoa_id"]]
+            refs.append(("no Literadados", {"lugar": ", ".join(x for x in (p["municipio_nascimento"], nomes_uf.get(p["uf_nascimento"])) if x),
+                                            "nasc": {int(p["ano_nascimento"])} if p["ano_nascimento"] else set(), "morte": set()}))
+        fora = set()
+        for onde, r in refs:
+            for campo, chave, rotulo in (("ano_nascimento", "nasc", "nascimento oculto"), ("ano_morte", "morte", "morte oculta")):
+                if l[campo] and r[chave] and l[campo] not in r[chave]:
+                    revisar.append({"id": l["id"], "nome": l["nome"], "motivo": f"{rotulo}: {l[campo]} na UFSC, {' ou '.join(map(str, sorted(r[chave])))} {onde}", "pessoa_id": l["pessoa_id"]})
+                    fora.add(campo)
+            if bate(r["lugar"]) is False:
+                revisar.append({"id": l["id"], "nome": l["nome"], "motivo": f"fora do lugar: {nomes_mun[l['municipio']][0] + ', ' if l['municipio'] else ''}{l['uf']} na UFSC, {r['lugar']} {onde}", "pessoa_id": l["pessoa_id"]})
+                fora |= {"municipio", "uf"}
+        l.update(dict.fromkeys(fora, ""))
+    return revisar
+
+
+def _wiki(titulos: list[str], lote: int, **pedido) -> dict:
+    """{título pedido: página da Wikipédia em português}, seguindo redirecionamentos; sem verbete ou desambiguação, fica de fora."""
+    saida, titulos = {}, [t for t in titulos if not re.search(r"[|<>\[\]{}#]", t)]
+    for k in range(0, len(titulos), lote):
+        parte = titulos[k:k + lote]
+        url = "https://pt.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "ppprop": "disambiguation", "redirects": 1, "format": "json", "titles": "|".join(parte), **pedido})
+        for tentativa in range(5):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "conferencia-de-datas-bot/1.0"}), timeout=60) as r:
+                    q = json.load(r)["query"]
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or tentativa == 4:
+                    raise
+                time.sleep(int(e.headers.get("Retry-After") or 10))
+            except OSError:  # queda de rede no meio de uma coleta longa
+                if tentativa == 4:
+                    raise
+                time.sleep(30)
+        para = {x["from"]: x["to"] for x in q.get("normalized", []) + q.get("redirects", [])}
+        paginas = {p["title"]: p for p in q.get("pages", {}).values() if "missing" not in p and "disambiguation" not in p.get("pageprops", {})}
+        for t in parte:
+            fim = t
+            for _ in range(3):
+                fim = para.get(fim, fim)
+            if fim in paginas:
+                saida[t] = paginas[fim]
+        time.sleep(6.5)  # a Wikipédia aceita 10 pedidos por minuto de quem não informa contato (200 de quem informa)
+    return saida
+
+
+def introducoes(titulos: list[str]) -> dict:
+    """{título pedido: introdução do verbete}. Primeiro vê quais existem (50 por vez, rápido); só um em cada cinco nomes tem verbete."""
+    existe = {t: p["title"] for t, p in _wiki(titulos, 50, prop="pageprops").items()}
+    textos = _wiki(sorted(set(existe.values())), 20, prop="extracts|pageprops", exintro=1, explaintext=1, exlimit="max")
+    return {t: textos[v]["extract"] for t, v in existe.items() if textos.get(v, {}).get("extract")}
+
+
+def _palavras(s: str) -> set:
+    return {x for x in s.split("-") if x not in ("de", "da", "do", "das", "dos", "e", "d")}
+
+
+def _nome_contido(a: str, b: str) -> bool:
+    """Um nome dentro do outro, com pelo menos duas palavras em comum além das partículas."""
+    a, b = _palavras(a), _palavras(b)
+    return min(len(a), len(b)) >= 2 and (a <= b or b <= a)
+
+
+def _parecidos(a: str, b: str) -> bool:
+    s = difflib.SequenceMatcher(None, a, b)
+    return s.real_quick_ratio() >= 0.88 and s.quick_ratio() >= 0.88 and s.ratio() >= 0.88
+
+
+def _baixar_ufsc(estado: str) -> list[dict]:
+    """Autores nascidos num estado; com "", os que só têm "Brasil" como lugar de nascimento."""
+    pedido = urllib.request.Request(f"{UFSC}/sparql?" + urllib.parse.urlencode({"query": UFSC_CONSULTA % (UFSC_NO_ESTADO % estado if estado else UFSC_SO_BRASIL)}),
+                                    headers={"Accept": "application/sparql-results+json", "User-Agent": "Mozilla/5.0 (consulta autorizada pelo NUPILL)"})
+    with urllib.request.urlopen(pedido, timeout=120) as r:
+        return [{k: v["value"] for k, v in b.items()} for b in json.load(r)["results"]["bindings"]]
+
+
+def ufsc():
+    """Autores do acervo da UFSC nascidos no Brasil (RF-42): coleta.py ufsc [--forcar]. Uma consulta por estado, 5 s entre elas, só à mão."""
+    t, forcar = _territorios(), "--forcar" in sys.argv
+    estados = {l["sigla"]: l["nome"] for l in t.values() if l["tipo"] == "uf"}
+    por_uf = {}
+    for uf, nome in [*estados.items(), ("", "")]:
+        por_uf[uf] = _baixar_ufsc(nome)
+        time.sleep(5)  # Crawl-delay do robots.txt
+    achados, revisar = juntar_ufsc(por_uf, _codigos_ibge(t), {(l["cidade"], l["uf"]): l["municipio"] for l in _ufsc_csv("municipios")})
+    excluidos = {_chave_ufsc(l["id"]) for l in _ufsc_csv("excluidos")}
+    fora = excluidos | {_chave_ufsc(l["id"]) for l in _ufsc_csv("repetidos")}
+    sumidos = excluidos - {_chave_ufsc(a["id"]) for a in achados}
+    if sumidos and not forcar:  # quem pediu para sair pode ter voltado com outro id (CA-42.13)
+        raise SystemExit(f"ids excluídos que não vieram: {', '.join(sorted(sumidos))}. Nada foi gravado. Veja se a pessoa mudou de id e atualize excluidos.csv; se saiu da fonte, repita com --forcar")
+    pessoas = {p["id"]: p for p in ler("pessoa")}
+    nomes_mun = {c: [l["nome"]] for c, l in t.items() if l["tipo"] == "municipio"}
+    linhas, r = linhas_ufsc(achados, {c: n[0] for c, n in nomes_mun.items()}, pessoas, {slug(m["wikipedia_pt"]): m["pessoa_id"] for m in ler("pessoa_midia") if m["wikipedia_pt"]},
+                            {_chave_ufsc(l["id"]): l["pessoa_id"] for l in _ufsc_csv("casamentos")}, fora, time.strftime("%Y-%m-%d"))
+    revisar += r + repetidos_ufsc(linhas)
+    antes = sum(_chave_ufsc(l["id"]) not in fora for l in ler("autor_ufsc"))
+    if not linhas or (len(linhas) < antes and not forcar):
+        raise SystemExit(f"vieram {len(linhas)} autores; antes eram {antes}. Nada foi gravado. Confira a fonte; se estiver certo, repita com --forcar")
+    # Comparação com a Wikipédia (CA-42.15): o verbete que a UFSC liga, o indicado à mão ou, na falta dos dois, o que tiver o nome da pessoa.
+    for l in _ufsc_csv("nomes_antigos"):
+        nomes_mun[l["municipio"]].append(l["nome"])
+    manuais = {_chave_ufsc(l["id"]): l["verbete"] for l in _ufsc_csv("verbetes")}
+    ligados = {a["id"]: x[0] for a in achados if (x := [manuais[k]] if (k := _chave_ufsc(a["id"])) in manuais else _titulos_wiki(a))}
+    titulo = {l["id"]: ligados.get(l["id"], l["nome"]) for l in linhas}
+    textos = introducoes(sorted(set(titulo.values())))
+    revisar += conferir_ufsc(linhas, {i: textos[x] for i, x in titulo.items() if x in textos}, ligados, nomes_mun, estados, pessoas, {_chave_ufsc(l["id"]) for l in _ufsc_csv("conferidos")})
+    gravar("autor_ufsc", sorted(linhas, key=lambda l: (l["uf"], l["municipio"], l["id"])))
+    with (BRUTO / "ufsc" / "revisar.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["id", "nome", "motivo", "pessoa_id"])
+        w.writeheader()
+        w.writerows(sorted(revisar, key=lambda r: (r["motivo"].split(":")[0].split(" com ")[0], r["id"], r["motivo"])))
+    print(f"{len(linhas)} autores; com município: {sum(bool(l['municipio']) for l in linhas)}, só com estado: {sum(not l['municipio'] and bool(l['uf']) for l in linhas)}, "
+          f"sem lugar: {sum(not l['uf'] for l in linhas)}; já no Literadados: {sum(bool(l['pessoa_id']) for l in linhas)}; {len(revisar)} avisos em dados/coleta/ufsc/revisar.csv")
+
+
 if __name__ == "__main__":
-    {"leitura": leitura, "mapeamento": mapeamento, "livrarias": livrarias, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
+    {"ufsc": ufsc, "leitura": leitura, "mapeamento": mapeamento, "livrarias": livrarias, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
      "aplicar_pessoas": aplicar_pessoas, "verificar": verificar, "midia": midia, "malha": malha, "miniaturas": miniaturas, "capas": capas, "imagens": imagens, "contexto": contexto,
      "territorio": territorio, "malha_municipios": malha_municipios, "malha_cidade": malha_cidade, "editoras_novas": editoras_novas, "editoras_wikidata": editoras_wikidata, "anos": anos}[sys.argv[1]]()

@@ -461,3 +461,13 @@
 ## T56 Ajustes de Prêmios (dez/2026)
 - [x] T56.1 Faixa "Prêmio da história" na largura toda, sem a folga do botão que saiu 👁
 - [x] T56.2 Linha do tempo do mais recente para o mais antigo (CA-26.23) 👁
+
+## T57 Autores do acervo da UFSC (dez/2026, RF-42, D56; plano em `proposta-autores-ufsc.md`)
+- [x] T57.1 Coleta por município, tabela, validações e testes (CA-42.1 a 42.5, 42.7, 42.13) 🧪
+- [x] T57.2 Piloto: Florianópolis conferida à mão (CA-42.4, CA-42.5). **Não passou** no critério de datas e cidades: ver o resultado na proposta, §9
+- [x] T57.3 Bloco no perfil do município e linha no perfil da pessoa (CA-42.6, 42.8, 42.11) 🧪👁
+- [x] T57.3b Ocultar ano e cidade que divergem de outra fonte (CA-42.15, DB-25) 🧪👁
+- [ ] Parada: o mantenedor avalia o piloto. Antes de publicar, `autor_ufsc` entra em `LICENSE-DADOS.md` como material de terceiros
+- [x] T57.4 Brasil: 13.591 nomes em 1.501 municípios, conferência com a Wikipédia e revisão do relatório (CA-42.3, 42.15, 42.16; resultado na proposta, §10)
+- [ ] T57.5 Perfil de estado e busca (CA-42.9, 42.10) 🧪👁
+- [ ] T57.6 Dados abertos, licença, Sobre e Diadorim (CA-42.12, 42.14) 🧪👁

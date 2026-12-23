@@ -104,6 +104,7 @@ class Base:
         self.ufs = {u["uf"]: u for u in _linhas(con, "SELECT * FROM uf ORDER BY uf") if u["uf"] != "EX"}
         self.editoras = {x["id"]: x for x in _linhas(con, "SELECT * FROM editora ORDER BY nome")}
         self.mun_pessoa = dict(con.execute("SELECT pessoa_id, codigo FROM v_pessoa_municipio").fetchall())  # RF-41
+        self.ufsc = _ufsc(con)
         self.mun_editora = dict(con.execute("SELECT editora_id, codigo FROM v_editora_municipio").fetchall())
         self.logos = {x["editora_id"]: x for x in _linhas(con, "SELECT * FROM editora_logo")}
         com_autoria = {l["editora"] for l in self.autores}
@@ -715,7 +716,7 @@ def pagina_pessoa(b, pid):
     uf_link = f' <a href="/estados/{p["uf_nascimento"]}/">({e(b.ufs[p["uf_nascimento"]]["nome"])})</a>' if p["uf_nascimento"] in b.ufs else ""
     nasc_dd = (ident_html + uf_link + " " + link_fonte(p["nascimento_fonte"])) if ident else '<span class="muted">sem dado</span>'
     externos = [f'<a href="https://www.wikidata.org/wiki/{e(p["wikidata"])}" rel="noopener">Wikidata {e(p["wikidata"])}</a>' if p["wikidata"] else "",
-                f'<a href="https://pt.wikipedia.org/wiki/{quote(m["wikipedia_pt"].replace(" ", "_"))}" rel="noopener">Wikipédia</a>' if m.get("wikipedia_pt") else ""]
+                f'<a href="https://pt.wikipedia.org/wiki/{quote(m["wikipedia_pt"].replace(" ", "_"))}" rel="noopener">Wikipédia</a>' if m.get("wikipedia_pt") else "", b.ufsc.get(pid, "")]
     foto, img_url = "", None
     if m.get("imagem") and (Path(__file__).parent / "web" / "fotos" / f"{pid}-480.webp").exists():
         img_url = f"{SITE}/fotos/{quote(pid)}-480.webp"
@@ -1264,7 +1265,7 @@ TIPO_LIV_M = {"geral": "Livraria", "sebo": "Sebo", "especializada": "Livraria es
 
 def paginas_mapeamento(con, web: Path) -> dict:
     """/mapeamento/, /mapeamento/<cidade>/ e uma página por livraria e por clube, a partir de mapeamento/<código>.json (mesmos campos do painel)."""
-    paginas, cidades = {}, []
+    paginas, cidades, ufsc = {}, [], _ufsc(con)
     for arq in sorted((web / "mapeamento").glob("[0-9]*.json")) if (web / "mapeamento").exists() else []:
         M = json.loads(arq.read_text(encoding="utf-8"))
         cid = slug_cidade(M["nome"])
@@ -1304,7 +1305,7 @@ def paginas_mapeamento(con, web: Path) -> dict:
                 corpo, [ldl], [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], base), (l["nome"], f"{base}livrarias/{l['id']}/")], "/mapeamento/")
         for p in M["pessoas"]:
             if not p.get("nos_premios"):  # quem está nos prêmios já tem /pessoas/<id>/, com o bloco do mapeamento
-                paginas[f"mapeamento/{cid}/pessoas/{p['id']}/index.html"] = pagina_pessoa_mapeada(M, cid, p)
+                paginas[f"mapeamento/{cid}/pessoas/{p['id']}/index.html"] = pagina_pessoa_mapeada(M, cid, p, ufsc.get(p["id"], ""))
         for c in M["clubes"]:
             local = {"livraria": "numa livraria", "biblioteca": "numa biblioteca", "cafe": "num café", "espaco_publico": "em espaço público", "casa": "em casa (sem endereço publicado)", "online": "on-line", "nao_informado": "em local não informado na fonte"}[c["local_tipo"]]
             corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Clube do livro{"" if c["formato"] == "nao_informado" else f" · {e(c['formato'])}"}</p><h1>{e(c["nome"])}</h1>
@@ -1339,7 +1340,13 @@ def bloco_mapeamento_pessoa(b, pid) -> str:
                    f'<a href="/mapeamento.html#/pessoa/{quote(pid)}">Abrir no mapeamento</a>.</p>' for c, n, tipos in rs)
 
 
-def pagina_pessoa_mapeada(M, cid, p) -> str:
+def _ufsc(con) -> dict:
+    """{pessoa_id: link para o acervo da UFSC} de quem está nas duas bases (CA-42.11)."""
+    return {pid: f'<a href="{e(url)}" rel="noopener">{fmt(n)} obra{"" if n == 1 else "s"} na Biblioteca Digital da UFSC</a>'
+            for pid, n, url in con.execute("SELECT pessoa_id, obras, url FROM autor_ufsc WHERE pessoa_id IS NOT NULL").fetchall()}
+
+
+def pagina_pessoa_mapeada(M, cid, p, ufsc="") -> str:
     """Página de quem só está no mapeamento (CA-34.12): vínculo com fonte, obras; mesmas regras de raça e gênero (CA-27.3)."""
     base = f"/mapeamento/{cid}/pessoas/{p['id']}/"
     obras = [o for o in M["obras"] if any(a[0] == p["id"] for a in o.get("autoria", []))]
@@ -1350,7 +1357,7 @@ def pagina_pessoa_mapeada(M, cid, p) -> str:
     genero = {"mulher": "Mulher", "homem": "Homem", "nao_binario": "Não binária"}.get(p.get("genero"), "Não identificado") + (" *" if p.get("genero_evidencia") == "atribuicao" else "")
     corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Cenário de Florianópolis</p><h1>{e(p["nome"])}</h1>
 <p class="lead">{" · ".join(vinc)}.</p>
-<p class="links-externos"><a class="chip-link" href="/mapeamento.html#/pessoa/{quote(p['id'])}">Abrir no painel</a></p></header>
+<p class="links-externos"><a class="chip-link" href="/mapeamento.html#/pessoa/{quote(p['id'])}">Abrir no painel</a>{ufsc and f" {ufsc}"}</p></header>
 <dl class="ficha"><dt>Gênero</dt><dd>{genero}</dd><dt>Raça declarada</dt><dd>{raca}</dd>{f"<dt>Nascimento</dt><dd>{p['ano_nascimento']}</dd>" if p.get("ano_nascimento") else ""}</dl>
 <h2>Obras no cadastro</h2><ul>{"".join(f'<li>{e(o["titulo"])}{f" ({o["ano_publicacao"]})" if o.get("ano_publicacao") else ""}{f" · {e(o["editora"])}" if o.get("editora") else ""}</li>' for o in obras)}</ul>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado (*). Encontrou um erro ou quer sair do mapeamento? Use o formulário em <a href="/sobre.html#sugerir">Sobre</a>.</p></article>"""

@@ -601,3 +601,18 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 - **D55** Licenças (CA-36.9, 2026-12-22; opções e fontes em `proposta-licenca.md`). `LICENSE` (MIT) vale para o código e fica puro, para o GitHub reconhecer; `LICENSE-DADOS.md` traz a CC BY 4.0 dos dados e textos
   e a lista do que é de terceiros. No código, `seo.LICENCA` é o padrão e `seo.LICENCA_TABELA` são as exceções por tabela: tabela nova sem entrada sai como CC BY 4.0, então **ao criar tabela com material de
   terceiros, acrescente a exceção**. Na API, `envelope(licenca=...)` muda por resposta: Leitura sempre diz os termos da fonte. O Worker repete a constante, e o teste do MCP confere que é a mesma.
+
+- **D56** Autores do acervo da UFSC (RF-42, 2026-12-22; medições em `proposta-autores-ufsc.md`).
+
+  **Tabela à parte.** `autor_ufsc` não entra em `pessoa`, que alimenta sem filtro o `dados.json` (941 KB, com teto de 1 MB), as páginas e a API. `pessoa_id` só liga quem está nas duas. A tabela fica fora do
+  banco da Diadorim até a T57.6 (`so_outros`, em `modulos_banco`).
+
+  **Coleta.** `coleta.py ufsc` faz uma consulta SPARQL por estado, mais uma para quem só tem "Brasil", com 5 s entre elas, e refaz a tabela inteira. A UFSC liga a pessoa à cidade e ao estado em linhas separadas; `juntar_ufsc` as reúne. Se vier menos gente que na coleta anterior, para sem gravar; `--forcar` aceita, depois de conferir. Decisões em `dados/coleta/ufsc/`: `casamentos.csv` (`pessoa_id` vazio = não
+  é a mesma pessoa), `excluidos.csv` (só o id, CA-42.13), `repetidos.csv` (id que sai e id que fica, CA-42.16), `municipios.csv` (grafia da UFSC → código do IBGE), `nomes_antigos.csv` (nome anterior da cidade), `verbetes.csv` (verbete que a busca pelo nome não acha) e `conferidos.csv` (ids cujo dado da UFSC foi confirmado e que não passam mais pela comparação). A UFSC regrava os ids (aconteceu durante o piloto), então as decisões comparam sem pontuação, e a coleta para se um id excluído não vier. `revisar.csv` é refeito a cada coleta.
+
+  **Comparação com a Wikipédia (CA-42.15).** Vê quais verbetes existem (50 por pedido), lê a introdução desses (20 por pedido) e tira cidade e anos do primeiro parêntese com ano. Só o texto da introdução, porque é o que dá para reler e discordar. Nome antigo de cidade
+  (Desterro) fica em `nomes_antigos.csv`. A Wikipédia aceita 10 pedidos por minuto de programa que não informa contato e 200 do que informa; como o contato exporia o projeto, a coleta espera 6,5 s entre pedidos e leva uns 50 minutos. Verbete que só cita o estado ou o país não diverge. Quem diverge na cidade continua na tabela, sem `municipio` e sem `uf`, para o perfil da pessoa não perder o link do acervo.
+
+  **Saída.** `web/autores-ufsc/<UF>.json`, os 27 sempre, para o perfil não pedir arquivo que não existe, e `web/autores-ufsc/pessoas.json` (`{pessoa_id: [obras, url]}`), lido ao abrir o perfil de alguém. Nada vai para o `dados.json`.
+
+  **Link.** A página da pessoa na biblioteca digital (`/autores/?id=N`), quando os dados ligados a informam; senão, a dos dados ligados (`/resource/<nome>`).

@@ -183,9 +183,25 @@ function blocoLivrarias(cod, uf, nome, L, C, ls) {
     <p><a class="botao" href="/sobre.html?tipo=livraria&amp;cidade=${encodeURIComponent(`${nome} (${uf})`)}#sugerir">Sugerir uma livraria</a></p>`);
 }
 
+// Acervo da UFSC (RF-42): cadastro à parte dos prêmios, com o crédito pedido pelo NUPILL e o limite do que ele diz.
+const CREDITO_UFSC = `<a href="https://literaturabrasileira.ufsc.br/" target="_blank" rel="noopener noreferrer">Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)</a>`;
+function blocoUfsc(xs, consulta) {
+  const vida = (n, m) => (n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "");
+  return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(xs.length, "pessoa nascida aqui", "pessoas nascidas aqui")}`, `
+    ${lista(xs, ([nome, n, m, obras, url, id]) => `${id ? `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(nome)}</a>` : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}\u00a0↗</a>`}
+      <span class="muted">${[vida(n, m), id ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${plural(obras, "obra", "obras").replace(" ", "\u00a0")}\u00a0↗</a>` : plural(obras, "obra", "obras")].filter(Boolean).join(" · ")}</span>`)}
+    <p class="muted pequeno">É um catálogo histórico, não um censo: mostra quem tem obra registrada nele. Datas e cidades são as da UFSC. Quando divergem da Wikipédia ou do nosso cadastro, o ano não aparece, e quem teria nascido em outra cidade sai desta lista até ser conferido. Muitos nomes não têm outra fonte para comparar, e pode haver erro. Quem está aqui não necessariamente concorreu a prêmio.</p>
+    <p class="muted pequeno">Fonte: ${CREDITO_UFSC}, consulta em ${data(consulta)}.</p>`);
+}
+// "N obras na Biblioteca Digital da UFSC" no perfil de quem está nas duas bases (CA-42.11). O arquivo só é pedido quando um perfil abre.
+export async function ligarUfsc(raiz, id) {
+  const [obras, url] = (await talvez("/autores-ufsc/pessoas.json"))?.[id] ?? [], alvo = raiz.querySelector(`[data-ufsc="${CSS.escape(id)}"]`);
+  if (obras && alvo) alvo.outerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${plural(obras, "obra", "obras")} na Biblioteca Digital da UFSC</a>`;
+}
+
 async function preencher(corpo, cod, atual) {
   const uf = M.ufDoMunicipio(cod);
-  const [T, L, C, E, V] = await Promise.all([ler(`/leitura/municipios/${uf}.json`), talvez("/livrarias.json"), talvez(`/leitura/livrarias_cnpj/${uf}.json`), talvez("/editoras.json"), talvez("/eventos.json")]);
+  const [T, L, C, E, V, U] = await Promise.all([ler(`/leitura/municipios/${uf}.json`), talvez("/livrarias.json"), talvez(`/leitura/livrarias_cnpj/${uf}.json`), talvez("/editoras.json"), talvez("/eventos.json"), talvez(`/autores-ufsc/${uf}.json`)]);
   if (!atual()) return;
   const mun = T.municipios.find((x) => x[0] === cod);
   if (!mun) throw new Error(`município ${cod} fora da lista de ${uf}`);
@@ -201,6 +217,7 @@ async function preencher(corpo, cod, atual) {
       ${cenario ? cartao("Cenário de Florianópolis", "Cena literária mapeada", `<p>${fmt(cenario.livrarias.filter((x) => x.situacao === "ativa").length)} livrarias ativas · ${fmt(cenario.clubes.length)} clubes do livro · ${fmt(cenario.editoras.length)} editoras · ${fmt(cenario.pessoas.length)} autoras e autores</p>
         <p><a class="botao" href="/mapeamento.html">Abrir o mapeamento →</a></p>`) : ""}
       ${pessoas.length ? cartao("Prêmios", `Pessoas-autoras nascidas aqui: ${fmt(pessoas.length)}`, lista(pessoas, ([id, n]) => `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(n)}</a>`)) : ""}
+      ${U?.municipios[cod] ? blocoUfsc(U.municipios[cod], U.consultado_em) : ""}
       ${r.editoras.length ? cartao("Editoras", `Editoras com sede aqui: ${fmt(r.editoras.length)}`, `${lista(r.editoras, (x) => `<a href="${x.ind ? rota("premios", `#/editora/${encodeURIComponent(x.id)}`) : `/editoras.html?q=${encodeURIComponent(x.nome)}`}">${esc(x.nome)}</a>${x.ind ? ` <span class="muted">${plural(x.ind, "indicação", "indicações")} a prêmios</span>` : ""}`)}
         <p class="muted pequeno">Mapeadas até agora; não é censo.</p>`) : ""}
       ${r.eventos.length ? cartao("Eventos", `Eventos literários: ${fmt(r.eventos.length)}`, lista(r.eventos, (x) => `<a href="${rota("eventos", `#/evento/${esc(x.id)}`)}">${esc(x.nome)}</a> <span class="muted">${esc(M.TIPOS_EVENTO[x.tipo])}</span>`)) : ""}

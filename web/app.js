@@ -13,6 +13,7 @@ import { montarCapas3D } from "./capas-3d.js";
 import { montarTema, sortearFaixas } from "./tema.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarBusca } from "./busca.js";
+import { ligarUfsc } from "./municipio.js";
 import { htmlLugar } from "./lugares.js";
 import { ligarMunicipios, blocoMapeamento, perfilNoMapeamento } from "./pessoas.js";
 import { montarExportacao } from "./exportar.js";
@@ -202,6 +203,7 @@ async function rota() {
   }
   $("#perfil-corpo").innerHTML = r.html;
   ligarMunicipios($("#perfil-corpo"));
+  if (tipo === "pessoa") ligarUfsc($("#perfil-corpo"), decodeURIComponent(chave));
   if (["pessoa", "obra", "editora"].includes(tipo)) blocoMapeamento($("#perfil-corpo"), tipo, decodeURIComponent(chave));
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;

@@ -672,3 +672,21 @@ WHERE COALESCE(e.uf_sede, '') <> 'EX' AND e.nome NOT LIKE '%(país não informad
 UNION ALL
 SELECT NULL, wikidata, nome, NULL, municipio, uf, ano_fundacao, ano_encerramento, site, 0, 0, 0, FALSE
 FROM editora_wikidata WHERE editora_id IS NULL;
+
+-- ========== Autores do acervo da UFSC (RF-42, D56) ==========
+-- Quem nasceu no Brasil e tem obra no catálogo da Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC). Cadastro à parte:
+-- nunca se soma a pessoa. pessoa_id só liga quem está nas duas bases. municipio vazio = a fonte só dá o estado, ou o nome não casou.
+CREATE TABLE autor_ufsc (
+  id              TEXT PRIMARY KEY,   -- recurso em dados.literaturabrasileira.ufsc.br/resource/<id>
+  nome            TEXT NOT NULL,      -- nome literário, nunca o civil
+  genero          TEXT CHECK (genero IN ('homem', 'mulher')),
+  ano_nascimento  INTEGER CHECK (ano_nascimento BETWEEN 1500 AND 2100),
+  ano_morte       INTEGER CHECK (ano_morte BETWEEN 1500 AND 2100),
+  municipio       TEXT REFERENCES territorio(codigo),
+  uf              TEXT REFERENCES uf(uf),
+  obras           INTEGER NOT NULL CHECK (obras >= 1),
+  url             TEXT NOT NULL CHECK (regexp_matches(url, '^https://(dados\.)?literaturabrasileira\.ufsc\.br/')),
+  pessoa_id       TEXT UNIQUE REFERENCES pessoa(id),
+  consultado_em   DATE NOT NULL,
+  CHECK (ano_morte - ano_nascimento BETWEEN 0 AND 110)
+);

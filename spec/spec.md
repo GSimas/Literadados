@@ -537,6 +537,70 @@ Pedido do mantenedor em 2026-12-21. Todo município do Brasil tem um perfil, e t
 
 Ficam como estão: nome que é parte de outro nome ("Feira do Livro de Porto Alegre", "Cenário de Florianópolis", nome de loja), a trilha de navegação, as opções dos filtros, cidade de fora do Brasil e o texto corrido vindo de fonte. Ali o nome sozinho não diz se é a cidade, o estado ou outra coisa: "São Paulo", "Vitória" e "Natal" são exemplos.
 
+### RF-42 Autores do acervo da UFSC
+> Proposta e medições em `spec/proposta-autores-ufsc.md`, aprovada pelo mantenedor em 2026-12-22 (DB-21 a DB-24). Desenho: D56.
+> **Fase atual:** o Brasil inteiro no perfil dos municípios (CA-42.1 a 42.8, 42.11, 42.13, 42.15 e 42.16), depois do piloto em
+> Florianópolis. Perfil de estado, busca, dados abertos e Diadorim (CA-42.9, 42.10, 42.12 e 42.14) são as próximas etapas.
+
+Quem nasceu no Brasil e tem obra no catálogo da Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC), em cadastro
+separado dos prêmios. O NUPILL autorizou o uso, com citação da fonte (dezembro de 2026).
+
+**Base e coleta**
+- **CA-42.1 🧪** Tabela `autor_ufsc` (`dados/autor_ufsc.csv`): `id` (recurso da UFSC), `nome` (o literário, que vem no `id`, não o civil; quem já está no Literadados aparece com o nome daqui),
+  `genero`, `ano_nascimento`, `ano_morte`, `municipio` (código do IBGE), `uf`, `obras` (quantidade no catálogo), `url`,
+  `pessoa_id` (quando já está no Literadados) e `consultado_em`. O build falha com linha sem `url` ou sem data, com código
+  de território inexistente ou com `pessoa_id` inexistente ou repetido.
+- **CA-42.2 🧪** Só entra quem nasceu no Brasil e tem ao menos uma obra no catálogo. Biografias, fotos e nome civil não são
+  copiados: biografias podem vir de obras protegidas, e as fotos têm licença própria.
+- **CA-42.3 🧪** Município casado por nome e estado, como no CA-32.3. O que não casa (14 grafias no país, como "Parati" e "Açu")
+  vai para conferência humana, e a decisão fica registrada. Sem decisão, a pessoa fica só no estado. Quem tem mais de uma cidade na
+  UFSC também fica só no estado, e quem tem mais de um estado fica sem lugar.
+- **CA-42.4 🧪** Ano impossível fica vazio e vai para o relatório: nascimento antes de 1500 ou no futuro, morte antes do
+  nascimento, vida de mais de 110 anos.
+- **CA-42.15 🧪** Cada nome é comparado com a introdução do verbete na Wikipédia em português e com o cadastro do Literadados
+  (DB-25). Ano que diverge, por um que seja, fica vazio. Cidade que diverge deixa a pessoa sem município e sem estado: ela sai da
+  lista da cidade até alguém conferir. Os dois casos vão para o relatório, com os dois valores. Quem não tem verbete fica com os
+  dados da UFSC. Quem só tem o estado passa pela mesma comparação, com o estado. Verbete achado só pelo nome vale se a cidade ou o ano de nascimento bater; senão, pode ser um homônimo.
+- **CA-42.16 🧪** Registro sem nome de pessoa ("* * *", "F. L.") não entra. A mesma pessoa cadastrada duas vezes na UFSC aparece uma
+  vez, com o registro que tem mais obras. A coleta avisa sobre pares novos (mesma cidade, mesmo ano de nascimento e nome parecido),
+  e a decisão é humana.
+- **CA-42.5 🧪** Casamento com `pessoa`, nesta ordem: decisão humana, página da Wikipédia, nome igual. O nome igual só casa sozinho
+  quando o ano de nascimento (até um ano de diferença) ou o município também bate; senão, vira candidato para conferência. Nome
+  parecido também vira candidato ("Osvaldo Ferreira de Melo" e "Osvaldo Ferreira de Melo Filho" são um exemplo real).
+
+**Separação dos prêmios**
+- **CA-42.6 🧪** Com ou sem `autor_ufsc`, os números de Prêmios, de Mapeamento e dos perfis existentes são idênticos.
+  Nenhum total soma as duas bases.
+- **CA-42.7 🧪** Nada da UFSC preenche ou corrige `pessoa` automaticamente (DB-24).
+
+**Telas**
+- **CA-42.8 🧪👁** O perfil de município ganha o bloco "No acervo da UFSC: N pessoas nascidas aqui", separado do bloco de
+  Prêmios, com nome, anos de vida, número de obras e link. Quem já está no Literadados abre o perfil daqui. O bloco traz o
+  crédito e uma frase com o limite: catálogo histórico, não um censo. Lista longa mostra os 12 primeiros e um botão para o resto, como nos outros blocos.
+- **CA-42.9 👁** O perfil de estado mostra o total e os municípios com mais nomes, e diz quantas pessoas têm só o estado.
+- **CA-42.10 🧪👁** A busca do cabeçalho acha essas pessoas pelo nome, com o rótulo "Acervo da UFSC" e depois dos resultados
+  do Literadados. Quem está nas duas bases aparece uma vez. O índice é um arquivo à parte (cerca de 0,86 MB, 0,22 MB
+  comprimido), pedido só quando alguém digita.
+- **CA-42.11 👁** O perfil de quem está nas duas bases ganha a linha "N obras na Biblioteca Digital da UFSC", com link.
+
+**Uso por terceiros e direitos das pessoas**
+- **CA-42.12 🧪** O CSV sai em Dados abertos com o crédito. `LICENSE-DADOS.md` lista a tabela entre os materiais de
+  terceiros: ela não sai como CC BY do Literadados.
+- **CA-42.13 🧪** Pedido de remoção é atendido (DB-6): o id vai para uma lista de exclusão, sem motivo, e a próxima
+  coleta não o traz de volta.
+- **CA-42.14 🧪** A Diadorim só responde sobre essa tabela dizendo que é o acervo da UFSC, e nunca a junta com prêmios.
+
+**Fora deste requisito:** as obras, quem nasceu fora do Brasil, as 5.198 pessoas sem local de
+nascimento, API e MCP. As obras merecem um requisito próprio: a consulta SPARQL não traz o ano de publicação, que só
+aparece no OAI-PMH.
+
+**Decisões** (2026-12-22, pelo mantenedor)
+- **DB-21 Recorte:** só quem tem ao menos uma obra no catálogo.
+- **DB-22 Página própria:** não há. O nome leva à página da UFSC.
+- **DB-23 Pessoas vivas:** nome literário, ano e cidade de nascimento são publicados, com remoção a pedido.
+- **DB-24 Lacunas dos prêmios:** a UFSC não preenche `pessoa` agora. Fica para depois, à parte e com revisão humana.
+- **DB-25 Divergências** (depois do piloto): o que diverge de outra fonte é ocultado, não corrigido.
+
 ## 5. Requisitos não funcionais
 
 - **RNF-01 Simplicidade:** sem etapa de build no frontend. Bibliotecas com versão fixa via CDN. O backend usa apenas `duckdb`. A IA roda no navegador, pelo OpenRouter, com a chave de quem entrou.

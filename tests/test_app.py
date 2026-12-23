@@ -1275,3 +1275,43 @@ def test_diadorim_conhece_a_tabela_de_municipios():
     for arq in arqs:
         J = json.loads(arq.read_text(encoding="utf-8"))
         assert "territorio" in J["tabelas"] and "CREATE TABLE territorio (" in J["sistema"], arq.name
+
+
+# ---------- RF-42: autores do acervo da UFSC ----------
+
+UFSC = {"id": "Fulana", "nome": "Fulana", "genero": "mulher", "ano_nascimento": "1850", "ano_morte": "1900", "municipio": "4205407", "uf": "SC", "obras": "3",
+        "url": "https://literaturabrasileira.ufsc.br/autores/?id=1", "pessoa_id": "", "consultado_em": "2026-12-22"}
+
+
+def test_autor_ufsc_sai_a_parte_e_nao_muda_o_resto(mini):  # CA-42.1, CA-42.6, CA-42.7, CA-42.8, CA-42.11
+    _base_mapa(mini)
+    web = mini.parent
+    fora = {"gerado_em"}
+    tirar = lambda j: {k: v for k, v in j.items() if k not in fora} if isinstance(j, dict) else j
+    ler_tudo = lambda: {str(a.relative_to(web)): tirar(json.loads(a.read_text(encoding="utf-8"))) for a in web.rglob("*.json") if "autores-ufsc" not in a.parts and "api" not in a.parts}
+    _build(mini)
+    antes = ler_tudo()
+    assert len(list((web / "autores-ufsc").glob("??.json"))) == 27  # sem dado, os arquivos existem do mesmo jeito
+    _csv(mini / "autor_ufsc.csv", [UFSC, {**UFSC, "id": "B", "nome": "B", "pessoa_id": "b", "obras": "1"}, {**UFSC, "id": "SoUF", "municipio": ""}])
+    _build(mini)
+    assert ler_tudo() == antes
+    sc = json.loads((web / "autores-ufsc" / "SC.json").read_text(encoding="utf-8"))
+    assert sc["consultado_em"] == "2026-12-22" and [x[0] for x in sc["municipios"]["4205407"]] == ["B", "Fulana"]
+    assert json.loads((web / "autores-ufsc" / "pessoas.json").read_text(encoding="utf-8")) == {"b": [1, UFSC["url"]]}
+    assert "1 obra na Biblioteca Digital da UFSC" in (web / "pessoas" / "b" / "index.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("muda", [{"url": ""}, {"url": "https://outro.com/x"}, {"consultado_em": ""}, {"consultado_em": "2099-01-01"}, {"municipio": "9999999"},
+                                  {"uf": "SP"}, {"municipio": "42"}, {"pessoa_id": "nao-existe"}, {"obras": "0"}, {"ano_morte": "1840"}, {"ano_nascimento": "1700"}])
+def test_build_falha_autor_ufsc(mini, muda):  # CA-42.1, CA-42.2, CA-42.4
+    _territorio_mini(mini)
+    _csv(mini / "autor_ufsc.csv", [{**UFSC, **muda}])
+    with pytest.raises(build.BuildError, match="autor_ufsc"):
+        _build(mini)
+
+
+def test_build_falha_autor_ufsc_pessoa_repetida(mini):  # CA-42.1
+    _territorio_mini(mini)
+    _csv(mini / "autor_ufsc.csv", [{**UFSC, "pessoa_id": "a"}, {**UFSC, "id": "Outra", "pessoa_id": "a"}])
+    with pytest.raises(build.BuildError, match="autor_ufsc"):
+        _build(mini)
