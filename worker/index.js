@@ -50,7 +50,8 @@ function dadosPainel(env) {
     M.juntar(D, await Promise.all((D.partes ?? []).map((p) => ler(env, `/${p}`))));
     D.participacao = M.expandir(D); // antes do índice: ele lê editora, prêmio e categoria das linhas expandidas
     const busca = (await ler(env, "/busca.json")) ?? { tipos: [], e: [] };
-    const indice = [...M.indiceBusca(D), ...M.entradasBusca(busca, "/premios.html")];
+    const indice = M.indiceBusca(D);
+    indice.push(...M.entradasBusca(busca, indice));
     return { D, linhas: D.participacao, indice };
   })().catch((e) => { painel = null; throw e; });
   return painel;

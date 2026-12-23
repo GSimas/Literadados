@@ -234,7 +234,15 @@ function montar() {
   fecharPerfilAoClicarFora(dlg);
   dlg.addEventListener("close", () => { vez++; }); // o que ainda estiver chegando não escreve mais
   // Link de dentro leva a outro perfil ou página: a janela sai da frente. (Outro município troca o conteúdo; ver o clique, abaixo.)
-  dlg.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (a && /^[/#]/.test(a.getAttribute("href")) && !comTecla(e)) dlg.close(); });
+  dlg.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || !/^[/#]/.test(a.getAttribute("href")) || comTecla(e)) return;
+    dlg.close();
+    const destino = new URL(a.href);
+    if (!M.rotaDePerfil(destino)) return;
+    e.preventDefault(); // pessoa, editora ou estado: perfil na mesma página (RF-44)
+    import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
+  });
 }
 export async function abrirMunicipio(cod) {
   if (!dlg) montar();

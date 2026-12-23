@@ -7,7 +7,7 @@ import { esc, fmt, fmtPct, css, largura, estilo, desenhar, astGenero, nPequeno, 
 
 let contextos = null;
 export async function carregarContextos() {
-  contextos ??= fetch("edicoes.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  contextos ??= fetch("/edicoes.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   return contextos;
 }
 

@@ -629,9 +629,11 @@ const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Edit
 export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/&/g, " e ").replace(/\s+/g, " ").trim();
 
 // Entradas de busca.json (CA-31.5, D37): {tipos, e: [[índice do tipo, rótulo, detalhe, href, termos extras?]]}, gravado pelo
-// build para todas as páginas. No livro, o detalhe é a autoria e também é pesquisável. `pular`: prefixo de href que a página já cobre com um índice mais rico (o painel de prêmios).
-export function entradasBusca(J, pular = null) {
-  return J.e.filter((x) => !pular || !x[3].startsWith(pular)).map(([t, rotulo, sub, href, extra = ""]) =>
+// build para todas as páginas. No livro, o detalhe é a autoria e também é pesquisável. `indice`: o que a página já tem (metricas.indiceBusca);
+// o mesmo endereço não entra duas vezes (CA-21.4).
+export function entradasBusca(J, indice = []) {
+  const tem = new Set(indice.map((e) => (e.href.startsWith("#") ? `/premios.html${e.href}` : e.href)));
+  return J.e.filter((x) => !tem.has(x[3])).map(([t, rotulo, sub, href, extra = ""]) =>
     ({ tipo: J.tipos[t], rotulo, sub, href, nome: normalizar(rotulo), chave: normalizar(`${rotulo} ${J.tipos[t] === "Livro" ? sub : extra}`) }));
 }
 const DESTINOS = [
@@ -1135,6 +1137,11 @@ export function obrasParaTexto(f) {
 
 // ---------- perfil de município em qualquer página (RF-41, D53) ----------
 // Código IBGE de um endereço de perfil (#/municipio/<código> ou o antigo #/cidade/<código>); null se não for um.
+// Endereço de um perfil dos prêmios ou do mapeamento → { pagina, mapa, tipo, chave }, ou null (RF-44). O site no ar tira o ".html".
+export function rotaDePerfil(url) {
+  const p = /^\/(premios|mapeamento)(?:\.html)?$/.exec(url.pathname)?.[1], h = /^#\/(pessoa|obra|editora|uf|regiao|edicao)\/(.+)$/.exec(url.hash);
+  return p && h ? { pagina: p, mapa: url.searchParams.get("m") || "4205407", tipo: h[1], chave: decodeURIComponent(h[2]) } : null;
+}
 export const codigoMunicipio = (href) => /#\/(?:municipio|cidade)\/(\d{7})$/.exec(href ?? "")?.[1] ?? null;
 // Os dois primeiros dígitos do código do IBGE são a UF.
 const UF_IBGE = { 11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17: "TO", 21: "MA", 22: "PI", 23: "CE", 24: "RN", 25: "PB", 26: "PE", 27: "AL", 28: "SE", 29: "BA",

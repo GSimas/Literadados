@@ -168,7 +168,7 @@ export const dica = {
 export const urlFoto = (arquivo, w = 320) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}?width=${w}`;
 export const temFoto = (m) => !!(m?.imagem || m?.foto_url);
 // Miniatura WebP servida pelo site (coleta.py miniaturas, RNF-08) quando existe; senão, o Commons; senão, a fonte da foto.
-export const srcFoto = (id, m, w) => (m.miniatura ? `fotos/${id}-${w <= 160 ? 160 : 480}.webp` : m.imagem ? urlFoto(m.imagem, w) : m.foto_url);
+export const srcFoto = (id, m, w) => (m.miniatura ? `/fotos/${id}-${w <= 160 ? 160 : 480}.webp` : m.imagem ? urlFoto(m.imagem, w) : m.foto_url);
 export const paginaArquivo = (arquivo) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(arquivo.replace(/ /g, "_"))}`;
 export function foto(p, midia, { w = 320, classe = "foto" } = {}) {
   const avatar = `<span class="avatar" aria-hidden="true" data-iniciais="${esc(M.iniciais(p.nome))}" style="--h:${M.corAvatar(p.id)}"></span>`;

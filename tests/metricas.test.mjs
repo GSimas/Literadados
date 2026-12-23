@@ -549,14 +549,14 @@ test("nome curto de prêmio para eixos e listas", () => {
   assert.equal(M.nomeCurto("Prêmio São Paulo de Literatura"), "São Paulo de Literatura");
 });
 
-test("entradasBusca: busca.json vira entradas do índice; o painel pula o que já cobre (CA-31.5)", () => {
+test("entradasBusca: busca.json vira entradas do índice; o que a página já tem não se repete (CA-31.5, CA-21.4)", () => {
   const J = { tipos: ["Pessoa", "Município"], e: [[0, "Conceição Evaristo", "MG · 1946", "/premios.html#/pessoa/ce"], [1, "Florianópolis", "SC", "/leitura.html#/municipio/4205407", "desterro"]] };
   const todas = M.entradasBusca(J);
   assert.equal(todas.length, 2);
   assert.equal(M.buscar(todas, "desterro")[0].rotulo, "Florianópolis");  // termo extra acha o município
-  assert.deepEqual(M.entradasBusca(J, "/premios.html").map((x) => x.tipo), ["Município"]);
+  assert.deepEqual(M.entradasBusca(J, [{ href: "#/pessoa/ce" }]).map((x) => x.tipo), ["Município"]);
   assert.equal(M.buscar(todas, "flor")[0].tipo, "Município");
-  const livros = M.entradasBusca({ tipos: ["Livro"], e: [[0, "Farrapos de Ideias", "Antonieta de Barros", "/mapeamento.html#/obra/farrapos-de-ideias"]] }, "/premios.html");
+  const livros = M.entradasBusca({ tipos: ["Livro"], e: [[0, "Farrapos de Ideias", "Antonieta de Barros", "/mapeamento.html#/obra/farrapos-de-ideias"]] }, [{ href: "#/obra/farrapos-de-ideias" }]);
   assert.equal(M.buscar(livros, "farrapos de idéias")[0].href, "/mapeamento.html#/obra/farrapos-de-ideias"); // sem acento, e o painel não pula
   assert.equal(M.buscar(livros, "antonieta farrapos").length, 1); // autoria também acha o livro
 });
@@ -768,4 +768,13 @@ test("registrosDoMunicipio: livrarias, editoras e eventos do lugar; edição iti
   const r = M.registrosDoMunicipio("1", { L, E, V });
   assert.deepEqual([r.livrarias, r.editoras, r.eventos].map((xs) => xs.map((x) => x.id)), [["a", "b"], ["z", "x"], ["g"]]);
   assert.deepEqual(M.registrosDoMunicipio("9", { L: null, E: null, V: null }), { livrarias: [], editoras: [], eventos: [] }); // arquivo que não carregou
+});
+
+test("rotaDePerfil: perfis dos prêmios e do mapeamento, com e sem .html (RF-44)", () => {
+  const r = (h) => M.rotaDePerfil(new URL(h, "https://x.org/sobre"));
+  assert.deepEqual(r("/premios.html#/pessoa/fabio-garcia"), { pagina: "premios", mapa: "4205407", tipo: "pessoa", chave: "fabio-garcia" });
+  assert.deepEqual(r("/mapeamento?m=2611606#/obra/a"), { pagina: "mapeamento", mapa: "2611606", tipo: "obra", chave: "a" });
+  assert.equal(r("/premios#/regiao/Centro-Oeste").chave, "Centro-Oeste");
+  assert.equal(r("/premios.html#/edicao/jabuti/2019").chave, "jabuti/2019");
+  for (const fora of ["#/pessoa/a", "/premios.html#/grafico/funil", "/mapeamento.html#/clube/a", "/eventos.html#/evento/a", "/pessoas/a/"]) assert.equal(r(fora), null, fora);
 });

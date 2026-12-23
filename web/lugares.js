@@ -12,7 +12,7 @@ let leituraJ = null;
 async function blocoLeitura() {
   const el = document.getElementById("lugar-leitura");
   if (!el) return;
-  leituraJ ??= fetch("leitura.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  leituraJ ??= fetch("/leitura.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const J = await leituraJ;
   if (!J) return;
   const t = el.dataset.tipo === "uf" ? J.territorios.find((x) => x.tipo === "uf" && x.sigla === el.dataset.territorio)

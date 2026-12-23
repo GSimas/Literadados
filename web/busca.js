@@ -37,14 +37,14 @@ function segurarRolagem() {
 
 // prefixo: "" no painel; "premios.html" nas outras páginas (as rotas #/… vivem no painel de prêmios).
 // D: dados do painel de prêmios (índice rico), ou null nas páginas que não o carregam (portal, outros módulos).
-// busca.json (CA-31.5) entra no primeiro foco ou digitação; no painel de prêmios, só o que não é do próprio painel.
+// busca.json (CA-31.5) entra no primeiro foco ou digitação, só com o que o índice da página ainda não tem (CA-21.4).
 export function montarBusca(D, prefixo = "") {
   segurarRolagem();
   const indice = D ? M.indiceBusca(D) : [];
   const campo = $("#busca-global"), lista = $("#busca-resultados");
   let extra = null;
   const carregarExtra = () => (extra ??= fetch("/busca.json").then((r) => r.ok ? r.json() : { tipos: [], e: [] })
-    .then((J) => { indice.push(...M.entradasBusca(J, prefixo ? null : "/premios.html")); }).catch(() => {}));
+    .then((J) => { indice.push(...M.entradasBusca(J, indice)); }).catch(() => {}));
   let itens = [], ativo = -1;
 
   const ir = (e) => {
@@ -63,6 +63,8 @@ export function montarBusca(D, prefixo = "") {
       for (const [k, v] of destino.searchParams) q.set(k, v);
       destino.search = q.toString();
     }
+    // Perfil abre por cima da página em que a pessoa está (RF-44); se a janela não carregar, o endereço leva até ele.
+    if (M.rotaDePerfil(destino)) return void import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
     location.assign(destino.href);
   };
   const marcar = (i) => {

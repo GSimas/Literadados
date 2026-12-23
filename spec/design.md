@@ -601,3 +601,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 - **D55** Licenças (CA-36.9, 2026-12-22; opções e fontes em `proposta-licenca.md`). `LICENSE` (MIT) vale para o código e fica puro, para o GitHub reconhecer; `LICENSE-DADOS.md` traz a CC BY 4.0 dos dados e textos
   e a lista do que é de terceiros. No código, `seo.LICENCA` é o padrão e `seo.LICENCA_TABELA` são as exceções por tabela: tabela nova sem entrada sai como CC BY 4.0, então **ao criar tabela com material de
   terceiros, acrescente a exceção**. Na API, `envelope(licenca=...)` muda por resposta: Leitura sempre diz os termos da fonte. O Worker repete a constante, e o teste do MCP confere que é a mesma.
+- **D60** Perfil da busca na mesma página (RF-44, 2026-12-23). `web/perfil.js` segue o padrão da janela de município (D53): `<dialog>` próprio, criado ao abrir, sem mexer no hash. `htmlDoPerfil(tipo, chave, {D, midiaPorId})`
+  é o único lugar que escolhe o HTML de cada perfil, usado pela janela e pela rota de `app.js`. `busca.js` e `municipio.js` o importam sob demanda, e ele só então lê `dados.json`: nenhuma página fica mais pesada.
+  `metricas.rotaDePerfil(url)` reconhece o endereço com e sem `.html` (o Cloudflare tira a extensão). Os perfis do mapeamento saíram de `mapeamento.js` para `mapeamento-perfil.js`. Os arquivos lidos pelos perfis têm
+  caminho absoluto (`/capas.json`, `/fotos/…`), porque a janela também abre em páginas de subpasta, como `/pessoas/<id>/`.

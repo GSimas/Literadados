@@ -7,7 +7,7 @@ const ROT_ETAPA = { indicados: "indicada", semifinalistas: "semifinalista", fina
 let idPorNome = null;
 let logos = null;
 export function carregarLogos() {
-  logos ??= fetch("editoras-logos.json").then((r) => r.ok ? r.json() : {}).catch(() => ({}));
+  logos ??= fetch("/editoras-logos.json").then((r) => r.ok ? r.json() : {}).catch(() => ({}));
   return logos;
 }
 

@@ -224,7 +224,7 @@ def gravar_cabecalhos(web: Path):
 
 # Dados lidos logo na abertura de cada página de módulo (CA-RNF-10.4). As partes por prêmio do painel vêm do dados.json.
 DADOS_ABERTURA = {"premios.html": ["dados.json", "br-uf.json"], "leitura.html": ["leitura.json"], "eventos.html": ["eventos.json"], "editoras.html": ["editoras.json", "br-uf.json"], "livrarias.html": ["livrarias.json", "br-uf.json"]}
-_IMPORT = re.compile(r'^\s*(?:import|export)\b[^;]*?["\']\./([\w.-]+\.js)["\']', re.M)
+_IMPORT = re.compile(r'^\s*(?:import\b(?!\s*\()|export\b)[^;]*?["\']\./([\w.-]+\.js)["\']', re.M)
 
 
 def grafo_modulos(web: Path, entrada: str) -> list[str]:

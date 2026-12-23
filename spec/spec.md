@@ -150,8 +150,9 @@ Os CSVs em `dados/` são a fonte da verdade e seguem `schema.sql`. Um comando ge
 ### RF-21 Busca no cabeçalho
 - **CA-21.1 🧪** Busca **determinística** (sem IA) sobre um índice montado dos dados: pessoas, livros, editoras, estados, regiões, categorias, edições, gráficos e seções. Ela ignora acentos e maiúsculas, e cada palavra digitada precisa aparecer. A ordem é fixa: nome exato, começo do nome, começo de palavra, trecho; o desempate é pelo tipo, depois pelo tamanho do nome, depois pela ordem alfabética. A mesma busca dá sempre o mesmo resultado. "&" vale "e": "livros e livros" acha "Livros & Livros".
 - **CA-21.2 👁** Campo no cabeçalho das duas páginas, que abre com `/` ou Ctrl/⌘+K. Os resultados aparecem numa lista própria com o tipo, o nome com o trecho encontrado destacado e um detalhe (UF · ano, autores · edição, sede…). A lista funciona por teclado (setas, Enter, Esc) e por mouse.
-- **CA-21.3 👁** Cada resultado leva ao lugar certo: pessoa → perfil; livro → perfil de quem escreveu; estado/região → perfil do lugar (RF-22); editora → gráfico de editoras; categoria → gráfico de categorias; edição → linha do tempo; gráfico → janela; seção → âncora ou `metodo.html`.
+- **CA-21.3 👁** Cada resultado leva ao lugar certo (perfil abre sem trocar de página: RF-44): pessoa → perfil; livro → perfil de quem escreveu; estado/região → perfil do lugar (RF-22); editora → gráfico de editoras; categoria → gráfico de categorias; edição → linha do tempo; gráfico → janela; seção → âncora ou `metodo.html`.
 - **CA-21.3a 👁** Digitar numa busca (a do cabeçalho ou a de uma lista da página) não rola a página, mesmo quando a lista encolhe perto do fim. Pedido de 2026-12-21.
+- **CA-21.4 🧪👁** Cada endereço aparece uma vez só na lista, em qualquer página. Pedido de 2026-12-23.
 
 ### RF-22 Perfis de estados e regiões
 - **CA-22.1 👁** Cada UF (`#/uf/<UF>`) e cada região (`#/regiao/<Região>`) tem perfil próprio, com link compartilhável, aberto na mesma janela dos perfis de pessoas. O perfil traz: mapa com o lugar em destaque; números (pessoas-autoras nascidas ali e a parcela do total com UF conhecida, indicações, pessoas premiadas e vencedoras, % mulheres com o asterisco do gênero atribuído, piso de % negras, pessoas por milhão de habitantes comparadas à média do Brasil); parcela por edição (gráfico com o n); parcela por categoria; na região, as pessoas por UF; e a lista de pessoas em chips que abrem os perfis.
@@ -536,6 +537,12 @@ Pedido do mantenedor em 2026-12-21. Todo município do Brasil tem um perfil, e t
 - **CA-41.5 👁** Funciona por teclado (Enter abre, Esc fecha, o foco volta ao nome) e a partir de 360 px. Sem conexão, a janela diz que não carregou e como tentar de novo.
 
 Ficam como estão: nome que é parte de outro nome ("Feira do Livro de Porto Alegre", "Cenário de Florianópolis", nome de loja), a trilha de navegação, as opções dos filtros, cidade de fora do Brasil e o texto corrido vindo de fonte. Ali o nome sozinho não diz se é a cidade, o estado ou outra coisa: "São Paulo", "Vitória" e "Natal" são exemplos.
+
+### RF-44 Perfil da busca na mesma página
+Pedido do mantenedor em 2026-12-23: quem está em Sobre e busca uma pessoa autora vê o perfil sem ir para Prêmios.
+- **CA-44.1 🧪👁** Resultado de pessoa, livro, editora, estado, região ou edição na busca do cabeçalho abre o perfil numa janela por cima da página atual, em qualquer página. Vale também para quem só está no Cenário de Florianópolis.
+- **CA-44.2 👁** Endereço, filtros e rolagem não mudam, e fechar devolve a pessoa ao mesmo ponto. Link de perfil dentro da janela, ou na de município, troca o conteúdo na mesma página; os outros links seguem para a página deles.
+- **CA-44.3 👁** "Link deste perfil" copia o endereço permanente (`premios.html#/pessoa/<id>`), que segue funcionando. Em Prêmios e no mapeamento, o perfil continua com rota própria. Sem conexão, a janela diz que não carregou e como tentar de novo.
 
 ## 5. Requisitos não funcionais
 

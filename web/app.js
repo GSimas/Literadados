@@ -6,14 +6,13 @@ import { renderPanorama, renderEvolucao, renderFunil, renderSegregacao, renderSa
 import { montarHistoria } from "./historia.js";
 import { renderLinhaDoTempo, montarTrilho } from "./linha-do-tempo.js";
 import { carregarMalha, montarControlesMapa, renderMapa } from "./mapa.js";
-import { montarPessoas, renderPessoas, htmlPerfil, htmlObra, carregarCapas } from "./pessoas.js";
-import { htmlEdicao, carregarContextos, celulaEdicao } from "./edicoes.js";
-import { htmlEditora, carregarLogos } from "./editoras.js";
+import { montarPessoas, renderPessoas } from "./pessoas.js";
+import { celulaEdicao } from "./edicoes.js";
+import { htmlDoPerfil } from "./perfil.js";
 import { montarCapas3D } from "./capas-3d.js";
 import { montarTema, sortearFaixas } from "./tema.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarBusca } from "./busca.js";
-import { htmlLugar } from "./lugares.js";
 import { ligarMunicipios, blocoMapeamento, perfilNoMapeamento } from "./pessoas.js";
 import { montarExportacao } from "./exportar.js";
 
@@ -188,12 +187,7 @@ async function rota() {
   }
   if (!perfil) return;
   const [, tipo, chave] = perfil;
-  const [premioEd, anoEd] = tipo === "edicao" ? decodeURIComponent(chave).split("/") : [];
-  const r = tipo === "pessoa" ? { html: htmlPerfil(decodeURIComponent(chave), ctx) }
-    : tipo === "obra" ? { html: htmlObra(decodeURIComponent(chave), { ...ctx, capas: await carregarCapas() }) }
-    : tipo === "editora" ? htmlEditora(decodeURIComponent(chave), { D, linhas: D.participacao, logos: await carregarLogos() })
-    : tipo === "edicao" ? htmlEdicao(premioEd, +anoEd, { D, linhas: D.participacao, contexto: (await carregarContextos())[`${premioEd}|${anoEd}`] })
-    : htmlLugar(tipo, decodeURIComponent(chave), { D, linhas: M.filtrar(D.participacao, padrao()) });
+  const r = await htmlDoPerfil(tipo, decodeURIComponent(chave), ctx);
   if (location.hash !== destino) return;
   if (!r?.html) { // quem só está no mapeamento abre lá, em vez de não acontecer nada
     const la = await perfilNoMapeamento(tipo, decodeURIComponent(chave));
