@@ -215,14 +215,14 @@ export async function ligarUfsc(raiz, id) {
 
 async function preencher(corpo, cod, atual) {
   const uf = M.ufDoMunicipio(cod);
-  const [T, L, C, E, V, U, K] = await Promise.all([ler(`/leitura/municipios/${uf}.json`), talvez("/livrarias.json"), talvez(`/leitura/livrarias_cnpj/${uf}.json`), talvez("/editoras.json"), talvez("/eventos.json"), talvez(`/autores-ufsc/${uf}.json`), talvez("/concursos.json")]);
+  const [T, L, C, E, V, U, K, B] = await Promise.all([ler(`/leitura/municipios/${uf}.json`), talvez("/livrarias.json"), talvez(`/leitura/livrarias_cnpj/${uf}.json`), talvez("/editoras.json"), talvez("/eventos.json"), talvez(`/autores-ufsc/${uf}.json`), talvez("/concursos.json"), talvez("/clubes.json")]);
   if (!atual()) return;
   const mun = T.municipios.find((x) => x[0] === cod);
   if (!mun) throw new Error(`município ${cod} fora da lista de ${uf}`);
-  const [, nome, pop] = mun, pessoas = T.pessoas[cod] ?? [], r = M.registrosDoMunicipio(cod, { L, E, V, K });
+  const [, nome, pop] = mun, pessoas = T.pessoas[cod] ?? [], r = M.registrosDoMunicipio(cod, { L, E, V, K, B });
   const cenario = L?.cenario.includes(cod) ? await talvez(`/mapeamento/${cod}.json`) : null;
   if (!atual()) return;
-  const vazios = [!pessoas.length && "pessoas-autoras nascidas aqui", E && !r.editoras.length && "editoras", V && !r.eventos.length && "eventos literários", K && !r.concursos.length && "concursos literários"].filter(Boolean);
+  const vazios = [!pessoas.length && "pessoas-autoras nascidas aqui", E && !r.editoras.length && "editoras", V && !r.eventos.length && "eventos literários", K && !r.concursos.length && "concursos literários", B && !r.clubes.length && !cenario && "clubes do livro"].filter(Boolean);
   const nomeUF = (s) => L?.ufs[s]?.[1] ?? s;
   corpo.innerHTML = `<header class="perfil-cab lugar-cab"><div class="lugar-mapa duplo"></div>
       <div><p class="sobretitulo">Município · <a class="mun" href="${linkUF(uf)}" title="Abrir o perfil do estado">${esc(nomeUF(uf))}</a></p><h2 id="municipio-nome">${esc(nome)}</h2>
@@ -236,6 +236,8 @@ async function preencher(corpo, cod, atual) {
         <p class="muted pequeno">Mapeadas até agora; não é censo.</p>`) : ""}
       ${r.eventos.length ? cartao("Eventos", `Eventos literários: ${fmt(r.eventos.length)}`, lista(r.eventos, (x) => `<a href="${rota("eventos", `#/evento/${esc(x.id)}`)}">${esc(x.nome)}</a> <span class="muted">${esc(M.TIPOS_EVENTO[x.tipo])}</span>`)) : ""}
       ${r.concursos.length ? cartao("Concursos", `Concursos literários: ${fmt(r.concursos.length)}`, lista(r.concursos, (x) => `<a href="${rota("concursos", `#/concurso/${esc(x.id)}`)}">${esc(x.nome)}</a>`)) : ""}
+      ${r.clubes.length ? cartao("Clubes do livro", `Clubes do livro ativos: ${fmt(r.clubes.length)}`, `${lista(r.clubes, (x) => `<a href="${rota("clubes", `#/clube/${esc(x.id)}`)}">${esc(x.nome)}</a>${x.periodicidade ? ` <span class="muted">${esc(x.periodicidade)}</span>` : ""}`)}
+        <p class="muted pequeno">Mapeados até agora; não é censo.</p>`) : ""}
       ${L ? blocoLivrarias(cod, uf, nome, L, C, r.livrarias) : ""}
       ${vazios.length ? `<p class="muted">Sem registro no Literadados até agora: ${vazios.join(", ")}. Isso não quer dizer que não existam na cidade.</p>` : ""}
       <div class="mun-leitura" aria-live="polite"><p class="muted">Carregando os indicadores de leitura…</p></div></div>`;

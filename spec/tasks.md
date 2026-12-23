@@ -493,3 +493,11 @@
 - [x] T60.4 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-43.10) 🧪👁
 - [ ] T60.5 Aviso semanal de pistas, depois do acordo com o blog (CA-43.11) 🧪
 - [ ] T60.6 Histórico das séries que se repetem (DB-30)
+
+## T62 Clubes do livro (dez/2026, RF-45)
+- [x] T62.1 Sondagem das fontes e spec
+- [x] Parada: decisões DB-32 a DB-38 aprovadas (23/12/2026)
+- [x] T62.2 Desenho (D61): colunas novas de `clube`, portal com nove cartões, endereços
+- [x] T62.3 Piloto: capitais e cidades do Leia Mulheres; validações e testes (CA-45.1 a 45.4) 🧪 · 106 clubes ativos em 44 cidades em 23/12/2026; 194 pistas em `dados/coleta/clubes/pistas.csv`
+- [x] T62.4 Painel, filtros e perfil (CA-45.5 a 45.9, 45.12) 🧪👁
+- [x] T62.5 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-45.10, 45.11) 🧪👁

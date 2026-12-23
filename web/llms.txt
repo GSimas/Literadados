@@ -30,6 +30,7 @@ Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licens
 - [Livrarias](https://literadados.gustavosimas.com/livrarias/): livrarias e sebos conferidos, por estado e cidade (cadastro em andamento, não censo)
 - [Eventos](https://literadados.gustavosimas.com/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições
 - [Concursos literários](https://literadados.gustavosimas.com/concursos/): concursos do Brasil que recebem texto inscrito, com prazo, quem pode, taxa, prêmio e edital (cadastro, não censo)
+- [Clubes do livro](https://literadados.gustavosimas.com/clubes/): clubes de leitura do Brasil com encontro recente comprovado: cidade, formato, custo e como entrar (cadastro, não censo)
 - [Dados abertos](https://literadados.gustavosimas.com/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar
 - [API e MCP](https://literadados.gustavosimas.com/api/): JSON estático em https://literadados.gustavosimas.com/api/v1/index.json e servidor MCP em https://literadados.gustavosimas.com/mcp (só leitura, sem chave)
 - [Método](https://literadados.gustavosimas.com/sobre.html): fontes, definições, protocolo de raça, cobertura

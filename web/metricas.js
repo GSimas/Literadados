@@ -1051,6 +1051,37 @@ export function icsConcurso(nome, e, url, agora = new Date()) {
   return `${linhas.map((l) => l.match(/.{1,60}/gu).join("\r\n ")).join("\r\n")}\r\n`;
 }
 
+// ---------- módulo Clubes do livro (RF-45, D61) ----------
+export const FORMATOS_CLUBE = { presencial: "Presencial", online: "On-line", hibrido: "Híbrido", nao_informado: "Formato não informado" };
+export const ORGS_CLUBE = { biblioteca: "Biblioteca", livraria: "Livraria", sesc: "Sesc", universidade: "Universidade", rede: "Rede de clubes", editora: "Editora", centro_cultural: "Centro cultural", poder_publico: "Órgão público",
+  outro: "Outra instituição", independente: "Independente" };
+export const LOCAIS_CLUBE = { livraria: "Em livraria", biblioteca: "Em biblioteca", cafe: "Em café ou bar", espaco_publico: "Em espaço público", casa: "Em casa (endereço não publicado)", online: "On-line", nao_informado: "Local não informado" };
+// Vazio nunca vira gratuito (CA-45.3).
+export const custoClube = (c) => (c.gratuito == null ? "Custo não informado" : c.gratuito ? "Gratuito" : "Pago");
+// {aqui, online}: com um lugar escolhido (UF, município ou cidade na busca), os on-line de fora que aceitam gente nova vão num grupo separado (CA-45.6).
+export function filtrarClubes(J, f = {}) {
+  const lug = (c) => J.lugares[c.municipio] ?? [], q = normalizar(f.q);
+  const base = J.clubes.filter((c) => (!f.formato || c.formato === f.formato) && (!f.org || (f.org === "rede" ? c.organizacao_tipo === "rede" || !!c.rede : c.organizacao_tipo === f.org)) && (!f.gratis || c.gratuito === true));
+  const aqui = base.filter((c) => (!f.uf || lug(c)[1] === f.uf) && (!f.mun || c.municipio === f.mun) && (!q || normalizar([c.nome, c.foco, c.organizacao, c.publico, c.bairro, ...lug(c)].join(" ")).includes(q)));
+  const lugar = f.uf || f.mun || (q && Object.values(J.lugares).some(([n]) => normalizar(n).includes(q)));
+  return { aqui, online: lugar ? base.filter((c) => c.formato === "online" && c.situacao === "ativa" && c.aberto !== false && !aqui.includes(c)) : [] };
+}
+export function resumoClubes(cs) {
+  const conta = (fn) => cs.filter(fn).length;
+  return { clubes: cs.length, cidades: new Set(cs.map((c) => c.municipio).filter(Boolean)).size, presenciais: conta((c) => c.formato === "presencial"), online: conta((c) => c.formato === "online"), hibridos: conta((c) => c.formato === "hibrido"),
+    gratuitos: conta((c) => c.gratuito === true), comCusto: conta((c) => c.gratuito != null), independentes: conta((c) => c.organizacao_tipo === "independente"), rede: conta((c) => c.rede === "leia-mulheres") };
+}
+export function clubesDeTexto(texto, J) {
+  const q = new URLSearchParams(texto ?? ""), mun = J.lugares[q.get("mun")] ? q.get("mun") : "", uf = mun ? J.lugares[mun][1] : J.ufs[q.get("uf")] ? q.get("uf") : "";
+  return { q: (q.get("q") ?? "").trim().slice(0, 80), uf, mun, formato: FORMATOS_CLUBE[q.get("formato")] ? q.get("formato") : "", org: ORGS_CLUBE[q.get("org")] ? q.get("org") : "", gratis: q.get("gratis") === "1" };
+}
+export function clubesParaTexto(f) {
+  const q = new URLSearchParams();
+  for (const k of ["q", "uf", "mun", "formato", "org"]) if (f[k] && !(k === "uf" && f.mun)) q.set(k, f[k]);
+  if (f.gratis) q.set("gratis", "1");
+  return q.toString();
+}
+
 // ---------- módulo Editoras (RF-38, D49) ----------
 export const ORIGENS_EDITORA = { premio: "Com obra indicada a prêmio", mapa: "Mapeadas em Florianópolis", wikidata: "Só no Wikidata" };
 export const SEM_SEDE = "sem";  // valor do filtro de UF para editora sem estado informado
@@ -1197,11 +1228,12 @@ const UF_IBGE = { 11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17
   31: "MG", 32: "ES", 33: "RJ", 35: "SP", 41: "PR", 42: "SC", 43: "RS", 50: "MS", 51: "MT", 52: "GO", 53: "DF" };
 export const ufDoMunicipio = (cod) => UF_IBGE[String(cod).slice(0, 2)] ?? null;
 // Registros dos módulos num município. Evento conta pela sede ou por ter tido edição ali; editora, da mais indicada para a menos.
-export function registrosDoMunicipio(cod, { L, E, V, K }) {
+export function registrosDoMunicipio(cod, { L, E, V, K, B }) {
   const nome = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
   const comEdicao = new Set((V?.edicoes ?? []).filter((e) => e.municipio === cod).map((e) => e.evento));
   return { livrarias: (L?.livrarias ?? []).filter((l) => l.mun === cod).sort(nome),
     editoras: (E?.editoras ?? []).filter((e) => e.mun === cod).sort((a, b) => (b.ind ?? 0) - (a.ind ?? 0) || nome(a, b)),
     eventos: (V?.eventos ?? []).filter((e) => e.municipio === cod || comEdicao.has(e.id)).sort(nome),
-    concursos: (K?.concursos ?? []).filter((c) => c.municipio === cod).sort(nome) };
+    concursos: (K?.concursos ?? []).filter((c) => c.municipio === cod).sort(nome),
+    clubes: (B?.clubes ?? []).filter((c) => c.municipio === cod && c.situacao === "ativa").sort(nome) };
 }

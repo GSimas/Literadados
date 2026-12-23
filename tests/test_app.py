@@ -949,7 +949,7 @@ def test_indicadores_tem_tema_e_unidade_valida():  # CA-33.9, CA-33.10
 # ---------- RF-34 Mapeamento (D40) ----------
 LIV = {"id": "livraria-a", "nome": "Livraria A", "municipio": "4205407", "tipo": "geral", "foco": "", "rede": "false", "endereco": "Rua X, 1", "bairro": "Centro",
        "lat": "-27.59", "lon": "-48.55", "site": "", "redes": "", "situacao": "ativa", "ano_abertura": "", "ano_encerramento": "", "fonte": "http://f", "verificado_em": "2026-11-20"}
-CLU = {"id": "clube-a", "nome": "Clube A", "municipio": "4205407", "formato": "presencial", "periodicidade": "mensal", "foco": "", "aberto": "true", "organizacao": "Livraria A",
+CLU = {"id": "clube-a", "nome": "Clube A", "municipio": "4205407", "formato": "presencial", "periodicidade": "mensal", "foco": "", "aberto": "true", "organizacao": "Livraria A", "organizacao_tipo": "livraria", "ultimo_encontro": "2026-11-10",
        "local_tipo": "livraria", "livraria_id": "livraria-a", "local_nome": "", "bairro": "", "lat": "", "lon": "", "link": "http://c", "situacao": "ativa",
        "fonte": "http://f", "verificado_em": "2026-11-20"}
 
@@ -1109,6 +1109,72 @@ def test_concursos_no_site():
             assert f"/concursos/{c['id']}/" in (web / "premios" / c["premio_id"] / "index.html").read_text(encoding="utf-8")
 
 
+# ---------- RF-45 Clubes do livro (D61) ----------
+def test_clubes_json(mini):  # CA-45.1 a CA-45.3, CA-45.8
+    """Uma tabela só: o ciclo com data para acabar fica no Cenário e fora do módulo; o que a fonte não diz sai ausente; o on-line pode não ter cidade."""
+    _base_mapa(mini)
+    _csv(mini / "clube.csv", [CLU, {**CLU, "id": "ciclo", "nome": "Ciclo", "ciclo": "true", "ultimo_encontro": ""}, {**CLU, "id": "pago", "nome": "Pago", "gratuito": "false"},
+                              {**CLU, "id": "rede-on", "nome": "Rede on", "municipio": "", "formato": "online", "local_tipo": "online", "livraria_id": ""},
+                              {**CLU, "id": "velho", "nome": "Velho", "situacao": "incerta", "ultimo_encontro": "2024-01-01"}])
+    _build(mini)
+    web = mini.parent
+    J = json.loads((web / "clubes.json").read_text(encoding="utf-8"))
+    por = {c["id"]: c for c in J["clubes"]}
+    assert set(por) == {"clube-a", "pago", "rede-on", "velho"} and por["velho"]["situacao"] == "incerta"
+    assert "gratuito" not in por["clube-a"] and por["pago"]["gratuito"] is False and "municipio" not in por["rede-on"]
+    assert por["clube-a"]["local_nome"] == "Livraria A" and "lat" not in por["clube-a"]
+    assert J["lugares"] == {"4205407": ["Florianópolis", "SC"]} and J["cenario"] == ["4205407"]
+    assert "ciclo" in {c["id"] for c in json.loads((web / "mapeamento" / "4205407.json").read_text(encoding="utf-8"))["clubes"]}
+    assert ["clube-a", "Clube A"] in json.loads((web / "livrarias.json").read_text(encoding="utf-8"))["clubes"]["livraria-a"]
+    busca = (web / "busca.json").read_text(encoding="utf-8")
+    assert "/mapeamento.html#/clube/clube-a" in busca and "/clubes.html#/clube/rede-on" in busca
+    assert "v_clube" in (web / "contexto-clubes.json").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("muda, erro", [
+    ({"fonte": ""}, "clube"),
+    ({"verificado_em": "2999-01-01"}, "futuro"),
+    ({"municipio": "9999999", "local_tipo": "biblioteca", "livraria_id": ""}, "clube"),
+    ({"municipio": "", "local_tipo": "biblioteca", "livraria_id": ""}, "clube"),              # sem cidade, só on-line
+    ({"ultimo_encontro": ""}, "sem encontro comprovado"),
+    ({"ultimo_encontro": "2025-11-19"}, "sem encontro comprovado"),                            # mais de 12 meses antes da conferência
+    ({"encerrado_em": "2026-01-01"}, "clube"),                                                 # ativo e encerrado
+    ({"como_entrar": "ligue (48) 99999-1234"}, "telefone"),                                    # CA-45.4
+    ({"como_entrar": "escreva para fulana@x.com"}, "e-mail"),
+    ({"foco": "geral, mediação de Fulana"}, "media"),
+    ({"link": "https://chat.whatsapp.com/abc"}, "grupo"),
+    ({"organizacao_tipo": "bar"}, "clube"),
+])
+def test_build_falha_clube(mini, muda, erro):  # CA-45.2, CA-45.4
+    _base_mapa(mini)
+    _csv(mini / "clube.csv", [{**CLU, **muda}])
+    with pytest.raises(build.BuildError, match=erro):
+        _build(mini)
+
+
+def test_build_falha_clube_repetido_na_cidade(mini):  # CA-45.2
+    _base_mapa(mini)
+    _csv(mini / "clube.csv", [CLU, {**CLU, "id": "outro", "nome": "CLUBE Á"}])
+    with pytest.raises(build.BuildError, match="repetido"):
+        _build(mini)
+
+
+def test_clubes_no_site():
+    """CA-45.8, CA-45.10: vocabulário igual no banco e na tela; cada clube tem um endereço estático só."""
+    web, sql, js = RAIZ / "web", (RAIZ / "schema.sql").read_text(encoding="utf-8"), (RAIZ / "web" / "metricas.js").read_text(encoding="utf-8")
+    for nome, col in (("FORMATOS_CLUBE", "formato  "), ("ORGS_CLUBE", "organizacao_tipo"), ("LOCAIS_CLUBE", "local_tipo  ")):
+        tela = re.findall(r"(\w+): \"", re.search(nome + r" = \{(.*?)\};", js, re.S).group(1))
+        banco = re.findall(r"'(\w+)'", re.search(r"CREATE TABLE clube.*?" + col + r"[^\n]*?IN \((.*?)\)\)", sql, re.S).group(1))
+        assert set(tela) == set(banco), nome
+    J = json.loads((web / "clubes.json").read_text(encoding="utf-8"))
+    for c in J["clubes"]:
+        pag, fora = web / "clubes" / c["id"] / "index.html", web / "mapeamento" / "florianopolis" / "clubes" / c["id"] / "index.html"
+        assert (fora if c.get("municipio") in J["cenario"] else pag).exists() and not (pag.exists() and fora.exists()), c["id"]
+        if pag.exists():
+            corpo = re.search(r"<article.*?</article>", pag.read_text(encoding="utf-8"), re.S).group(0)
+            assert f"/clubes.html#/clube/{c['id']}" in corpo and ("gratuit" in corpo or not c.get("gratuito"))
+
+
 def test_rodape_igual_em_todas_as_paginas():  # CA-31.11
     """O rodapé é o mesmo em toda página: Literadados e o crédito de quem desenvolveu."""
     import seo
@@ -1182,7 +1248,7 @@ def test_icones_dos_blocos():  # CA-19.13
     icones = dict(re.findall(r'(\w+): "(M[^"]+)"', parte("ICONES")))
     rotulos = dict(re.findall(r'"([^"]+)": "(\w+)"', parte("ICONE_DO_ROTULO")))
     assert set(rotulos.values()) <= set(icones)
-    for pag, nome in {"premios.html": "trofeu", "concursos.html": "lapis", "eventos.html": "calendario", "editoras.html": "predio", "livrarias.html": "loja", "leitura.html": "livro", "mapeamento.html": "local"}.items():
+    for pag, nome in {"premios.html": "trofeu", "concursos.html": "lapis", "eventos.html": "calendario", "editoras.html": "predio", "livrarias.html": "loja", "clubes.html": "fala", "leitura.html": "livro", "mapeamento.html": "local"}.items():
         assert icones[nome] == seo.ICONES_MODULO[pag], pag
     usados = {r for p in web.glob("*.js") for r in re.findall(r'cartaoKpi\("([^"]+)"', p.read_text(encoding="utf-8"))}
     usados |= set(re.findall(r'data-titulo="([^"]+)"', (web / "sobre.html").read_text(encoding="utf-8")))
@@ -1301,7 +1367,7 @@ def test_cobertura_por_modulo_e_contato():  # CA-13.1, CA-13.2, CA-18.1
     """Sobre: os seis módulos com números, fontes de todos eles, e o formulário antes do e-mail."""
     web = RAIZ / "web"
     F = json.loads((web / "fontes.json").read_text(encoding="utf-8"))
-    assert [m["modulo"] for m in F["modulos"]] == ["Prêmios", "Concursos literários", "Eventos", "Editoras", "Livrarias", "Leitura", "Cenário de Florianópolis"]
+    assert [m["modulo"] for m in F["modulos"]] == ["Prêmios", "Concursos literários", "Eventos", "Editoras", "Livrarias", "Clubes do livro", "Leitura", "Cenário de Florianópolis"]
     assert all(all(n > 0 for n in m["registros"].values()) for m in F["modulos"])
     assert set(F["ausentes"].values()) <= {"nao_atribuido", "sem_edicao", "aguardando_resultado"}
     assert {"flip.org.br", "premiojabuti.com.br"} <= {f["dominio"] for f in F["fontes"]}
@@ -1343,13 +1409,13 @@ def test_nome_de_municipio_abre_o_perfil_nas_paginas_estaticas():
     # Toda página carrega a busca, e a busca carrega a janela: nenhum script novo por página (D53).
     assert 'from "./municipio.js"' in (web / "busca.js").read_text(encoding="utf-8")
     assert all("busca.js" in p.read_text(encoding="utf-8") or "app.js" in p.read_text(encoding="utf-8") or any(
-        f'src="{m}.js"' in p.read_text(encoding="utf-8") for m in ("leitura", "eventos", "editoras-painel", "livrarias", "mapeamento", "concursos", "sobre")) for p in web.glob("*.html") if p.name != "metodo.html")
+        f'src="{m}.js"' in p.read_text(encoding="utf-8") for m in ("leitura", "eventos", "editoras-painel", "livrarias", "mapeamento", "concursos", "clubes", "sobre")) for p in web.glob("*.html") if p.name != "metodo.html")
 
 
 def test_diadorim_conhece_a_tabela_de_municipios():
     """CA-41.3: a regra do link de município pede o código à tabela territorio; todo módulo tem de carregá-la e mostrar as colunas."""
     arqs = sorted((RAIZ / "web").glob("contexto-*.json"))
-    assert len(arqs) == 8
+    assert len(arqs) == 9
     for arq in arqs:
         J = json.loads(arq.read_text(encoding="utf-8"))
         assert "territorio" in J["tabelas"] and "CREATE TABLE territorio (" in J["sistema"], arq.name

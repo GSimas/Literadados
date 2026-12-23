@@ -160,6 +160,17 @@ def checar(con):
                 erros.append(f"{t}: {n} registro(s) com verificado_em no futuro")
     for r in _linhas(con, "SELECT c.id FROM clube c JOIN livraria l ON l.id = c.livraria_id WHERE l.municipio <> c.municipio ORDER BY 1"):
         erros.append(f"clube {r['id']}: livraria de outro município")
+    # Clubes (CA-45.2, CA-45.4): prova de encontro em 12 meses, nome único na cidade, nada de contato pessoal.
+    for (c,) in con.execute("SELECT c.id FROM clube c JOIN territorio t ON t.codigo = c.municipio WHERE t.tipo <> 'municipio' ORDER BY 1").fetchall():
+        erros.append(f"clube {c}: a cidade não é um município")
+    for (c,) in con.execute("""SELECT id FROM clube WHERE situacao = 'ativa' AND ciclo IS NOT TRUE
+                                AND (ultimo_encontro IS NULL OR ultimo_encontro < verificado_em - INTERVAL 12 MONTH) ORDER BY 1""").fetchall():
+        erros.append(f"clube {c}: 'ativa' sem encontro comprovado nos 12 meses antes da conferência (use 'incerta')")
+    for m, nome in con.execute("SELECT municipio, MIN(nome) FROM clube GROUP BY municipio, lower(strip_accents(nome)) HAVING COUNT(*) > 1 ORDER BY ALL").fetchall():
+        erros.append(f"clube '{nome}' repetido em {m or 'on-line sem cidade'}")
+    for r in _linhas(con, "SELECT id, concat_ws(' | ', nome, periodicidade, foco, organizacao, publico, como_entrar, local_nome, bairro) AS texto, link, fonte FROM clube ORDER BY id"):
+        if CONTATO_PESSOAL.search(r["texto"]) or GRUPO_CONVERSA.search(f"{r['texto']} {r['link']} {r['fonte']}"):
+            erros.append(f"clube {r['id']}: telefone, e-mail, grupo de conversa ou nome de quem media")
     # Eventos (CA-35.1, DB-10): situação coerente com a data da conferência.
     for r in _linhas(con, """SELECT evento_id, data_inicio::VARCHAR AS d, situacao FROM evento_edicao
                              WHERE (situacao = 'prevista' AND data_fim < verificado_em) OR (situacao = 'realizada' AND data_inicio > verificado_em)
@@ -199,6 +210,10 @@ def checar(con):
     if erros:
         raise BuildError("checagens falharam:\n  " + "\n  ".join(erros))
 
+
+# O que não entra no cadastro de clubes (CA-45.4, DB-34).
+CONTATO_PESSOAL = re.compile(r"\(?\b\d{2}\)?[\s.-]*9?\d{4}[\s.-]?\d{4}\b|[\w.+-]+@[\w-]+\.\w|\bmedia(?:ção|d[oa]) (?:de|por|d[ao]) ", re.I)
+GRUPO_CONVERSA = re.compile(r"chat\.whatsapp|wa\.me/|api\.whatsapp|//t\.me/", re.I)
 
 # Sites que divulgam concursos dos outros: servem de pista, nunca de fonte (CA-43.4).
 AGREGADOR = r"concursos-?literarios|selecoesliterarias|caisdeoportunidades|arteescrita|blogdoescritor"
@@ -261,7 +276,7 @@ def cobertura_modulos(con) -> list[dict]:
     cl = n("SELECT (SELECT COUNT(*) FROM concurso), COUNT(*), MIN(ano), MAX(ano), MAX(verificado_em)::VARCHAR FROM concurso_edicao")
     le = n("SELECT COUNT(DISTINCT indicador_id), COUNT(*), MIN(ano), MAX(ano) FROM indicador_valor")
     conta = lambda t, col="*": n(f"SELECT COUNT({col}) FROM {t}")[0]
-    fl = {"livrarias e sebos": n("SELECT COUNT(*) FROM livraria WHERE municipio IN (SELECT municipio FROM v_cenario)")[0], "clubes": conta("clube"), "editoras": conta("editora_mapeada"), "autoras e autores": conta("v_pessoa_mapeada")}
+    fl = {"livrarias e sebos": n("SELECT COUNT(*) FROM livraria WHERE municipio IN (SELECT municipio FROM v_cenario)")[0], "clubes": n("SELECT COUNT(*) FROM clube WHERE municipio IN (SELECT municipio FROM v_cenario)")[0], "editoras": conta("editora_mapeada"), "autoras e autores": conta("v_pessoa_mapeada")}
     linhas = [
         {"modulo": "Prêmios", "href": "premios.html", "registros": {"prêmios": pr[0], "edições": pr[1], "pessoas": conta("v_participacao", "DISTINCT pessoa_id"), "livros": conta("indicacao", "DISTINCT obra_id")},
          "de": pr[2], "ate": pr[3], "conferido": n("SELECT MAX(revisado_em)::VARCHAR FROM pessoa")[0]},
@@ -270,9 +285,11 @@ def cobertura_modulos(con) -> list[dict]:
         {"modulo": "Editoras", "href": "editoras.html", "registros": {"editoras": conta("v_editora_brasil")}},
         {"modulo": "Livrarias", "href": "livrarias.html", "registros": {"livrarias e sebos": conta("livraria"), "cidades": conta("livraria", "DISTINCT municipio")},
          "conferido": n("SELECT MAX(verificado_em)::VARCHAR FROM livraria")[0]},
+        {"modulo": "Clubes do livro", "href": "clubes.html", "registros": {"clubes ativos": n("SELECT COUNT(*) FROM v_clube WHERE situacao = 'ativa'")[0], "cidades": n("SELECT COUNT(DISTINCT municipio) FROM v_clube WHERE situacao = 'ativa'")[0]},
+         "conferido": n("SELECT MAX(verificado_em)::VARCHAR FROM v_clube")[0]},
         {"modulo": "Leitura", "href": "leitura.html", "registros": {"indicadores": le[0], "valores": le[1]}, "de": le[2], "ate": le[3]},
         {"modulo": "Cenário de Florianópolis", "href": "mapeamento.html", "registros": fl,
-         "conferido": n("""SELECT MAX(d)::VARCHAR FROM (SELECT verificado_em d FROM livraria WHERE municipio IN (SELECT municipio FROM v_cenario) UNION ALL SELECT verificado_em FROM clube
+         "conferido": n("""SELECT MAX(d)::VARCHAR FROM (SELECT verificado_em d FROM livraria WHERE municipio IN (SELECT municipio FROM v_cenario) UNION ALL SELECT verificado_em FROM clube WHERE municipio IN (SELECT municipio FROM v_cenario)
                            UNION ALL SELECT verificado_em FROM editora_mapeada UNION ALL SELECT verificado_em FROM obra_mapeada)""")[0]},
     ]
     return _sem_nulos([l for l in linhas if any(l["registros"].values())])
@@ -516,7 +533,7 @@ Regras:
 - Proximidade: a base não tem coordenada de bairro nem calcula distância. Para "perto de <bairro>", faça UMA consulta por `bairro IN (...)`
   com o bairro e os vizinhos que você conhece (livrarias e clubes juntos, com `UNION ALL`), diga que a vizinhança é aproximada e, se o
   próprio bairro não tiver registro, diga isso primeiro.
-- `livraria` tem também livrarias de outras cidades (módulo Livrarias): filtre sempre por `municipio IN (SELECT municipio FROM v_cenario)`.
+- `livraria` e `clube` têm também registros de outras cidades (módulos Livrarias e Clubes do livro): filtre sempre por `municipio IN (SELECT municipio FROM v_cenario)`.
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
@@ -564,6 +581,28 @@ Regras:
 
 Esquema (DuckDB):
 {_ddl_modulo("concursos")}"""
+
+
+def prompt_clubes(con) -> str:
+    """Prompt da Diadorim no módulo Clubes do livro (CA-45.10, D61)."""
+    n, n_mun = con.execute("SELECT COUNT(*), COUNT(DISTINCT municipio) FROM v_clube WHERE situacao = 'ativa'").fetchone()
+    return f"""Você responde sobre o Literadados, plataforma de dados sobre literatura e leitura no Brasil. Aqui, o módulo Clubes do livro:
+cadastro curado de clubes de leitura do Brasil, com {n} clubes ativos em {n_mun} municípios.
+
+Regras:
+- Responda em português do Brasil. É CADASTRO, NÃO CENSO: "mapeados até agora". O piloto percorreu as capitais e cidades da rede Leia Mulheres: nunca diga que uma cidade
+  não tem clube, nem compare cidades ou estados por esse número.
+- Use `v_clube` (uma linha por clube, com `municipio_nome` e `uf`). Para indicar um clube, use só `situacao = 'ativa'`: houve encontro comprovado nos 12 meses antes da conferência.
+  `incerta` = sem prova recente de encontro. `ultimo_encontro` é o mais recente que a fonte comprova, não o próximo; se for uma data futura, é encontro anunciado.
+- Campo NULL = a fonte não informa. `gratuito` NULL NÃO é gratuito, é "não informado". O mesmo vale para `aberto`, `publico` e `como_entrar`.
+- `formato`: presencial, online, hibrido ou nao_informado. Clube on-line serve a quem mora em qualquer lugar: ofereça-o à parte dos da cidade. `municipio` NULL = on-line sem cidade informada.
+- `rede = 'leia-mulheres'` são os clubes da rede Leia Mulheres. `organizacao_tipo` é o tipo de quem organiza.
+- Mande sempre confirmar data e lugar no canal do clube (`link`) antes de ir. `verificado_em` é a data da última conferência.
+- Privacidade: a base não guarda nome de quem media nem contato pessoal; não procure nem suponha. Clube que se reúne em casa não tem endereço publicado.
+- Não repita o SQL no texto (ele é mostrado à parte).
+
+Esquema (DuckDB):
+{_ddl_modulo("clubes")}"""
 
 
 def prompt_editoras(con) -> str:
@@ -627,6 +666,8 @@ def prompt_sistema(con, modulo: str = "premios") -> str:
         return prompt_editoras(con)
     if modulo == "eventos":
         return prompt_eventos(con)
+    if modulo == "clubes":
+        return prompt_clubes(con)
     if modulo == "concursos":
         return prompt_concursos(con)
     if modulo == "leitura":
@@ -719,7 +760,7 @@ def modulos_banco(con) -> dict:
                         "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria"],
             "views": ["v_pessoa_municipio", "v_editora_municipio", "v_vinculo", "v_cenario", "v_pessoa_mapeada"]}
     so_outros = {"indicador", "recorte", "indicador_valor"} | set(leitura["views"]) | {"livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao",
-                                                                       "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade",
+                                                                       "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade", "v_clube",
                                                                        "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "concurso", "concurso_edicao", "v_concurso_edicao",
                                                                        "editora_wikidata", "v_editora_brasil"}
     mods = {"premios": {"tabelas": ["uf", *[t for t in TABELAS if t not in so_outros]], "views": [v for v in views if v not in so_outros]}}
@@ -732,6 +773,8 @@ def modulos_banco(con) -> dict:
         mods["eventos"] = {"tabelas": ["territorio", "pessoa", "evento", "evento_edicao", "evento_homenageado"], "views": ["v_evento_edicao"]}
     if con is None or con.execute("SELECT COUNT(*) FROM concurso_edicao").fetchone()[0]:
         mods["concursos"] = {"tabelas": ["territorio", "premio", "concurso", "concurso_edicao"], "views": ["v_concurso_edicao"]}
+    if con is None or con.execute("SELECT COUNT(*) FROM v_clube").fetchone()[0]:
+        mods["clubes"] = {"tabelas": ["territorio", "livraria", "clube"], "views": ["v_clube"]}
     if con is None or con.execute("SELECT COUNT(*) FROM editora_wikidata").fetchone()[0]:
         mods["editoras"] = {"tabelas": ["uf", "territorio", "municipio_casamento", "premio", "editora", "editora_mapeada", "editora_wikidata", "obra", "autoria", "indicacao"],
                             "views": ["v_editora_municipio", "v_editora_brasil"]}
@@ -955,6 +998,20 @@ def exportar_concursos(con, web: Path):
                                "ufs": dict(con.execute("SELECT sigla, nome FROM territorio WHERE tipo = 'uf' ORDER BY nome").fetchall())}, ensure_ascii=False, separators=(",", ":"), default=str), encoding="utf-8")
 
 
+def exportar_clubes(con, web: Path):
+    """clubes.json (D61): os clubes do país e os lugares usados; sem chaves nulas. O aviso de conferência antiga é do navegador, pela data (CA-45.12)."""
+    arq = web / "clubes.json"
+    clubes = _sem_nulos(_linhas(con, """SELECT * EXCLUDE (municipio_nome, uf, livraria_nome) REPLACE (verificado_em::VARCHAR AS verificado_em, ultimo_encontro::VARCHAR AS ultimo_encontro,
+                                               encerrado_em::VARCHAR AS encerrado_em, COALESCE(local_nome, livraria_nome) AS local_nome) FROM v_clube ORDER BY nome, id"""))
+    if not clubes:
+        arq.unlink(missing_ok=True)
+        return
+    arq.write_text(json.dumps({"gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"), "verificado_ate": max(c["verificado_em"] for c in clubes), "clubes": clubes,
+                               "lugares": {c: [n, uf] for c, n, uf in con.execute("SELECT DISTINCT municipio, municipio_nome, uf FROM v_clube WHERE municipio IS NOT NULL ORDER BY 1").fetchall()},
+                               "cenario": [m for m, in con.execute("SELECT municipio FROM v_cenario ORDER BY 1").fetchall()],
+                               "ufs": dict(con.execute("SELECT sigla, nome FROM territorio WHERE tipo = 'uf' ORDER BY nome").fetchall())}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def exportar_editoras(con, web: Path):
     """editoras.json (D49): o cadastro do módulo Editoras, os municípios das sedes e os CNPJ ativos por UF (indicador da Receita)."""
     arq = web / "editoras.json"
@@ -997,6 +1054,8 @@ def exportar_livrarias(con, web: Path):
     saida = {"gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"), "livrarias": livs, "municipios": muns,
              "ufs": {u: [c, n] for c, u, n in con.execute("SELECT codigo, sigla, nome FROM territorio WHERE tipo = 'uf' ORDER BY sigla").fetchall()},
              "cenario": [m for m, in con.execute("SELECT municipio FROM v_cenario ORDER BY 1").fetchall()],
+             "clubes": {l: json.loads(cs) for l, cs in con.execute("""SELECT livraria_id, to_json(list([id, nome] ORDER BY nome)) FROM v_clube
+                                                                     WHERE livraria_id IS NOT NULL AND situacao = 'ativa' GROUP BY 1 ORDER BY 1""").fetchall()},
              "n_municipios": con.execute("SELECT COUNT(*) FROM territorio WHERE tipo = 'municipio'").fetchone()[0]}
     cnpj = oficial("livrarias_cnpj")
     if cnpj:
@@ -1095,8 +1154,10 @@ def exportar_busca(con, web: Path, payload: dict):
     for lid, nome, bairro, mnome, uf, cenario in con.execute("""SELECT l.id, l.nome, l.bairro, t.nome, u.sigla, l.municipio IN (SELECT municipio FROM v_cenario)
                                                                 FROM livraria l JOIN territorio t ON t.codigo = l.municipio JOIN territorio u ON u.codigo = t.pai ORDER BY 1""").fetchall():
         e.append([5, nome, " · ".join(x for x in (bairro, mnome if cenario else f"{mnome} ({uf})") if x), f"/{'mapeamento' if cenario else 'livrarias'}.html#/livraria/{lid}"])
-    for cid, nome, mnome in con.execute("SELECT c.id, c.nome, t.nome FROM clube c JOIN territorio t ON t.codigo = c.municipio ORDER BY 1").fetchall():
-        e.append([6, nome, mnome, f"/mapeamento.html#/clube/{cid}"])
+    # Clube do Cenário abre no Cenário, como a livraria; os outros, no módulo Clubes.
+    for cid, nome, mnome, uf, cenario in con.execute("""SELECT c.id, c.nome, t.nome, u.sigla, c.municipio IN (SELECT municipio FROM v_cenario) FROM clube c
+                                                        LEFT JOIN territorio t ON t.codigo = c.municipio LEFT JOIN territorio u ON u.codigo = t.pai ORDER BY 1""").fetchall():
+        e.append([6, nome, mnome if cenario else f"{mnome} ({uf})" if mnome else "on-line", f"/{'mapeamento' if cenario else 'clubes'}.html#/clube/{cid}"])
     for eid, nome, mnome, uf in con.execute("""SELECT e.id, e.nome, t.nome, u.sigla FROM evento e JOIN territorio t ON t.codigo = e.municipio
                                                JOIN territorio u ON u.codigo = t.pai ORDER BY 1""").fetchall():
         e.append([7, nome, f"{mnome} · {uf}", f"/eventos.html#/evento/{eid}"])
@@ -1161,6 +1222,7 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         exportar_ufsc(con, saida.parent)
         exportar_eventos(con, saida.parent)
         exportar_concursos(con, saida.parent)
+        exportar_clubes(con, saida.parent)
         exportar_editoras(con, saida.parent)
         exportar_livrarias(con, saida.parent)
         exportar_livros(con, saida.parent)

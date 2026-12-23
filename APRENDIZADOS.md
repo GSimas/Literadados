@@ -240,3 +240,9 @@ antigo deixar de valer, corrija a linha dele e diga desde quando. Se a lição v
 - 2026-12-23 — `CHECK (premio_maior IS NULL OR dinheiro)` deixa passar `dinheiro` vazio: em SQL, `NULL` no CHECK conta como aprovado. Use `COALESCE(dinheiro, FALSE)`.
 - 2026-12-23 — Confira por programa os links externos antes de publicar: o "Edital" do concurso da UniRV leva a um endereço quebrado no próprio site de quem organiza. Sem edital válido, o cartão mostra "Página oficial".
 - 2026-12-23 — Concurso de trova quase nunca informa a data de abertura: o calendário mostra um ponto no fim do prazo, com legenda, e não uma barra inventada.
+- 2026-12-23 — Clube do livro: lista de rede e guia de jornal dizem que o clube existe, não que ainda se reúne. Em Florianópolis, 13 dos 21 clubes do Cenário não tinham encontro com data nos últimos 12 meses. "Ativo" pede data de encontro na fonte.
+- 2026-12-23 — Boa parte dos clubes independentes só publica no Instagram, que não é lido por robô: a coleta por páginas abertas pende para bibliotecas, universidades e Sesc. Diga isso junto do número.
+- 2026-12-23 — Fonte que escreve "sábado (30)" não traz a data por extenso: a conferência por programa acusa falta. Leia o trecho e a data da notícia antes de descartar ou de aceitar.
+- 2026-12-23 — Cartão novo no portal muda a conta da altura: meça em 360 × 640, 390 × 844, 768 × 1024, 1024 × 768 e 1280 × 720, nos dois temas, antes de fechar. Meça depois da transição do tema, não durante.
+- 2026-12-23 — `robots.txt` com `ClaudeBot` bloqueado é comum (Sesc SP, vários jornais) e trata do robô de treino da Anthropic. A leitura pedida por uma pessoa segue `User-agent: *` e `Claude-User`: confira esses dois antes de coletar e, se um deles proibir, não leia o site.
+- 2026-12-23 — Notícia que anuncia o próximo encontro não prova que o clube já existe: o primeiro encontro pode ainda não ter acontecido. Data futura só vale com sinal de encontros anteriores.
