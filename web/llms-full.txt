@@ -4,6 +4,8 @@
 
 Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, "pelo menos"; "sem declaração" não quer dizer branca); gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.
 
+Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), com crédito ao Literadados; indicadores de leitura, fotos e trechos citados seguem a de cada fonte (https://literadados.gustavosimas.com/dados-abertos/#licenca).
+
 ## Perguntas frequentes
 
 ### Quantas pessoas chegaram aos prêmios literários reunidos no Literadados?

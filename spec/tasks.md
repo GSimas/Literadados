@@ -352,7 +352,7 @@
 - [x] T42.6 Todo recolhível e a nota do "i" fecham animados, não só abrem (CA-19.1): `::details-content` + `interpolate-size` e `@starting-style` no popover, só CSS
 
 ## T43 API, MCP e Cloudflare (dez/2026, RF-36, RNF-07, D46, D47; plano em `proposta-api-mcp.md`)
-- [ ] T43.0 Licença dos dados e do código (decisão do mantenedor)
+- [x] T43.0 Licença: CC BY 4.0 para dados e textos, MIT para o código, exceções de terceiros (CA-36.9, D55; decisão de 22/12/2026) 🧪👁
 - [x] T43.1 `web/_headers` gravado pelo build com limite de 2.000 por linha; `netlify.toml` só com `[build]`; `server.py` e testes lendo o `_headers` (CA-RNF-10.7)
 - [x] T43.2 `wrangler.jsonc` e `worker/index.js` (CA-RNF-07.1)
 - [x] T43.3 API estática `web/api/v1/` (CA-36.1 a 36.3)

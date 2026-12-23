@@ -5,7 +5,8 @@
   "version": "1",
   "description": "Só leitura, sem chave. JSON estático: Todo percentual vem com o n; com n < 5, trate como indicação, não como tendência. Pessoas negras são piso: só entra raça autodeclarada publicamente (ou de fonte curada), e 'sem_declaracao' não quer dizer branca. Gênero sem fonte é atribuído pelo primeiro nome (genero_atribuido = true) e entra nas contagens. Estado = UF de nascimento.",
   "license": {
-   "name": "a definir"
+   "name": "CC BY 4.0 (exceções no campo licenca de cada resposta)",
+   "url": "https://creativecommons.org/licenses/by/4.0/"
   }
  },
  "servers": [

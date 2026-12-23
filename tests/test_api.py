@@ -51,6 +51,28 @@ def test_raca_so_com_evidencia_e_sem_imagem_protegida():
     assert not vazadas, vazadas[:3]
 
 
+def test_licenca_em_toda_resposta_e_tabela():
+    """CA-36.9: próprio = CC BY 4.0; Leitura sempre com os termos da fonte; foto e trecho citado ficam de fora; toda tabela com licença na página."""
+    for arq in V1.rglob("*.json"):
+        with arq.open(encoding="utf-8") as f:
+            lic = re.search(r'"licenca": ?"([^"]*)"', f.read(400)).group(1)  # o envelope vem antes dos dados
+        if arq.parent == V1 / "leitura" or arq.parent.parent == V1 / "leitura":
+            assert lic.startswith("termos da fonte") and "CC BY" not in lic, arq
+        else:
+            assert lic.startswith("CC BY 4.0"), arq
+    for arq in (V1 / "pessoas").glob("*.json"):
+        x = json.loads(arq.read_text(encoding="utf-8"))
+        assert ("menos a foto" in x["licenca"]) == bool(x["dados"]["foto"] or x["dados"]["raca_trecho"]), arq
+    pagina = (WEB / "dados-abertos" / "index.html").read_text(encoding="utf-8")
+    assert set(seo.LICENCA_TABELA) <= set(seo.TABELAS_DOC)
+    for t in seo.TABELAS_DOC:
+        assert re.search(rf"<code>{t}</code></td><td>.*?</td><td class=\"num\">[^<]*</td><td>{re.escape(seo.e(seo.LICENCA_TABELA.get(t, seo.LICENCA)))}</td>", pagina), t
+    assert 'id="licenca"' in pagina and "dado sensível" in pagina and "a definir" not in (WEB / "api" / "index.html").read_text(encoding="utf-8")
+    assert (RAIZ / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
+    dados = (RAIZ / "LICENSE-DADOS.md").read_text(encoding="utf-8")
+    assert seo.LICENCA_URL in dados and "ODbL" in dados and all(f"`{t}`" in dados for t in seo.LICENCA_TABELA)
+
+
 def test_openapi_pagina_e_llms():
     """CA-36.4: openapi.json cobre os caminhos, a página /api/ explica API e MCP, llms.txt aponta os dois."""
     doc = json.loads((WEB / "api" / "openapi.json").read_text(encoding="utf-8"))
