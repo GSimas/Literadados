@@ -550,9 +550,10 @@ test("nome curto de prêmio para eixos e listas", () => {
 });
 
 test("entradasBusca: busca.json vira entradas do índice; o que a página já tem não se repete (CA-31.5, CA-21.4)", () => {
-  const J = { tipos: ["Pessoa", "Município"], e: [[0, "Conceição Evaristo", "MG · 1946", "/premios.html#/pessoa/ce"], [1, "Florianópolis", "SC", "/leitura.html#/municipio/4205407", "desterro"]] };
+  const J = { tipos: ["Pessoa", "Município"], e: [[0, "Conceição Evaristo", "MG · 1946", "/premios.html#/pessoa/ce"], [1, "Florianópolis", "SC", 4205407, "desterro"]] };
   const todas = M.entradasBusca(J);
   assert.equal(todas.length, 2);
+  assert.equal(todas[1].href, "/leitura.html#/municipio/4205407");  // do município, o arquivo traz só o código
   assert.equal(M.buscar(todas, "desterro")[0].rotulo, "Florianópolis");  // termo extra acha o município
   assert.deepEqual(M.entradasBusca(J, [{ href: "#/pessoa/ce" }]).map((x) => x.tipo), ["Município"]);
   assert.equal(M.buscar(todas, "flor")[0].tipo, "Município");

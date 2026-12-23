@@ -727,6 +727,9 @@ def test_busca_json():  # CA-31.5, D37
     editoras = {r[0] for r in con.execute("SELECT id FROM editora").fetchall()}
     for t, rotulo, sub, href, *_ in J["e"]:
         assert rotulo and 0 <= t < len(J["tipos"]), rotulo
+        assert isinstance(href, int) == (J["tipos"][t] == "Município"), rotulo  # do município vai só o código
+        if isinstance(href, int):
+            continue
         pagina, _, rota = href.partition("#")
         assert href.startswith("/") and (web / pagina.partition("?")[0].lstrip("/")).exists(), href
         if rota.startswith("/pessoa/"):
@@ -742,7 +745,7 @@ def test_busca_json():  # CA-31.5, D37
     tem |= {f"/mapeamento.html#/{t}/{x['id']}" for t in ("pessoa", "obra", "editora") for x in M[t + "s"]}
     tem |= {f"/mapeamento.html#/pessoa/{a[0]}" for o in M["obras"] for a in o.get("autoria", [])}
     tem |= {f"/mapeamento.html#/editora/{o['editora_id']}" for o in M["obras"] if "editora_id" in o}
-    alvos = {x[3] for x in J["e"] if re.search(r"#/(pessoa|obra|editora)/", x[3])}
+    alvos = {x[3] for x in J["e"] if re.search(r"#/(pessoa|obra|editora)/", str(x[3]))}
     assert not alvos - tem, sorted(alvos - tem)[:10]
     assert {h.rpartition("/")[2] for h in alvos if "#/obra/" in h} == {r[0] for r in con.execute("SELECT id FROM obra").fetchall()}
     assert [x for x in J["e"] if x[1] == "Farrapos de Ideias"] == [[J["tipos"].index("Livro"), "Farrapos de Ideias", "Antonieta de Barros", "/mapeamento.html#/obra/farrapos-de-ideias"]]

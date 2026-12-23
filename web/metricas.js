@@ -630,10 +630,10 @@ export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}
 
 // Entradas de busca.json (CA-31.5, D37): {tipos, e: [[índice do tipo, rótulo, detalhe, href, termos extras?]]}, gravado pelo
 // build para todas as páginas. No livro, o detalhe é a autoria e também é pesquisável. `indice`: o que a página já tem (metricas.indiceBusca);
-// o mesmo endereço não entra duas vezes (CA-21.4).
+// o mesmo endereço não entra duas vezes (CA-21.4). href numérico = código do município: o endereço repetido 5.571 vezes custava 140 KB.
 export function entradasBusca(J, indice = []) {
   const tem = new Set(indice.map((e) => (e.href.startsWith("#") ? `/premios.html${e.href}` : e.href)));
-  return J.e.filter((x) => !tem.has(x[3])).map(([t, rotulo, sub, href, extra = ""]) =>
+  return J.e.map(([t, rotulo, sub, h, extra]) => [t, rotulo, sub, typeof h === "number" ? `/leitura.html#/municipio/${h}` : h, extra]).filter((x) => !tem.has(x[3])).map(([t, rotulo, sub, href, extra = ""]) =>
     ({ tipo: J.tipos[t], rotulo, sub, href, nome: normalizar(rotulo), chave: normalizar(`${rotulo} ${J.tipos[t] === "Livro" ? sub : extra}`) }));
 }
 // Entradas de autores-ufsc/busca.json (CA-42.10): quem está no acervo da UFSC e não tem perfil aqui. Ficam num índice à parte e abrem a página da UFSC.

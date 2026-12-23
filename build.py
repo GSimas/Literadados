@@ -1146,7 +1146,7 @@ def exportar_busca(con, web: Path, payload: dict):
     if con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:
         for cod, nome, uf in con.execute("""SELECT m.codigo, m.nome, u.sigla FROM territorio m JOIN territorio u ON u.codigo = m.pai
                                             WHERE m.tipo = 'municipio' ORDER BY m.codigo""").fetchall():
-            e.append([3, nome, uf, f"/leitura.html#/municipio/{cod}"])
+            e.append([3, nome, uf, int(cod)])  # só o código: entradasBusca monta o endereço (o arquivo tem teto de 1 MB)
         for iid, nome, fonte in con.execute("SELECT id, nome, fonte_nome FROM indicador ORDER BY ordem").fetchall():
             e.append([4, nome, fonte, f"/leitura.html?i={iid}"])
     e.append([8, "Livros: catálogo da base, mercado do livro e audiolivros", "Leitura · aba Livros", "/leitura.html?aba=livros", "catalogo obras audiolivro"])
