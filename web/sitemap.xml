@@ -196,7 +196,7 @@
   <url><loc>https://literadados.guma.digital/concursos/premio-sesc-de-literatura/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/concursos/premios-literarios-cidade-de-manaus/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/concursos/premios-literarios-da-academia-cantagalense-de-letras/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/dados-abertos/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/dados-abertos/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/editoras/11-editora/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/editoras/7letras/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/editoras/8inverso/</loc><lastmod>2026-12-23</lastmod></url>
@@ -841,6 +841,12 @@
   <url><loc>https://literadados.guma.digital/leitura/varejo_exemplares/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/leitura/varejo_faturamento/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/leitura/varejo_preco_medio/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ac/rio-branco/casa-da-biblia-centro-rio-branco/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ac/rio-branco/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ac/rio-branco/livraria-dom-oscar-romero-rio-branco/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ac/rio-branco/livraria-e-sebo-ferreira-rio-branco/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ac/rio-branco/livraria-nobel-via-verde-shopping-rio-branco/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ac/rio-branco/livrarias-paim-rio-branco/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/al/maceio/alfarrabio-cultural-maceio/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/al/maceio/cia-dos-livros-farol-maceio/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/al/maceio/cia-dos-livros-patio-maceio/</loc><lastmod>2026-12-23</lastmod></url>
@@ -916,9 +922,14 @@
   <url><loc>https://literadados.guma.digital/livrarias/am/manaus/shopping-da-biblia-zona-leste-manaus/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/am/manaus/torre-dos-quadrinhos-manaus/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/am/manaus/valer-teatro-manaus/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/bibliaria-carta-viva-macapa/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/leitura-amapa-garden-shopping-macapa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/livraria-espirita-andre-luiz-macapa/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/livraria-public-macapa-shopping-macapa/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/livraria-public-villa-nova-shopping-macapa/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/paulinas-livraria-macapa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ap/macapa/shopping-da-biblia-macapa/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ba/salvador/boto-cor-de-rosa-livros-arte-e-cafe-salvador/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ba/salvador/cantinho-do-sebo-pituba-salvador/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ba/salvador/cantinho-do-sebo-shopping-center-lapa-salvador/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1162,12 +1173,26 @@
   <url><loc>https://literadados.guma.digital/livrarias/go/goiania/universo-do-livro-goiania/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/go/valparaiso-de-goias/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/go/valparaiso-de-goias/leitura-shopping-sul-valparaiso-de-goias/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/chico-discos-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/feira-da-tralha-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/leitura-rio-anil-shopping-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/leitura-sao-luis-shopping-sao-luis/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/leitura-shopping-da-ilha-sao-luis/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/livraria-da-femar-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/livraria-do-egito-espaco-cultura-e-poesia-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/livraria-e-espaco-cultural-amei-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/livraria-evangelica-fogo-santo-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/livraria-resistencia-cultural-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/livraria-ruach-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/livraria-vozes-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/paco-prosa-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/paulinas-livraria-sao-luis/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/paulus-livraria-sao-luis/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/poeme-se-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/point-gospel-shopping-da-ilha-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ma/sao-luis/sebo-do-arteiro-sao-luis/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/mg/belo-horizonte/a-cabana-livreira-belo-horizonte/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/mg/belo-horizonte/agape-livraria-belo-horizonte/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/mg/belo-horizonte/agencia-delfior-belo-horizonte/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1520,11 +1545,33 @@
   <url><loc>https://literadados.guma.digital/livrarias/rj/niteroi/paulinas-livraria-niteroi/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/petropolis/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/petropolis/livraria-vozes-petropolis/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/academia-do-saber-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/al-farabi-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/baratos-da-ribeiro-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/beta-de-aquarius-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/blooks-botafogo-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/blooks-paco-imperial-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/blooks-teatro-casa-grande-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/bookworm-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/casa-11-sebo-e-livraria-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/casa-marx-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/casa-verde-livraria-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/caverna-do-saber-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/cpad-megastore-vila-da-penha-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/cpb-livraria-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/jacare-livros-flamengo-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/jacare-livros-laranjeiras-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/jamer-books-and-things-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/janela-livraria-gavea-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/janela-livraria-jardim-botanico-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/janela-livraria-laranjeiras-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/janela-livraria-museu-do-amanha-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-aeroporto-do-galeao-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-americas-shopping-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-bangu-shopping-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-new-york-barra-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-norteshopping-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-park-campo-grande-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-rio-sul-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-rua-do-ouvidor-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1532,14 +1579,58 @@
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-shopping-tijuca-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-terminal-novo-rio-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/leitura-via-parque-shopping-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/letra-viva-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-alento-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-aranduka-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-argumento-leblon-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-autografia-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-beco-das-letras-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-belle-epoque-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-berinjela-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-casa-da-arvore-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-ceci-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-cultura-cine-vitoria-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-editora-fiocruz-asfoc-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-editora-fiocruz-espaco-ensp-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-editora-ufrj-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-eduerj-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-fabrica-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-feb-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-travessa-barra-shopping-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-travessa-botafogo-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-travessa-centro-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-travessa-ipanema-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-da-travessa-shopping-leblon-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-do-instituto-pereira-passos-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-do-wilsinho-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-eldorado-tijuca-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-fgv-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-folha-seca-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-galileu-ipanema-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-galileu-largo-do-machado-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-galileu-tijuca-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-gerson-simoes-monteiro-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-instante-do-leitor-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-leonardo-da-vinci-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-lumen-christi-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-machado-cia-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-malasartes-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-mario-de-andrade-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-pequeno-benjamim-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-resenha-da-viela-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-sao-jose-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/livraria-vozes-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/martins-fontes-avenida-rio-branco-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/panini-point-downtown-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/paulinas-livraria-madureira-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/paulinas-livraria-rio-de-janeiro-centro-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/paulus-livraria-rio-de-janeiro/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/saraiva-norteshopping-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/sebo-campo-grande-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/sebo-das-flores-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/sebo-do-natal-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/sebo-madureira-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rj/rio-de-janeiro/triuno-livraria-rio-de-janeiro/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/sao-joao-de-meriti/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/sao-joao-de-meriti/leitura-shopping-grande-rio-sao-joao-de-meriti/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rj/volta-redonda/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1578,10 +1669,20 @@
   <url><loc>https://literadados.guma.digital/livrarias/rn/natal/sebo-rio-branco-natal/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rn/natal/sebo-vermelho-natal/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rn/natal/seburubu-natal/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/leitura-porto-velho-shopping-porto-velho/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/livraria-evangelica-de-porto-velho/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/paulinas-livraria-porto-velho/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/rr/boa-vista/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/rondonlivros-porto-velho/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/sebo-porto-velho/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/shopping-da-biblia-caiari-porto-velho/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/shopping-da-biblia-jatuarana-porto-velho/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/ro/porto-velho/shopping-da-biblia-juscelino-kubitschek-porto-velho/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rr/boa-vista/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rr/boa-vista/livraria-boa-vista-patio-roraima-shopping-boa-vista/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rr/boa-vista/livraria-boa-vista-roraima-garden-shopping-boa-vista/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rr/boa-vista/livraria-sancta-maria-boa-vista/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/rr/boa-vista/panton-livraria-boa-vista/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rr/boa-vista/paulus-livraria-boa-vista/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rs/caxias-do-sul/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/rs/caxias-do-sul/leitura-villagio-caxias-caxias-do-sul/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1758,12 +1859,45 @@
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-jose-dos-campos/leitura-centervale-shopping-sao-jose-dos-campos/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-jose-dos-campos/leitura-colinas-shopping-sao-jose-dos-campos/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-jose-dos-campos/livrarias-curitiba-vale-sul-shopping-sao-jose-dos-campos/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/a-banca-de-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/a-casa-do-livro-juridico-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/aigo-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/banca-tatui-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/bibla-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/boutique-dos-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/casa-cosmos-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/cidade-de-papel-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/comic-boom-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/comix-book-shop-consolacao-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/comix-book-shop-liberdade-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/corsarium-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/cpad-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/cpb-livraria-moema-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/cpb-livraria-praca-da-se-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/cpb-livraria-vila-matilde-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/disal-higienopolis-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/disal-matriz-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/disal-saude-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/disal-tatuape-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/distribuidora-ebenezer-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/drummond-livraria-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/edusp-livraria-geografia-historia-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/edusp-livraria-joao-alexandre-barbosa-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/edusp-livraria-mac-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/edusp-livraria-museu-do-ipiranga-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/edusp-livraria-politecnica-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/espaco-sophia-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/estante-virtual-conjunto-nacional-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/faz-de-conta-livraria-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/figa-livraria-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/fnac-avenida-paulista-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/fnac-morumbi-shopping-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/fnac-pinheiros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/fonomag-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/footnoir-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/jefte-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/la-libreria-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/leitura-aeroporto-de-congonhas-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/leitura-market-place-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/leitura-metro-itaquera-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1780,6 +1914,26 @@
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/leitura-shopping-sp-market-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/leitura-shopping-west-plaza-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/leitura-tiete-plaza-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/literarua-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-acervo-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-africanidades-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-antroposofica-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-ave-maria-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-bandolim-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-barrilete-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-bidoia-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-cabeceira-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-calil-antiquaria-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-caraibas-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-casa-de-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-companhia-ilimitada-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-cortez-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-cultura-conjunto-nacional-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-cultura-higienopolis-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-cultura-pinheiros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-cultura-vila-leopoldina-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-feesp-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-tarde-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-travessa-igarape-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-travessa-ims-paulista-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-travessa-pinheiros-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1800,17 +1954,85 @@
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-vila-shopping-jk-iguatemi-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-vila-shopping-patio-higienopolis-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-da-vila-shopping-patio-paulista-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-das-perdizes-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-dialogos-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-do-brooklin-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-do-reserva-cultural-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-eiffel-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-entretempo-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-espelho-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-expressao-popular-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-francesa-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-gato-sem-rabo-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-grafica-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-loyola-quintino-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-loyola-senador-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-mandarina-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-martins-fontes-consolacao-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-martins-fontes-instituto-de-arte-contemporanea-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-martins-fontes-paulista-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-megafauna-copan-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-megafauna-teatro-cultura-artistica-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-miuda-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-na-nuvem-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-novesete-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-ponta-de-lanca-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-sefer-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-simples-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-tutear-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-unesp-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-vitrola-sp-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/livraria-vozes-se-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/loja-monstra-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/loplop-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/lovely-house-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/movimento-literario-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/mundos-infinitos-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/nonada-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/outlet-das-letras-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/panapana-livraria-infantil-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/panini-point-faria-lima-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/panini-point-pacaembu-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/panini-point-vila-mariana-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/passagem-literaria-da-consolacao-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/patuscada-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/paulinas-livraria-raposo-tavares-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/paulinas-livraria-sao-miguel-paulista-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/paulinas-livraria-vila-mariana-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/paulus-livraria-metro-vila-mariana-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/paulus-livraria-praca-da-se-sao-paulo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/pe-de-livro-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/ria-livraria-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sant-ana-sebo-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/saraiva-mooca-plaza-shopping-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/saraiva-praca-da-se-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/saraiva-shopping-aricanduva-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/saraiva-shopping-metro-santa-cruz-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/saraiva-shopping-vila-olimpia-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-cafe-velho-graca-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-clepsidra-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-da-ponta-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-desculpe-a-poeira-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-do-cesar-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-do-messias-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-garagem-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-jose-de-alencar-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-juridico-central-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-liberdade-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-luis-borges-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-museu-do-livro-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-nova-floresta-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-oficina-do-saber-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-praia-dos-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebo-pura-poesia-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebolandia-lapa-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sebusp-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/selecta-livros-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/sentimento-do-mundo-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/tapera-tapera-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/tolc-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/ugra-press-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/sp/sao-paulo/zoca-livros-cafe-co-sao-paulo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sorocaba/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sorocaba/leitura-iguatemi-esplanada-sorocaba/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/sorocaba/paulus-livraria-sorocaba/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1818,8 +2040,15 @@
   <url><loc>https://literadados.guma.digital/livrarias/sp/taboao-da-serra/leitura-shopping-taboao-taboao-da-serra/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/taubate/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/sp/taubate/leitura-taubate-shopping-taubate/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/bookafe-palmas/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/educar-livros-palmas/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/gep-livraria-palmas/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/to/palmas/leitura-capim-dourado-shopping-palmas/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/livraria-e-editora-convergencia-palmas/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/livraria-espaco-z-palmas/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/livraria-espirita-maria-dolores-palmas/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/to/palmas/sebo-da-vovo-palmas/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://literadados.guma.digital/mapeamento/florianopolis/clubes/atraves-do-livro/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/mapeamento/florianopolis/clubes/bordando-escritores/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/mapeamento/florianopolis/clubes/clube-da-leitura-sem-censura/</loc><lastmod>2026-12-23</lastmod></url>
