@@ -624,8 +624,10 @@ export function facetar(linhas, fn, ordem = [], nomes = {}) {
 }
 
 // ---------- busca determinística (RF-21, D23) ----------
-const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Concurso literário", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC"];
+const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Concurso literário", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC", "Wikipédia", "Wikidata"];
 // "&" vale "e" (CA-21.1): "livros e livros" acha "Livros & Livros", e vice-versa.
+// Busca dentro de um menu (CA-19.2): todas as palavras digitadas, em qualquer ordem, sem acento nem caixa.
+export const opcaoCombina = (rotulo, q) => normalizar(q).split(" ").every((p) => normalizar(rotulo).includes(p));
 export const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/&/g, " e ").replace(/\s+/g, " ").trim();
 
 // Entradas de busca.json (CA-31.5, D37): {tipos, e: [[índice do tipo, rótulo, detalhe, href, termos extras?]]}, gravado pelo
@@ -637,11 +639,13 @@ export function entradasBusca(J, indice = []) {
     ({ tipo: J.tipos[t], rotulo, sub, href, nome: normalizar(rotulo), chave: normalizar(`${rotulo} ${J.tipos[t] === "Livro" ? sub : extra}`) }));
 }
 // Entradas de autores-ufsc/busca.json (CA-42.10): quem está no acervo da UFSC e não tem perfil aqui. Ficam num índice à parte e abrem a página da UFSC.
-// u: número = página da biblioteca digital; 0 = recurso com o próprio nome; texto = recurso com outro nome.
+// u: número = página da biblioteca digital; 0 = recurso com o próprio nome; texto = recurso com outro nome; endereço inteiro = Wikipédia ou Wikidata (CA-46.9).
+export const fonteDoAutor = (url) => (url.startsWith("https://pt.wikipedia.org/") ? "Wikipédia" : url.startsWith("https://www.wikidata.org/") ? "Wikidata" : "UFSC");
 export function entradasUfsc(J) {
   const recurso = (x) => `https://dados.literaturabrasileira.ufsc.br/resource/${encodeURIComponent(x)}`;
   return J.e.map(([rotulo, u, n, m, l], ordem) => {
     const vida = n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "", nome = normalizar(rotulo);
+    if (/^https:/.test(u)) return { tipo: fonteDoAutor(u), rotulo, sub: [vida, J.l[l], `abre ${fonteDoAutor(u) === "Wikidata" ? "no Wikidata" : "na Wikipédia"} ↗`].filter(Boolean).join(" · "), nome, chave: nome, ordem, href: u };
     return { tipo: "Acervo da UFSC", rotulo, sub: [vida, J.l[l], "abre no site da UFSC ↗"].filter(Boolean).join(" · "), nome, chave: nome, ordem, // o arquivo vem do maior para o menor número de obras
       href: typeof u === "string" ? recurso(u) : u ? `https://literaturabrasileira.ufsc.br/autores/?id=${u}` : recurso(rotulo.replaceAll(" ", "_")) };
   });
@@ -1138,12 +1142,16 @@ export function filtrarLivrarias(J, f = {}) {
 }
 // Estado de cobertura de um município (CA-40.2): sem registro é "ainda não conferida", nunca zero.
 export const coberturaCidade = (J, mun) => (J.municipios[mun]?.conf ? "conferida" : J.municipios[mun] ? "parcial" : "nao");
-// Aviso do cadastro (CA-40.5): as cidades percorridas por inteiro e o que há nas demais, sem número escrito à mão.
+// Aviso do cadastro (CA-40.5): as cidades percorridas por inteiro e o que há nas demais, sem número escrito à mão. `capitais` vem do build: percorridas = as 27 capitais.
 export function avisoCadastro(J) {
   const nomes = [...new Set(J.livrarias.map((l) => l.mun))].filter((m) => coberturaCidade(J, m) === "conferida").map((m) => J.municipios[m].nome).sort((a, b) => a.localeCompare(b, "pt"));
   const fora = J.livrarias.filter((l) => coberturaCidade(J, l.mun) !== "conferida"), rede = fora.filter((l) => l.rede).length;
-  const onde = nomes.length ? `Só ${nomes.length === 1 ? "uma cidade foi percorrida" : `${nomes.length} cidades foram percorridas`} por inteiro: ${new Intl.ListFormat("pt-BR").format(nomes)}. ` : "";
-  return `O cadastro está no começo. ${onde}Nas demais, a cobertura é parcial: ${rede} de rede e ${fora.length - rede || "nenhuma"} independente${fora.length - rede > 1 ? "s" : ""}.`;
+  const n = new Set(fora.map((l) => l.mun)).size, ind = fora.length - rede, outra = nomes.length ? "outra" : "";
+  const onde = J.capitais ? "As 27 capitais foram percorridas por inteiro. "
+    : nomes.length ? `${nomes.length === 1 ? "Uma cidade foi percorrida" : `${nomes.length} cidades foram percorridas`} por inteiro: ${new Intl.ListFormat("pt-BR").format(nomes)}. ` : "";
+  const demais = !n ? "" : `Em ${n === 1 ? `${outra || "uma"} cidade` : `${outra && "outras "}${n} cidades`}, `
+    + (ind ? `a cobertura é parcial: ${rede || "nenhuma"} de rede e ${ind} independente${ind > 1 ? "s" : ""}. ` : `o cadastro só tem lojas de rede por enquanto: ${rede === 1 ? "é uma" : `são ${rede}`}. `);
+  return `${onde}${demais}No resto do país, as livrarias ainda não foram conferidas.`;
 }
 export function resumoLivrarias(J, ls) {
   const ativas = ls.filter((l) => situacaoLiv(l) === "ativa"), muns = new Set(ls.map((l) => l.mun));

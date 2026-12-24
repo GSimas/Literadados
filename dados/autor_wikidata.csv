@@ -1,0 +1,920 @@
+id,nome,genero,ano_nascimento,ano_morte,municipio,uf,generos_literarios,url,entrada,consultado_em
+Q584346,Corina Novelino,mulher,1912,1980,,,romance,https://pt.wikipedia.org/wiki/Corina_Novelino,conferida,2026-12-24
+Q727705,Stefan Baciu,homem,1918,1993,,,poesia,https://www.wikidata.org/wiki/Q727705,conferida,2026-12-24
+Q1378100,Ruy Guerra,homem,1931,,,,poesia|teatro|conto|crônica,https://pt.wikipedia.org/wiki/Ruy_Guerra,conferida,2026-12-24
+Q1710128,João Bethencourt,homem,1924,2006,,,teatro,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Bethencourt,direta,2026-12-24
+Q1747401,Mira Schendel,mulher,1919,1988,,,poesia,https://pt.wikipedia.org/wiki/Mira_Schendel,conferida,2026-12-24
+Q1905941,Gustavo Corção,homem,1896,1978,,,romance,https://pt.wikipedia.org/wiki/Gustavo_Cor%C3%A7%C3%A3o,direta,2026-12-24
+Q1994584,Rouxinol do Rinaré,homem,1966,,,,poesia,https://pt.wikipedia.org/wiki/Rouxinol_do_Rinar%C3%A9,direta,2026-12-24
+Q2574772,Gianfrancesco Guarnieri,homem,1934,2006,,,poesia|teatro,https://pt.wikipedia.org/wiki/Gianfrancesco_Guarnieri,direta,2026-12-24
+Q2748268,Mário Peixoto,homem,1908,1992,,,romance|poesia,https://pt.wikipedia.org/wiki/M%C3%A1rio_Peixoto,conferida,2026-12-24
+Q2914811,Zeca Baleiro,homem,1966,,,,crônica|infantil,https://pt.wikipedia.org/wiki/Zeca_Baleiro,conferida,2026-12-24
+Q2917461,Filinto de Almeida,homem,1857,1945,,,poesia|romance|teatro,https://pt.wikipedia.org/wiki/Filinto_de_Almeida,direta,2026-12-24
+Q3076153,Silvino Vidal,homem,1850,1937,,,poesia,https://pt.wikipedia.org/wiki/Silvino_Vidal,direta,2026-12-24
+Q3645559,Bruna Lombardi,mulher,1952,,,,poesia|romance|infantil,https://pt.wikipedia.org/wiki/Bruna_Lombardi,conferida,2026-12-24
+Q3740514,Fauzi Maluf,homem,1899,1930,,,poesia,https://www.wikidata.org/wiki/Q3740514,conferida,2026-12-24
+Q3847343,Vira Vovk,mulher,1926,2022,,,poesia|prosa|teatro,https://pt.wikipedia.org/wiki/Vira_Vovk,conferida,2026-12-24
+Q4355039,Elisa Lispector,mulher,1911,1989,,,romance|conto,https://pt.wikipedia.org/wiki/Elisa_Lispector,conferida,2026-12-24
+Q5775451,Cláudio de Araújo Lima,homem,1908,1978,,,romance,https://www.wikidata.org/wiki/Q5775451,conferida,2026-12-24
+Q6291724,"José Bonifácio, o Moço",homem,1827,1886,,,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Bonif%C3%A1cio%2C_o_Mo%C3%A7o,conferida,2026-12-24
+Q7159482,Pedro Bloch,homem,1914,2004,,,teatro|infantil|poesia,https://pt.wikipedia.org/wiki/Pedro_Bloch,conferida,2026-12-24
+Q7159858,Pedro Bruno,homem,1888,1949,,,poesia,https://pt.wikipedia.org/wiki/Pedro_Bruno,direta,2026-12-24
+Q7364653,Ronald Augusto,homem,1961,,,,poesia,https://pt.wikipedia.org/wiki/Ronald_Augusto,conferida,2026-12-24
+Q7938366,Vladimir Herzog,homem,1937,1975,,,teatro,https://pt.wikipedia.org/wiki/Vladimir_Herzog,direta,2026-12-24
+Q8188119,Adelina Lopes Vieira,mulher,1850,1923,,,poesia|conto|teatro,https://pt.wikipedia.org/wiki/Adelina_Lopes_Vieira,direta,2026-12-24
+Q8962581,Francisco Xavier Ferreira,homem,1771,1838,,,poesia,https://pt.wikipedia.org/wiki/Francisco_Xavier_Ferreira,direta,2026-12-24
+Q9333428,Samuel Rawet,homem,1929,1984,,,teatro,https://pt.wikipedia.org/wiki/Samuel_Rawet,direta,2026-12-24
+Q9583971,Adriano Marcena,homem,1965,,,,teatro|conto,https://pt.wikipedia.org/wiki/Adriano_Marcena,conferida,2026-12-24
+Q9594115,Alberto Abadessa,homem,1950,,,,poesia,https://pt.wikipedia.org/wiki/Alberto_Abadessa,direta,2026-12-24
+Q9601374,Alessandro Buzo,homem,1972,,,,romance,https://pt.wikipedia.org/wiki/Alessandro_Buzo,conferida,2026-12-24
+Q9620776,Antônio Alvarez Parada,homem,1925,1986,,,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Alvarez_Parada,conferida,2026-12-24
+Q9620951,Antônio Barros,homem,1930,2025,,,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Barros,direta,2026-12-24
+Q9622998,Antônio Telles de Castro e Sousa,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Telles_de_Castro_e_Sousa,direta,2026-12-24
+Q9629965,Arno Philipp,homem,1870,1930,,,conto|novela|infantil,https://pt.wikipedia.org/wiki/Arno_Philipp,conferida,2026-12-24
+Q9644491,Balduíno Rambo,homem,,1961,,,romance,https://pt.wikipedia.org/wiki/Baldu%C3%ADno_Rambo,conferida,2026-12-24
+Q9651187,Zé Carlos Batalhafam,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Z%C3%A9_Carlos_Batalhafam,direta,2026-12-24
+Q9652391,Beatriz Bandeira,mulher,1909,2012,,,poesia,https://pt.wikipedia.org/wiki/Beatriz_Bandeira,direta,2026-12-24
+Q9654762,Bento Nascimento,homem,1962,1993,,,poesia,https://pt.wikipedia.org/wiki/Bento_Nascimento,direta,2026-12-24
+Q9666526,Breno Caldeira,homem,1946,,,,romance|conto|teatro,https://pt.wikipedia.org/wiki/Breno_Caldeira,conferida,2026-12-24
+Q9672881,Caio de Melo Franco,homem,1896,1955,,,poesia,https://pt.wikipedia.org/wiki/Caio_de_Melo_Franco,conferida,2026-12-24
+Q9696709,Carl Jansen,homem,1829,1889,,,romance|infantil,https://pt.wikipedia.org/wiki/Carl_Jansen,conferida,2026-12-24
+Q9696884,Carlos Augusto Segato,homem,,,,,prosa,https://pt.wikipedia.org/wiki/Carlos_Augusto_Segato,conferida,2026-12-24
+Q9696989,Carlos D'Alge,homem,1930,2017,,,poesia|conto|crônica,https://pt.wikipedia.org/wiki/Carlos_D%27Alge,conferida,2026-12-24
+Q9697434,Carlos von Koseritz,homem,,1890,,,novela,https://pt.wikipedia.org/wiki/Carlos_von_Koseritz,conferida,2026-12-24
+Q9697976,Carvalho Neto,homem,1944,,,,poesia,https://www.wikidata.org/wiki/Q9697976,conferida,2026-12-24
+Q10262350,Cunha de Leiradella,homem,1934,,,,romance,https://pt.wikipedia.org/wiki/Cunha_de_Leiradella,direta,2026-12-24
+Q10263680,Dad Squarisi,mulher,1946,2023,,,infantil,https://pt.wikipedia.org/wiki/Dad_Squarisi,conferida,2026-12-24
+Q10264039,Daniela Pereira de Carvalho,mulher,,,,,teatro,https://pt.wikipedia.org/wiki/Daniela_Pereira_de_Carvalho,direta,2026-12-24
+Q10266733,Dirceu Rabelo,homem,1939,,,,poesia,https://pt.wikipedia.org/wiki/Dirceu_Rabelo,direta,2026-12-24
+Q10269363,Dóris Fleury,mulher,1962,,,,romance,https://www.wikidata.org/wiki/Q10269363,conferida,2026-12-24
+Q10270542,Edson Marques,homem,1962,,,,poesia,https://pt.wikipedia.org/wiki/Edson_Marques,conferida,2026-12-24
+Q10270738,Eduardo Mário Tavares,homem,1919,1978,,,poesia,https://pt.wikipedia.org/wiki/Eduardo_M%C3%A1rio_Tavares,conferida,2026-12-24
+Q10270988,Efigênia Ramos Rolim,mulher,1931,2026,,,poesia,https://pt.wikipedia.org/wiki/Efig%C3%AAnia_Ramos_Rolim,direta,2026-12-24
+Q10274862,Esmeraldo Siqueira,homem,1908,1987,,,poesia,https://pt.wikipedia.org/wiki/Esmeraldo_Siqueira,direta,2026-12-24
+Q10278413,Evandro Berlesi,homem,1977,,,,romance|conto,https://pt.wikipedia.org/wiki/Evandro_Berlesi,conferida,2026-12-24
+Q10279160,Fabião das Queimadas,homem,1848,1928,,,poesia,https://pt.wikipedia.org/wiki/Fabi%C3%A3o_das_Queimadas,conferida,2026-12-24
+Q10280788,Federico Mengozzi,homem,1951,2007,,,infantil,https://pt.wikipedia.org/wiki/Federico_Mengozzi,direta,2026-12-24
+Q10282745,Flávio Goldman,homem,1971,,,,teatro,https://pt.wikipedia.org/wiki/Fl%C3%A1vio_Goldman,direta,2026-12-24
+Q10283082,Flávio Luis Ferrarini,homem,1961,2015,,,poesia,https://pt.wikipedia.org/wiki/Fl%C3%A1vio_Luis_Ferrarini,direta,2026-12-24
+Q10284959,Francisco Manuel Raposo de Almeida,homem,1817,1886,,,teatro|romance|poesia,https://pt.wikipedia.org/wiki/Francisco_Manuel_Raposo_de_Almeida,conferida,2026-12-24
+Q10286657,Furtado Coelho,homem,1831,1900,,,poesia|teatro,https://pt.wikipedia.org/wiki/Furtado_Coelho,direta,2026-12-24
+Q10288731,Geni Guimarães,mulher,1947,,,,poesia|romance|infantil,https://pt.wikipedia.org/wiki/Geni_Guimar%C3%A3es,direta,2026-12-24
+Q10289496,Gil Correia,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Gil_Correia,conferida,2026-12-24
+Q10294375,Heitor Malagutti,homem,1871,1925,,,poesia,https://pt.wikipedia.org/wiki/Heitor_Malagutti,direta,2026-12-24
+Q10294378,Heitor Rosa,homem,,,,,crônica|prosa,https://pt.wikipedia.org/wiki/Heitor_Rosa,conferida,2026-12-24
+Q10294941,Henryk Siewierski,homem,1951,,,,poesia,https://pt.wikipedia.org/wiki/Henryk_Siewierski,conferida,2026-12-24
+Q10295146,Hermes Leal,homem,1959,,,,romance,https://www.wikidata.org/wiki/Q10295146,conferida,2026-12-24
+Q10298787,Hugo Pontes,homem,1945,,,,poesia,https://www.wikidata.org/wiki/Q10298787,conferida,2026-12-24
+Q10299226,Hélio do Soveral,homem,1918,2001,,,romance,https://pt.wikipedia.org/wiki/H%C3%A9lio_do_Soveral,direta,2026-12-24
+Q10303999,Isolino Leal,homem,1879,1950,,,poesia|crônica,https://pt.wikipedia.org/wiki/Isolino_Leal,conferida,2026-12-24
+Q10306512,Jean-Claude Bernardet,homem,1936,2025,,,romance,https://pt.wikipedia.org/wiki/Jean-Claude_Bernardet,direta,2026-12-24
+Q10309564,J. Guimarães Menegale,homem,1898,1965,,,prosa,https://pt.wikipedia.org/wiki/J._Guimar%C3%A3es_Menegale,conferida,2026-12-24
+Q10310203,José Nivaldo,homem,1924,2013,,,romance,https://pt.wikipedia.org/wiki/Jos%C3%A9_Nivaldo,direta,2026-12-24
+Q10311107,João Augusto Soares Brandão,homem,1844,1921,,,poesia,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Augusto_Soares_Brand%C3%A3o,direta,2026-12-24
+Q10311495,João Firmino Cabral,homem,1940,2013,,,cordel,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Firmino_Cabral,conferida,2026-12-24
+Q10311861,João Martins de Athayde,homem,,1959,,,cordel|poesia,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Martins_de_Athayde,conferida,2026-12-24
+Q10312706,Judith Jabur de Moura,mulher,1945,2010,,,romance|poesia|conto|infantil,https://pt.wikipedia.org/wiki/Judith_Jabur_de_Moura,conferida,2026-12-24
+Q10313139,Jussara Godinho,mulher,1957,,,,poesia,https://pt.wikipedia.org/wiki/Jussara_Godinho,direta,2026-12-24
+Q10314524,Kléber Borges de Assis,homem,1928,2004,,,romance,https://pt.wikipedia.org/wiki/Kl%C3%A9ber_Borges_de_Assis,conferida,2026-12-24
+Q10317301,Leon Eliachar,homem,1922,1987,,,prosa,https://pt.wikipedia.org/wiki/Leon_Eliachar,conferida,2026-12-24
+Q10317804,Leôncio Vasconcelos,homem,1930,2000,,,poesia,https://pt.wikipedia.org/wiki/Le%C3%B4ncio_Vasconcelos,conferida,2026-12-24
+Q10320022,Lourival Batista,homem,1915,1992,,,poesia,https://pt.wikipedia.org/wiki/Lourival_Batista,direta,2026-12-24
+Q10323248,Makely Ka,homem,1975,,,,poesia,https://pt.wikipedia.org/wiki/Makely_Ka,direta,2026-12-24
+Q10325080,Marcelo Cassaro,homem,1970,,,,romance|ficção científica,https://pt.wikipedia.org/wiki/Marcelo_Cassaro,direta,2026-12-24
+Q10325116,Marcelo Hipólito,homem,1970,,,,romance,https://www.wikidata.org/wiki/Q10325116,conferida,2026-12-24
+Q10326217,Mariana Caltabiano,mulher,1972,,,,infantil,https://pt.wikipedia.org/wiki/Mariana_Caltabiano,conferida,2026-12-24
+Q10326222,Mariana Coelho,mulher,1857,1954,,,poesia,https://pt.wikipedia.org/wiki/Mariana_Coelho,direta,2026-12-24
+Q10326355,Marilene Godinho,mulher,,,,,poesia,https://pt.wikipedia.org/wiki/Marilene_Godinho,direta,2026-12-24
+Q10327717,Mavignier de Castro,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Mavignier_de_Castro,conferida,2026-12-24
+Q10328658,Menezes Y Morais,homem,1951,,,,poesia,https://pt.wikipedia.org/wiki/Menezes_Y_Morais,direta,2026-12-24
+Q10329005,Mestre Adolfo,homem,1920,1997,,,poesia,https://pt.wikipedia.org/wiki/Mestre_Adolfo,conferida,2026-12-24
+Q10332215,Mora Fuentes,homem,1951,2009,,,conto|novela|infantil,https://pt.wikipedia.org/wiki/Mora_Fuentes,conferida,2026-12-24
+Q10332903,Mozart Pereira Soares,homem,1915,2006,,,poesia|prosa,https://pt.wikipedia.org/wiki/Mozart_Pereira_Soares,conferida,2026-12-24
+Q10336735,Nicodemos Gomes Napoleão,homem,1953,2023,,,poesia|cordel,https://pt.wikipedia.org/wiki/Nicodemos_Gomes_Napole%C3%A3o,conferida,2026-12-24
+Q10337005,Nireu Oliveira Cavalcanti,homem,1944,,,,crônica,https://pt.wikipedia.org/wiki/Nireu_Oliveira_Cavalcanti,conferida,2026-12-24
+Q10341035,Onofre Prado,homem,1946,,,,poesia,https://pt.wikipedia.org/wiki/Onofre_Prado,conferida,2026-12-24
+Q10347665,Pedro Ornellas,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Pedro_Ornellas,direta,2026-12-24
+Q10357623,Raul Passos,homem,1983,,,,poesia,https://pt.wikipedia.org/wiki/Raul_Passos,direta,2026-12-24
+Q10357703,Raymundo López,homem,,1999,,,teatro,https://pt.wikipedia.org/wiki/Raymundo_L%C3%B3pez,direta,2026-12-24
+Q10364108,Rogério de Campos,homem,,,,,romance,https://pt.wikipedia.org/wiki/Rog%C3%A9rio_de_Campos,conferida,2026-12-24
+Q10364665,Rosy de Macedo Pinheiro Lima,mulher,1914,,,,poesia,https://pt.wikipedia.org/wiki/Rosy_de_Macedo_Pinheiro_Lima,direta,2026-12-24
+Q10365461,Ruy Vasconcelos de Carvalho,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Ruy_Vasconcelos_de_Carvalho,direta,2026-12-24
+Q10366936,Saladino de Brito,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Saladino_de_Brito,direta,2026-12-24
+Q10368244,Santo Souza,homem,1919,2014,,,poesia,https://pt.wikipedia.org/wiki/Santo_Souza,direta,2026-12-24
+Q10370788,Seu Lunga,homem,1927,2014,,,poesia,https://pt.wikipedia.org/wiki/Seu_Lunga,direta,2026-12-24
+Q10371361,Sidney Wanderley,homem,1958,,,,poesia,https://pt.wikipedia.org/wiki/Sidney_Wanderley,direta,2026-12-24
+Q10372883,Socorro Santana,mulher,1925,,,,poesia,https://pt.wikipedia.org/wiki/Socorro_Santana,conferida,2026-12-24
+Q10373348,Sonia Sant'Anna,mulher,,,,,romance,https://pt.wikipedia.org/wiki/Sonia_Sant%27Anna,direta,2026-12-24
+Q10376194,Sérgio Napp,homem,1939,2015,,,poesia,https://pt.wikipedia.org/wiki/S%C3%A9rgio_Napp,direta,2026-12-24
+Q10378332,Tatiana Belinky,mulher,1919,2013,,,infantil,https://pt.wikipedia.org/wiki/Tatiana_Belinky,direta,2026-12-24
+Q10393711,William Melo Soares,homem,1953,,,,poesia,https://pt.wikipedia.org/wiki/William_Melo_Soares,direta,2026-12-24
+Q10395013,Zeno Wilde,homem,1947,1998,,,teatro,https://pt.wikipedia.org/wiki/Zeno_Wilde,direta,2026-12-24
+Q10395408,Zé Bezerra,homem,1929,,,,poesia,https://pt.wikipedia.org/wiki/Z%C3%A9_Bezerra,direta,2026-12-24
+Q10395469,Zé da Luz,homem,1904,1965,,,poesia,https://pt.wikipedia.org/wiki/Z%C3%A9_da_Luz,direta,2026-12-24
+Q10395768,Álvaro Carlos Machado,homem,1876,1938,,,poesia|teatro,https://pt.wikipedia.org/wiki/%C3%81lvaro_Carlos_Machado,conferida,2026-12-24
+Q10396305,Émile Rouéde,homem,,,,,teatro,https://pt.wikipedia.org/wiki/%C3%89mile_Rou%C3%A9de,conferida,2026-12-24
+Q16142006,A. S. Franchini,homem,1964,,,,romance,https://pt.wikipedia.org/wiki/A._S._Franchini,direta,2026-12-24
+Q16144697,Ailton Krenak,homem,1953,,,,poesia,https://pt.wikipedia.org/wiki/Ailton_Krenak,direta,2026-12-24
+Q16213827,Bruno Verner,homem,1971,,,,poesia,https://www.wikidata.org/wiki/Q16213827,conferida,2026-12-24
+Q16337355,Dirceu Moreira,homem,1946,,,,infantil,https://pt.wikipedia.org/wiki/Dirceu_Moreira,conferida,2026-12-24
+Q16488538,Alian Moroz França,homem,,,,,romance,https://pt.wikipedia.org/wiki/Alian_Moroz_Fran%C3%A7a,direta,2026-12-24
+Q16490140,Anaximandro Amorim,homem,1978,,,,poesia|infantil|romance|conto|crônica,https://pt.wikipedia.org/wiki/Anaximandro_Amorim,conferida,2026-12-24
+Q16491707,Antônio Hortêncio Cabral de Vasconcelos,homem,1855,1924,,,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Hort%C3%AAncio_Cabral_de_Vasconcelos,direta,2026-12-24
+Q16495208,Augusto Emílio Zaluar,homem,1826,1882,,,poesia|ficção científica,https://pt.wikipedia.org/wiki/Augusto_Em%C3%ADlio_Zaluar,direta,2026-12-24
+Q16497385,Behring Leiros,homem,1935,2016,,,poesia,https://pt.wikipedia.org/wiki/Behring_Leiros,direta,2026-12-24
+Q16939742,Chico Doido de Caicó,homem,1922,1991,,,poesia,https://pt.wikipedia.org/wiki/Chico_Doido_de_Caic%C3%B3,direta,2026-12-24
+Q16939759,Christiane Tassis,mulher,,,,,romance,https://pt.wikipedia.org/wiki/Christiane_Tassis,direta,2026-12-24
+Q16939775,Cid Silveira,mulher,1910,,,,poesia,https://pt.wikipedia.org/wiki/Cid_Silveira,direta,2026-12-24
+Q16939963,Cloves Marques,homem,1944,2021,,,poesia,https://pt.wikipedia.org/wiki/Cloves_Marques,direta,2026-12-24
+Q16940091,Eliza Teixeira de Andrade,mulher,1944,,,,romance,https://pt.wikipedia.org/wiki/Eliza_Teixeira_de_Andrade,conferida,2026-12-24
+Q16940869,Paulo Henrique Couto Machado,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Paulo_Henrique_Couto_Machado,direta,2026-12-24
+Q16941025,Sônia Fátima da Conceição,mulher,,,,,novela|conto|poesia,https://pt.wikipedia.org/wiki/S%C3%B4nia_F%C3%A1tima_da_Concei%C3%A7%C3%A3o,conferida,2026-12-24
+Q18242536,Carmen L. Oliveira,mulher,,,,,romance,https://pt.wikipedia.org/wiki/Carmen_L._Oliveira,direta,2026-12-24
+Q18275317,Georgina Mongruel,mulher,1861,1953,,,poesia,https://pt.wikipedia.org/wiki/Georgina_Mongruel,direta,2026-12-24
+Q18278128,Moisés Martins,homem,1941,,,,poesia,https://pt.wikipedia.org/wiki/Mois%C3%A9s_Martins,direta,2026-12-24
+Q18279643,Paula Gaitán,mulher,1954,,,,poesia,https://pt.wikipedia.org/wiki/Paula_Gait%C3%A1n,conferida,2026-12-24
+Q18285258,Natália Nami,mulher,1972,,,,conto|romance,https://pt.wikipedia.org/wiki/Nat%C3%A1lia_Nami,conferida,2026-12-24
+Q18477695,Fernando Weyne,homem,1868,1906,,,poesia|conto|teatro,https://pt.wikipedia.org/wiki/Fernando_Weyne,conferida,2026-12-24
+Q20048096,Janethe Fontes,mulher,1970,,,,romance,https://pt.wikipedia.org/wiki/Janethe_Fontes,conferida,2026-12-24
+Q20048665,João Gomes de Sá,homem,1954,,,,poesia,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Gomes_de_S%C3%A1,direta,2026-12-24
+Q20048669,José Cândido da Silva,homem,,,,,romance,https://pt.wikipedia.org/wiki/Jos%C3%A9_C%C3%A2ndido_da_Silva_%28escritor%29,conferida,2026-12-24
+Q20048688,Maria Thereza Leite,mulher,,,,,conto|crônica,https://pt.wikipedia.org/wiki/Maria_Thereza_Leite,conferida,2026-12-24
+Q20048717,Luciana Pessanha,mulher,,,,,teatro|prosa,https://pt.wikipedia.org/wiki/Luciana_Pessanha,conferida,2026-12-24
+Q20048824,Roberto Menezes,homem,,,,,romance|conto,https://pt.wikipedia.org/wiki/Roberto_Menezes,conferida,2026-12-24
+Q20048835,Ronize Aline,mulher,,,,,infantil|conto,https://pt.wikipedia.org/wiki/Ronize_Aline,conferida,2026-12-24
+Q21568512,Lino Rojas,homem,1942,2005,,,teatro,https://pt.wikipedia.org/wiki/Lino_Rojas,conferida,2026-12-24
+Q22276857,Ana Paula Arendt,mulher,1980,,,,poesia|teatro,https://www.wikidata.org/wiki/Q22276857,conferida,2026-12-24
+Q23892672,Solon Guyot,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Solon_Guyot,direta,2026-12-24
+Q23893608,João Targino de Araújo,homem,1927,2017,,,romance,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Targino_de_Ara%C3%BAjo,conferida,2026-12-24
+Q25438973,Goli Guerreiro,mulher,,,,,romance,https://pt.wikipedia.org/wiki/Goli_Guerreiro,conferida,2026-12-24
+Q28355345,Zé Gomes,homem,1935,2004,,,poesia,https://pt.wikipedia.org/wiki/Z%C3%A9_Gomes_%28poeta%29,conferida,2026-12-24
+Q28677252,Ismael Gaião,homem,,,,,cordel|poesia,https://pt.wikipedia.org/wiki/Ismael_Gai%C3%A3o,conferida,2026-12-24
+Q30934752,Mayrant Gallo,homem,1962,,,,novela,https://pt.wikipedia.org/wiki/Mayrant_Gallo,conferida,2026-12-24
+Q30934979,João da Cunha Vargas,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Jo%C3%A3o_da_Cunha_Vargas,conferida,2026-12-24
+Q30935517,Alexandre Staut,homem,,,,,romance|crônica|infantil|teatro,https://pt.wikipedia.org/wiki/Alexandre_Staut,conferida,2026-12-24
+Q51804797,Bené Fonteles,homem,1953,,,,poesia,https://pt.wikipedia.org/wiki/Ben%C3%A9_Fonteles,direta,2026-12-24
+Q51882210,Martha Azevedo Pannunzio,mulher,1938,,,,infantil,https://pt.wikipedia.org/wiki/Martha_Azevedo_Pannunzio,conferida,2026-12-24
+Q54000637,Assionara Souza,mulher,1969,2018,,,conto|poesia|teatro,https://pt.wikipedia.org/wiki/Assionara_Souza,conferida,2026-12-24
+Q55870768,Ireleno Porto Benevides,homem,1953,,,,poesia,https://www.wikidata.org/wiki/Q55870768,conferida,2026-12-24
+Q56347537,Fábio Mandingo,homem,,,,,conto,https://pt.wikipedia.org/wiki/F%C3%A1bio_Mandingo,conferida,2026-12-24
+Q56351119,Daniel GTR,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Daniel_GTR,direta,2026-12-24
+Q58606825,Lu Ain-Zaila,mulher,,,,,romance|conto|ficção científica|fantasia,https://pt.wikipedia.org/wiki/Lu_Ain-Zaila,conferida,2026-12-24
+Q59572699,Zéfere,homem,1980,,,,poesia,https://pt.wikipedia.org/wiki/Z%C3%A9fere,conferida,2026-12-24
+Q61000430,Lindevania Martins,mulher,,,,,conto|poesia,https://pt.wikipedia.org/wiki/Lindevania_Martins,conferida,2026-12-24
+Q62102044,Cristóvão Valente,homem,1566,1627,,,poesia,https://www.wikidata.org/wiki/Q62102044,conferida,2026-12-24
+Q64039123,JM Trevisan,homem,1976,,,,conto|fantasia,https://pt.wikipedia.org/wiki/JM_Trevisan,conferida,2026-12-24
+Q85869288,Bartyra Soares,mulher,,,,,poesia|conto,https://pt.wikipedia.org/wiki/Bartyra_Soares,conferida,2026-12-24
+Q85873080,Jonas Reis,homem,1952,,,,poesia|novela|conto|crônica,https://pt.wikipedia.org/wiki/Jonas_Reis,conferida,2026-12-24
+Q93856895,Fares Butrus,homem,1906,1992,,,poesia,https://www.wikidata.org/wiki/Q93856895,conferida,2026-12-24
+Q95448297,J. A. Gueiros,homem,,,,,romance,https://www.wikidata.org/wiki/Q95448297,conferida,2026-12-24
+Q95916849,Nasr Salim Isa Sam'an,homem,1905,1967,,,poesia,https://www.wikidata.org/wiki/Q95916849,conferida,2026-12-24
+Q97273547,Noenio Spinola,homem,,,,,prosa|conto,https://pt.wikipedia.org/wiki/Noenio_Spinola,conferida,2026-12-24
+Q100355406,Mardokêo Nacre,homem,,1971,,,poesia,https://www.wikidata.org/wiki/Q100355406,conferida,2026-12-24
+Q102351220,Fabio Fernandes,homem,1966,,,,teatro,https://www.wikidata.org/wiki/Q102351220,conferida,2026-12-24
+Q106146971,Fernando Naporano,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Fernando_Naporano,conferida,2026-12-24
+Q106319886,Emílio Doux,homem,1798,1876,,,teatro,https://pt.wikipedia.org/wiki/Em%C3%ADlio_Doux,conferida,2026-12-24
+Q106542724,Beatriz Puertas Moura,mulher,1928,2004,,,poesia,https://pt.wikipedia.org/wiki/Beatriz_Puertas_Moura,conferida,2026-12-24
+Q106625836,Calí Boreaz,mulher,,,,,poesia,https://pt.wikipedia.org/wiki/Cal%C3%AD_Boreaz,direta,2026-12-24
+Q107233749,Adrilles Jorge,homem,1974,,,,poesia,https://pt.wikipedia.org/wiki/Adrilles_Jorge,conferida,2026-12-24
+Q107705264,Ana Paula Lisboa,mulher,,,,,poesia|conto,https://pt.wikipedia.org/wiki/Ana_Paula_Lisboa,direta,2026-12-24
+Q108843384,Pedro Rhuas,homem,1996,,,,romance|novela|infantil,https://pt.wikipedia.org/wiki/Pedro_Rhuas,conferida,2026-12-24
+Q109625943,Eliane Egpy Ganem,homem,1947,,,,infantil,https://www.wikidata.org/wiki/Q109625943,conferida,2026-12-24
+Q109857225,José Rodrigues de Mello,homem,1704,1783,,,poesia,https://www.wikidata.org/wiki/Q109857225,conferida,2026-12-24
+Q110376896,Edward Lopes,homem,1935,2025,,,romance,https://pt.wikipedia.org/wiki/Edward_Lopes,conferida,2026-12-24
+Q110733037,Sandra Trabucco Valenzuela,,,,,,infantil,https://pt.wikipedia.org/wiki/Sandra_Trabucco_Valenzuela,conferida,2026-12-24
+Q113297023,Clara Alves,mulher,,,,,romance,https://pt.wikipedia.org/wiki/Clara_Alves,direta,2026-12-24
+Q117795178,Daniel da Rocha Leite,homem,,,,,poesia,https://pt.wikipedia.org/wiki/Daniel_da_Rocha_Leite,direta,2026-12-24
+Q118645177,Adriano Barroso,homem,1969,,,,teatro,https://pt.wikipedia.org/wiki/Adriano_Barroso,conferida,2026-12-24
+Q119179413,Mayara La-Rocque,mulher,,,,,conto,https://pt.wikipedia.org/wiki/Mayara_La-Rocque,conferida,2026-12-24
+Q119182266,Arodinei Gaia,homem,1976,,,,poesia,https://pt.wikipedia.org/wiki/Arodinei_Gaia,direta,2026-12-24
+Q119218009,Lusa Silva,mulher,,,,,cordel|poesia,https://pt.wikipedia.org/wiki/Lusa_Silva,conferida,2026-12-24
+Q120730187,Aline Pachamama,mulher,1950,,,,prosa,https://pt.wikipedia.org/wiki/Aline_Pachamama,conferida,2026-12-24
+Q121227361,Kunumi MC,homem,2001,,,,conto,https://pt.wikipedia.org/wiki/Kunumi_MC,conferida,2026-12-24
+Q125471857,Geni Núñez,nao_binario,,,,,infantil,https://pt.wikipedia.org/wiki/Geni_N%C3%BA%C3%B1ez,conferida,2026-12-24
+Q125623697,Marcelo Saravá,homem,,,,,teatro,https://pt.wikipedia.org/wiki/Marcelo_Sarav%C3%A1,conferida,2026-12-24
+Q125707077,Analy Alvarez,mulher,1942,,,,teatro,https://pt.wikipedia.org/wiki/Analy_Alvarez,direta,2026-12-24
+Q125940141,Luciene Carvalho,mulher,1965,,,,poesia|teatro,https://pt.wikipedia.org/wiki/Luciene_Carvalho,conferida,2026-12-24
+Q125958975,Aclyse de Mattos,homem,1958,,,,poesia|conto,https://pt.wikipedia.org/wiki/Aclyse_de_Mattos,conferida,2026-12-24
+Q127444245,Alex Antunes,homem,1959,,,,prosa,https://pt.wikipedia.org/wiki/Alex_Antunes,conferida,2026-12-24
+Q131861548,Eberson Terra,homem,1983,,,,romance|conto|fantasia,https://pt.wikipedia.org/wiki/Eberson_Terra,conferida,2026-12-24
+Q134470883,Alba Valdez,mulher,,,,,conto|crônica,https://pt.wikipedia.org/wiki/Alba_Valdez,conferida,2026-12-24
+Q136432651,Sinhazinha Wanderley,mulher,1886,1954,,,poesia|teatro,https://pt.wikipedia.org/wiki/Sinhazinha_Wanderley,direta,2026-12-24
+Q136723906,Miss Cyclone,mulher,1900,1919,,,prosa,https://pt.wikipedia.org/wiki/Miss_Cyclone,conferida,2026-12-24
+Q138506792,Diomedes Chinaski,homem,1989,,,,poesia,https://pt.wikipedia.org/wiki/Diomedes_Chinaski,direta,2026-12-24
+Q139412564,Tuanny Araújo,mulher,,,,,teatro,https://pt.wikipedia.org/wiki/Tuanny_Ara%C3%BAjo,direta,2026-12-24
+Q139412620,Elienai Menezes,mulher,,,,,poesia,https://pt.wikipedia.org/wiki/Elienai_Menezes,conferida,2026-12-24
+Q139412982,Madu Costa,mulher,1953,,,,infantil|cordel,https://pt.wikipedia.org/wiki/Madu_Costa,conferida,2026-12-24
+Q139413583,Márcia Silva de Oliveira Moura,mulher,,,,,conto,https://pt.wikipedia.org/wiki/M%C3%A1rcia_Silva_de_Oliveira_Moura,conferida,2026-12-24
+Q139416173,Leandro Lima do Nascimento,homem,1988,,,,infantil,https://pt.wikipedia.org/wiki/Leandro_Lima_do_Nascimento,conferida,2026-12-24
+Q139581828,Priscila Malfatti Vieira Corilow,mulher,,,,,romance|infantil,https://pt.wikipedia.org/wiki/Priscila_Malfatti_Vieira_Corilow,conferida,2026-12-24
+Q139594772,Jadna Alana,mulher,,,,,conto|fantasia,https://pt.wikipedia.org/wiki/Jadna_Alana,conferida,2026-12-24
+Q139594895,Denise Crispun,mulher,,,,,teatro,https://pt.wikipedia.org/wiki/Denise_Crispun,conferida,2026-12-24
+Q142393439,Leonel Caldela,,1979,,,,romance|fantasia,https://pt.wikipedia.org/wiki/Leonel_Caldela,conferida,2026-12-24
+Q97273407,Joaquim Nogueira,homem,1940,,1200500,AC,romance|conto|crônica,https://pt.wikipedia.org/wiki/Joaquim_Nogueira,conferida,2026-12-24
+Q10310059,Matias,homem,1937,1997,1200609,AC,poesia,https://pt.wikipedia.org/wiki/Matias_%28ativista%29,direta,2026-12-24
+Q47468502,José Inácio Vieira de Melo,homem,1968,,,AL,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_In%C3%A1cio_Vieira_de_Melo,direta,2026-12-24
+Q56350604,Altino Gomes da Silva,homem,1904,1996,2702306,AL,poesia|romance|conto,https://pt.wikipedia.org/wiki/Altino_Gomes_da_Silva,conferida,2026-12-24
+Q10320593,Luiz Alberto Machado,homem,1960,,2704302,AL,poesia|teatro|infantil,https://pt.wikipedia.org/wiki/Luiz_Alberto_Machado,conferida,2026-12-24
+Q16487717,Aldemar Paiva,homem,1925,2014,2704302,AL,poesia,https://pt.wikipedia.org/wiki/Aldemar_Paiva,direta,2026-12-24
+Q16940148,Fernando Fiúza,homem,1961,,2704302,AL,poesia,https://pt.wikipedia.org/wiki/Fernando_Fi%C3%BAza,conferida,2026-12-24
+Q18276237,Jorge Cooper,homem,1911,1991,2704302,AL,poesia,https://pt.wikipedia.org/wiki/Jorge_Cooper,direta,2026-12-24
+Q59830438,Raul do Rego Lima,homem,1911,1985,2706505,AL,romance,https://pt.wikipedia.org/wiki/Raul_do_Rego_Lima,direta,2026-12-24
+Q2939413,Carlos Méro,homem,1949,,2706703,AL,poesia|teatro|novela|conto|romance,https://pt.wikipedia.org/wiki/Carlos_M%C3%A9ro,conferida,2026-12-24
+Q3056782,Ernani Méro,homem,1925,,2706703,AL,poesia,https://pt.wikipedia.org/wiki/Ernani_M%C3%A9ro,direta,2026-12-24
+Q140197055,Maylson Honorato,homem,1993,,2709400,AL,teatro,https://pt.wikipedia.org/wiki/Maylson_Honorato,direta,2026-12-24
+Q10263985,Daniel Pellizzari,homem,1974,,1302603,AM,romance|conto,https://pt.wikipedia.org/wiki/Daniel_Pellizzari,conferida,2026-12-24
+Q103838569,Octavio Sarmento,homem,1879,1926,1302603,AM,poesia,https://www.wikidata.org/wiki/Q103838569,conferida,2026-12-24
+Q141779822,Susy Freitas,mulher,1985,,1302603,AM,poesia,https://pt.wikipedia.org/wiki/Susy_Freitas,direta,2026-12-24
+Q28465705,Júlio Hatchwell,homem,1960,,1302900,AM,poesia,https://pt.wikipedia.org/wiki/J%C3%BAlio_Hatchwell,conferida,2026-12-24
+Q117467313,Elias Yaguakãg,homem,,,1303106,AM,infantil,https://pt.wikipedia.org/wiki/Elias_Yaguak%C3%A3g,conferida,2026-12-24
+Q122100281,Feliciano Lana,homem,1937,2020,1303809,AM,prosa,https://pt.wikipedia.org/wiki/Feliciano_Lana,conferida,2026-12-24
+Q9668438,Bule-Bule,homem,1947,,2901700,BA,poesia,https://pt.wikipedia.org/wiki/Bule-Bule,direta,2026-12-24
+Q10389262,Varneci Nascimento,homem,1978,,2902658,BA,cordel,https://pt.wikipedia.org/wiki/Varneci_Nascimento,conferida,2026-12-24
+Q10334614,Mãe Beata de Iemanjá,mulher,1931,2017,2904902,BA,prosa,https://pt.wikipedia.org/wiki/M%C3%A3e_Beata_de_Iemanj%C3%A1,conferida,2026-12-24
+Q139798842,Aidil Araújo Lima,mulher,1958,,2904902,BA,conto|poesia,https://pt.wikipedia.org/wiki/Aidil_Ara%C3%BAjo_Lima,conferida,2026-12-24
+Q10320802,Luiz Neves Cotrim,homem,1918,2012,2905206,BA,poesia|crônica,https://pt.wikipedia.org/wiki/Luiz_Neves_Cotrim,conferida,2026-12-24
+Q10310227,José Olívio Paranhos Lima,homem,1955,,2907509,BA,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Ol%C3%ADvio_Paranhos_Lima,direta,2026-12-24
+Q10281301,Fernando Coni Campos,homem,1933,1988,2908309,BA,prosa,https://pt.wikipedia.org/wiki/Fernando_Coni_Campos,conferida,2026-12-24
+Q10308871,José Aras,homem,1893,1979,2910701,BA,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Aras,direta,2026-12-24
+Q16491874,Antônio do Lajedinho,homem,1925,2021,2910800,BA,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_do_Lajedinho,direta,2026-12-24
+Q20048058,Georgina Erisman,mulher,,1940,2910800,BA,poesia,https://pt.wikipedia.org/wiki/Georgina_Erisman,direta,2026-12-24
+Q123474861,Elisama Santos,mulher,1985,,2910800,BA,romance,https://pt.wikipedia.org/wiki/Elisama_Santos,conferida,2026-12-24
+Q141755983,Marcio Junqueira,homem,1981,,2910800,BA,poesia,https://www.wikidata.org/wiki/Q141755983,conferida,2026-12-24
+Q5621388,Gustavo Dourado,homem,1960,,2913101,BA,poesia,https://www.wikidata.org/wiki/Q5621388,conferida,2026-12-24
+Q10363054,Rita Santana,mulher,1969,,2913606,BA,conto|poesia,https://pt.wikipedia.org/wiki/Rita_Santana,conferida,2026-12-24
+Q61000491,José Walter Pires,homem,1944,,2917201,BA,cordel|infantil,https://pt.wikipedia.org/wiki/Jos%C3%A9_Walter_Pires,conferida,2026-12-24
+Q3288228,Simone Saback,mulher,1956,,2917508,BA,poesia,https://pt.wikipedia.org/wiki/Simone_Saback,direta,2026-12-24
+Q20048115,Jorge Salomão,homem,1946,2020,2918001,BA,poesia,https://pt.wikipedia.org/wiki/Jorge_Salom%C3%A3o,direta,2026-12-24
+Q107975583,Taurino Araújo,homem,1968,,2918001,BA,poesia,https://www.wikidata.org/wiki/Q107975583,conferida,2026-12-24
+Q4831062,Aydano Roriz,homem,1949,,2918407,BA,romance,https://pt.wikipedia.org/wiki/Aydano_Roriz,conferida,2026-12-24
+Q10320750,Luiz Galvão,homem,,2022,2918407,BA,poesia,https://pt.wikipedia.org/wiki/Luiz_Galv%C3%A3o,direta,2026-12-24
+Q10385850,Tânia Martins,mulher,1957,2021,2919405,BA,poesia|infantil,https://pt.wikipedia.org/wiki/T%C3%A2nia_Martins,direta,2026-12-24
+Q16939995,Erickson de Almeida Maió,homem,1935,2014,2920700,BA,prosa,https://pt.wikipedia.org/wiki/Erickson_de_Almeida_Mai%C3%B3,conferida,2026-12-24
+Q121223812,Juvenal Payayá,homem,1945,,2921203,BA,poesia|romance,https://pt.wikipedia.org/wiki/Juvenal_Payay%C3%A1,direta,2026-12-24
+Q712117,Carlos Marighella,homem,1911,1969,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Carlos_Marighella,conferida,2026-12-24
+Q2750612,Lázaro Ramos,homem,1978,,2927408,BA,infantil,https://pt.wikipedia.org/wiki/L%C3%A1zaro_Ramos,conferida,2026-12-24
+Q5401224,Esther Largman,mulher,1934,,2927408,BA,romance|conto,https://pt.wikipedia.org/wiki/Esther_Largman,conferida,2026-12-24
+Q10262551,Cuíca de Santo Amaro,homem,1907,1964,2927408,BA,cordel|poesia,https://pt.wikipedia.org/wiki/Cu%C3%ADca_de_Santo_Amaro,conferida,2026-12-24
+Q10263832,Damário Dacruz,homem,1953,2010,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Dam%C3%A1rio_Dacruz,direta,2026-12-24
+Q10304361,Ivan Americano da Costa,homem,1911,1998,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Ivan_Americano_da_Costa,conferida,2026-12-24
+Q10309962,José Maria Nunes Marques,homem,1931,2009,2927408,BA,poesia|crônica,https://pt.wikipedia.org/wiki/Jos%C3%A9_Maria_Nunes_Marques,conferida,2026-12-24
+Q16940327,Moacyr Costa Ferreira,homem,1928,2019,2927408,BA,infantil|romance|poesia,https://pt.wikipedia.org/wiki/Moacyr_Costa_Ferreira,conferida,2026-12-24
+Q16940705,Rosa Emília,mulher,1965,,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Rosa_Em%C3%ADlia,direta,2026-12-24
+Q18276510,Karina Rabinovitz,mulher,1977,,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Karina_Rabinovitz,conferida,2026-12-24
+Q19607853,De Chocolat,homem,1887,1956,2927408,BA,poesia,https://pt.wikipedia.org/wiki/De_Chocolat,direta,2026-12-24
+Q20048412,Tiganá Santana,homem,1982,,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Tigan%C3%A1_Santana,direta,2026-12-24
+Q28028906,Lívia Natália,mulher,1979,,2927408,BA,poesia|infantil,https://pt.wikipedia.org/wiki/L%C3%ADvia_Nat%C3%A1lia,conferida,2026-12-24
+Q29415832,Gabriel Pardal,homem,1984,,2927408,BA,conto|crônica,https://pt.wikipedia.org/wiki/Gabriel_Pardal,conferida,2026-12-24
+Q48867638,Manoel Soares,homem,,,2927408,BA,infantil|poesia,https://pt.wikipedia.org/wiki/Manoel_Soares,conferida,2026-12-24
+Q94788600,Alexey Dodsworth,homem,1971,,2927408,BA,romance|conto|ficção científica|fantasia,https://pt.wikipedia.org/wiki/Alexey_Dodsworth,conferida,2026-12-24
+Q99857321,Ventura Profana,,1993,,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Ventura_Profana,conferida,2026-12-24
+Q106600819,Alípio Freire,homem,1945,2021,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Al%C3%ADpio_Freire,conferida,2026-12-24
+Q106772193,Pedro Duarte,homem,,,2927408,BA,conto,https://pt.wikipedia.org/wiki/Pedro_Duarte_%28jornalista%29,conferida,2026-12-24
+Q107985263,Ian Fraser,homem,1983,,2927408,BA,teatro|romance|infantil,https://pt.wikipedia.org/wiki/Ian_Fraser,conferida,2026-12-24
+Q113666069,Urânia Vanério,mulher,1811,1849,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Ur%C3%A2nia_Van%C3%A9rio,conferida,2026-12-24
+Q138774253,Anderson Shon,homem,,,2927408,BA,poesia,https://pt.wikipedia.org/wiki/Anderson_Shon,direta,2026-12-24
+Q16940147,Jorge Portugal,homem,1956,2020,2928604,BA,poesia,https://pt.wikipedia.org/wiki/Jorge_Portugal,direta,2026-12-24
+Q137587255,Geferson Santana,homem,1990,,2929008,BA,romance,https://pt.wikipedia.org/wiki/Geferson_Santana,conferida,2026-12-24
+Q28555861,Almandrade,homem,1953,,2929107,BA,poesia,https://pt.wikipedia.org/wiki/Almandrade,conferida,2026-12-24
+Q16492493,Antônio Teodoro dos Santos,homem,1916,1981,2930105,BA,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Teodoro_dos_Santos,direta,2026-12-24
+Q10313085,Jurandy Moura,homem,1940,1980,2931202,BA,poesia,https://pt.wikipedia.org/wiki/Jurandy_Moura,direta,2026-12-24
+Q10312195,João Santana,homem,1953,,2931905,BA,romance,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Santana,conferida,2026-12-24
+Q3439728,Rogério Duarte,homem,1939,2016,2932101,BA,poesia,https://pt.wikipedia.org/wiki/Rog%C3%A9rio_Duarte,conferida,2026-12-24
+Q113433467,Alan Mendonça,,1977,,,CE,poesia|teatro,https://pt.wikipedia.org/wiki/Alan_Mendon%C3%A7a,conferida,2026-12-24
+Q48868317,Bráulio Bessa,homem,1985,,2300705,CE,poesia,https://pt.wikipedia.org/wiki/Br%C3%A1ulio_Bessa,direta,2026-12-24
+Q5741380,Hermes Carleial,homem,1904,1954,2301901,CE,poesia,https://pt.wikipedia.org/wiki/Hermes_Carleial,direta,2026-12-24
+Q9611693,Américo Facó,homem,1885,1953,2302206,CE,poesia,https://pt.wikipedia.org/wiki/Am%C3%A9rico_Fac%C3%B3,direta,2026-12-24
+Q9584396,Adísia Sá,mulher,1929,,2303105,CE,prosa,https://pt.wikipedia.org/wiki/Ad%C3%ADsia_S%C3%A1,conferida,2026-12-24
+Q9717334,Celso Gomes de Matos,homem,1890,,2304202,CE,crônica,https://pt.wikipedia.org/wiki/Celso_Gomes_de_Matos,conferida,2026-12-24
+Q10272155,Elói Teles de Morais,homem,1936,2000,2304202,CE,cordel,https://pt.wikipedia.org/wiki/El%C3%B3i_Teles_de_Morais,conferida,2026-12-24
+Q20048928,Xico Bizerra,homem,,,2304202,CE,poesia,https://pt.wikipedia.org/wiki/Xico_Bizerra,direta,2026-12-24
+Q3845808,Marcia Theóphilo,mulher,,,2304400,CE,poesia,https://pt.wikipedia.org/wiki/Marcia_The%C3%B3philo,direta,2026-12-24
+Q5695240,Gero Camilo,homem,1970,,2304400,CE,poesia|teatro|conto,https://pt.wikipedia.org/wiki/Gero_Camilo,conferida,2026-12-24
+Q7128787,Hélio Melo,homem,1921,2001,2304400,CE,prosa,https://pt.wikipedia.org/wiki/H%C3%A9lio_Melo,conferida,2026-12-24
+Q9002511,Heloneida Studart,mulher,1932,2007,2304400,CE,romance|infantil|teatro,https://pt.wikipedia.org/wiki/Heloneida_Studart,conferida,2026-12-24
+Q9696887,Carlos Augusto Viana,homem,1955,,2304400,CE,poesia,https://pt.wikipedia.org/wiki/Carlos_Augusto_Viana,conferida,2026-12-24
+Q10349817,Pingo de Fortaleza,homem,,,2304400,CE,poesia,https://pt.wikipedia.org/wiki/Pingo_de_Fortaleza,direta,2026-12-24
+Q10364326,Ronald Câmara,homem,1927,2015,2304400,CE,crônica,https://pt.wikipedia.org/wiki/Ronald_C%C3%A2mara,conferida,2026-12-24
+Q18707786,Raimundo Asfora,homem,1930,1987,2304400,CE,poesia,https://pt.wikipedia.org/wiki/Raimundo_Asfora,direta,2026-12-24
+Q30936951,Ítalo Anderson,homem,1993,,2304400,CE,poesia,https://pt.wikipedia.org/wiki/%C3%8Dtalo_Anderson,direta,2026-12-24
+Q56429538,Mário da Silveira,homem,1899,1921,2304400,CE,poesia,https://pt.wikipedia.org/wiki/M%C3%A1rio_da_Silveira,direta,2026-12-24
+Q56671559,Luciano Dídimo,homem,1971,,2304400,CE,poesia,https://pt.wikipedia.org/wiki/Luciano_D%C3%ADdimo,direta,2026-12-24
+Q56682586,Antero Coelho Neto,homem,1931,2016,2304400,CE,poesia,https://pt.wikipedia.org/wiki/Antero_Coelho_Neto,conferida,2026-12-24
+Q56860893,Ângela Gutiérrez,mulher,1945,,2304400,CE,romance|poesia,https://pt.wikipedia.org/wiki/%C3%82ngela_Guti%C3%A9rrez,conferida,2026-12-24
+Q60301154,Flávio Leitão,homem,1939,,2304400,CE,conto,https://pt.wikipedia.org/wiki/Fl%C3%A1vio_Leit%C3%A3o,conferida,2026-12-24
+Q60315818,João Soares Neto,homem,,,2304400,CE,conto,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Soares_Neto,conferida,2026-12-24
+Q735407,Humberto Teixeira,homem,1915,1979,2305506,CE,poesia,https://pt.wikipedia.org/wiki/Humberto_Teixeira,direta,2026-12-24
+Q56426762,Lourdinha Leite Barbosa,mulher,,,2305803,CE,conto,https://pt.wikipedia.org/wiki/Lourdinha_Leite_Barbosa,conferida,2026-12-24
+Q99036498,Auritha Tabajara,mulher,,,2305902,CE,poesia,https://pt.wikipedia.org/wiki/Auritha_Tabajara,direta,2026-12-24
+Q10303532,Iracema M. Régis,mulher,1952,,2307601,CE,poesia,https://www.wikidata.org/wiki/Q10303532,conferida,2026-12-24
+Q10391736,Virgílio Maia,homem,1954,,2307601,CE,poesia,https://pt.wikipedia.org/wiki/Virg%C3%ADlio_Maia,conferida,2026-12-24
+Q3622581,Arievaldo Viana,homem,1967,2020,2307635,CE,poesia|infantil,https://pt.wikipedia.org/wiki/Arievaldo_Viana,direta,2026-12-24
+Q122153022,José Gentil Girão,homem,1903,1986,2308708,CE,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Gentil_Gir%C3%A3o,direta,2026-12-24
+Q10395496,Zózimo Tavares Mendes,homem,1962,,2309409,CE,cordel,https://pt.wikipedia.org/wiki/Z%C3%B3zimo_Tavares_Mendes,conferida,2026-12-24
+Q60056210,Juarez Fernandes Leitão,homem,1948,,2309409,CE,poesia,https://pt.wikipedia.org/wiki/Juarez_Fernandes_Leit%C3%A3o,direta,2026-12-24
+Q9594454,Alberto Porfírio da Silva,homem,1926,2009,2311306,CE,poesia,https://pt.wikipedia.org/wiki/Alberto_Porf%C3%ADrio_da_Silva,direta,2026-12-24
+Q10331257,Moacir Costa Lopes,homem,1927,2010,2311306,CE,romance,https://pt.wikipedia.org/wiki/Moacir_Costa_Lopes,conferida,2026-12-24
+Q20048406,Tharcisio Rocha,homem,1955,,2311306,CE,romance|infantil,https://pt.wikipedia.org/wiki/Tharcisio_Rocha,conferida,2026-12-24
+Q3815900,Klévisson Viana,homem,1972,,2311405,CE,poesia,https://pt.wikipedia.org/wiki/Kl%C3%A9visson_Viana,direta,2026-12-24
+Q11679824,Ana Montenegro,mulher,1915,2006,2311405,CE,poesia,https://pt.wikipedia.org/wiki/Ana_Montenegro,direta,2026-12-24
+Q10388712,Valdecy Santos,homem,1948,,2313401,CE,poesia,https://pt.wikipedia.org/wiki/Valdecy_Santos,direta,2026-12-24
+Q16939672,Carlos Vazconcelos,homem,1967,,2313401,CE,conto|romance,https://pt.wikipedia.org/wiki/Carlos_Vazconcelos,conferida,2026-12-24
+Q1077084,Chris Carter,homem,1965,,5300108,DF,romance|novela,https://pt.wikipedia.org/wiki/Chris_Carter_%28escritor%29,conferida,2026-12-24
+Q6453360,Kátya Chamma,mulher,1961,,5300108,DF,poesia,https://pt.wikipedia.org/wiki/K%C3%A1tya_Chamma,direta,2026-12-24
+Q9696734,Carla Pompeu,mulher,1961,2008,5300108,DF,teatro,https://pt.wikipedia.org/wiki/Carla_Pompeu,conferida,2026-12-24
+Q10310267,José Paulo Lanyi,homem,1970,,5300108,DF,romance,https://pt.wikipedia.org/wiki/Jos%C3%A9_Paulo_Lanyi,direta,2026-12-24
+Q20048731,Maria Alzira Brum Lemos,mulher,,,5300108,DF,romance|novela,https://pt.wikipedia.org/wiki/Maria_Alzira_Brum_Lemos,conferida,2026-12-24
+Q116509116,Saulo Pessato,homem,1977,,5300108,DF,poesia|teatro|infantil,https://pt.wikipedia.org/wiki/Saulo_Pessato,conferida,2026-12-24
+Q1791533,Danuza Leão,mulher,1933,2022,3202702,ES,crônica,https://pt.wikipedia.org/wiki/Danuza_Le%C3%A3o,conferida,2026-12-24
+Q28037251,Isa Colli,mulher,1968,,3204302,ES,infantil|romance|poesia|conto,https://pt.wikipedia.org/wiki/Isa_Colli,conferida,2026-12-24
+Q111740881,Carmélia Maria de Souza,mulher,1937,1974,3204401,ES,crônica,https://pt.wikipedia.org/wiki/Carm%C3%A9lia_Maria_de_Souza,conferida,2026-12-24
+Q17267170,Estevão Ribeiro,homem,,,3205309,ES,romance,https://pt.wikipedia.org/wiki/Estev%C3%A3o_Ribeiro,conferida,2026-12-24
+Q16898381,Raimundo Arruda Sobrinho,homem,1938,2020,,GO,poesia|conto,https://pt.wikipedia.org/wiki/Raimundo_Arruda_Sobrinho,conferida,2026-12-24
+Q10319942,Lourdes Teodoro,mulher,1946,,5208004,GO,poesia,https://pt.wikipedia.org/wiki/Lourdes_Teodoro,direta,2026-12-24
+Q9600252,Alcione Guimarães,mulher,1940,,5208707,GO,poesia|conto,https://pt.wikipedia.org/wiki/Alcione_Guimar%C3%A3es,conferida,2026-12-24
+Q130545330,Flavia Stefani,mulher,,,5208707,GO,conto|poesia,https://pt.wikipedia.org/wiki/Flavia_Stefani,conferida,2026-12-24
+Q124313239,Joaquim Bonifácio de Siqueira,homem,1883,1923,5208905,GO,poesia,https://pt.wikipedia.org/wiki/Joaquim_Bonif%C3%A1cio_de_Siqueira,direta,2026-12-24
+Q121160454,Hilda de Paulo,mulher,1987,,5210000,GO,poesia,https://pt.wikipedia.org/wiki/Hilda_de_Paulo,direta,2026-12-24
+Q10349942,Pio Vargas,homem,1964,1991,5210208,GO,poesia,https://pt.wikipedia.org/wiki/Pio_Vargas,direta,2026-12-24
+Q56355631,Nina Krivochein,mulher,2004,,5212501,GO,infantil|conto|romance,https://pt.wikipedia.org/wiki/Nina_Krivochein,conferida,2026-12-24
+Q10367030,Salomão Sousa,homem,1952,,5220603,GO,poesia,https://www.wikidata.org/wiki/Q10367030,conferida,2026-12-24
+Q10335877,Nazarethe Fonseca,mulher,1973,,2111300,MA,conto|fantasia|infantil,https://pt.wikipedia.org/wiki/Nazarethe_Fonseca,conferida,2026-12-24
+Q59572133,Daniel Blume,homem,1977,,2111300,MA,poesia,https://pt.wikipedia.org/wiki/Daniel_Blume,conferida,2026-12-24
+Q65165256,Barulhista,,1981,,,MG,conto|poesia|romance,https://pt.wikipedia.org/wiki/Barulhista,conferida,2026-12-24
+Q9601846,Alexandre Azevedo,homem,1965,,3106200,MG,crônica|teatro|romance|conto|novela|infantil|poesia,https://pt.wikipedia.org/wiki/Alexandre_Azevedo,conferida,2026-12-24
+Q10271981,Elizabeth Jhin,mulher,1949,,3106200,MG,romance,https://pt.wikipedia.org/wiki/Elizabeth_Jhin,conferida,2026-12-24
+Q10281401,Fernando Kavera,homem,1961,,3106200,MG,conto|romance|poesia,https://pt.wikipedia.org/wiki/Fernando_Kavera,conferida,2026-12-24
+Q10334290,Márcio Borges,homem,1946,,3106200,MG,infantil,https://pt.wikipedia.org/wiki/M%C3%A1rcio_Borges,conferida,2026-12-24
+Q10336525,Neville d'Almeida,homem,1941,,3106200,MG,romance,https://pt.wikipedia.org/wiki/Neville_d%27Almeida,conferida,2026-12-24
+Q16940859,Paula Pimenta,mulher,1975,,3106200,MG,romance|infantil|poesia,https://pt.wikipedia.org/wiki/Paula_Pimenta,conferida,2026-12-24
+Q18123416,Grace Passô,mulher,1980,,3106200,MG,teatro,https://pt.wikipedia.org/wiki/Grace_Pass%C3%B4,direta,2026-12-24
+Q18280886,Sonia Lins,mulher,1919,2003,3106200,MG,crônica|poesia,https://pt.wikipedia.org/wiki/Sonia_Lins,conferida,2026-12-24
+Q19702626,Adriane Garcia,mulher,1973,,3106200,MG,poesia,https://pt.wikipedia.org/wiki/Adriane_Garcia_%28escritora%29,direta,2026-12-24
+Q25336885,Márcia Bechara,mulher,1975,,3106200,MG,prosa,https://pt.wikipedia.org/wiki/M%C3%A1rcia_Bechara,conferida,2026-12-24
+Q56349563,Afonso Borges,homem,1962,,3106200,MG,poesia|infantil|conto,https://pt.wikipedia.org/wiki/Afonso_Borges,conferida,2026-12-24
+Q65164909,Nirlando Beirão,homem,1948,2020,3106200,MG,romance,https://pt.wikipedia.org/wiki/Nirlando_Beir%C3%A3o,conferida,2026-12-24
+Q102046737,Sophia Mendonça,mulher,1997,,3106200,MG,romance,https://pt.wikipedia.org/wiki/Sophia_Mendon%C3%A7a,conferida,2026-12-24
+Q107123065,Fuad Noman,homem,1947,2025,3106200,MG,romance,https://pt.wikipedia.org/wiki/Fuad_Noman,conferida,2026-12-24
+Q109597755,Carla Madeira,mulher,1964,,3106200,MG,romance|conto,https://pt.wikipedia.org/wiki/Carla_Madeira,conferida,2026-12-24
+Q110627335,Leo Gonçalves,homem,1975,,3106200,MG,poesia,https://www.wikidata.org/wiki/Q110627335,conferida,2026-12-24
+Q124635349,Anízio Vianna,homem,1971,,3106200,MG,poesia,https://pt.wikipedia.org/wiki/An%C3%ADzio_Vianna,conferida,2026-12-24
+Q449579,Dina Mangabeira,mulher,1923,2000,3107307,MG,poesia,https://pt.wikipedia.org/wiki/Dina_Mangabeira,direta,2026-12-24
+Q10332897,Mozart Bicalho,homem,1901,1986,3107703,MG,poesia,https://pt.wikipedia.org/wiki/Mozart_Bicalho,direta,2026-12-24
+Q30938547,João de Mello Macedo,homem,,,3115102,MG,poesia,https://pt.wikipedia.org/wiki/Jo%C3%A3o_de_Mello_Macedo,conferida,2026-12-24
+Q16501257,Alberto Campos,homem,1905,1933,3123205,MG,poesia,https://pt.wikipedia.org/wiki/Alberto_Campos,conferida,2026-12-24
+Q10286928,Fábio de Melo,homem,1971,,3126109,MG,conto,https://pt.wikipedia.org/wiki/F%C3%A1bio_de_Melo,conferida,2026-12-24
+Q10309074,José Carlos Aragão,homem,1956,,3127701,MG,infantil|teatro,https://pt.wikipedia.org/wiki/Jos%C3%A9_Carlos_Arag%C3%A3o,conferida,2026-12-24
+Q21285634,Aline Valek,mulher,1986,,3127701,MG,romance|conto|crônica|ficção científica,https://pt.wikipedia.org/wiki/Aline_Valek,conferida,2026-12-24
+Q9610786,Amir Haddad,homem,1937,,3128709,MG,teatro,https://pt.wikipedia.org/wiki/Amir_Haddad,direta,2026-12-24
+Q10391516,Vilma Guimarães Rosa Reeves,mulher,1931,,3132206,MG,prosa,https://pt.wikipedia.org/wiki/Vilma_Guimar%C3%A3es_Rosa_Reeves,conferida,2026-12-24
+Q16490779,Anna Maria Badaró,mulher,1945,,3132909,MG,poesia,https://pt.wikipedia.org/wiki/Anna_Maria_Badar%C3%B3,conferida,2026-12-24
+Q139798942,Consuelo Dores Silva,mulher,,,3133501,MG,infantil,https://pt.wikipedia.org/wiki/Consuelo_Dores_Silva,conferida,2026-12-24
+Q3701664,João Batista de Andrade,homem,1939,,3134202,MG,romance|infantil,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Batista_de_Andrade,conferida,2026-12-24
+Q3321300,Andréia Horta,mulher,1983,,3136702,MG,poesia,https://pt.wikipedia.org/wiki/Andr%C3%A9ia_Horta,conferida,2026-12-24
+Q47537802,Frederico Manica,homem,1974,,3136702,MG,infantil|poesia|conto|crônica,https://pt.wikipedia.org/wiki/Frederico_Manica,conferida,2026-12-24
+Q15076653,Sérgio Vaz,homem,1964,,3137007,MG,poesia,https://pt.wikipedia.org/wiki/S%C3%A9rgio_Vaz,direta,2026-12-24
+Q16486751,Alaíde Lisboa,mulher,1904,2006,3137809,MG,infantil,https://pt.wikipedia.org/wiki/Ala%C3%ADde_Lisboa,conferida,2026-12-24
+Q10289431,Gian Danton,homem,1971,,3138203,MG,novela|romance|infantil|ficção científica,https://pt.wikipedia.org/wiki/Gian_Danton,conferida,2026-12-24
+Q9620912,Augusto de Lima Júnior,homem,1889,1970,3138401,MG,romance|poesia,https://pt.wikipedia.org/wiki/Augusto_de_Lima_J%C3%BAnior,conferida,2026-12-24
+Q63246889,Tula Pilar,mulher,1970,2019,3138401,MG,poesia,https://pt.wikipedia.org/wiki/Tula_Pilar,direta,2026-12-24
+Q10343492,Padre Zezinho,homem,1941,,3139003,MG,poesia,https://pt.wikipedia.org/wiki/Padre_Zezinho,conferida,2026-12-24
+Q133628545,Miguel Coelho,homem,1934,2007,3140902,MG,poesia,https://pt.wikipedia.org/wiki/Miguel_Coelho_%28artista%29,direta,2026-12-24
+Q4143127,Milton Gonçalves,homem,1933,2022,3143203,MG,teatro,https://pt.wikipedia.org/wiki/Milton_Gon%C3%A7alves,conferida,2026-12-24
+Q28660348,Virgínia Schall,mulher,1954,2015,3143302,MG,infantil|poesia,https://pt.wikipedia.org/wiki/Virg%C3%ADnia_Schall,conferida,2026-12-24
+Q108764038,Conde Belamorte,homem,,2013,3144805,MG,poesia,https://www.wikidata.org/wiki/Q108764038,conferida,2026-12-24
+Q112052888,Olavo Romano,homem,1938,2023,3145604,MG,conto,https://pt.wikipedia.org/wiki/Olavo_Romano,conferida,2026-12-24
+Q123486302,Léa Aparecida de Oliveira,mulher,1955,1988,3146008,MG,poesia,https://pt.wikipedia.org/wiki/L%C3%A9a_Aparecida_de_Oliveira,conferida,2026-12-24
+Q10312513,João de Minas,homem,1896,1984,3146107,MG,crônica|conto|romance,https://pt.wikipedia.org/wiki/Jo%C3%A3o_de_Minas,conferida,2026-12-24
+Q133830892,Davi de Jesus do Nascimento,homem,1997,,3151206,MG,poesia,https://www.wikidata.org/wiki/Q133830892,conferida,2026-12-24
+Q23905440,Victor Chaves,homem,1975,,3152105,MG,poesia,https://pt.wikipedia.org/wiki/Victor_Chaves,direta,2026-12-24
+Q16336737,Antônio Mendonça de Barros,homem,1909,1989,3152501,MG,crônica,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Mendon%C3%A7a_de_Barros,conferida,2026-12-24
+Q108294430,Éder Rodrigues,homem,1981,,3152501,MG,teatro,https://pt.wikipedia.org/wiki/%C3%89der_Rodrigues,direta,2026-12-24
+Q108871706,Bruno Ribeiro,homem,1989,,3152501,MG,romance|conto|fantasia,https://pt.wikipedia.org/wiki/Bruno_Ribeiro_%28escritor%29,conferida,2026-12-24
+Q79615515,Eduardo Guimarães,homem,1948,,3152808,MG,poesia,https://pt.wikipedia.org/wiki/Eduardo_Guimar%C3%A3es_%28linguista%29,conferida,2026-12-24
+Q109982953,Mary França,mulher,1948,2024,3160702,MG,infantil,https://pt.wikipedia.org/wiki/Mary_Fran%C3%A7a,conferida,2026-12-24
+Q10264225,Dario Augusto Ferreira da Silva,homem,1859,1927,3167103,MG,teatro,https://pt.wikipedia.org/wiki/Dario_Augusto_Ferreira_da_Silva,conferida,2026-12-24
+Q10393749,Willys de Castro,homem,1926,1988,3170206,MG,poesia,https://pt.wikipedia.org/wiki/Willys_de_Castro,conferida,2026-12-24
+Q9612087,Ana Cruz,mulher,1965,,3172004,MG,poesia,https://pt.wikipedia.org/wiki/Ana_Cruz,direta,2026-12-24
+Q9786886,Cláudio Valério da Silva,homem,1955,2010,5000708,MS,poesia,https://pt.wikipedia.org/wiki/Cl%C3%A1udio_Val%C3%A9rio_da_Silva,conferida,2026-12-24
+Q112667585,Brígido Ibanhes,homem,1947,,5002100,MS,conto|infantil,https://pt.wikipedia.org/wiki/Br%C3%ADgido_Ibanhes,conferida,2026-12-24
+Q10393326,Wega Nery,mulher,1912,2007,5003207,MS,poesia,https://pt.wikipedia.org/wiki/Wega_Nery,conferida,2026-12-24
+Q126210949,Vera Capilé,mulher,1949,,5003702,MS,poesia,https://pt.wikipedia.org/wiki/Vera_Capil%C3%A9,direta,2026-12-24
+Q140986106,Mazé Torquato Chotil,mulher,1958,,5004007,MS,romance,https://pt.wikipedia.org/wiki/Maz%C3%A9_Torquato_Chotil,conferida,2026-12-24
+Q10264818,Delasnieve Daspet,mulher,1950,,5006903,MS,poesia,https://pt.wikipedia.org/wiki/Delasnieve_Daspet,direta,2026-12-24
+Q129690669,Natalino Ferreira Mendes,homem,1924,2011,5102504,MT,poesia,https://pt.wikipedia.org/wiki/Natalino_Ferreira_Mendes,direta,2026-12-24
+Q10326145,Maria de Arruda Müller,mulher,1898,2003,5103403,MT,poesia,https://pt.wikipedia.org/wiki/Maria_de_Arruda_M%C3%BCller,direta,2026-12-24
+Q51882951,Ryane Leão,mulher,1988,,5103403,MT,poesia,https://pt.wikipedia.org/wiki/Ryane_Le%C3%A3o,conferida,2026-12-24
+Q10308225,Jorge Ricardo Coutinho Machado,homem,1963,,1500107,PA,conto,https://pt.wikipedia.org/wiki/Jorge_Ricardo_Coutinho_Machado,conferida,2026-12-24
+Q118221167,Antonio Juraci Siqueira,homem,1948,,1500305,PA,poesia,https://pt.wikipedia.org/wiki/Antonio_Juraci_Siqueira,direta,2026-12-24
+Q9654082,Benedicto Monteiro,homem,1924,2008,1500404,PA,poesia|prosa,https://pt.wikipedia.org/wiki/Benedicto_Monteiro,conferida,2026-12-24
+Q6123874,Jayme Ovalle,homem,1894,1955,1501402,PA,poesia,https://pt.wikipedia.org/wiki/Jayme_Ovalle,direta,2026-12-24
+Q7636770,Sultana Levy Rosenblatt,mulher,1910,2007,1501402,PA,romance|teatro,https://pt.wikipedia.org/wiki/Sultana_Levy_Rosenblatt,conferida,2026-12-24
+Q10270484,Edmundo Souto,homem,1942,,1501402,PA,infantil|teatro,https://pt.wikipedia.org/wiki/Edmundo_Souto,conferida,2026-12-24
+Q10365358,Rui do Carmo,homem,1958,,1501402,PA,poesia,https://pt.wikipedia.org/wiki/Rui_do_Carmo,direta,2026-12-24
+Q10394960,Zeca Preto,homem,1950,,1501402,PA,poesia,https://pt.wikipedia.org/wiki/Zeca_Preto,conferida,2026-12-24
+Q16337662,Jorge Andrade,homem,1954,,1501402,PA,poesia|conto,https://pt.wikipedia.org/wiki/Jorge_Andrade_%28escritor%29,conferida,2026-12-24
+Q16492471,Antônio Tavernard,homem,,,1501402,PA,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Tavernard,direta,2026-12-24
+Q97013725,Giu Yukari Murakami,mulher,1996,,1501402,PA,conto|fantasia,https://pt.wikipedia.org/wiki/Giu_Yukari_Murakami,conferida,2026-12-24
+Q117691922,Luiz Teixeira Gomes,homem,1899,1962,1501402,PA,poesia|conto|crônica,https://pt.wikipedia.org/wiki/Luiz_Teixeira_Gomes,conferida,2026-12-24
+Q119179093,Antônio Moura,homem,1963,,1501402,PA,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Moura,conferida,2026-12-24
+Q121782639,Sonia Zaghetto,mulher,,,1501402,PA,romance|conto|crônica,https://pt.wikipedia.org/wiki/Sonia_Zaghetto,conferida,2026-12-24
+Q10326008,Maria Lúcia Medeiros,mulher,1942,2005,1501709,PA,poesia|romance,https://pt.wikipedia.org/wiki/Maria_L%C3%BAcia_Medeiros,direta,2026-12-24
+Q119186456,Ubiraci Conceição,homem,1954,,1501808,PA,cordel,https://pt.wikipedia.org/wiki/Ubiraci_Concei%C3%A7%C3%A3o,conferida,2026-12-24
+Q119226260,Chico,homem,,,1502103,PA,cordel,https://pt.wikipedia.org/wiki/Chico_%28cordelista%29,conferida,2026-12-24
+Q548008,Lindanor Celina,mulher,1917,2003,1502400,PA,romance|crônica,https://pt.wikipedia.org/wiki/Lindanor_Celina,conferida,2026-12-24
+Q112934062,Ademir Braz,homem,1947,2022,1504208,PA,poesia|conto|crônica,https://pt.wikipedia.org/wiki/Ademir_Braz,conferida,2026-12-24
+Q10365225,Rui Barata,homem,1920,1990,1506807,PA,poesia,https://pt.wikipedia.org/wiki/Rui_Barata,direta,2026-12-24
+Q118220886,Epaminondas Gustavo,homem,1965,2021,1507102,PA,crônica|poesia|conto,https://pt.wikipedia.org/wiki/Epaminondas_Gustavo,conferida,2026-12-24
+Q119221319,Valdir de Araújo,homem,,,1507508,PA,cordel|poesia,https://pt.wikipedia.org/wiki/Valdir_de_Ara%C3%BAjo,conferida,2026-12-24
+Q118859429,Zeneida Lima,mulher,1934,,1507904,PA,prosa,https://pt.wikipedia.org/wiki/Zeneida_Lima,conferida,2026-12-24
+Q16930066,Esther Nunes Bibas,mulher,1888,1972,1508209,PA,poesia,https://pt.wikipedia.org/wiki/Esther_Nunes_Bibas,conferida,2026-12-24
+Q118991542,José Ildone Favacho Soeiro,homem,1942,,1508209,PA,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Ildone_Favacho_Soeiro,direta,2026-12-24
+Q59288032,Inácio da Catingueira,homem,1845,,,PB,poesia,https://pt.wikipedia.org/wiki/In%C3%A1cio_da_Catingueira,direta,2026-12-24
+Q10324561,Manuel d'Almeida Filho,homem,1914,1995,2500304,PB,cordel,https://pt.wikipedia.org/wiki/Manuel_d%27Almeida_Filho,conferida,2026-12-24
+Q10261633,Cristiano Cartaxo,homem,1887,1975,2503704,PB,poesia,https://pt.wikipedia.org/wiki/Cristiano_Cartaxo,conferida,2026-12-24
+Q10304364,Ivan Bichara,homem,1918,1998,2503704,PB,prosa,https://pt.wikipedia.org/wiki/Ivan_Bichara,conferida,2026-12-24
+Q9697344,Carlos Severiano Cavalcanti,homem,1936,,2504009,PB,poesia,https://pt.wikipedia.org/wiki/Carlos_Severiano_Cavalcanti,direta,2026-12-24
+Q10312314,João Vicente da Silva,homem,1926,2017,2506301,PB,cordel,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Vicente_da_Silva,conferida,2026-12-24
+Q712553,Geraldo Vandré,homem,1935,,2507507,PB,poesia,https://pt.wikipedia.org/wiki/Geraldo_Vandr%C3%A9,direta,2026-12-24
+Q10310895,Jota Medeiros,homem,1958,,2507507,PB,poesia,https://pt.wikipedia.org/wiki/Jota_Medeiros,direta,2026-12-24
+Q10320827,Luiz Peixoto Ramos,homem,1941,,2507507,PB,poesia|conto,https://pt.wikipedia.org/wiki/Luiz_Peixoto_Ramos,conferida,2026-12-24
+Q10331261,Moacir Japiassu,homem,1942,2015,2507507,PB,romance|infantil|crônica,https://pt.wikipedia.org/wiki/Moacir_Japiassu,conferida,2026-12-24
+Q66699351,Fernando Falcão,homem,1945,2002,2507507,PB,poesia,https://pt.wikipedia.org/wiki/Fernando_Falc%C3%A3o_%28m%C3%BAsico%29,direta,2026-12-24
+Q10349886,Pinto do Monteiro,homem,1895,1990,2509701,PB,poesia,https://pt.wikipedia.org/wiki/Pinto_do_Monteiro,direta,2026-12-24
+Q135989459,Allyrio Meira Wanderley,homem,1906,1955,2510808,PB,romance,https://pt.wikipedia.org/wiki/Allyrio_Meira_Wanderley,conferida,2026-12-24
+Q18276305,José Camelo de Melo Rezende,homem,1885,1964,2511707,PB,cordel|poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Camelo_de_Melo_Rezende,conferida,2026-12-24
+Q9600126,Alcides Carneiro,homem,1906,1976,2512309,PB,poesia,https://pt.wikipedia.org/wiki/Alcides_Carneiro,conferida,2026-12-24
+Q16497719,Benedito Batista Pereira,homem,1934,2009,2512309,PB,poesia,https://pt.wikipedia.org/wiki/Benedito_Batista_Pereira,direta,2026-12-24
+Q10309212,José Costa Leite,homem,1927,2021,2515302,PB,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Costa_Leite,direta,2026-12-24
+Q20048241,Mestre Azulão,homem,1932,2016,2515302,PB,poesia,https://pt.wikipedia.org/wiki/Mestre_Azul%C3%A3o,direta,2026-12-24
+Q74930439,Francisco das Chagas Batista,homem,1882,1930,2516706,PB,cordel,https://www.wikidata.org/wiki/Q74930439,conferida,2026-12-24
+Q10310252,Lirinha,homem,1976,,2601201,PE,poesia,https://pt.wikipedia.org/wiki/Lirinha,direta,2026-12-24
+Q10304583,J. Borges,homem,1935,2024,2601904,PE,poesia,https://pt.wikipedia.org/wiki/J._Borges,direta,2026-12-24
+Q10266321,Mestre Dila,homem,1937,2019,2602209,PE,poesia,https://pt.wikipedia.org/wiki/Mestre_Dila,direta,2026-12-24
+Q10263923,Daniel Bueno,homem,1960,,2603900,PE,poesia,https://pt.wikipedia.org/wiki/Daniel_Bueno_%28cantor%29,conferida,2026-12-24
+Q10395421,Zé Dantas,homem,1921,1962,2603900,PE,poesia,https://pt.wikipedia.org/wiki/Z%C3%A9_Dantas,direta,2026-12-24
+Q12087,Austregésilo de Athayde,homem,1898,1993,2604106,PE,conto|crônica,https://pt.wikipedia.org/wiki/Austreg%C3%A9silo_de_Athayde,conferida,2026-12-24
+Q10341012,Onildo Almeida,homem,1928,,2604106,PE,poesia,https://pt.wikipedia.org/wiki/Onildo_Almeida,direta,2026-12-24
+Q10295587,Hilton Marques,homem,1939,,2604205,PE,teatro,https://pt.wikipedia.org/wiki/Hilton_Marques,conferida,2026-12-24
+Q10348261,Pelópidas Soares,homem,1922,2007,2604205,PE,conto|poesia,https://pt.wikipedia.org/wiki/Pel%C3%B3pidas_Soares,conferida,2026-12-24
+Q10334493,Mário Márcio de Almeida Santos,homem,1927,2015,2606002,PE,romance,https://pt.wikipedia.org/wiki/M%C3%A1rio_M%C3%A1rcio_de_Almeida_Santos,direta,2026-12-24
+Q10315500,Ladjane Bandeira,mulher,1927,1999,2609501,PE,poesia,https://pt.wikipedia.org/wiki/Ladjane_Bandeira,direta,2026-12-24
+Q10392915,Waldemar Lopes,homem,1911,2006,2611507,PE,poesia,https://pt.wikipedia.org/wiki/Waldemar_Lopes,direta,2026-12-24
+Q6702758,Lula Côrtes,homem,,2011,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Lula_C%C3%B4rtes,direta,2026-12-24
+Q10264465,Davino Ribeiro de Sena,homem,1957,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Davino_Ribeiro_de_Sena,direta,2026-12-24
+Q10270884,Edvaldo Arlego,homem,1939,2021,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Edvaldo_Arlego,direta,2026-12-24
+Q10287005,Fátima Quintas,mulher,1944,,2611606,PE,conto|crônica,https://pt.wikipedia.org/wiki/F%C3%A1tima_Quintas,conferida,2026-12-24
+Q10320931,Lula Queiroga,homem,1960,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Lula_Queiroga,direta,2026-12-24
+Q10322257,Lúcio Ferreira,homem,1930,2022,2611606,PE,poesia,https://pt.wikipedia.org/wiki/L%C3%BAcio_Ferreira,direta,2026-12-24
+Q10327789,Maximiano Campos,homem,1941,1998,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Maximiano_Campos,direta,2026-12-24
+Q10336797,Nicolino Limongi,homem,1916,2012,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Nicolino_Limongi,direta,2026-12-24
+Q10340267,Odmar Pinheiro Braga,homem,1952,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Odmar_Pinheiro_Braga,direta,2026-12-24
+Q10346488,Paulo Camelo,homem,1947,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Paulo_Camelo,direta,2026-12-24
+Q10378339,Tatiana Maciel,mulher,1979,,2611606,PE,romance,https://pt.wikipedia.org/wiki/Tatiana_Maciel,conferida,2026-12-24
+Q10392953,Waldir Leite,homem,1966,,2611606,PE,romance,https://pt.wikipedia.org/wiki/Waldir_Leite,conferida,2026-12-24
+Q16488325,Alfredo Craveiro Leite,homem,1915,1973,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Alfredo_Craveiro_Leite,direta,2026-12-24
+Q48123022,Marcos de Andrade Filho,homem,1982,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Marcos_de_Andrade_Filho,conferida,2026-12-24
+Q48877224,André Laurentino,homem,,,2611606,PE,romance,https://pt.wikipedia.org/wiki/Andr%C3%A9_Laurentino,conferida,2026-12-24
+Q56349000,Miró da Muribeca,homem,1960,2022,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Mir%C3%B3_da_Muribeca,conferida,2026-12-24
+Q56384227,Frances de Pontes Peebles,mulher,,,2611606,PE,romance,https://www.wikidata.org/wiki/Q56384227,conferida,2026-12-24
+Q65174387,Flaviola,homem,1952,2021,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Flaviola,direta,2026-12-24
+Q67221895,Tito Aureliano,homem,1989,,2611606,PE,romance,https://pt.wikipedia.org/wiki/Tito_Aureliano,conferida,2026-12-24
+Q67807367,Vitória Lima,mulher,1946,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Vit%C3%B3ria_Lima,direta,2026-12-24
+Q85877994,Valter da Rosa Borges,homem,1934,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Valter_da_Rosa_Borges,direta,2026-12-24
+Q106086218,Urariano Mota,homem,1950,,2611606,PE,romance,https://pt.wikipedia.org/wiki/Urariano_Mota,conferida,2026-12-24
+Q112360208,José Paulo Cavalcanti Filho,homem,1948,,2611606,PE,romance,https://pt.wikipedia.org/wiki/Jos%C3%A9_Paulo_Cavalcanti_Filho,conferida,2026-12-24
+Q115459367,Ivan Mizanzuk,homem,1983,,2611606,PE,romance,https://pt.wikipedia.org/wiki/Ivan_Mizanzuk,conferida,2026-12-24
+Q142402766,Peron Rios,homem,1979,,2611606,PE,poesia,https://pt.wikipedia.org/wiki/Peron_Rios,direta,2026-12-24
+Q10324159,Mestre Galdino,homem,1929,1996,2613107,PE,cordel,https://pt.wikipedia.org/wiki/Mestre_Galdino,conferida,2026-12-24
+Q16929947,Cancão,homem,1912,1982,2613602,PE,poesia,https://pt.wikipedia.org/wiki/Canc%C3%A3o_%28poeta%29,direta,2026-12-24
+Q133266784,Paulo Cardoso,homem,1939,2002,2613602,PE,poesia,https://pt.wikipedia.org/wiki/Paulo_Cardoso_%28poeta%29,direta,2026-12-24
+Q42564974,Ulisses Lins,homem,1889,1979,2614105,PE,poesia,https://pt.wikipedia.org/wiki/Ulisses_Lins,conferida,2026-12-24
+Q10286890,Fábio Mozart,homem,1955,,2615300,PE,teatro,https://pt.wikipedia.org/wiki/F%C3%A1bio_Mozart,direta,2026-12-24
+Q10358642,Reginaldo Miranda,homem,1964,,2201705,PI,prosa,https://pt.wikipedia.org/wiki/Reginaldo_Miranda,conferida,2026-12-24
+Q10262351,Cunha Neto,homem,1924,2010,2202208,PI,cordel,https://pt.wikipedia.org/wiki/Cunha_Neto,conferida,2026-12-24
+Q21290389,Pedro Monteiro,homem,1956,,2202208,PI,poesia,https://pt.wikipedia.org/wiki/Pedro_Monteiro_%28cordelista%29,direta,2026-12-24
+Q17490011,Cacá Pereira,homem,1964,,2202901,PI,poesia,https://pt.wikipedia.org/wiki/Cac%C3%A1_Pereira,direta,2026-12-24
+Q10396293,Élio Ferreira,homem,1955,,2203909,PI,poesia,https://pt.wikipedia.org/wiki/%C3%89lio_Ferreira,direta,2026-12-24
+Q106762471,Antônio Bispo dos Santos,homem,1959,2023,2204006,PI,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Bispo_dos_Santos,conferida,2026-12-24
+Q16940433,Oton Mário José Lustosa Torres,homem,1957,,2207603,PI,conto|romance,https://pt.wikipedia.org/wiki/Oton_M%C3%A1rio_Jos%C3%A9_Lustosa_Torres,conferida,2026-12-24
+Q10288801,Genuíno Sales,homem,1938,2018,2207900,PI,poesia,https://pt.wikipedia.org/wiki/Genu%C3%ADno_Sales,direta,2026-12-24
+Q98024234,Herculano Moraes,homem,1945,2018,2210607,PI,poesia|romance|conto|crônica,https://www.wikidata.org/wiki/Q98024234,conferida,2026-12-24
+Q4737635,Alvacir Raposo,homem,1950,,2211001,PI,poesia,https://pt.wikipedia.org/wiki/Alvacir_Raposo,conferida,2026-12-24
+Q9696946,Carlos Castelo,homem,1958,,2211001,PI,crônica|poesia|novela|infantil,https://pt.wikipedia.org/wiki/Carlos_Castelo,conferida,2026-12-24
+Q10271873,Elias Paz e Silva,homem,,,2211001,PI,poesia,https://pt.wikipedia.org/wiki/Elias_Paz_e_Silva,direta,2026-12-24
+Q10346906,Paulo de Tarso Moraes,homem,1960,1986,2211001,PI,poesia,https://pt.wikipedia.org/wiki/Paulo_de_Tarso_Moraes,direta,2026-12-24
+Q65174995,Wilson Seraine,homem,1966,,2211001,PI,poesia,https://pt.wikipedia.org/wiki/Wilson_Seraine,conferida,2026-12-24
+Q135226431,Graça Vilhena,mulher,,,2211001,PI,poesia,https://pt.wikipedia.org/wiki/Gra%C3%A7a_Vilhena,direta,2026-12-24
+Q3076209,Vasco Taborda Ribas,homem,1909,1997,4106902,PR,conto|novela|poesia,https://pt.wikipedia.org/wiki/Vasco_Taborda_Ribas,conferida,2026-12-24
+Q9616412,Annette Clotilde Portugal Macedo,mulher,1894,1963,4106902,PR,poesia,https://pt.wikipedia.org/wiki/Annette_Clotilde_Portugal_Macedo,conferida,2026-12-24
+Q10276606,Estrela Ruiz Leminski,mulher,1981,,4106902,PR,poesia,https://pt.wikipedia.org/wiki/Estrela_Ruiz_Leminski,direta,2026-12-24
+Q10291541,Greta Benitez,mulher,1971,,4106902,PR,poesia,https://pt.wikipedia.org/wiki/Greta_Benitez,direta,2026-12-24
+Q10309132,José Carlos Veiga Lopes,homem,,,4106902,PR,conto|novela,https://pt.wikipedia.org/wiki/Jos%C3%A9_Carlos_Veiga_Lopes,conferida,2026-12-24
+Q10320680,Luiz Carlos de Andrade Lima,homem,1933,1998,4106902,PR,poesia,https://pt.wikipedia.org/wiki/Luiz_Carlos_de_Andrade_Lima,direta,2026-12-24
+Q10323826,Manoel de Oliveira Franco Sobrinho,homem,1916,2002,4106902,PR,conto|poesia,https://pt.wikipedia.org/wiki/Manoel_de_Oliveira_Franco_Sobrinho,conferida,2026-12-24
+Q10325779,Maria Christina de Andrade Vieira,mulher,1951,2011,4106902,PR,crônica,https://pt.wikipedia.org/wiki/Maria_Christina_de_Andrade_Vieira,conferida,2026-12-24
+Q10383194,Toninho Vaz,homem,1947,2026,4106902,PR,conto|poesia,https://pt.wikipedia.org/wiki/Toninho_Vaz,conferida,2026-12-24
+Q10394800,Yves Hublet,homem,1938,2010,4106902,PR,infantil,https://pt.wikipedia.org/wiki/Yves_Hublet,conferida,2026-12-24
+Q18276058,Jamil Snege,homem,1939,2003,4106902,PR,conto|novela|poesia|teatro|crônica,https://pt.wikipedia.org/wiki/Jamil_Snege,conferida,2026-12-24
+Q18280334,Raul Cruz,homem,1957,1993,4106902,PR,teatro,https://pt.wikipedia.org/wiki/Raul_Cruz,conferida,2026-12-24
+Q20048924,Wander Shirukaya,homem,,,4106902,PR,conto|romance,https://pt.wikipedia.org/wiki/Wander_Shirukaya,conferida,2026-12-24
+Q23893532,Renato Essenfelder,homem,1980,,4106902,PR,crônica|romance,https://pt.wikipedia.org/wiki/Renato_Essenfelder,conferida,2026-12-24
+Q59656343,Henry Bugalho,homem,1980,,4106902,PR,conto|prosa,https://pt.wikipedia.org/wiki/Henry_Bugalho,conferida,2026-12-24
+Q65929795,Lady Sybylla,mulher,1980,,4106902,PR,conto|ficção científica,https://pt.wikipedia.org/wiki/Lady_Sybylla,conferida,2026-12-24
+Q115683150,Laura Santos,mulher,1919,1981,4106902,PR,poesia,https://www.wikidata.org/wiki/Q115683150,conferida,2026-12-24
+Q85854039,Tânia Maria Penso Ghedin,mulher,1960,2019,4108403,PR,teatro,https://pt.wikipedia.org/wiki/T%C3%A2nia_Maria_Penso_Ghedin,conferida,2026-12-24
+Q59288092,Dorcelina Folador,mulher,1963,1999,4109104,PR,poesia,https://pt.wikipedia.org/wiki/Dorcelina_Folador,direta,2026-12-24
+Q10265096,Denise Stoklos,mulher,1950,,4110706,PR,romance|teatro,https://pt.wikipedia.org/wiki/Denise_Stoklos,direta,2026-12-24
+Q10334388,Mário Bortolotto,homem,1962,,4113700,PR,poesia,https://pt.wikipedia.org/wiki/M%C3%A1rio_Bortolotto,direta,2026-12-24
+Q16487770,Aldo Moraes,homem,1970,,4113700,PR,romance|poesia|conto|infantil,https://pt.wikipedia.org/wiki/Aldo_Moraes,conferida,2026-12-24
+Q106190182,Max Moreno,homem,1968,,4115101,PR,romance,https://www.wikidata.org/wiki/Q106190182,conferida,2026-12-24
+Q15439466,Olívio Jekupé,homem,1965,,4117297,PR,infantil|conto,https://pt.wikipedia.org/wiki/Ol%C3%ADvio_Jekup%C3%A9,conferida,2026-12-24
+Q16485364,Ada Macaggi,mulher,1906,1947,4118204,PR,poesia|prosa,https://pt.wikipedia.org/wiki/Ada_Macaggi,conferida,2026-12-24
+Q10341002,Oney Borba,homem,1915,2000,4119905,PR,crônica,https://pt.wikipedia.org/wiki/Oney_Borba,conferida,2026-12-24
+Q136791564,Léia Cassol,mulher,1974,,4125704,PR,infantil,https://pt.wikipedia.org/wiki/L%C3%A9ia_Cassol,conferida,2026-12-24
+Q9604335,Allan Pitz,homem,1983,,,RJ,poesia|romance|conto|crônica|infantil,https://pt.wikipedia.org/wiki/Allan_Pitz,conferida,2026-12-24
+Q10317423,Leontina Licinio Cardoso,mulher,1887,1961,,RJ,poesia,https://pt.wikipedia.org/wiki/Leontina_Licinio_Cardoso,direta,2026-12-24
+Q21290351,Luiza Trigo,mulher,1988,,,RJ,infantil|conto,https://pt.wikipedia.org/wiki/Luiza_Trigo,conferida,2026-12-24
+Q125936723,Juliana Correia,mulher,1979,,,RJ,conto|infantil|crônica,https://pt.wikipedia.org/wiki/Juliana_Correia,conferida,2026-12-24
+Q47009133,Mariana Torres,mulher,1981,,3300100,RJ,prosa,https://pt.wikipedia.org/wiki/Mariana_Torres,conferida,2026-12-24
+Q16141916,Abel Silva,homem,1945,,3300704,RJ,conto,https://pt.wikipedia.org/wiki/Abel_Silva,conferida,2026-12-24
+Q136174569,Alexandrina da Silva Couto dos Santos,mulher,1854,1934,3301009,RJ,poesia,https://pt.wikipedia.org/wiki/Alexandrina_da_Silva_Couto_dos_Santos,direta,2026-12-24
+Q10263804,Dalva Lazaroni,mulher,1945,2016,3302205,RJ,teatro,https://pt.wikipedia.org/wiki/Dalva_Lazaroni,conferida,2026-12-24
+Q10270622,Eduardo Bakr,homem,1973,,3303302,RJ,teatro|infantil,https://pt.wikipedia.org/wiki/Eduardo_Bakr,conferida,2026-12-24
+Q10293139,Gustavo Reiz,homem,1981,,3303302,RJ,teatro,https://pt.wikipedia.org/wiki/Gustavo_Reiz,conferida,2026-12-24
+Q48872711,Wilson Solon,homem,1959,,3303302,RJ,teatro,https://pt.wikipedia.org/wiki/Wilson_Solon,conferida,2026-12-24
+Q64849469,Henrique Vieira,homem,1987,,3303302,RJ,poesia,https://pt.wikipedia.org/wiki/Henrique_Vieira,direta,2026-12-24
+Q131339010,Rodrigo Noval de Oliveira,homem,1978,2024,3303302,RJ,poesia,https://pt.wikipedia.org/wiki/Rodrigo_Noval_de_Oliveira,direta,2026-12-24
+Q3156239,Ivanir Calado,homem,1953,,3303401,RJ,romance|ficção científica,https://www.wikidata.org/wiki/Q3156239,conferida,2026-12-24
+Q108895135,Vitor Martins,homem,1991,,3303401,RJ,romance|conto|infantil,https://pt.wikipedia.org/wiki/Vitor_Martins_%28escritor%29,conferida,2026-12-24
+Q10294399,Helder Caldeira,homem,1978,,3303708,RJ,romance,https://pt.wikipedia.org/wiki/Helder_Caldeira,conferida,2026-12-24
+Q9666535,Breno Moroni,homem,1954,,3303906,RJ,teatro,https://pt.wikipedia.org/wiki/Breno_Moroni,direta,2026-12-24
+Q10334528,Mário Rossi,homem,1911,1981,3303906,RJ,poesia,https://pt.wikipedia.org/wiki/M%C3%A1rio_Rossi,direta,2026-12-24
+Q10336496,Neuza de Souza,mulher,1952,,3304201,RJ,poesia|infantil|conto|romance,https://pt.wikipedia.org/wiki/Neuza_de_Souza,conferida,2026-12-24
+Q731775,Cazuza,homem,1958,1990,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Cazuza,direta,2026-12-24
+Q737485,Pedro Neschling,homem,1982,,3304557,RJ,teatro|romance,https://pt.wikipedia.org/wiki/Pedro_Neschling,conferida,2026-12-24
+Q777506,Rogerio Skylab,homem,1956,,3304557,RJ,poesia|conto,https://pt.wikipedia.org/wiki/Rogerio_Skylab,conferida,2026-12-24
+Q982366,Renato Russo,homem,1960,1996,3304557,RJ,conto,https://pt.wikipedia.org/wiki/Renato_Russo,conferida,2026-12-24
+Q2336048,Zé Rodrix,homem,1947,2009,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Z%C3%A9_Rodrix,conferida,2026-12-24
+Q2520014,Malba Tahan,homem,1895,1974,3304557,RJ,conto|romance|infantil,https://pt.wikipedia.org/wiki/Malba_Tahan,conferida,2026-12-24
+Q3014918,Daniela Thomas,mulher,1959,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Daniela_Thomas,direta,2026-12-24
+Q3372704,Pauline Alphen,mulher,1961,,3304557,RJ,fantasia|romance|infantil,https://pt.wikipedia.org/wiki/Pauline_Alphen,conferida,2026-12-24
+Q3392459,Luis Eduardo Matta,homem,1974,,3304557,RJ,romance|infantil|conto,https://pt.wikipedia.org/wiki/Luis_Eduardo_Matta,conferida,2026-12-24
+Q3467611,Beth Goulart,mulher,1961,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Beth_Goulart,conferida,2026-12-24
+Q3713329,Domingos de Oliveira,homem,,2019,3304557,RJ,teatro|poesia,https://pt.wikipedia.org/wiki/Domingos_de_Oliveira,conferida,2026-12-24
+Q4837830,Babi Dewet,mulher,1986,,3304557,RJ,romance,https://www.wikidata.org/wiki/Q4837830,conferida,2026-12-24
+Q6298434,João Ximenes Braga,homem,1970,,3304557,RJ,crônica|prosa,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Ximenes_Braga,conferida,2026-12-24
+Q6527189,Leopoldo Serran,homem,1942,2008,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Leopoldo_Serran,conferida,2026-12-24
+Q6701430,Luiz Duarte,homem,1956,,3304557,RJ,teatro|infantil,https://pt.wikipedia.org/wiki/Luiz_Duarte,conferida,2026-12-24
+Q6797935,Mayra Dias Gomes,mulher,1987,,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Mayra_Dias_Gomes,conferida,2026-12-24
+Q6844544,Miguel Falabella,homem,,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Miguel_Falabella,conferida,2026-12-24
+Q7800736,Tico Santa Cruz,homem,1977,,3304557,RJ,infantil,https://pt.wikipedia.org/wiki/Tico_Santa_Cruz,conferida,2026-12-24
+Q9697018,Carlos Eduardo Drummond,homem,1971,,3304557,RJ,poesia|prosa,https://pt.wikipedia.org/wiki/Carlos_Eduardo_Drummond,conferida,2026-12-24
+Q9697279,Carlos Patati,homem,1960,2018,3304557,RJ,romance|ficção científica,https://pt.wikipedia.org/wiki/Carlos_Patati,conferida,2026-12-24
+Q9717752,Celso Sisto,homem,1961,2024,3304557,RJ,infantil|poesia,https://pt.wikipedia.org/wiki/Celso_Sisto,conferida,2026-12-24
+Q10260438,Cora Rónai,mulher,1953,,3304557,RJ,infantil|crônica,https://pt.wikipedia.org/wiki/Cora_R%C3%B3nai,conferida,2026-12-24
+Q10268473,Douglas Diegues,homem,1965,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Douglas_Diegues,conferida,2026-12-24
+Q10272085,Elvandro Burity,homem,1940,,3304557,RJ,poesia|crônica,https://pt.wikipedia.org/wiki/Elvandro_Burity,conferida,2026-12-24
+Q10273579,Eric Novello,homem,1978,,3304557,RJ,ficção científica,https://pt.wikipedia.org/wiki/Eric_Novello,direta,2026-12-24
+Q10278418,Evandro Mesquita,homem,1952,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Evandro_Mesquita,conferida,2026-12-24
+Q10286911,Fábio Sombra,homem,1965,,3304557,RJ,cordel|infantil|poesia,https://pt.wikipedia.org/wiki/F%C3%A1bio_Sombra,conferida,2026-12-24
+Q10309708,José Jorge,homem,1931,2006,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_Jorge_%28escritor%29,conferida,2026-12-24
+Q10310831,José de Paiva Netto,homem,1941,2025,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Jos%C3%A9_de_Paiva_Netto,conferida,2026-12-24
+Q10313335,Jô Bilac,homem,,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/J%C3%B4_Bilac,direta,2026-12-24
+Q10317405,Leonor Bassères,mulher,1926,2004,3304557,RJ,infantil,https://pt.wikipedia.org/wiki/Leonor_Bass%C3%A8res,conferida,2026-12-24
+Q10320604,Luiz Antonio Mello,homem,1955,2025,3304557,RJ,romance|crônica,https://pt.wikipedia.org/wiki/Luiz_Antonio_Mello,conferida,2026-12-24
+Q10320661,Luiz Carlos Lisboa,homem,1929,,3304557,RJ,conto|romance|poesia,https://pt.wikipedia.org/wiki/Luiz_Carlos_Lisboa,conferida,2026-12-24
+Q10322227,Lúcia Fidalgo,mulher,1965,,3304557,RJ,infantil,https://pt.wikipedia.org/wiki/L%C3%BAcia_Fidalgo,conferida,2026-12-24
+Q10324866,Mara Luquet,mulher,1965,,3304557,RJ,crônica,https://pt.wikipedia.org/wiki/Mara_Luquet,conferida,2026-12-24
+Q10329491,Michel Melamed,homem,1976,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Michel_Melamed,direta,2026-12-24
+Q10335788,Natália Klein,mulher,1985,,3304557,RJ,prosa,https://pt.wikipedia.org/wiki/Nat%C3%A1lia_Klein,conferida,2026-12-24
+Q10336113,Nelson Sargento,homem,1924,2021,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Nelson_Sargento,direta,2026-12-24
+Q10363378,Roberto Lyra Filho,homem,1926,1986,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Roberto_Lyra_Filho,conferida,2026-12-24
+Q10376351,Sílvia Serafim,mulher,1902,1936,3304557,RJ,poesia|crônica|conto,https://pt.wikipedia.org/wiki/S%C3%ADlvia_Serafim,conferida,2026-12-24
+Q10382351,Tiago Santiago,homem,1963,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Tiago_Santiago,conferida,2026-12-24
+Q10395898,Álvaro de Sá,homem,1935,2001,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/%C3%81lvaro_de_S%C3%A1,conferida,2026-12-24
+Q16142147,Affonso Solano,homem,1981,,3304557,RJ,fantasia,https://pt.wikipedia.org/wiki/Affonso_Solano,conferida,2026-12-24
+Q16144152,Adriana Armony,mulher,1969,,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Adriana_Armony,conferida,2026-12-24
+Q16334689,Thereza Santos,mulher,,2012,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Thereza_Santos,conferida,2026-12-24
+Q16337451,Felipe Cerquize,homem,,,3304557,RJ,poesia,https://www.wikidata.org/wiki/Q16337451,conferida,2026-12-24
+Q16490415,Andrea Paola,mulher,1964,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Andrea_Paola,direta,2026-12-24
+Q16490587,Angélica Lopes,mulher,,,3304557,RJ,romance|infantil,https://pt.wikipedia.org/wiki/Ang%C3%A9lica_Lopes,conferida,2026-12-24
+Q16728657,Raphael Draccon,homem,1981,,3304557,RJ,romance|fantasia,https://pt.wikipedia.org/wiki/Raphael_Draccon,conferida,2026-12-24
+Q16890622,Laura Malin,mulher,1974,,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Laura_Malin,direta,2026-12-24
+Q16939967,Clóvis Bulcão,homem,1959,,3304557,RJ,romance|conto,https://pt.wikipedia.org/wiki/Cl%C3%B3vis_Bulc%C3%A3o,conferida,2026-12-24
+Q16940050,Delurdes Moraes,mulher,1945,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Delurdes_Moraes,direta,2026-12-24
+Q18275040,Flávia Côrtes,mulher,1971,,3304557,RJ,infantil|fantasia,https://pt.wikipedia.org/wiki/Fl%C3%A1via_C%C3%B4rtes,conferida,2026-12-24
+Q18275637,Heloísa Hasperoy,mulher,1937,,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Helo%C3%ADsa_Hasperoy,conferida,2026-12-24
+Q18277446,Maria Clara Drummond,mulher,1986,,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Maria_Clara_Drummond,conferida,2026-12-24
+Q18669910,Veronica Rossi,mulher,1973,,3304557,RJ,romance|ficção científica|infantil,https://pt.wikipedia.org/wiki/Veronica_Rossi,conferida,2026-12-24
+Q20048733,Mariano Marovatto,homem,1982,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Mariano_Marovatto,direta,2026-12-24
+Q24691890,Antonio Carlos Olivieri,homem,1957,,3304557,RJ,infantil,https://pt.wikipedia.org/wiki/Antonio_Carlos_Olivieri,conferida,2026-12-24
+Q25438462,Stella do Patrocínio,mulher,1941,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Stella_do_Patroc%C3%ADnio,direta,2026-12-24
+Q27835439,Artur Xexéo,homem,1951,2021,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Artur_Xex%C3%A9o,conferida,2026-12-24
+Q28758690,Helio Brasil,homem,1931,,3304557,RJ,romance|crônica,https://pt.wikipedia.org/wiki/Helio_Brasil,conferida,2026-12-24
+Q28961132,Christiane Jatahy,mulher,1968,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Christiane_Jatahy,direta,2026-12-24
+Q48123239,Flavio Chame Barreto,homem,1956,,3304557,RJ,romance|poesia,https://pt.wikipedia.org/wiki/Flavio_Chame_Barreto,conferida,2026-12-24
+Q48879641,Sueli Maria de Regino,mulher,,,3304557,RJ,infantil|teatro|novela|conto,https://pt.wikipedia.org/wiki/Sueli_Maria_de_Regino,conferida,2026-12-24
+Q48879763,Luiz Bernardo Pericás,homem,1969,,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Luiz_Bernardo_Peric%C3%A1s,conferida,2026-12-24
+Q56350462,Carlos Cardoso,homem,1973,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Carlos_Cardoso_%28poeta%29,conferida,2026-12-24
+Q56355534,Antonia Pellegrino,mulher,1979,,3304557,RJ,conto,https://pt.wikipedia.org/wiki/Antonia_Pellegrino,conferida,2026-12-24
+Q58351214,Fábio Kabral,homem,1980,,3304557,RJ,ficção científica,https://pt.wikipedia.org/wiki/F%C3%A1bio_Kabral,direta,2026-12-24
+Q60999496,Eduardo Moreira,homem,1976,,3304557,RJ,teatro|infantil|romance,https://pt.wikipedia.org/wiki/Eduardo_Moreira_%28empres%C3%A1rio%29,conferida,2026-12-24
+Q61000502,Rita Isadora Pessoa,mulher,1984,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Rita_Isadora_Pessoa,conferida,2026-12-24
+Q61000512,Kátia Maciel,mulher,1963,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/K%C3%A1tia_Maciel,conferida,2026-12-24
+Q62108275,Adriana Griner,mulher,1962,,3304557,RJ,conto,https://pt.wikipedia.org/wiki/Adriana_Griner,conferida,2026-12-24
+Q64759190,Roberto Alvim,homem,1973,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Roberto_Alvim,direta,2026-12-24
+Q65167208,Tania Zagury,mulher,1949,,3304557,RJ,romance,https://pt.wikipedia.org/wiki/Tania_Zagury,conferida,2026-12-24
+Q77116964,Lucio Luiz,homem,1978,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Lucio_Luiz,conferida,2026-12-24
+Q84061032,Ana Frango Elétrico,nao_binario,1997,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Ana_Frango_El%C3%A9trico,direta,2026-12-24
+Q85876938,Ricardo Labuto Gondim,homem,1966,,3304557,RJ,ficção científica|romance|conto|infantil,https://pt.wikipedia.org/wiki/Ricardo_Labuto_Gondim,conferida,2026-12-24
+Q97932895,Rafael Caputo,homem,,,3304557,RJ,romance|infantil,https://pt.wikipedia.org/wiki/Rafael_Caputo,conferida,2026-12-24
+Q98501379,Flávia Lins e Silva,mulher,1971,,3304557,RJ,infantil,https://pt.wikipedia.org/wiki/Fl%C3%A1via_Lins_e_Silva,direta,2026-12-24
+Q104585966,Jardel Jércolis,homem,1894,1944,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Jardel_J%C3%A9rcolis,direta,2026-12-24
+Q105772556,Barbara Nonato,mulher,1976,,3304557,RJ,romance|conto,https://pt.wikipedia.org/wiki/Barbara_Nonato,conferida,2026-12-24
+Q106547863,Sonia Rodrigues,mulher,1955,,3304557,RJ,infantil|prosa,https://pt.wikipedia.org/wiki/Sonia_Rodrigues,conferida,2026-12-24
+Q110019962,Júlia Oristânio,mulher,1992,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/J%C3%BAlia_Orist%C3%A2nio,direta,2026-12-24
+Q119370234,Gustavo Vaz,homem,1984,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Gustavo_Vaz,direta,2026-12-24
+Q120940064,Dione Carlos,mulher,1977,,3304557,RJ,teatro,https://pt.wikipedia.org/wiki/Dione_Carlos,direta,2026-12-24
+Q125938454,Marília Beatriz,mulher,1941,2020,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Mar%C3%ADlia_Beatriz,conferida,2026-12-24
+Q130642159,Renan Wangler,homem,1987,,3304557,RJ,poesia,https://www.wikidata.org/wiki/Q130642159,conferida,2026-12-24
+Q131758748,Guellwaar Adún,homem,1971,,3304557,RJ,poesia,https://www.wikidata.org/wiki/Q131758748,conferida,2026-12-24
+Q135126818,Leila Danziger,mulher,1962,,3304557,RJ,poesia,https://pt.wikipedia.org/wiki/Leila_Danziger,conferida,2026-12-24
+Q140205941,Antônio Roberto Fernandes,homem,1945,2008,3304805,RJ,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Roberto_Fernandes,direta,2026-12-24
+Q10347698,Pedro Paulo de Souza Nunes,homem,1957,,3305000,RJ,conto|romance|teatro|infantil|crônica,https://pt.wikipedia.org/wiki/Pedro_Paulo_de_Souza_Nunes,conferida,2026-12-24
+Q7128971,Zezé Macedo,mulher,1916,1999,3305604,RJ,poesia,https://pt.wikipedia.org/wiki/Zez%C3%A9_Macedo,direta,2026-12-24
+Q1736139,Geraldo Mattos,homem,1931,2014,3305802,RJ,poesia,https://www.wikidata.org/wiki/Q1736139,conferida,2026-12-24
+Q16337329,Clinton Davisson Fialho,homem,1971,,3306305,RJ,ficção científica|romance|conto|teatro,https://pt.wikipedia.org/wiki/Clinton_Davisson_Fialho,conferida,2026-12-24
+Q140915928,Rafael Souza-Ribeiro,,,,3306305,RJ,teatro,https://pt.wikipedia.org/wiki/Rafael_Souza-Ribeiro,direta,2026-12-24
+Q17413831,Gerardo Magela Fernandes Torres da Costa,homem,1950,1973,2402006,RN,poesia,https://pt.wikipedia.org/wiki/Gerardo_Magela_Fernandes_Torres_da_Costa,conferida,2026-12-24
+Q20048456,Zé Praxédi,homem,1916,1983,2402709,RN,poesia,https://www.wikidata.org/wiki/Q20048456,conferida,2026-12-24
+Q16489312,Celestino Alves,homem,1929,1991,2403103,RN,poesia,https://pt.wikipedia.org/wiki/Celestino_Alves,direta,2026-12-24
+Q28677433,Lourdes Ramalho,mulher,,2019,2405702,RN,poesia|teatro,https://pt.wikipedia.org/wiki/Lourdes_Ramalho,direta,2026-12-24
+Q105563954,Janduhy Finizola,homem,1931,2024,2405702,RN,poesia,https://pt.wikipedia.org/wiki/Janduhy_Finizola,conferida,2026-12-24
+Q10312335,João Wilson Mendes Melo,homem,1921,2020,2408003,RN,crônica|poesia,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Wilson_Mendes_Melo,conferida,2026-12-24
+Q10334436,Mário Gerson,homem,1981,,2408003,RN,poesia,https://pt.wikipedia.org/wiki/M%C3%A1rio_Gerson,conferida,2026-12-24
+Q16938606,Antônio Francisco,homem,1949,,2408003,RN,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Francisco_%28cordelista%29,direta,2026-12-24
+Q61000338,David de Medeiros Leite,homem,1966,,2408003,RN,poesia,https://pt.wikipedia.org/wiki/David_de_Medeiros_Leite,conferida,2026-12-24
+Q10261624,Cristiane Dantas,mulher,1972,,2408102,RN,infantil|novela,https://pt.wikipedia.org/wiki/Cristiane_Dantas,conferida,2026-12-24
+Q10293121,Gustavo Magno,homem,1971,,2408102,RN,poesia,https://www.wikidata.org/wiki/Q10293121,conferida,2026-12-24
+Q10320328,Luciano Siqueira,homem,1946,,2408102,RN,crônica,https://pt.wikipedia.org/wiki/Luciano_Siqueira,conferida,2026-12-24
+Q10325586,Margarete Solange,mulher,1961,,2408102,RN,romance,https://pt.wikipedia.org/wiki/Margarete_Solange,direta,2026-12-24
+Q108871632,Márcio Benjamin,homem,1980,,2408102,RN,romance|conto,https://pt.wikipedia.org/wiki/M%C3%A1rcio_Benjamin,conferida,2026-12-24
+Q122790236,Alice Carvalho,mulher,1996,,2408102,RN,teatro|crônica,https://pt.wikipedia.org/wiki/Alice_Carvalho,conferida,2026-12-24
+Q136108695,Débora de Araújo Seabra de Moura,mulher,1981,,2408102,RN,infantil,https://pt.wikipedia.org/wiki/D%C3%A9bora_de_Ara%C3%BAjo_Seabra_de_Moura,conferida,2026-12-24
+Q10285681,François Silvestre,homem,,,2410207,RN,romance,https://pt.wikipedia.org/wiki/Fran%C3%A7ois_Silvestre,direta,2026-12-24
+Q23893128,Otávio Afonso,homem,1953,2008,1100205,RO,poesia,https://pt.wikipedia.org/wiki/Ot%C3%A1vio_Afonso,direta,2026-12-24
+Q10271808,Eliakin Rufino,homem,1956,,1400100,RR,poesia,https://pt.wikipedia.org/wiki/Eliakin_Rufino,direta,2026-12-24
+Q108527823,Enéias Tavares,homem,1981,,,RS,ficção científica,https://pt.wikipedia.org/wiki/En%C3%A9ias_Tavares,conferida,2026-12-24
+Q10285085,Francisco Pinto da Fontoura,homem,,,4300406,RS,poesia,https://pt.wikipedia.org/wiki/Francisco_Pinto_da_Fontoura,direta,2026-12-24
+Q10336105,Nelson Piletti,homem,1945,,4302105,RS,romance,https://pt.wikipedia.org/wiki/Nelson_Piletti,conferida,2026-12-24
+Q10299622,Iara Almansa Carvalho,mulher,1944,,4303004,RS,conto|crônica|poesia,https://pt.wikipedia.org/wiki/Iara_Almansa_Carvalho,conferida,2026-12-24
+Q16336580,André Gardel,homem,1962,,4304606,RS,poesia,https://www.wikidata.org/wiki/Q16336580,conferida,2026-12-24
+Q10336006,Nei Lisboa,homem,1959,,4305108,RS,romance|crônica,https://pt.wikipedia.org/wiki/Nei_Lisboa,conferida,2026-12-24
+Q48877055,Pedro Guerra,homem,,,4305108,RS,romance|infantil|conto|crônica|poesia,https://pt.wikipedia.org/wiki/Pedro_Guerra_%28escritor%29,conferida,2026-12-24
+Q10371347,Sidnei Schneider,homem,1960,,4306106,RS,poesia,https://pt.wikipedia.org/wiki/Sidnei_Schneider,direta,2026-12-24
+Q16940898,Pepita de Leão,mulher,1875,1945,4306106,RS,infantil,https://pt.wikipedia.org/wiki/Pepita_de_Le%C3%A3o,conferida,2026-12-24
+Q939471,Malvina Tavares,mulher,1866,1939,4306908,RS,poesia,https://pt.wikipedia.org/wiki/Malvina_Tavares,direta,2026-12-24
+Q27176446,Raul Moreau,homem,1943,2016,4307609,RS,crônica|poesia,https://pt.wikipedia.org/wiki/Raul_Moreau,conferida,2026-12-24
+Q111212671,Vicente Morelatto,homem,1928,1954,4307807,RS,cordel|poesia,https://pt.wikipedia.org/wiki/Vicente_Morelatto,conferida,2026-12-24
+Q10316618,Lauro Rodrigues,homem,,1978,4308805,RS,poesia,https://pt.wikipedia.org/wiki/Lauro_Rodrigues,direta,2026-12-24
+Q27836025,Marcos Kirst,homem,1966,,4310207,RS,romance|poesia|crônica,https://pt.wikipedia.org/wiki/Marcos_Kirst,conferida,2026-12-24
+Q6757879,Marcos Losekann,homem,1966,,4310405,RS,prosa,https://pt.wikipedia.org/wiki/Marcos_Losekann,conferida,2026-12-24
+Q10306776,Jerônimo Jardim,homem,1944,2023,4311007,RS,infantil|teatro,https://pt.wikipedia.org/wiki/Jer%C3%B4nimo_Jardim,conferida,2026-12-24
+Q10313685,Kalunga,homem,1949,,4311007,RS,poesia,https://pt.wikipedia.org/wiki/Kalunga_%28escritor%29,direta,2026-12-24
+Q139437421,Martina Schreiner,mulher,1972,,4311403,RS,infantil,https://pt.wikipedia.org/wiki/Martina_Schreiner,conferida,2026-12-24
+Q10342452,Otelo Rodrigues Rosa,homem,1889,1956,4312401,RS,poesia,https://pt.wikipedia.org/wiki/Otelo_Rodrigues_Rosa,conferida,2026-12-24
+Q16939636,Carina Luft,mulher,,,4312401,RS,romance|conto,https://pt.wikipedia.org/wiki/Carina_Luft,conferida,2026-12-24
+Q60999525,Joseph Meyer,homem,1973,,4313409,RS,teatro,https://pt.wikipedia.org/wiki/Joseph_Meyer_%28escritor%29,direta,2026-12-24
+Q10347429,Pedro Du Bois,homem,1947,,4314100,RS,poesia,https://pt.wikipedia.org/wiki/Pedro_Du_Bois,direta,2026-12-24
+Q10317464,Leopoldo Rassier,homem,1936,2000,4314407,RS,poesia,https://pt.wikipedia.org/wiki/Leopoldo_Rassier,direta,2026-12-24
+Q26213586,Helena do Sul,mulher,1940,2009,4314407,RS,romance|conto|crônica|poesia,https://pt.wikipedia.org/wiki/Helena_do_Sul,conferida,2026-12-24
+Q97573418,Julio Zanotta,homem,1950,2024,4314407,RS,romance,https://pt.wikipedia.org/wiki/Julio_Zanotta,direta,2026-12-24
+Q13212175,Darcy Luzzatto,homem,1934,2020,4314548,RS,crônica,https://pt.wikipedia.org/wiki/Darcy_Luzzatto,conferida,2026-12-24
+Q9612653,Ana Terra,mulher,1985,,4314902,RS,infantil,https://pt.wikipedia.org/wiki/Ana_Terra_%28ilustradora%29,conferida,2026-12-24
+Q9697092,Carlos Gerbase,homem,1959,,4314902,RS,romance|conto,https://pt.wikipedia.org/wiki/Carlos_Gerbase,conferida,2026-12-24
+Q9697195,Carlos Maltz,homem,1962,,4314902,RS,prosa,https://pt.wikipedia.org/wiki/Carlos_Maltz,conferida,2026-12-24
+Q9697477,Carmen Seganfredo,mulher,1956,,4314902,RS,romance,https://pt.wikipedia.org/wiki/Carmen_Seganfredo,direta,2026-12-24
+Q10264389,David Coimbra,homem,1962,2022,4314902,RS,romance,https://pt.wikipedia.org/wiki/David_Coimbra,direta,2026-12-24
+Q10268933,Duca Leindecker,homem,1970,,4314902,RS,prosa,https://pt.wikipedia.org/wiki/Duca_Leindecker,conferida,2026-12-24
+Q10270630,Eduardo Bueno,homem,1958,,4314902,RS,crônica,https://pt.wikipedia.org/wiki/Eduardo_Bueno,conferida,2026-12-24
+Q10285120,Francisco Riopardense de Macedo,homem,1921,2007,4314902,RS,poesia,https://pt.wikipedia.org/wiki/Francisco_Riopardense_de_Macedo,direta,2026-12-24
+Q10285461,Francisco de Sá Brito,homem,1808,1875,4314902,RS,poesia|romance,https://pt.wikipedia.org/wiki/Francisco_de_S%C3%A1_Brito,conferida,2026-12-24
+Q10285527,Frank Jorge,homem,1966,,4314902,RS,crônica|poesia,https://pt.wikipedia.org/wiki/Frank_Jorge,conferida,2026-12-24
+Q10289956,Giselle Jacques,mulher,,,4314902,RS,romance|conto|poesia,https://pt.wikipedia.org/wiki/Giselle_Jacques,conferida,2026-12-24
+Q10293331,Thedy Corrêa,homem,1963,,4314902,RS,poesia|conto,https://pt.wikipedia.org/wiki/Thedy_Corr%C3%AAa,conferida,2026-12-24
+Q10298875,Humberto Gessinger,homem,1963,,4314902,RS,infantil|crônica,https://pt.wikipedia.org/wiki/Humberto_Gessinger,conferida,2026-12-24
+Q10316692,Laís Chaffe,mulher,1966,,4314902,RS,poesia|conto|infantil,https://pt.wikipedia.org/wiki/La%C3%ADs_Chaffe,conferida,2026-12-24
+Q10326476,Mario Pirata,homem,1957,2025,4314902,RS,poesia,https://pt.wikipedia.org/wiki/Mario_Pirata,direta,2026-12-24
+Q10346810,Paulo Sant'Ana,homem,1939,2017,4314902,RS,crônica,https://pt.wikipedia.org/wiki/Paulo_Sant%27Ana,conferida,2026-12-24
+Q10361137,Ricardo Freire,homem,,,4314902,RS,crônica,https://pt.wikipedia.org/wiki/Ricardo_Freire,conferida,2026-12-24
+Q10361291,Richard Serraria,homem,1971,,4314902,RS,poesia,https://pt.wikipedia.org/wiki/Richard_Serraria,direta,2026-12-24
+Q10375186,Susana Vernieri,mulher,1965,,4314902,RS,novela|poesia|conto|romance|infantil|crônica,https://pt.wikipedia.org/wiki/Susana_Vernieri,conferida,2026-12-24
+Q10376108,Sérgio Borja,homem,1949,,4314902,RS,poesia|prosa,https://pt.wikipedia.org/wiki/S%C3%A9rgio_Borja,conferida,2026-12-24
+Q16939793,Clara Averbuck,mulher,1979,,4314902,RS,romance,https://pt.wikipedia.org/wiki/Clara_Averbuck,conferida,2026-12-24
+Q20058937,Juli Manzi,homem,1976,,4314902,RS,poesia,https://pt.wikipedia.org/wiki/Juli_Manzi,conferida,2026-12-24
+Q21020033,Leo Felipe,homem,1973,,4314902,RS,novela,https://pt.wikipedia.org/wiki/Leo_Felipe,conferida,2026-12-24
+Q28678328,Rô Mierling,mulher,,,4314902,RS,conto|crônica,https://pt.wikipedia.org/wiki/R%C3%B4_Mierling,conferida,2026-12-24
+Q30937947,Rita Brugger,mulher,,,4314902,RS,infantil,https://pt.wikipedia.org/wiki/Rita_Brugger,conferida,2026-12-24
+Q47539930,Marcelo Rocha,homem,1975,,4314902,RS,conto|crônica,https://pt.wikipedia.org/wiki/Marcelo_Rocha,conferida,2026-12-24
+Q54152870,Vivita Cartier,mulher,1893,,4314902,RS,poesia,https://pt.wikipedia.org/wiki/Vivita_Cartier,direta,2026-12-24
+Q57087632,Samir Machado de Machado,homem,1981,,4314902,RS,romance|novela,https://pt.wikipedia.org/wiki/Samir_Machado_de_Machado,conferida,2026-12-24
+Q58642905,Ernesto Araújo,homem,1967,,4314902,RS,poesia|romance,https://pt.wikipedia.org/wiki/Ernesto_Ara%C3%BAjo,conferida,2026-12-24
+Q59309229,Athos Beuren,homem,1986,,4314902,RS,infantil|poesia,https://pt.wikipedia.org/wiki/Athos_Beuren,conferida,2026-12-24
+Q61000274,Marlon de Almeida,homem,,,4314902,RS,poesia,https://pt.wikipedia.org/wiki/Marlon_de_Almeida,conferida,2026-12-24
+Q121717749,Marina Monteiro,mulher,1982,,4314902,RS,conto,https://pt.wikipedia.org/wiki/Marina_Monteiro,conferida,2026-12-24
+Q123550951,José Guaraci Fraga,,1946,,4314902,RS,crônica|infantil|teatro,https://pt.wikipedia.org/wiki/Jos%C3%A9_Guaraci_Fraga,conferida,2026-12-24
+Q136026581,Felipe Julius,homem,2000,,4314902,RS,poesia,https://pt.wikipedia.org/wiki/Felipe_Julius,direta,2026-12-24
+Q137711487,Guilherme Dei Svaldi,homem,1983,,4314902,RS,conto|fantasia,https://pt.wikipedia.org/wiki/Guilherme_Dei_Svaldi,conferida,2026-12-24
+Q139574662,Priscila Pasko,mulher,1983,,4314902,RS,conto,https://pt.wikipedia.org/wiki/Priscila_Pasko,conferida,2026-12-24
+Q9602969,Alfredo Ferreira Rodrigues,homem,1865,1942,4315602,RS,poesia,https://pt.wikipedia.org/wiki/Alfredo_Ferreira_Rodrigues,direta,2026-12-24
+Q10396461,Írio Rodrigues,homem,1936,2006,4315602,RS,poesia,https://pt.wikipedia.org/wiki/%C3%8Drio_Rodrigues,direta,2026-12-24
+Q116218121,Bruna Maia,mulher,1986,,4315602,RS,romance,https://pt.wikipedia.org/wiki/Bruna_Maia,conferida,2026-12-24
+Q10340713,Oliveira Silveira,homem,1941,2009,4316402,RS,poesia,https://pt.wikipedia.org/wiki/Oliveira_Silveira,direta,2026-12-24
+Q102258151,Nikelen Witter,mulher,1973,,4316402,RS,romance|conto|ficção científica|fantasia,https://pt.wikipedia.org/wiki/Nikelen_Witter,conferida,2026-12-24
+Q13212222,Honório Tonial,homem,1926,2017,4316600,RS,poesia|prosa,https://pt.wikipedia.org/wiki/Hon%C3%B3rio_Tonial,conferida,2026-12-24
+Q10316617,Lauro Trevisan,homem,1934,,4316907,RS,poesia,https://pt.wikipedia.org/wiki/Lauro_Trevisan,conferida,2026-12-24
+Q3161913,Janer Cristaldo,homem,1947,2014,4317103,RS,romance,https://pt.wikipedia.org/wiki/Janer_Cristaldo,direta,2026-12-24
+Q9697374,Carlos Urbim,homem,1948,2015,4317103,RS,infantil|poesia,https://pt.wikipedia.org/wiki/Carlos_Urbim,conferida,2026-12-24
+Q10318598,Lineu Dias,homem,,2002,4317103,RS,poesia,https://pt.wikipedia.org/wiki/Lineu_Dias,direta,2026-12-24
+Q61000506,Suzana Albornoz,mulher,1939,,4317103,RS,romance|poesia|conto,https://pt.wikipedia.org/wiki/Suzana_Albornoz,conferida,2026-12-24
+Q16142867,Adelmo Simas Genro,homem,1921,2003,4317400,RS,conto|crônica,https://pt.wikipedia.org/wiki/Adelmo_Simas_Genro,conferida,2026-12-24
+Q10290054,Glauco Saraiva,homem,1921,1983,4318408,RS,poesia,https://pt.wikipedia.org/wiki/Glauco_Saraiva,direta,2026-12-24
+Q10365439,Ruy Carlos Ostermann,homem,1934,2025,4318705,RS,conto,https://pt.wikipedia.org/wiki/Ruy_Carlos_Ostermann,conferida,2026-12-24
+Q16491152,Antônio Augusto Ferreira,homem,1935,2008,4319604,RS,poesia,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Augusto_Ferreira,direta,2026-12-24
+Q125572990,Irka Barrios,mulher,,,4322301,RS,romance|conto,https://pt.wikipedia.org/wiki/Irka_Barrios,conferida,2026-12-24
+Q10317648,Letícia Dornelles,mulher,,,4322400,RS,infantil,https://pt.wikipedia.org/wiki/Let%C3%ADcia_Dornelles,conferida,2026-12-24
+Q1579932,Mel Fronckowiak,mulher,1988,,4201406,SC,crônica,https://pt.wikipedia.org/wiki/Mel_Fronckowiak,conferida,2026-12-24
+Q10390226,Vicente Cechelero,homem,1950,2000,4201703,SC,poesia,https://pt.wikipedia.org/wiki/Vicente_Cechelero,direta,2026-12-24
+Q16939817,Cláudio Alvim Barbosa,homem,1929,1998,4202305,SC,poesia,https://pt.wikipedia.org/wiki/Cl%C3%A1udio_Alvim_Barbosa,direta,2026-12-24
+Q10343361,Pablo Pereira,homem,1978,,4202404,SC,poesia|romance,https://pt.wikipedia.org/wiki/Pablo_Pereira_%28escritor%29,direta,2026-12-24
+Q10375456,Sylvio Back,homem,1937,,4202404,SC,poesia,https://pt.wikipedia.org/wiki/Sylvio_Back,direta,2026-12-24
+Q10367029,Salomão Ribas Júnior,homem,1945,2024,4203006,SC,conto,https://pt.wikipedia.org/wiki/Salom%C3%A3o_Ribas_J%C3%BAnior,conferida,2026-12-24
+Q10369082,Sebastião Catão Calado,homem,1851,1912,4205407,SC,poesia,https://pt.wikipedia.org/wiki/Sebasti%C3%A3o_Cat%C3%A3o_Calado,direta,2026-12-24
+Q2562985,Werner Zotz,homem,1947,,4207502,SC,infantil,https://pt.wikipedia.org/wiki/Werner_Zotz,conferida,2026-12-24
+Q106544711,Erico Lucas Kneubühler,homem,1999,2020,4208906,SC,infantil,https://pt.wikipedia.org/wiki/Erico_Lucas_Kneub%C3%BChler,conferida,2026-12-24
+Q10298304,Horácio Serapião de Carvalho,homem,1872,1935,4215703,SC,poesia,https://pt.wikipedia.org/wiki/Hor%C3%A1cio_Serapi%C3%A3o_de_Carvalho,direta,2026-12-24
+Q10393125,Walter Zumblick,homem,1908,1989,4218707,SC,crônica,https://pt.wikipedia.org/wiki/Walter_Zumblick,conferida,2026-12-24
+Q10336792,Nicolina Bispo,mulher,1906,1995,2800308,SE,poesia,https://pt.wikipedia.org/wiki/Nicolina_Bispo,direta,2026-12-24
+Q16337834,Manuca Almeida,homem,1963,2017,2800308,SE,poesia|infantil,https://pt.wikipedia.org/wiki/Manuca_Almeida,conferida,2026-12-24
+Q106545954,Izabel Nascimento,mulher,1979,,2800308,SE,poesia,https://pt.wikipedia.org/wiki/Izabel_Nascimento,direta,2026-12-24
+Q3509658,Ayres Britto,homem,1942,,2805703,SE,poesia,https://pt.wikipedia.org/wiki/Ayres_Britto,direta,2026-12-24
+Q121271458,Felisbelo da Silva,homem,1929,,2805703,SE,poesia,https://pt.wikipedia.org/wiki/Felisbelo_da_Silva,direta,2026-12-24
+Q10290046,Glauco Ortolano,homem,1959,,3501608,SP,poesia|romance,https://www.wikidata.org/wiki/Q10290046,conferida,2026-12-24
+Q17490110,Luiz Biajoni,homem,1970,,3501608,SP,romance|novela|crônica,https://pt.wikipedia.org/wiki/Luiz_Biajoni,conferida,2026-12-24
+Q10372996,Solange Castro Neves,mulher,1951,,3502804,SP,romance,https://pt.wikipedia.org/wiki/Solange_Castro_Neves,conferida,2026-12-24
+Q3186238,Zé Celso,homem,1937,2023,3503208,SP,teatro,https://pt.wikipedia.org/wiki/Z%C3%A9_Celso,conferida,2026-12-24
+Q10347820,Pedro Zavagli,homem,,,3503208,SP,poesia,https://pt.wikipedia.org/wiki/Pedro_Zavagli,direta,2026-12-24
+Q18243142,Célio Pezza,homem,1950,,3503208,SP,crônica|prosa,https://pt.wikipedia.org/wiki/C%C3%A9lio_Pezza,conferida,2026-12-24
+Q115200809,Carina Rissi,mulher,,,3503703,SP,romance|conto,https://pt.wikipedia.org/wiki/Carina_Rissi,conferida,2026-12-24
+Q12304,Danton Jobim,homem,1906,1978,3504503,SP,poesia,https://pt.wikipedia.org/wiki/Danton_Jobim,conferida,2026-12-24
+Q10393132,Walther Negrão,homem,1941,,3504503,SP,teatro,https://pt.wikipedia.org/wiki/Walther_Negr%C3%A3o,direta,2026-12-24
+Q106367370,Mário Ottoboni,homem,1931,2019,3505302,SP,teatro,https://pt.wikipedia.org/wiki/M%C3%A1rio_Ottoboni,conferida,2026-12-24
+Q10294483,Heleny Guariba,mulher,1941,,3506102,SP,teatro,https://pt.wikipedia.org/wiki/Heleny_Guariba,direta,2026-12-24
+Q10313317,Jésus Gonçalves,homem,1902,1947,3507456,SP,poesia,https://pt.wikipedia.org/wiki/J%C3%A9sus_Gon%C3%A7alves,conferida,2026-12-24
+Q6519915,Leilah Assumpção,mulher,1943,,3507506,SP,teatro,https://pt.wikipedia.org/wiki/Leilah_Assump%C3%A7%C3%A3o,conferida,2026-12-24
+Q9600185,Alcides Nogueira,homem,1949,,3507506,SP,teatro,https://pt.wikipedia.org/wiki/Alcides_Nogueira,direta,2026-12-24
+Q10287850,Gabriel Chalita,homem,1969,,3508603,SP,conto|infantil,https://pt.wikipedia.org/wiki/Gabriel_Chalita,conferida,2026-12-24
+Q4025080,Zíbia Gasparetto,mulher,1926,2018,3509502,SP,romance|conto|crônica,https://pt.wikipedia.org/wiki/Z%C3%ADbia_Gasparetto,conferida,2026-12-24
+Q111462315,Gilberto Dupas,homem,1943,2009,3509502,SP,romance,https://pt.wikipedia.org/wiki/Gilberto_Dupas,conferida,2026-12-24
+Q123575016,Jana Bianchi,mulher,1989,,3509502,SP,fantasia|ficção científica|conto|novela|romance,https://pt.wikipedia.org/wiki/Jana_Bianchi,conferida,2026-12-24
+Q10311432,João Elias,homem,,2017,3511102,SP,poesia|prosa,https://pt.wikipedia.org/wiki/Jo%C3%A3o_Elias,conferida,2026-12-24
+Q123378208,Adalberto Scardelai,homem,1962,,3511102,SP,poesia|romance,https://www.wikidata.org/wiki/Q123378208,conferida,2026-12-24
+Q110439988,Ale Santos,homem,1986,,3513405,SP,ficção científica|fantasia|conto,https://pt.wikipedia.org/wiki/Ale_Santos,conferida,2026-12-24
+Q51882158,Paulo Marcos del Greco,homem,1932,,3515186,SP,poesia,https://pt.wikipedia.org/wiki/Paulo_Marcos_del_Greco,direta,2026-12-24
+Q23892844,Bosco Martins,homem,1957,,3515509,SP,crônica|poesia,https://pt.wikipedia.org/wiki/Bosco_Martins,conferida,2026-12-24
+Q10283032,Flávia Muniz,mulher,1956,,3516200,SP,infantil|novela,https://pt.wikipedia.org/wiki/Fl%C3%A1via_Muniz,conferida,2026-12-24
+Q3408832,Benedito Ruy Barbosa,homem,1931,2026,3516606,SP,teatro,https://pt.wikipedia.org/wiki/Benedito_Ruy_Barbosa,direta,2026-12-24
+Q10274087,Ernesto Quissak,homem,1891,1960,3518404,SP,poesia,https://pt.wikipedia.org/wiki/Ernesto_Quissak,direta,2026-12-24
+Q10336367,Nero de Almeida Sena,homem,,,3518404,SP,poesia,https://pt.wikipedia.org/wiki/Nero_de_Almeida_Sena,direta,2026-12-24
+Q56350963,Odette de Barros Mott,mulher,1913,1998,3520103,SP,infantil,https://pt.wikipedia.org/wiki/Odette_de_Barros_Mott,direta,2026-12-24
+Q125306705,Wesley Barbosa,homem,1990,,3522208,SP,conto|romance,https://pt.wikipedia.org/wiki/Wesley_Barbosa,conferida,2026-12-24
+Q109758676,Emerson Alcalde,homem,1982,,3523107,SP,poesia,https://www.wikidata.org/wiki/Q109758676,conferida,2026-12-24
+Q10329927,Miguelzinho Dutra,homem,1812,1875,3523909,SP,poesia,https://pt.wikipedia.org/wiki/Miguelzinho_Dutra,direta,2026-12-24
+Q10336601,Newton Prado,homem,1925,2000,3523909,SP,romance,https://pt.wikipedia.org/wiki/Newton_Prado,direta,2026-12-24
+Q10314508,Kleber Mazziero,homem,1965,,3525300,SP,teatro|poesia|romance,https://pt.wikipedia.org/wiki/Kleber_Mazziero,conferida,2026-12-24
+Q16497882,Bento Prado Júnior,homem,1937,2007,3525300,SP,poesia,https://pt.wikipedia.org/wiki/Bento_Prado_J%C3%BAnior,direta,2026-12-24
+Q10371583,Sílvio Félix,homem,1964,,3526902,SP,poesia|conto|crônica,https://pt.wikipedia.org/wiki/S%C3%ADlvio_F%C3%A9lix,conferida,2026-12-24
+Q121970474,Noemia Cobra Leite,mulher,1894,1981,3530508,SP,poesia,https://pt.wikipedia.org/wiki/Noemia_Cobra_Leite,direta,2026-12-24
+Q77057681,Cesar Bravo,homem,1977,,3531308,SP,romance|conto,https://pt.wikipedia.org/wiki/Cesar_Bravo,conferida,2026-12-24
+Q10365118,Rubens Saraceni,homem,1951,2015,3534609,SP,romance,https://pt.wikipedia.org/wiki/Rubens_Saraceni,conferida,2026-12-24
+Q10380891,Teruko Oda,mulher,,,3537404,SP,poesia,https://pt.wikipedia.org/wiki/Teruko_Oda,direta,2026-12-24
+Q105712982,Marco Catalão,homem,1974,,3537404,SP,poesia|teatro,https://pt.wikipedia.org/wiki/Marco_Catal%C3%A3o,conferida,2026-12-24
+Q18246554,Enio Mainardi,homem,1935,2020,3538105,SP,poesia,https://pt.wikipedia.org/wiki/Enio_Mainardi,conferida,2026-12-24
+Q20048270,Nestor Tangerini,homem,1895,1966,3538709,SP,poesia,https://www.wikidata.org/wiki/Q20048270,conferida,2026-12-24
+Q10335807,Naum Alves de Sousa,homem,1942,2016,3538907,SP,teatro|conto|crônica,https://pt.wikipedia.org/wiki/Naum_Alves_de_Sousa,conferida,2026-12-24
+Q10376152,Sérgio Lima,homem,1939,,3539301,SP,poesia,https://pt.wikipedia.org/wiki/S%C3%A9rgio_Lima,conferida,2026-12-24
+Q10346814,Paulo Santoro,homem,1972,,3543402,SP,teatro|romance,https://pt.wikipedia.org/wiki/Paulo_Santoro_%28escritor%29,conferida,2026-12-24
+Q16336811,Astolfo Araújo,homem,1937,,3543402,SP,romance,https://pt.wikipedia.org/wiki/Astolfo_Ara%C3%BAjo,conferida,2026-12-24
+Q88485178,Ana Maria Stoppa,mulher,,,3547809,SP,poesia|infantil,https://pt.wikipedia.org/wiki/Ana_Maria_Stoppa,conferida,2026-12-24
+Q110604022,Thina Curtis,mulher,1975,,3547809,SP,poesia,https://pt.wikipedia.org/wiki/Thina_Curtis,direta,2026-12-24
+Q9696826,Carlos Alberto Soffredini,homem,1939,2001,3548500,SP,teatro,https://pt.wikipedia.org/wiki/Carlos_Alberto_Soffredini,conferida,2026-12-24
+Q10272019,Elmano Soares,homem,1894,1938,3548500,SP,poesia,https://pt.wikipedia.org/wiki/Elmano_Soares,direta,2026-12-24
+Q10314480,Kizzy Ysatis,homem,1977,,3548500,SP,romance|fantasia,https://pt.wikipedia.org/wiki/Kizzy_Ysatis,conferida,2026-12-24
+Q10321849,Lydio Martins Corrêa,homem,1909,1983,3548500,SP,poesia,https://pt.wikipedia.org/wiki/Lydio_Martins_Corr%C3%AAa,conferida,2026-12-24
+Q10335641,Natalia Barros,mulher,1963,,3548500,SP,poesia,https://pt.wikipedia.org/wiki/Natalia_Barros,conferida,2026-12-24
+Q11679807,Alzira Rufino,mulher,1949,2023,3548500,SP,poesia,https://pt.wikipedia.org/wiki/Alzira_Rufino,conferida,2026-12-24
+Q116760103,Renata Carvalho,mulher,1981,,3548500,SP,teatro,https://pt.wikipedia.org/wiki/Renata_Carvalho,direta,2026-12-24
+Q130751256,Flávio Viegas Amoreira,homem,1965,,3548500,SP,poesia|conto|romance|teatro,https://pt.wikipedia.org/wiki/Fl%C3%A1vio_Viegas_Amoreira,conferida,2026-12-24
+Q10320522,Luis Alberto de Abreu,homem,1952,,3548708,SP,teatro,https://pt.wikipedia.org/wiki/Luis_Alberto_de_Abreu,direta,2026-12-24
+Q16487966,Alex Mir,homem,1975,,3548708,SP,conto|fantasia|ficção científica,https://pt.wikipedia.org/wiki/Alex_Mir,conferida,2026-12-24
+Q10336589,Newton Cannito,homem,,,3548807,SP,teatro,https://pt.wikipedia.org/wiki/Newton_Cannito,conferida,2026-12-24
+Q16337096,Carolina Munhóz,mulher,1988,,3549805,SP,fantasia|infantil,https://pt.wikipedia.org/wiki/Carolina_Munh%C3%B3z,conferida,2026-12-24
+Q100890444,Dib Carneiro Neto,homem,1961,,3549805,SP,teatro,https://pt.wikipedia.org/wiki/Dib_Carneiro_Neto,conferida,2026-12-24
+Q265179,Rita Lee,mulher,1947,2023,3550308,SP,infantil,https://pt.wikipedia.org/wiki/Rita_Lee,conferida,2026-12-24
+Q307693,Öyvind Fahlström,homem,1928,1976,3550308,SP,poesia,https://pt.wikipedia.org/wiki/%C3%96yvind_Fahlstr%C3%B6m,direta,2026-12-24
+Q611924,Antônio Ermírio de Moraes,homem,1928,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Ant%C3%B4nio_Erm%C3%ADrio_de_Moraes,conferida,2026-12-24
+Q951477,Luís Aranha,homem,1901,1987,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Lu%C3%ADs_Aranha,direta,2026-12-24
+Q1979234,Otávio Frias Filho,homem,1957,2018,3550308,SP,teatro|infantil,https://pt.wikipedia.org/wiki/Ot%C3%A1vio_Frias_Filho,conferida,2026-12-24
+Q2066713,Denis Mandarino,homem,1964,,3550308,SP,conto|romance|poesia,https://pt.wikipedia.org/wiki/Denis_Mandarino,conferida,2026-12-24
+Q2845017,Ana de Hollanda,mulher,1948,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Ana_de_Hollanda,conferida,2026-12-24
+Q2900543,Ryoki Inoue,homem,1946,,3550308,SP,romance|ficção científica,https://pt.wikipedia.org/wiki/Ryoki_Inoue,direta,2026-12-24
+Q3107764,Giselda Leirner,mulher,1928,,3550308,SP,conto|romance,https://pt.wikipedia.org/wiki/Giselda_Leirner,conferida,2026-12-24
+Q3139664,Maitê Proença,mulher,1958,,3550308,SP,crônica|teatro,https://pt.wikipedia.org/wiki/Mait%C3%AA_Proen%C3%A7a,conferida,2026-12-24
+Q3336050,Narciso de Andrade,homem,1925,2007,3550308,SP,poesia,https://www.wikidata.org/wiki/Q3336050,conferida,2026-12-24
+Q3372790,Paulo Aquarone,homem,1956,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Paulo_Aquarone,conferida,2026-12-24
+Q3815895,Klébi Nori,mulher,1961,,3550308,SP,conto,https://pt.wikipedia.org/wiki/Kl%C3%A9bi_Nori,conferida,2026-12-24
+Q3901438,Philadelpho Menezes,homem,1960,2000,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Philadelpho_Menezes,direta,2026-12-24
+Q4712064,Alberto Guzik,homem,1944,2010,3550308,SP,romance|conto|teatro,https://pt.wikipedia.org/wiki/Alberto_Guzik,conferida,2026-12-24
+Q4956461,Branco Mello,homem,1962,,3550308,SP,infantil,https://pt.wikipedia.org/wiki/Branco_Mello,conferida,2026-12-24
+Q5129423,Claudio Tognolli,homem,1963,2024,3550308,SP,romance,https://pt.wikipedia.org/wiki/Claudio_Tognolli,conferida,2026-12-24
+Q8192265,Aimar Labaki,homem,1960,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Aimar_Labaki,direta,2026-12-24
+Q9092563,Valéria Polizzi,mulher,1971,,3550308,SP,crônica|infantil,https://pt.wikipedia.org/wiki/Val%C3%A9ria_Polizzi,conferida,2026-12-24
+Q9636232,Atilio Bari,homem,1952,,3550308,SP,teatro|infantil,https://pt.wikipedia.org/wiki/Atilio_Bari,conferida,2026-12-24
+Q9704236,Castelo Hanssen,homem,1941,2020,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Castelo_Hanssen,direta,2026-12-24
+Q10281297,Fernando Chuí,homem,,,3550308,SP,infantil,https://pt.wikipedia.org/wiki/Fernando_Chu%C3%AD,conferida,2026-12-24
+Q10288590,Gaía Passarelli,mulher,1977,,3550308,SP,crônica|prosa,https://pt.wikipedia.org/wiki/Ga%C3%ADa_Passarelli,conferida,2026-12-24
+Q10294501,Helio Begliomini,homem,1955,,3550308,SP,crônica|poesia,https://pt.wikipedia.org/wiki/Helio_Begliomini,conferida,2026-12-24
+Q10304912,Jaime Abram Lerner,homem,1959,,3550308,SP,romance|novela|conto,https://pt.wikipedia.org/wiki/Jaime_Abram_Lerner,conferida,2026-12-24
+Q10306492,Jayro Luna,homem,1960,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Jayro_Luna,conferida,2026-12-24
+Q10307295,Joaquim Maria Guimarães Botelho,homem,,,3550308,SP,romance|conto,https://pt.wikipedia.org/wiki/Joaquim_Maria_Guimar%C3%A3es_Botelho,conferida,2026-12-24
+Q10320371,Lucio Manfredi,homem,1970,,3550308,SP,ficção científica,https://www.wikidata.org/wiki/Q10320371,conferida,2026-12-24
+Q10320633,Luiz Baccelli,homem,1943,2013,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Luiz_Baccelli,conferida,2026-12-24
+Q10325084,Marcelo Cezar,homem,1967,,3550308,SP,romance,https://pt.wikipedia.org/wiki/Marcelo_Cezar,conferida,2026-12-24
+Q10326629,Marleide Lins,mulher,,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Marleide_Lins,direta,2026-12-24
+Q10336352,Nereide Santa Rosa,mulher,,,3550308,SP,infantil,https://pt.wikipedia.org/wiki/Nereide_Santa_Rosa,conferida,2026-12-24
+Q10359290,Renata Rosa,mulher,1973,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Renata_Rosa,direta,2026-12-24
+Q10367120,Salvador Nogueira,homem,,,3550308,SP,conto,https://pt.wikipedia.org/wiki/Salvador_Nogueira,conferida,2026-12-24
+Q10381074,Thales Guaracy,homem,1964,,3550308,SP,romance,https://pt.wikipedia.org/wiki/Thales_Guaracy,direta,2026-12-24
+Q10381091,Thalma de Oliveira,homem,1917,1976,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Thalma_de_Oliveira,direta,2026-12-24
+Q10389092,Vange Leonel,mulher,1963,2014,3550308,SP,romance,https://pt.wikipedia.org/wiki/Vange_Leonel,direta,2026-12-24
+Q10393101,Walter Quaglia,homem,1942,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Walter_Quaglia,direta,2026-12-24
+Q12784268,Alexandre Kadunc,homem,1932,1989,3550308,SP,poesia,https://www.wikidata.org/wiki/Q12784268,conferida,2026-12-24
+Q16144175,Adriana Brunstein,mulher,,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Adriana_Brunstein,conferida,2026-12-24
+Q16337230,Cláudia Alencar,mulher,1950,,3550308,SP,poesia|conto,https://pt.wikipedia.org/wiki/Cl%C3%A1udia_Alencar,conferida,2026-12-24
+Q16489812,Amir Labaki,homem,1963,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Amir_Labaki,conferida,2026-12-24
+Q16490726,Anita Costa Prado,mulher,1974,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Anita_Costa_Prado,direta,2026-12-24
+Q16939739,Chico de Assis,homem,1933,2015,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Chico_de_Assis,direta,2026-12-24
+Q16940456,Juliana Frank,mulher,1985,,3550308,SP,romance|conto|teatro,https://pt.wikipedia.org/wiki/Juliana_Frank,conferida,2026-12-24
+Q16940494,Paulo Rezzutti,homem,1972,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Paulo_Rezzutti,conferida,2026-12-24
+Q16940866,Tati Bernardi,mulher,1979,,3550308,SP,romance,https://pt.wikipedia.org/wiki/Tati_Bernardi,direta,2026-12-24
+Q16940915,Raul Drewnick,homem,1938,,3550308,SP,crônica|infantil,https://pt.wikipedia.org/wiki/Raul_Drewnick,conferida,2026-12-24
+Q18237113,Agostinho Gósson,homem,1953,2015,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Agostinho_G%C3%B3sson,conferida,2026-12-24
+Q18285240,Mauro Iasi,homem,1960,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Mauro_Iasi,conferida,2026-12-24
+Q19709814,Ilana Casoy,mulher,1960,,3550308,SP,romance,https://pt.wikipedia.org/wiki/Ilana_Casoy,conferida,2026-12-24
+Q20048282,Orlando Monello,homem,,2009,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Orlando_Monello,direta,2026-12-24
+Q21290370,Mirella Ferraz,mulher,1983,,3550308,SP,romance|conto,https://pt.wikipedia.org/wiki/Mirella_Ferraz,conferida,2026-12-24
+Q21705837,Eliana Machado,mulher,1962,,3550308,SP,poesia|romance|ficção científica|conto,https://pt.wikipedia.org/wiki/Eliana_Machado,conferida,2026-12-24
+Q22954677,Lenora de Barros,mulher,1953,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Lenora_de_Barros,direta,2026-12-24
+Q23660396,Carlos Lébeis,homem,1899,1943,3550308,SP,infantil,https://www.wikidata.org/wiki/Q23660396,conferida,2026-12-24
+Q30933017,William Zeytounlian,homem,1988,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/William_Zeytounlian,conferida,2026-12-24
+Q30938410,Ana Rüsche,mulher,1979,,3550308,SP,poesia|romance,https://pt.wikipedia.org/wiki/Ana_R%C3%BCsche,conferida,2026-12-24
+Q43193721,Letícia Palmeira,mulher,1976,,3550308,SP,conto|crônica|poesia|romance,https://pt.wikipedia.org/wiki/Let%C3%ADcia_Palmeira,conferida,2026-12-24
+Q45843669,Fanny Abramovich,mulher,1940,2017,3550308,SP,infantil,https://pt.wikipedia.org/wiki/Fanny_Abramovich,conferida,2026-12-24
+Q49320307,Betty Mindlin,mulher,1942,,3550308,SP,crônica,https://pt.wikipedia.org/wiki/Betty_Mindlin,conferida,2026-12-24
+Q56347475,Thata Alves,mulher,1992,,3550308,SP,poesia|infantil,https://pt.wikipedia.org/wiki/Thata_Alves,conferida,2026-12-24
+Q59104105,Mel Duarte,mulher,1988,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Mel_Duarte,conferida,2026-12-24
+Q59245500,Felipe Castilho,homem,1985,,3550308,SP,romance|fantasia|infantil,https://pt.wikipedia.org/wiki/Felipe_Castilho,conferida,2026-12-24
+Q59288069,Luz Ribeiro,mulher,1988,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Luz_Ribeiro,conferida,2026-12-24
+Q94133235,Otávio Roth,homem,1952,1993,3550308,SP,infantil,https://pt.wikipedia.org/wiki/Ot%C3%A1vio_Roth,conferida,2026-12-24
+Q97161674,Tathi Piancastelli,mulher,1984,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Tathi_Piancastelli,conferida,2026-12-24
+Q97840702,Paola Giometti,mulher,1983,,3550308,SP,fantasia|infantil,https://pt.wikipedia.org/wiki/Paola_Giometti,conferida,2026-12-24
+Q98113414,Fabio Brandi Torres,homem,1969,,3550308,SP,teatro,https://pt.wikipedia.org/wiki/Fabio_Brandi_Torres,conferida,2026-12-24
+Q101242716,Regina Machado,mulher,1950,,3550308,SP,infantil,https://www.wikidata.org/wiki/Q101242716,conferida,2026-12-24
+Q105675068,Dirceu Villa,homem,1975,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Dirceu_Villa,direta,2026-12-24
+Q106804375,Marília Samper,mulher,1974,,3550308,SP,teatro,https://www.wikidata.org/wiki/Q106804375,conferida,2026-12-24
+Q108816080,Paula Febbe,mulher,1983,,3550308,SP,conto|romance|fantasia,https://pt.wikipedia.org/wiki/Paula_Febbe,conferida,2026-12-24
+Q108871722,Verena Cavalcante,mulher,1989,,3550308,SP,conto,https://pt.wikipedia.org/wiki/Verena_Cavalcante,conferida,2026-12-24
+Q108871740,Marco de Castro,mulher,1977,,3550308,SP,conto|crônica,https://pt.wikipedia.org/wiki/Marco_de_Castro,conferida,2026-12-24
+Q109341151,Gilles Eduar,homem,1958,,3550308,SP,infantil|poesia,https://pt.wikipedia.org/wiki/Gilles_Eduar,conferida,2026-12-24
+Q110315495,Lourenço Cardoso,homem,1975,,3550308,SP,poesia,https://pt.wikipedia.org/wiki/Louren%C3%A7o_Cardoso,conferida,2026-12-24
+Q111838567,Cláudia Maria de Vasconcellos,mulher,1966,,3550308,SP,teatro|infantil,https://pt.wikipedia.org/wiki/Cl%C3%A1udia_Maria_de_Vasconcellos,conferida,2026-12-24
+Q115122118,Maria Giulia Pinheiro,mulher,1990,,3550308,SP,poesia|teatro,https://pt.wikipedia.org/wiki/Maria_Giulia_Pinheiro,conferida,2026-12-24
+Q123126588,Sérgio Danese,homem,1954,,3550308,SP,prosa,https://pt.wikipedia.org/wiki/S%C3%A9rgio_Danese,conferida,2026-12-24
+Q130677782,Akins Kintê,homem,1984,,3550308,SP,poesia,https://www.wikidata.org/wiki/Q130677782,conferida,2026-12-24
+Q138588350,Ray Tavares,mulher,1993,,3550308,SP,romance|conto,https://pt.wikipedia.org/wiki/Ray_Tavares,conferida,2026-12-24
+Q139480775,Rodrigo Ortiz Vinholo,homem,1988,,3550308,SP,poesia|conto|fantasia,https://pt.wikipedia.org/wiki/Rodrigo_Ortiz_Vinholo,conferida,2026-12-24
+Q18707099,Hamilton Maluly,homem,1941,2014,3551207,SP,teatro,https://pt.wikipedia.org/wiki/Hamilton_Maluly,direta,2026-12-24
+Q16940697,Roger Franchini,homem,1977,,3551702,SP,romance,https://pt.wikipedia.org/wiki/Roger_Franchini,conferida,2026-12-24
+Q130480571,Binho,homem,1964,,3552809,SP,poesia,https://www.wikidata.org/wiki/Q130480571,conferida,2026-12-24
+Q130634360,Zainne Lima,mulher,1994,,3552809,SP,poesia,https://www.wikidata.org/wiki/Q130634360,conferida,2026-12-24
+Q106256004,Edison Veiga,homem,1984,,3553807,SP,infantil,https://pt.wikipedia.org/wiki/Edison_Veiga,conferida,2026-12-24
+Q10308742,José Altino Machado,homem,1924,2011,3554102,SP,conto,https://pt.wikipedia.org/wiki/Jos%C3%A9_Altino_Machado,conferida,2026-12-24
+Q16141946,Abelardo Belarmino,homem,1933,1994,3554102,SP,poesia|teatro,https://pt.wikipedia.org/wiki/Abelardo_Belarmino,direta,2026-12-24
+Q463533,Michel Temer,homem,1940,,3554508,SP,poesia,https://pt.wikipedia.org/wiki/Michel_Temer,conferida,2026-12-24
+Q672004,Mário Ferreira dos Santos,homem,1907,1968,3554508,SP,romance,https://pt.wikipedia.org/wiki/M%C3%A1rio_Ferreira_dos_Santos,conferida,2026-12-24
+Q97013727,Carlos de Assumpção,homem,1927,,3554508,SP,poesia,https://pt.wikipedia.org/wiki/Carlos_de_Assump%C3%A7%C3%A3o,conferida,2026-12-24
+Q29474204,Milton Célio,homem,1953,,3555406,SP,infantil|poesia,https://pt.wikipedia.org/wiki/Milton_C%C3%A9lio,conferida,2026-12-24
+Q28357746,Laureano,homem,1909,1996,3557006,SP,poesia,https://pt.wikipedia.org/wiki/Laureano,direta,2026-12-24
+Q10342367,Osvaldo Rodrigues Póvoa,homem,1925,2023,1707009,TO,crônica,https://pt.wikipedia.org/wiki/Osvaldo_Rodrigues_P%C3%B3voa,conferida,2026-12-24
+Q119217839,Adão Almeida,homem,1971,,1720309,TO,poesia|cordel|conto,https://pt.wikipedia.org/wiki/Ad%C3%A3o_Almeida,conferida,2026-12-24

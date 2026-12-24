@@ -1,0 +1,1465 @@
+id,nome,decisao,generos,motivo
+Q12087,Austregésilo de Athayde,entra,conto|crônica,o verbete lista contos e crônicas publicados
+Q12304,Danton Jobim,entra,poesia,jornalista com livro de poesias de 1921
+Q78023,Júlia da Silva Bruhns,ja_esta,,"Julia_Mann: nome de casada, mesma cidade e anos"
+Q89077,João Batista Reus,nao_entra,,"padre e místico, só liturgia e devoção"
+Q136059,Carlos María Ramírez,nao_entra,,"uruguaio, só nasceu no Rio Grande do Sul"
+Q164797,Paulo Freire,nao_entra,,educador e filósofo; o verbete não cita obra literária
+Q215623,Vilém Flusser,nao_entra,,filósofo; livros de filosofia e linguagem
+Q230578,Fernando Henrique Cardoso,nao_entra,,"sociólogo e político, sem obra literária"
+Q247510,Zélia Fonseca,nao_entra,,sem confirmação: cantora que também faz poesia; falta obra literária publicada
+Q265179,Rita Lee,entra,infantil,série infantil Dr. Alex e outros livros juvenis
+Q273336,Deborah Colker,nao_entra,,Coreógrafa; sem texto literário
+Q337849,José Lutzenberger,nao_entra,,ambientalista; só ensaios; crônicas são do pai
+Q373420,Bruna Surfistinha,nao_entra,,relatos autobiográficos
+Q463533,Michel Temer,entra,poesia,"político com o livro de poemas ""Anônima Intimidade"""
+Q513067,Joyce Cavalcante,ja_esta,,Joice_Maria_de_Figueiredo_Cavalcânti: mesmo ano e cidade
+Q518766,Aldo Rebelo,nao_entra,,político; obras de política e defesa
+Q548008,Lindanor Celina,entra,romance|crônica,quatro romances e livro de crônicas
+Q584346,Corina Novelino,entra,romance,Assina romance mediúnico ambientado no tempo de Jesus
+Q611736,MV Bill,nao_entra,,"rapper, livros de reportagem social; parecido é outra pessoa"
+Q611924,Antônio Ermírio de Moraes,entra,teatro,Empresário que escreveu três peças
+Q665962,Paulo Evaristo Arns,nao_entra,,cardeal; obra religiosa
+Q672004,Mário Ferreira dos Santos,entra,romance,filósofo com o romance póstumo Homens da Tarde
+Q705114,Newton Mendonça,nao_entra,,Compositor e letrista
+Q712117,Carlos Marighella,entra,poesia,"político que escreveu poemas, entre eles ""Liberdade"""
+Q713054,Bussunda,nao_entra,,sem confirmação: cronista esportivo; falta saber se os dois livros solo são de crônicas
+Q721439,Camargo Guarnieri,nao_entra,,Compositor erudito
+Q727705,Stefan Baciu,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q729048,Olavo de Carvalho,nao_entra,,ensaísta e polemista
+Q737485,Pedro Neschling,entra,teatro|romance,ator com peças escritas e romance publicado
+Q772002,Ben Abraham,nao_entra,,"relatos e história do Holocausto, sem gênero literário indicado"
+Q777506,Rogerio Skylab,entra,poesia|conto,músico com livro de sonetos; parecida é outra pessoa
+Q820676,Hélio Jaguaribe,nao_entra,,cientista político
+Q926855,Jessé Souza,nao_entra,,sociólogo
+Q926898,Casimiro de Abreu,ja_esta,,"Casimiro_de_Abreu: mesmo poeta, mesmo ano de morte"
+Q945400,Marcelo Déda,nao_entra,,Político; poeta só no Wikidata
+Q972239,Ivo Pitanguy,ja_esta,,"Ivo_Pitanguy: mesmo nome, cidade e morte"
+Q980714,Edir Macedo,nao_entra,,Bispo; livros religiosos
+Q982366,Renato Russo,entra,conto,músico a quem a ficha atribui diversos contos
+Q1042647,Braguinha,nao_entra,,Compositor; nenhum dos parecidos é ele
+Q1043196,Carlos Roberto Maciel Levy,nao_entra,,historiador e crítico de arte; parecidos são outras pessoas
+Q1077084,Chris Carter,entra,romance|novela,romances policiais; nascido em Brasília
+Q1248711,Román Sándor Rezek,nao_entra,,poeta húngaro
+Q1378100,Ruy Guerra,entra,poesia|teatro|conto|crônica,"Poeta e dramaturgo, radicado no Brasil desde 1958"
+Q1429273,Flora Süssekind,ja_esta,,"flora-sussekind: mesmo nome incomum, crítica premiada"
+Q1497259,Paulo Fonteles,nao_entra,,sem confirmação: só o Wikidata diz poeta; falta obra ou menção no verbete
+Q1513038,Heleno Fragoso,nao_entra,,jurista; só obras de direito
+Q1579932,Mel Fronckowiak,entra,crônica,atriz com livro que reúne crônicas de viagem
+Q1736139,Geraldo Mattos,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q1747401,Mira Schendel,entra,poesia,"radicada no Brasil, também publicou poesia"
+Q1789947,Carlos Alberto de Nóbrega,nao_entra,,humorista e roteirista de TV
+Q1791215,João Mangabeira,nao_entra,,Jurista e político; o poeta é o irmão Francisco
+Q1791533,Danuza Leão,entra,crônica,colunista com livro de crônicas publicado
+Q1797447,Roberto Simonsen,nao_entra,,"industrial, obras de economia"
+Q1979234,Otávio Frias Filho,entra,teatro|infantil,peças encenadas e livros infantojuvenis
+Q1982492,Merval Pereira,nao_entra,,jornalista; livros de política
+Q1992491,Nilson Fanini,nao_entra,,"Pastor, livros religiosos"
+Q1999056,Henfil,ja_esta,,Henfil: mesmos anos e cidade
+Q2063982,Paulo Antônio Paranaguá,nao_entra,,Historiador de cinema
+Q2066713,Denis Mandarino,entra,conto|romance|poesia,"trilogia de contos, um romance e poesias"
+Q2085377,Erasmo Carlos,nao_entra,,cantor e compositor; parecidos são outras pessoas
+Q2336048,Zé Rodrix,entra,romance,Músico que também publicou ficção; classificado como romancista
+Q2379494,Sérgio Cabral,ja_esta,,Sérgio_Cabral_Filho: mesmos anos e cidade
+Q2505429,Marcos Carneiro de Mendonça,nao_entra,,Historiador e goleiro; poeta era a esposa
+Q2519043,Joaquim Pedro de Andrade,nao_entra,,cineasta e roteirista
+Q2520014,Malba Tahan,entra,conto|romance|infantil,contos e romances juvenis; parecidos são outras pessoas
+Q2555351,Divaldo Franco,nao_entra,,sem confirmação: médium; ficha fala em romances sem citar título; falta confirmar psicografia romanesca
+Q2562985,Werner Zotz,entra,infantil,autor de livros infantojuvenis
+Q2600983,Josep Carner i Puig-Oriol,nao_entra,,poeta catalão
+Q2710419,Cartola,nao_entra,,"compositor; chamado de poeta só pelas canções, sem livro"
+Q2748268,Mário Peixoto,entra,romance|poesia,publicou romance e um livro de poemas; cineasta nascido na Bélgica
+Q2750612,Lázaro Ramos,entra,infantil,"Caderno de Rimas do João e outros infantis, confirmado em busca"
+Q2817308,Carlota Pereira de Queirós,nao_entra,,"médica e política, sem obra literária"
+Q2845017,Ana de Hollanda,entra,teatro,Cantora também dita dramaturga; parecidas são outras pessoas
+Q2857097,Antonieta Dias de Moraes,ja_esta,,Maria_Antonieta_Dias_de_Morais: mesmos anos e cidade
+Q2877217,Regina Echeverria,nao_entra,,Jornalista e biógrafa
+Q2914811,Zeca Baleiro,entra,crônica|infantil,livros de crônicas e um infantil sobre o curupira
+Q2939413,Carlos Méro,entra,poesia|teatro|novela|conto|romance,Obras em vários gêneros literários
+Q3040061,Wal Torres,nao_entra,,sexóloga; livros sobre disforia de gênero
+Q3069763,Ferréz,ja_esta,,ferrez: mesmo autor
+Q3076209,Vasco Taborda Ribas,entra,conto|novela|poesia,publicou contos e poesia; parecido é outra pessoa
+Q3083442,Gloria Perez,nao_entra,,novelista de TV; homônima na base sem data nem cidade para confirmar
+Q3107764,Giselda Leirner,entra,conto|romance,livros de contos e romances
+Q3139664,Maitê Proença,entra,crônica|teatro,livro de crônicas de revista e peças; os parecidos são outra pessoa
+Q3156239,Ivanir Calado,entra,romance|ficção científica,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q3186238,Zé Celso,entra,teatro,encenador e dramaturgo com peças próprias
+Q3238135,Licínio Azevedo,nao_entra,,"cineasta e jornalista, sem livro literário na ficha"
+Q3321300,Andréia Horta,entra,poesia,atriz com o livro de poesia Humana Flor
+Q3336050,Narciso de Andrade,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q3370128,Patrícia Poeta,nao_entra,,jornalista; Poeta é sobrenome
+Q3372704,Pauline Alphen,entra,fantasia|romance|infantil,série de fantasia juvenil premiada na França
+Q3372790,Paulo Aquarone,entra,poesia,poeta visual e digital
+Q3392459,Luis Eduardo Matta,entra,romance|infantil|conto,romancista com livros juvenis
+Q3439728,Rogério Duarte,entra,poesia,designer cuja obra inclui poemas
+Q3467611,Beth Goulart,entra,teatro,"Atriz e dramaturga, autora de peça sobre Clarice"
+Q3490349,Jan Antonín Baťa,nao_entra,,sem confirmação: só o Wikidata diz poeta; falta obra ou gênero literário no verbete
+Q3645559,Bruna Lombardi,entra,poesia|romance|infantil,"Livros de poesia, romance e infantil"
+Q3701664,João Batista de Andrade,entra,romance|infantil,cineasta com vários romances e livros juvenis
+Q3713329,Domingos de Oliveira,entra,teatro|poesia,dramaturgo de teatro e poeta; nenhum parecido é ele
+Q3740514,Fauzi Maluf,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q3815895,Klébi Nori,entra,conto,cantora com o livro de contos Os Castanhos
+Q3847343,Vira Vovk,entra,poesia|prosa|teatro,"poeta radicada no Rio, com treze coletâneas de versos"
+Q3965394,Sousândrade,ja_esta,,"Sousândrade: mesmo autor, mesma cidade e morte em 1902"
+Q4025080,Zíbia Gasparetto,entra,romance|conto|crônica,Romances mediúnicos e crônicas próprias
+Q4143127,Milton Gonçalves,entra,teatro,"ator que escreveu quatro peças, uma delas montada"
+Q4290353,José Joaquim da Cunha Azeredo Coutinho,ja_esta,,"José_Joaquim_da_Cunha_Azeredo_Coutinho: mesmo nome, cidade e morte"
+Q4355039,Elisa Lispector,entra,romance|conto,Romancista e contista com vasta obra
+Q4712064,Alberto Guzik,entra,romance|conto|teatro,"romance, contos e duas peças"
+Q4737635,Alvacir Raposo,entra,poesia,"médico e poeta premiado, com livros de sonetos"
+Q4759965,André Lepecki,nao_entra,,"pesquisador de performance; foi dramaturgista de dança, não autor de peças"
+Q4831062,Aydano Roriz,entra,romance,estreou com romance e publicou outros livros de ficção
+Q4837830,Babi Dewet,entra,romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q4906717,Vanessa de Oliveira,nao_entra,,Sexóloga; relato pessoal e aconselhamento
+Q4956461,Branco Mello,entra,infantil,músico com livro infantil lançado em 2001
+Q5042418,Carlos Morimoto,nao_entra,,Só livros técnicos de informática
+Q5042569,Carlos Wizard,nao_entra,,"empresário, livros de motivação e negócios"
+Q5102768,Manuel de Nóbrega,nao_entra,,"radialista e humorista, sem obra literária"
+Q5102955,Marco Nanini,nao_entra,,ator e diretor; o verbete não cita peça ou livro de sua autoria
+Q5129423,Claudio Tognolli,entra,romance,jornalista com um romance em 2017; parecido é outro
+Q5186289,Cristiane Cardoso,nao_entra,,autoajuda e novelas de TV; o parecido é outra pessoa
+Q5218350,Daniel Ortiz,nao_entra,,autor de telenovelas
+Q5401224,Esther Largman,entra,romance|conto,três romances históricos e contos em coletâneas
+Q5560566,Gil Martins Felippe,nao_entra,,botânico; livros sobre plantas
+Q5576770,Godofredo Rangel,ja_esta,,"Godofredo_Rangel: mesmo escritor de Três Corações, morto em 1951"
+Q5621388,Gustavo Dourado,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q5695240,Gero Camilo,entra,poesia|teatro|conto,Poeta e dramaturgo; livro de contos e peças
+Q5701990,Helen Caldwell,nao_entra,,crítica e tradutora estadunidense
+Q5775451,Cláudio de Araújo Lima,entra,romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q5985051,Luzia de Maria,ja_esta,,Luzia_de_Maria_Rodrigues_Reis: mesmo nome e ano
+Q6004244,Nelson Ned,nao_entra,,cantor; só biografia
+Q6028696,Inez Haynes Irwin,nao_entra,,ficcionista estadunidense apenas nascida no Rio
+Q6072827,Perpetua Flores,nao_entra,,poeta argentina
+Q6291724,"José Bonifácio, o Moço",entra,poesia,"poeta romântico; neto do Patriarca, não a mesma pessoa"
+Q6293425,José Messias,nao_entra,,Compositor e radialista; só canções listadas
+Q6293853,José Reis,nao_entra,,cientista e divulgador
+Q6293860,José Rezende Filho,ja_esta,,"UFSC: José_Resende_Filho (mesmo ano, morte e cidade)"
+Q6298434,João Ximenes Braga,entra,crônica|prosa,colunista de crônicas com livro de histórias
+Q6430826,Chorão,nao_entra,,Músico e letrista
+Q6455375,João Batista Libânio,nao_entra,,teólogo jesuíta; parecido é outra pessoa
+Q6519915,Leilah Assumpção,entra,teatro,dramaturga de Fala Baixo Senão Eu Grito; parecidos são outros
+Q6527189,Leopoldo Serran,entra,romance,Roteirista com dois romances
+Q6701430,Luiz Duarte,entra,teatro|infantil,dramaturgo para adultos e jovens; parecido é outra pessoa
+Q6751115,Manoel de Castro Villas Bôas,nao_entra,,Jornalista de economia e política
+Q6757879,Marcos Losekann,entra,prosa,jornalista com livros de ficção
+Q6757909,Marcos Troyjo,nao_entra,,economista e diplomata; livros de economia
+Q6785017,DeRose,nao_entra,,Livros de ioga; nenhum dos parecidos é ele
+Q6797935,Mayra Dias Gomes,entra,romance,ficção em Fugalaça e Mil e Uma Noites de Silêncio
+Q6844544,Miguel Falabella,entra,teatro,dramaturgo com peças editadas; o parecido é outra pessoa
+Q6844831,Miguel Torres de Andrade,nao_entra,,"ligado a filmes, sem gênero ou livro literário citado"
+Q6949630,Márcia Goldschmidt,nao_entra,,"apresentadora, sem obra literária citada"
+Q7071482,Néstor Perlongher,nao_entra,,"poeta argentino, livros saídos em Buenos Aires e Caracas"
+Q7086628,Olga Maynard,nao_entra,,"autora estadunidense, vida literária fora do Brasil; livros sobre dança"
+Q7105977,Oscar Filho,nao_entra,,humorista; livro autobiográfico
+Q7128787,Hélio Melo,entra,prosa,"filólogo que, segundo a ficha, também escreveu ficção"
+Q7155253,Paulo Marques,nao_entra,,radialista e político; não é o homônimo da UFSC nascido em 1857
+Q7159482,Pedro Bloch,entra,teatro|infantil|poesia,peças de sucesso e dezenas de livros infantojuvenis; naturalizado
+Q7160027,Pedro de Calasans,ja_esta,,Pedro_de_Calasans: mesmo nome e mesma morte em 1874
+Q7264671,Péricles Azambuja,nao_entra,,"historiador do sul e da Antártida, sem obra literária"
+Q7312875,Renê Belmonte,nao_entra,,"roteirista, sem obra literária"
+Q7322687,Ricardo Kotscho,nao_entra,,jornalista; livros de reportagem
+Q7357385,Rodrigo Netto,nao_entra,,guitarrista; só música
+Q7357422,Rodrigo Souza Leão,ja_esta,,"rodrigo-de-souza-leao: mesmo nome, ano e estado"
+Q7364653,Ronald Augusto,entra,poesia,Poeta gaúcho com vários livros
+Q7367312,Rosana Hermann,nao_entra,,Roteirista e blogueira; sem obra literária
+Q7508906,Sidnei Tendler,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q7636770,Sultana Levy Rosenblatt,entra,romance|teatro,romances desde 1951 e uma peça
+Q7800736,Tico Santa Cruz,entra,infantil,cantor com livro infantil
+Q7961409,Waldemar Henrique,nao_entra,,maestro e compositor; o parecido é outra pessoa
+Q8023067,Wilson Fonseca,nao_entra,,maestro e compositor; obras musicais
+Q8198007,Ana Beatriz Barbosa Silva,nao_entra,,Psiquiatra; livros de não ficção
+Q8198037,Ana Luísa Escorel,ja_esta,,ana-luisa-escorel: mesma autora de Anel de Vidro
+Q8199622,Angelina Soares,nao_entra,,militante e jornalista anarquista
+Q8245216,Beatriz Góis Dantas,nao_entra,,antropóloga
+Q8350207,Constança Lucas,nao_entra,,"sem confirmação: Poeta só no Wikidata; o verbete fala apenas de artista, falta obra ou gênero"
+Q8354732,Denise Campos de Toledo,nao_entra,,Livros de economia e finanças
+Q8774862,Elio Gaspari,nao_entra,,jornalista; livros de história política
+Q9002511,Heloneida Studart,entra,romance|infantil|teatro,"Vários romances, um infantil e teatro"
+Q9052204,Olyr Zavaschi,nao_entra,,"sem confirmação: Jornalista; cronista só na categoria, falta livro de crônicas"
+Q9057111,Paulo Ferraz,ja_esta,,paulo-ferraz: mesmo nome
+Q9092563,Valéria Polizzi,entra,crônica|infantil,livros de crônicas para adolescentes
+Q9583971,Adriano Marcena,entra,teatro|conto,dramaturgo com peças editadas e livro de contos
+Q9584396,Adísia Sá,entra,prosa,"entre os livros há literatura, como Capitu conta Capitu"
+Q9587986,Agilmar Machado,nao_entra,,jornalista; só história regional e da comunicação
+Q9592867,Aidenor Aires,ja_esta,,"Aidenor_Aires: mesmo poeta radicado em Goiás, nascido em 1946"
+Q9600126,Alcides Carneiro,entra,poesia,político também apresentado como poeta e trovador
+Q9600252,Alcione Guimarães,entra,poesia|conto,poeta premiada também por contos
+Q9600994,Aleksander Henryk Laks,nao_entra,,"sobrevivente do Holocausto e palestrante, sem gênero literário"
+Q9601374,Alessandro Buzo,entra,romance,"romance Guerreira (Global, 2007), confirmado em busca"
+Q9601846,Alexandre Azevedo,entra,crônica|teatro|romance|conto|novela|infantil|poesia,"Autor de vários gêneros, com muitos infantis"
+Q9603196,Alfredo Sternheim,nao_entra,,"cineasta, livros sobre cinema e autobiografia"
+Q9604056,Aline França,ja_esta,,"aline-franca: mesmo nome, romancista baiana premiada"
+Q9604335,Allan Pitz,entra,poesia|romance|conto|crônica|infantil,livros em vários gêneros literários
+Q9608989,Alves da Mota,ja_esta,,UFSC: Alves_da_Mota (mesma cidade e morte; o ano de nascimento diverge)
+Q9610041,Amaury Jr.,nao_entra,,apresentador; colunismo social
+Q9612382,Ana Maria Moretzsohn,nao_entra,,Autora de telenovelas; romance policial apenas em preparo
+Q9612653,Ana Terra,entra,infantil,ilustradora com livros infantis próprios; a parecida é a compositora
+Q9616412,Annette Clotilde Portugal Macedo,entra,poesia,poeta paranaense; o parecido é outra pessoa
+Q9616762,Anselmo Domingos,nao_entra,,Editor; novelas eram para o rádio
+Q9618229,Antonio Rezk,nao_entra,,"político, ensaios sociais"
+Q9620768,Antônio Alfredo da Gama e Melo,nao_entra,,"político e filósofo, sem obra literária"
+Q9620776,Antônio Alvarez Parada,entra,poesia,chamado de poeta; também historiador de Macaé
+Q9620912,Augusto de Lima Júnior,entra,romance|poesia,três romances e livros de poesia
+Q9621049,Antônio Bivar,ja_esta,,"Antônio_Bivar: mesmo nome, cidade e ano de morte"
+Q9621381,Antônio Cirilo,nao_entra,,"pastor e cantor, sem obra literária citada"
+Q9621802,Antônio Geraldo Ramos Jubé,ja_esta,,"Antônio_Geraldo_Ramos_Jubé: mesmo nome, anos e cidade"
+Q9621911,Antônio Herculano de Sousa Bandeira Filho,ja_esta,,UFSC: A._H._de_Sousa_Bandeira_Filho (mesmos anos e cidade)
+Q9621952,"Antônio Joaquim Pires de Carvalho e Albuquerque, barão de Vila Viçosa",nao_entra,,"jurista e deputado, sem obra literária"
+Q9622201,Antônio Lopes de Sá,nao_entra,,"contador, sem obra literária citada"
+Q9622272,Antônio Manoel,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q9622730,Antônio Pompeu de Sousa Brasil,nao_entra,,"médico e político, sem obra literária; parecidos são outros"
+Q9623003,Antônio Tenório,nao_entra,,Judoca; nada de literário
+Q9623066,Antônio Vale Caldre Fião,ja_esta,,"José_Antônio_do_Vale_Caldre_Fião: mesmo nome, ano de morte e cidade"
+Q9629965,Arno Philipp,entra,conto|novela|infantil,"teuto-brasileiro, escreveu novelas e contos em alemão, também para crianças"
+Q9636232,Atilio Bari,entra,teatro|infantil,dramaturgo premiado em literatura infantojuvenil
+Q9644491,Balduíno Rambo,entra,romance,padre botânico que publicou romance em 1960
+Q9654082,Benedicto Monteiro,entra,poesia|prosa,Estreou com poesia; depois livros de ficção
+Q9654810,Bento Soares,nao_entra,,cronista esportivo; livro sem indicação de crônicas
+Q9661780,Maria Martins,nao_entra,,escultora; ficha não traz gênero literário dela
+Q9666526,Breno Caldeira,entra,romance|conto|teatro,"Romances, contos e teatro na lista de obras"
+Q9672881,Caio de Melo Franco,entra,poesia,"diplomata com vários volumes de versos, como Urna"
+Q9696709,Carl Jansen,entra,romance|infantil,"Folhetim e romance regionalista, além de livro infantil; carreira no Brasil"
+Q9696734,Carla Pompeu,entra,teatro,Escreveu cerca de trinta peças
+Q9696826,Carlos Alberto Soffredini,entra,teatro,Dramaturgo com várias peças próprias
+Q9696884,Carlos Augusto Segato,entra,prosa,vários títulos de ficção por editoras juvenis; gênero não declarado
+Q9696887,Carlos Augusto Viana,entra,poesia,vários livros de poesia; o parecido é outra pessoa
+Q9696946,Carlos Castelo,entra,crônica|poesia|novela|infantil,"crônicas, poesia, novela policial e juvenil; parecido é outro"
+Q9696953,Carlos Chagas,nao_entra,,jornalista político; o parecido é o cientista
+Q9696989,Carlos D'Alge,entra,poesia|conto|crônica,"luso-brasileiro de carreira em Fortaleza, cronista com livro de poesia"
+Q9696999,Carlos Dias Fernandes,ja_esta,,Carlos_Dias_Fernandes: mesmo nome e ano de morte
+Q9697018,Carlos Eduardo Drummond,entra,poesia|prosa,poeta com dois livros de poesia e um de ficção
+Q9697033,Eduardo,nao_entra,,rapper; livro sem gênero literário indicado
+Q9697092,Carlos Gerbase,entra,romance|conto,cineasta com vários romances e contos
+Q9697195,Carlos Maltz,entra,prosa,músico com uma obra de ficção
+Q9697201,Carlos Marcelo,nao_entra,,Jornalista e biógrafo
+Q9697246,Carlos Velloso,nao_entra,,jurista; obras de direito
+Q9697270,Carlos Oswald,nao_entra,,"pintor e gravador, sem obra literária citada"
+Q9697279,Carlos Patati,entra,romance|ficção científica,quadrinista com um romance de ficção científica
+Q9697374,Carlos Urbim,entra,infantil|poesia,"Livros infantojuvenis, com uso de poesia"
+Q9697402,Carlos da Costa Pereira,nao_entra,,Historiador; o parecido é outra pessoa
+Q9697414,Carlos de Faria,nao_entra,,"sem confirmação: só ""escritor"" e link de site de poetas; falta gênero ou obra (o Carlos Faria de 1912 é outro)"
+Q9697434,Carlos von Koseritz,entra,novela,"Teuto-brasileiro de carreira no RS; publicou ficção, sobretudo novelas"
+Q9697473,Carmen Monegal,nao_entra,,historiadora e atriz; nenhum gênero ou obra literária
+Q9697659,Carolina von Koseritz,ja_esta,,Carolina_von_Kozeritz: mesma cidade e morte
+Q9697976,Carvalho Neto,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q9716490,Celeste Gobbato,nao_entra,,"Agrônomo, livros sobre uva e vinho"
+Q9717334,Celso Gomes de Matos,entra,crônica,jornalista com crônicas entre as obras
+Q9717752,Celso Sisto,entra,infantil|poesia,narrativas e poesia para crianças e jovens
+Q9717769,Celso Unzelte,nao_entra,,"jornalista, livros sobre futebol"
+Q9775293,Cleodon Silva,nao_entra,,"militante operário, sem obra literária"
+Q9785757,Cláudio Bastos,nao_entra,,sociólogo e dicionarista
+Q9786886,Cláudio Valério da Silva,entra,poesia,"Radialista e político, também poeta"
+Q10260438,Cora Rónai,entra,infantil|crônica,cronista de jornal e autora de livros infantojuvenis
+Q10261375,Crayton Sarzy,nao_entra,,autor de telenovelas; livro citado sem gênero literário
+Q10261624,Cristiane Dantas,entra,infantil|novela,autora infantil premiada com novela
+Q10261633,Cristiano Cartaxo,entra,poesia,chamado de poeta; livro póstumo A Musa Quase Toda
+Q10262351,Cunha Neto,entra,cordel,cordelista com vários livros
+Q10262551,Cuíca de Santo Amaro,entra,cordel|poesia,Cordelista e trovador; o parecido é outra pessoa
+Q10263605,DJ Raffa,nao_entra,,DJ; livro sobre a própria trajetória
+Q10263680,Dad Squarisi,entra,infantil,"radicada em Brasília, tem livro de mitologia para crianças"
+Q10263804,Dalva Lazaroni,entra,teatro,Coautora de peça com Domingos Oliveira
+Q10263923,Daniel Bueno,entra,poesia,o verbete o chama de poeta; não é o homônimo de São Paulo que já está no site
+Q10263971,Daniel Lins,nao_entra,,Filósofo; ensaios
+Q10263985,Daniel Pellizzari,entra,romance|conto,dois romances e livros de contos
+Q10264225,Dario Augusto Ferreira da Silva,entra,teatro,Deixou dramas e comédias
+Q10265091,Denise Paraná,nao_entra,,biógrafa de Lula; só não ficção
+Q10265154,Deoclécio Lima de Siqueira,nao_entra,,"aviador, livros de história da aviação"
+Q10265808,Deusdedit Leitão,nao_entra,,"Historiador, sem gênero literário na ficha"
+Q10266562,Diogo Gomes Carneiro,ja_esta,,"Diogo_Gomes_Carneiro: mesmo nome e anos, 1618 a 1676"
+Q10267657,Diógenes da Cunha Lima,ja_esta,,"Diógenes_da_Cunha_Lima: mesmo nome, ano e cidade"
+Q10268194,Domício Proença Júnior,nao_entra,,Livros de estudos estratégicos
+Q10268300,Donizetti Adalto,nao_entra,,sem confirmação: peças de juventude sem título; falta o gênero dos livros listados
+Q10268398,Dorgival Terceiro Neto,nao_entra,,político; livros jurídicos e de memória local
+Q10268473,Douglas Diegues,entra,poesia,poeta com vários livros em portunhol
+Q10268933,Duca Leindecker,entra,prosa,"Músico com três livros de título literário, sem gênero indicado"
+Q10269231,Dário Teixeira Cotrim,nao_entra,,sem confirmação: só WD e categoria dizem poeta; obras citadas são de história; falta livro de versos
+Q10269363,Dóris Fleury,entra,romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10270461,Edmundo Acácio Soares Moreira,nao_entra,,"jurista e acadêmico, sem gênero nem obra literária"
+Q10270484,Edmundo Souto,entra,infantil|teatro,compositor com livro infantil e peça musical infantil
+Q10270542,Edson Marques,entra,poesia,"poeta, autor de ""Mude"""
+Q10270622,Eduardo Bakr,entra,teatro|infantil,peças de teatro e livros infantojuvenis
+Q10270630,Eduardo Bueno,entra,crônica,jornalista e historiador com um livro que reúne crônicas
+Q10270738,Eduardo Mário Tavares,entra,poesia,"Diácono e poeta, letrista de hino municipal"
+Q10270770,Eduardo San Martin,ja_esta,,Eduardo_Serrano_San_Martin: mesmo nome e cidade
+Q10270921,Edy Leopoldo Tremel,ja_esta,,"Edi_Lepoldo_Tremel: mesmo ano e cidade, só muda a grafia"
+Q10271794,Eli Brasiliense,ja_esta,,Eli_Brasiliense: mesmas datas e cidade
+Q10271845,Eliane Lage,nao_entra,,Atriz; ficha sem obra nem gênero literário
+Q10271981,Elizabeth Jhin,entra,romance,"autora de TV que também escreveu romances, como Armadilha Amorosa"
+Q10272085,Elvandro Burity,entra,poesia|crônica,livros de poemas e um que reúne crônicas
+Q10272129,Elza Paxeco,nao_entra,,filóloga portuguesa; estudos literários
+Q10272155,Elói Teles de Morais,entra,cordel,fundou academia de cordelistas; história do Crato em versos
+Q10272397,Emiliano José,nao_entra,,"jornalista e político, sem gênero literário"
+Q10272598,Emília Bandeira de Melo,ja_esta,,"Carmem_Dolores: é o pseudônimo dela, mesmos anos e cidade"
+Q10274015,Ernani Simas Alves,nao_entra,,médico e biógrafo
+Q10277751,Etelvina Amália de Siqueira,ja_esta,,"Etelvina_Amália_de_Siqueira: mesmo nome, cidade e morte em 1935"
+Q10277786,Ethevaldo Siqueira,nao_entra,,Jornalista de tecnologia
+Q10278153,Eugenio Cordeiro,nao_entra,,"só chamado de escritor, sem gênero nem obra literária"
+Q10278265,Eurico Cruz,nao_entra,,magistrado; o conto citado é de Nelson Rodrigues
+Q10278283,Euro Brandão,nao_entra,,Engenheiro e filósofo; sem obra literária
+Q10278402,Evaldo Gonçalves,nao_entra,,"só chamado de escritor, sem gênero nem obra literária"
+Q10278413,Evandro Berlesi,entra,romance|conto,cineasta com três romances
+Q10278418,Evandro Mesquita,entra,teatro,"Músico e ator, também autor teatral"
+Q10279160,Fabião das Queimadas,entra,poesia,"poeta popular e cantador potiguar, autor de romances de boi em verso"
+Q10280964,Felipe Aquino,nao_entra,,"apologeta católico, livros de religião"
+Q10281205,Fernandes Lima,nao_entra,,político; escritos de história municipal
+Q10281212,Fernando Abbott Galvão,nao_entra,,diplomata e político
+Q10281274,Fernando Brant,nao_entra,,Letrista e compositor
+Q10281297,Fernando Chuí,entra,infantil,"músico, coautor do infantil Filosofia Brincante"
+Q10281301,Fernando Coni Campos,entra,prosa,"Livros Uma Fábula e Cheiro de Nascença, sem gênero indicado"
+Q10281401,Fernando Kavera,entra,conto|romance|poesia,"publicou contos, romances e poemas"
+Q10281418,Fernando Lucchese,nao_entra,,cardiologista; livros de saúde
+Q10281658,Ferreira Itajubá,ja_esta,,"Manuel_Virgílio_Ferreira_Itajubá: mesmo nome, morte e cidade"
+Q10281670,Ferreyra dos Santos,ja_esta,,UFSC: Luís_Ferreira_dos_Santos (mesmo ano e cidade)
+Q10282609,Firmino Rocha,ja_esta,,"Firmino_Rocha: mesmo nome e cidade, poeta"
+Q10283032,Flávia Muniz,entra,infantil|novela,Muitos livros infantis e novela juvenil
+Q10283043,Flávia Schilling,nao_entra,,Socióloga; livros acadêmicos
+Q10283068,Flávio Gikovate,nao_entra,,psiquiatra; livros de psicologia
+Q10284736,Francisco Eduardo Pizzolante,nao_entra,,"advogado, obras jurídicas"
+Q10284907,Francisco Leal de Queiroz,ja_esta,,"Francisco_Leal_de_Queiroz: mesmo nome, ano e cidade"
+Q10284959,Francisco Manuel Raposo de Almeida,entra,teatro|romance|poesia,luso-brasileiro com peças e romance publicados no Brasil
+Q10285385,Francisco de Oliveira,nao_entra,,sociólogo; o nome parecido é de outra pessoa
+Q10285461,Francisco de Sá Brito,entra,poesia|romance,poemas e romances na revista do Partenon Literário
+Q10285527,Frank Jorge,entra,crônica|poesia,Escreveu crônicas e tem livro em coleção de poemas
+Q10285724,Fred Jorge,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q10286911,Fábio Sombra,entra,cordel|infantil|poesia,Cordelista e autor de livros para jovens
+Q10286920,Fábio Zugman,nao_entra,,livros de administração
+Q10286925,Fábio do Nascimento Barros,ja_esta,,Fábio_de_Barros: mesmos anos e cidade
+Q10286928,Fábio de Melo,entra,conto,"contos em Mulheres de Aço e de Flores, confirmado em busca"
+Q10287005,Fátima Quintas,entra,conto|crônica,contista e cronista no verbete
+Q10287850,Gabriel Chalita,entra,conto|infantil,"contos em Mulheres de Água e livro infantil, confirmado em busca"
+Q10287885,Gabriel Perissé,nao_entra,,ensaísta e educador; o título premiado é paradidático
+Q10288590,Gaía Passarelli,entra,crônica|prosa,livros de crônicas e um de ficção
+Q10289051,Geraldo Ferraz,nao_entra,,historiador do cangaço
+Q10289431,Gian Danton,entra,novela|romance|infantil|ficção científica,"novelas, romances juvenis e livro infantil, além de quadrinhos"
+Q10289496,Gil Correia,entra,poesia,Poemas em várias antologias
+Q10289577,Gilberto Teixeira,nao_entra,,Cantor; os contos da feira são relatos e depoimentos
+Q10289641,Gilson Rodolfo Martins,nao_entra,,arqueólogo; obras de arqueologia
+Q10289956,Giselle Jacques,entra,romance|conto|poesia,"romancista e contista, começou com poesias"
+Q10290046,Glauco Ortolano,entra,poesia|romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10290184,Glorinha Beuttenmüller,nao_entra,,"fonoaudióloga, livros técnicos"
+Q10292962,Gulnara Lobato de Morais,nao_entra,,tradutora; único livro próprio é biografia
+Q10293092,Gustavo Cerbasi,nao_entra,,consultor financeiro; finanças pessoais
+Q10293121,Gustavo Magno,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10293128,Gustavo Neves,nao_entra,,jornalista; sem gênero ou obra literária
+Q10293139,Gustavo Reiz,entra,teatro,"autor de peças juvenis, além de telenovelas"
+Q10293193,Guto Franco,nao_entra,,sem confirmação: tem o livro O Barbeiro de Valladolid; falta saber o gênero
+Q10293300,Gérson de Abreu,nao_entra,,"Apresentador; crônicas avulsas, sem livro"
+Q10293331,Thedy Corrêa,entra,poesia|conto,músico com livro de poemas e outros de contos
+Q10293960,Haroldo Costa,nao_entra,,"ator e produtor, livros sobre samba e roteiro de quadrinhos"
+Q10294377,Heitor Pinto da Luz e Silva,nao_entra,,"Farmacêutico, sem obra literária citada"
+Q10294378,Heitor Rosa,entra,crônica|prosa,cronista em jornal médico e autor de vários livros literários
+Q10294399,Helder Caldeira,entra,romance,"autor do romance ""Águas Turvas"""
+Q10294452,Helena Lima Santos,nao_entra,,historiadora e memorialista; textos de história local
+Q10294460,Helena Ramos,nao_entra,,atriz; nenhuma obra literária na ficha
+Q10294501,Helio Begliomini,entra,crônica|poesia,Médico com livros de crônicas; não é Canena
+Q10294941,Henryk Siewierski,entra,poesia,polonês com carreira na UnB desde 1986; livro de poemas lançado em São Paulo
+Q10295146,Hermes Leal,entra,romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10295249,Heródoto Barbeiro,nao_entra,,jornalista; didáticos de história
+Q10295533,Higino Cunha,ja_esta,,"Higino_Cunha: mesmo nome e anos, 1858 a 1943"
+Q10295587,Hilton Marques,entra,teatro,dramaturgo no verbete; o Wikidata o chama de romancista
+Q10298322,Hosmany Ramos,nao_entra,,sem confirmação: o romance citado é amoroso; falta a lista de livros para ver se há ficção
+Q10298787,Hugo Pontes,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10298808,Hugo Vera,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q10298820,Frei Hugolino,nao_entra,,"religioso e parapsicólogo, sem obra literária"
+Q10298875,Humberto Gessinger,entra,infantil|crônica,músico com livro infantil e crônicas reunidas
+Q10299190,Hélio Holanda Melo,nao_entra,,sem confirmação: Livros sobre a mata sem gênero informado; falta saber se são contos ou relatos
+Q10299622,Iara Almansa Carvalho,entra,conto|crônica|poesia,"Contista, cronista e poeta"
+Q10299781,Idalberto Chiavenato,nao_entra,,autor de administração e recursos humanos
+Q10303532,Iracema M. Régis,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10303802,Isabel Lustosa,nao_entra,,sem confirmação: Historiadora; falta saber se o livro para crianças é literário
+Q10303999,Isolino Leal,entra,poesia|crônica,"Poeta e cronista, com livro de crônicas de 1921"
+Q10304033,Israel Dias Novaes,nao_entra,,"cronista só político em jornal, sem livro literário"
+Q10304361,Ivan Americano da Costa,entra,poesia,"jurista também poeta, com poema citado"
+Q10304364,Ivan Bichara,entra,prosa,três livros de título ficcional (1984-1995); gênero não declarado
+Q10304414,Ivani Ribeiro,nao_entra,,autora de rádio e telenovela
+Q10304462,Ivo Patarra,nao_entra,,"jornalista, sem obra citada"
+Q10304554,Içami Tiba,nao_entra,,psiquiatra; livros de educação e autoajuda
+Q10304779,Jacob Gorender,nao_entra,,historiador; só ensaios
+Q10304854,Jader Benuzzi Martins,nao_entra,,Físico; divulgação e história da ciência
+Q10304912,Jaime Abram Lerner,entra,romance|novela|conto,"Cineasta com romances, novelas e contos"
+Q10304968,Jaime Pinsky,nao_entra,,historiador e editor
+Q10304972,Jaime Sodré,nao_entra,,"historiador, estudos afro-brasileiros; não é o parecido"
+Q10306482,Jayme Paviani,ja_esta,,"Jayme_Paviani: mesmo nome, ano e cidade"
+Q10306492,Jayro Luna,entra,poesia,"Poeta premiado, com vários livros"
+Q10306513,Jean-Claude R. Alphen,ja_esta,,jean-claude-alphen: mesmo autor
+Q10306556,Jean Marcel Carvalho França,nao_entra,,"historiador, obra acadêmica"
+Q10306776,Jerônimo Jardim,entra,infantil|teatro,compositor com livros infantis e peças
+Q10306839,Jesus Barros Boquady,ja_esta,,"Jesus_Barros_Boquady: mesmo nome, anos e cidade"
+Q10307081,Joaquim Assis,nao_entra,,Cineasta e roteirista
+Q10307150,Joaquim Felizardo,nao_entra,,"Historiador, livros de política"
+Q10307209,Joaquim Inácio de Carvalho Filho,nao_entra,,"político, estudos regionais"
+Q10307295,Joaquim Maria Guimarães Botelho,entra,romance|conto,romances e livro de contos
+Q10307379,Monsenhor Chaves,nao_entra,,Historiador; o parecido é outra pessoa
+Q10307545,Jocelyn Brasil,nao_entra,,livros de política e futebol
+Q10308108,Jorge Escosteguy,nao_entra,,"jornalista, livros de reportagem"
+Q10308225,Jorge Ricardo Coutinho Machado,entra,conto,Livro de contos de 1991 e antologias paraenses
+Q10308742,José Altino Machado,entra,conto,cinco livros de contos
+Q10308881,José Arthur Bogéa,nao_entra,,"crítico e professor, sem obra literária na ficha"
+Q10308882,José Artulino Besen,nao_entra,,padre; obras religiosas e de história
+Q10308911,José Augusto Minarelli,nao_entra,,livros de carreira e emprego
+Q10308977,José Bernardino Bormann,ja_esta,,Bernardino_Bormann: mesmos anos e mesmo nome de uso
+Q10309074,José Carlos Aragão,entra,infantil|teatro,dramaturgo com muitos livros infantis
+Q10309132,José Carlos Veiga Lopes,entra,conto|novela,contos regionalistas e um romancete dos Campos Gerais
+Q10309166,José Castellani,nao_entra,,historiador da maçonaria
+Q10309240,José Cândido da Silva Muricy,ja_esta,,"General_José_Cândido_da_Silva_Murici: mesmos anos e cidade, militar"
+Q10309564,J. Guimarães Menegale,entra,prosa,jurista com livro de ficção listado
+Q10309577,Professor Hermógenes,nao_entra,,Livros de ioga e autoajuda
+Q10309688,José Joaquim de Andrade Neves Neto,ja_esta,,"José_Joaquim_de_Andrade_Neves_Neto: mesmo nome, ano e cidade"
+Q10309708,José Jorge,entra,poesia,"chamado de poeta, embora as obras listadas sejam espíritas; não é nenhum parecido"
+Q10309821,José Luís Bittencourt,nao_entra,,político e jurista; sem gênero literário na ficha
+Q10309962,José Maria Nunes Marques,entra,poesia|crônica,educador e poeta; livro de poesias e textos reunidos
+Q10310112,José Medina,nao_entra,,cineasta; escreveu só para rádio e cinema
+Q10310237,Meira Penna,nao_entra,,sem confirmação: maioria é ensaio; falta saber se Cândido Pafúncio e Urânia são ficção
+Q10310297,José Penalva,nao_entra,,Compositor e musicólogo
+Q10310438,José Rocha,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q10310831,José de Paiva Netto,entra,poesia,"a ficha o chama de poeta, sem citar livro de versos; parecidos são outros"
+Q10310856,José de Souza Alencar,nao_entra,,"sem confirmação: dito cronista, mas falta saber se havia crônica além da coluna social"
+Q10310900,J. Silvestre,nao_entra,,apresentador de TV; sem obra literária
+Q10311199,João Borges Fortes,nao_entra,,militar e historiador
+Q10311397,João Daudt de Oliveira,nao_entra,,político e empresário; sem obra literária
+Q10311432,João Elias,entra,poesia|prosa,Humorista com livros de poemas e de causos
+Q10311449,João Falcão,ja_esta,,UFSC: João_Barreto_Falcão_Neto
+Q10311495,João Firmino Cabral,entra,cordel,cordelista sergipano
+Q10311725,João Leonir Dall'Alba,nao_entra,,padre e historiador regional
+Q10311861,João Martins de Athayde,entra,cordel|poesia,"Cordelista e editor de folhetos, nascido em Ingá"
+Q10311877,João Melchíades,ja_esta,,"O_Cantor_da_Borborema: é o apelido dele, mesma cidade e ano"
+Q10312195,João Santana,entra,romance,Publicou um romance em 2002
+Q10312314,João Vicente da Silva,entra,cordel,cordelista com muitos folhetos
+Q10312335,João Wilson Mendes Melo,entra,crônica|poesia,publicou crônicas e poemas em jornais
+Q10312450,João de Brito Lima,ja_esta,,João_de_Brito_e_Lima: mesmos anos
+Q10312471,João de Deus Barbosa de Jesus,nao_entra,,jornalista e político; sem obra na ficha; parecido é outra pessoa
+Q10312513,João de Minas,entra,crônica|conto|romance,"Crônicas sertanejas, contos policiais e romances urbanos"
+Q10312647,Juarez Cirino dos Santos,nao_entra,,"jurista, obras de direito penal"
+Q10312706,Judith Jabur de Moura,entra,romance|poesia|conto|infantil,"romancista, poeta, contista e autora infantil"
+Q10312890,Julieta de Melo Monteiro,ja_esta,,Julieta_de_Melo_Monteiro: mesmo nome e ano de morte
+Q10313078,Jurandir Freire Costa,nao_entra,,"psicanalista, só ensaios"
+Q10313297,Jáder Moreira de Carvalho,ja_esta,,"Jáder_Carvalho: mesmo ano e cidade, nome encurtado"
+Q10313317,Jésus Gonçalves,entra,poesia,poeta paulista em vida; mensagens póstumas não contam
+Q10313342,Jônathas Nunes,nao_entra,,sem confirmação: falta o gênero de A Moça da Igreja e o Homem da Rosa Vermelha; o resto não é ficção
+Q10313478,Júlio Braga,nao_entra,,sem confirmação: Antropólogo; falta saber se Contos Afro-Brasileiros é autoral ou coleta
+Q10313906,Karlos Rischbieter,nao_entra,,sem confirmação: falta saber se Outonal é ficção ou relato de viagem
+Q10314480,Kizzy Ysatis,entra,romance|fantasia,romances de literatura fantástica gótica
+Q10314508,Kleber Mazziero,entra,teatro|poesia|romance,"peças publicadas, poemas e romances"
+Q10314524,Kléber Borges de Assis,entra,romance,um romance publicado em 1998
+Q10316540,Laura Elias,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q10316617,Lauro Trevisan,entra,poesia,"Autoajuda na maioria, mas tem livros de poesia"
+Q10316692,Laís Chaffe,entra,poesia|conto|infantil,"haicais, poemas infantis e minicontos"
+Q10316773,Leandro Fortes,nao_entra,,"jornalista, sem obra literária na ficha"
+Q10316861,Leda Nagle,nao_entra,,jornalista e apresentadora
+Q10317043,Leilane Neubarth,nao_entra,,jornalista; livro sem gênero literário indicado
+Q10317301,Leon Eliachar,entra,prosa,humorista com vários livros próprios de humor; naturalizado
+Q10317372,Leonardo de Nossa Senhora das Dores Castelo Branco,ja_esta,,"Leonardo_de_Nossa_Senhora_das_Dores_Castelo_Branco: mesmo nome, anos e cidade"
+Q10317393,Leoni Iório,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q10317405,Leonor Bassères,entra,infantil,"Escritora infantojuvenil, além de telenovelas"
+Q10317410,Leonor Lambertini,nao_entra,,novelista e roteirista de TV
+Q10317648,Letícia Dornelles,entra,infantil,"Série infantil As Aventuras de Patrick, além de novelas de TV"
+Q10317804,Leôncio Vasconcelos,entra,poesia,Publicou o livro de poemas Teus Olhos
+Q10319739,Loraine Slomp Giron,nao_entra,,historiadora
+Q10320320,Luciano Pires,nao_entra,,cartunista; livros de reflexão e viagem
+Q10320328,Luciano Siqueira,entra,crônica,médico e político com livro de crônicas
+Q10320353,Lucilo Varejão Neto,nao_entra,,sem confirmação: Ensaísta; falta o gênero de Amar é menos do que ter amado e Quase textos
+Q10320371,Lucio Manfredi,entra,ficção científica,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10320552,Luis Maffei,ja_esta,,luis-maffei: mesmo nome
+Q10320593,Luiz Alberto Machado,entra,poesia|teatro|infantil,"livros de poesia, infantis e peças"
+Q10320604,Luiz Antonio Mello,entra,romance|crônica,romance 5 e 15 e atuação como cronista; parecidos são outros
+Q10320633,Luiz Baccelli,entra,teatro,Ator e dramaturgo paulistano
+Q10320661,Luiz Carlos Lisboa,entra,conto|romance|poesia,"Contos, romances e poesia; não é Villaça"
+Q10320712,Luiz Espíndola de Carvalho,nao_entra,,jornalista e professor; sem obra literária na ficha
+Q10320802,Luiz Neves Cotrim,entra,poesia|crônica,livro de prosas e versos; cronista em jornal e rádio
+Q10320827,Luiz Peixoto Ramos,entra,poesia|conto,Livros de poesia e conto de fadas amazônico
+Q10320848,Luiz Roberto Salinas Fortes,nao_entra,,"professor de filosofia, ensaio e memória"
+Q10321228,Luís Alberto De Boni,nao_entra,,filósofo e historiador
+Q10321346,Luís Carlos Porto,nao_entra,,político e pastor; sem obra literária
+Q10321399,Luís Edmundo,ja_esta,,Luíz_Edmundo: mesmos anos e cidade
+Q10321559,Luís Meneses,nao_entra,,"sem confirmação: Compositor; poeta só na categoria e no Wikidata, falta livro ou poema"
+Q10321567,Luís Mir,nao_entra,,pesquisador; obras de história e saúde
+Q10321630,Luís Renato Pedroso,nao_entra,,sem confirmação: só categorias o dizem poeta e cronista; falta título de obra literária
+Q10321663,Luís Tenório de Brito,nao_entra,,militar; memórias e história
+Q10321849,Lydio Martins Corrêa,entra,poesia,Poeta santista com livro editado pela prefeitura
+Q10321879,Lysias Augusto Rodrigues,nao_entra,,"militar e historiador, sem obra literária citada"
+Q10321982,Lêda Boechat Rodrigues,nao_entra,,historiadora do direito
+Q10322212,Lívio Gomes Moreira,nao_entra,,inventor e radioamador; sem obra literária
+Q10322227,Lúcia Fidalgo,entra,infantil,livros infantojuvenis premiados
+Q10322251,Lúcio Brasileiro,nao_entra,,colunista e jornalista; livros sem gênero literário indicado
+Q10323755,Manoel Basilio,nao_entra,,"Médico, sem obra literária citada"
+Q10323774,Manuel Domingos,nao_entra,,historiador e político
+Q10323826,Manoel de Oliveira Franco Sobrinho,entra,conto|poesia,jurista com contos e poemas em revistas da época; sem livro literário
+Q10324075,Manuel Correia de Andrade,nao_entra,,geógrafo e historiador
+Q10324095,Manuelito,ja_esta,,Manuelito_(escritor): mesmos anos e cidade
+Q10324159,Mestre Galdino,entra,cordel,poeta de cordel no verbete
+Q10324561,Manuel d'Almeida Filho,entra,cordel,cordelista e repentista com muitos folhetos
+Q10324744,Manuela d'Ávila,nao_entra,,política; relatos e livros sobre feminismo e redes
+Q10324866,Mara Luquet,entra,crônica,jornalista de finanças com um livro de crônicas; não é a parecida
+Q10325020,Marcelino de Carvalho,nao_entra,,cronista social; livros de etiqueta e bebida; parecido é outra pessoa
+Q10325084,Marcelo Cezar,entra,romance,vários romances de tema espírita; o parecido é outra pessoa
+Q10325116,Marcelo Hipólito,entra,romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10325292,Marco Antônio Petit,nao_entra,,ufólogo; livros de ufologia
+Q10325454,Marcos Konder,nao_entra,,"político e industrial, só um livro sobre Lauro Müller"
+Q10325543,Marcus Vinícius Faustini,nao_entra,,sem confirmação: Falta o gênero de Guia Afetivo da Periferia; o romance citado é de Machado
+Q10325779,Maria Christina de Andrade Vieira,entra,crônica,empresária com dois volumes de crônicas
+Q10325815,Maria Dinorah,ja_esta,,"Maria_Dinorá_Luz_Belvedore: mesmo prenome e Luz, ano e cidade; muda o último sobrenome"
+Q10326098,Maria Teresa Weiss,nao_entra,,livros de culinária
+Q10326127,Maria da Cunha,nao_entra,,sem confirmação: poeta portuguesa radicada em SP; falta saber se fez carreira literária no Brasil
+Q10326198,Maria do Socorro Cavalcanti,nao_entra,,"cientista social; contos só para rádio na adolescência, livros técnicos"
+Q10326217,Mariana Caltabiano,entra,infantil,autora do livro Jujubalândia; parecido é outra pessoa
+Q10326472,Mario Furley Schmidt,nao_entra,,Livros didáticos de história
+Q10326940,Martinho José Calado e Silva,nao_entra,,Jornalista e político; o poeta citado é outro
+Q10327090,Marília Gabriela,nao_entra,,"apresentadora, livro de relatos reais"
+Q10327615,Mauro de Almeida,ja_esta,,João_Mauro_de_Almeida: mesmos anos e cidade
+Q10327624,Luiz Maurício Azevedo,ja_esta,,luiz-mauricio-azevedo: mesmo nome; autor premiado (sem datas para conferir)
+Q10327717,Mavignier de Castro,entra,poesia,"apresentado como poeta, cearense radicado em Manaus"
+Q10327746,Max Gehringer,nao_entra,,livros de carreira e gestão; só a categoria diz cronista
+Q10328378,Melhem Adas,nao_entra,,Geógrafo; livros didáticos
+Q10329005,Mestre Adolfo,entra,poesia,"Chamado de poeta, embora o verbete peça fonte"
+Q10329815,Miguel Marvilla,ja_esta,,Miguel_Marvilla: mesmos anos e cidade
+Q10330649,Mirian Goldenberg,nao_entra,,"antropóloga, ensaio e autoajuda"
+Q10331257,Moacir Costa Lopes,entra,romance,romancista de A ostra e o vento
+Q10331260,Moacir Gadotti,nao_entra,,educador; só pedagogia
+Q10331261,Moacir Japiassu,entra,romance|infantil|crônica,"Três romances, dois infantojuvenis e um livro de crônicas"
+Q10331293,Moacyr de Góes,nao_entra,,"educador, sem obra literária"
+Q10331431,Modesto Brocos,nao_entra,,"sem confirmação: falta obra: só o Wikidata aponta ficção científica, verbete trata do pintor"
+Q10332215,Mora Fuentes,entra,conto|novela|infantil,"espanhol radicado em São Paulo; contos, novela e livro infantil"
+Q10332903,Mozart Pereira Soares,entra,poesia|prosa,poesia regional e narrativa da infância no campo
+Q10332906,Mozart Tanajura,nao_entra,,memorialista; livros de história municipal
+Q10334290,Márcio Borges,entra,infantil,letrista que publicou o juvenil Os 7 falcões
+Q10334436,Mário Gerson,entra,poesia,poeta premiado em Mossoró
+Q10334614,Mãe Beata de Iemanjá,entra,prosa,livros de histórias da tradição dos terreiros
+Q10335525,Narcisa,nao_entra,,livros de anedotas pessoais e conselhos
+Q10335535,Narcélio Limaverde,nao_entra,,radialista; memórias do rádio e da cidade
+Q10335641,Natalia Barros,entra,poesia,Cantora com livro de poesia de 2012
+Q10335725,Natho Henn,nao_entra,,compositor; o poema citado é sinfônico
+Q10335788,Natália Klein,entra,prosa,um livro de ficção derivado de O Alienista; gênero não declarado
+Q10335807,Naum Alves de Sousa,entra,teatro|conto|crônica,dramaturgo com livro de contos e coluna de crônicas
+Q10335877,Nazarethe Fonseca,entra,conto|fantasia|infantil,"sagas de vampiros e magia, contos de terror"
+Q10336006,Nei Lisboa,entra,romance|crônica,Músico com um romance e um livro de crônicas
+Q10336105,Nelson Piletti,entra,romance,educador a quem a ficha atribui também um romance
+Q10336352,Nereide Santa Rosa,entra,infantil,dezenas de livros para crianças
+Q10336354,Nereu Correia,ja_esta,,"Nereu_de_Sousa_Correia: mesma cidade e ano, sobrenomes invertidos"
+Q10336496,Neuza de Souza,entra,poesia|infantil|conto|romance,mais de trinta livros em vários gêneros
+Q10336525,Neville d'Almeida,entra,romance,cineasta com um romance publicado em 2012
+Q10336589,Newton Cannito,entra,teatro,roteirista que escreveu uma peça em parceria
+Q10336735,Nicodemos Gomes Napoleão,entra,poesia|cordel,Poeta com folhetos de cordel publicados
+Q10336903,Nilson Condé,nao_entra,,"ator e diretor, sem obra literária"
+Q10336946,Nina Arueira,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q10337005,Nireu Oliveira Cavalcanti,entra,crônica,cronista do Jornal do Brasil e participante de coletânea de crônicas
+Q10338628,O. G. Rego de Carvalho,ja_esta,,"Orlando_G._Rego_de_Carvalho: mesmo ano e cidade, prenome abreviado"
+Q10340173,Mello Alvarenga,ja_esta,,"Otávio_Junqueira_Melo_Alvarenga: mesmo nome completo, ano e cidade"
+Q10340253,Odilon Coutinho,nao_entra,,"empresário e político, nenhuma obra citada"
+Q10340262,Odir Cunha,nao_entra,,jornalista esportivo; biografia e história de clube
+Q10340720,Oliveiros Ferreira,nao_entra,,Cientista político; o parecido é outra pessoa
+Q10341002,Oney Borba,entra,crônica,Cronista com livros de causos
+Q10341035,Onofre Prado,entra,poesia,"livros de poemas, trovas e sonetos"
+Q10341543,Orlando Magalhães Carvalho,nao_entra,,cientista político; ensaios e reportagem
+Q10341555,Orlando Senna,nao_entra,,cineasta e roteirista; ficha sem obra literária
+Q10342184,Oscar Joseph de Plácido e Silva,nao_entra,,"jurista, sem obra literária"
+Q10342257,Osmar Prado,nao_entra,,ator; sem obra literária
+Q10342367,Osvaldo Rodrigues Póvoa,entra,crônica,"historiador e cronista, com Crônicas de outros tempos"
+Q10342370,Osvaldo Santiago,ja_esta,,UFSC: Osvaldo_Nery_Santiago
+Q10342396,Oswaldo Giacóia,nao_entra,,"filósofo, só ensaio"
+Q10342452,Otelo Rodrigues Rosa,entra,poesia,"Chamado de poeta, também historiador"
+Q10343359,Pablo Peixoto,nao_entra,,Coletâneas de frases da TV
+Q10343492,Padre Zezinho,entra,poesia,Padre e músico; tem um livro de poemas entre as obras
+Q10346536,Paulo Cesar de Araújo,nao_entra,,historiador e biógrafo
+Q10346562,Paulo Eiró Gonsalves,nao_entra,,"Pediatra, livros de saúde; poeta era o parente"
+Q10346810,Paulo Sant'Ana,entra,crônica,cronista de jornal com livros publicados
+Q10346814,Paulo Santoro,entra,teatro|romance,dramaturgo com um romance
+Q10346875,Paulo Ximenes Aragão,ja_esta,,"Paulo_Aragão: mesmo ano e cidade, assinava assim"
+Q10347309,Pedro Amorim,nao_entra,,ator e cineasta; sem obra literária
+Q10347442,Pedro Escosteguy,ja_esta,,Pedro_Escosteguy: mesmo nome incomum e ano de morte
+Q10347541,Pedro Kassab,nao_entra,,"médico, sem obra literária; parecidos são outras pessoas"
+Q10347596,Pedro Marques,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q10347698,Pedro Paulo de Souza Nunes,entra,conto|romance|teatro|infantil|crônica,"contos, romance e peça infantil encenada"
+Q10348261,Pelópidas Soares,entra,conto|poesia,o verbete lista livros de ficção premiados
+Q10350609,Plínio de Lima,ja_esta,,Plínio_de_Lima: mesma cidade e mesma morte em 1873
+Q10354252,Vicente Sampaio,nao_entra,,obras de língua portuguesa e dicionário jurídico
+Q10357190,Raimundo Sousa Dantas,ja_esta,,"Raimundo_de_Sousa_Dantas: mesma cidade e ano, muda só a grafia"
+Q10357211,Raimundo de Oliveira Borges,nao_entra,,"Jurista; obras de direito, história local e memórias"
+Q10357516,Raquel Trindade,nao_entra,,artista e folclorista; o poeta citado é o pai
+Q10357590,Raul Christiano,ja_esta,,"Raul_Christiano: mesmo nome, ano e cidade"
+Q10357707,Tarcísio Delgado,nao_entra,,político; nenhuma obra literária na ficha
+Q10358640,Reginaldo Manzotti,nao_entra,,"padre cantor; livros devocionais, mesmo os infantis"
+Q10358642,Reginaldo Miranda,entra,prosa,historiador apresentado também como ficcionista
+Q10359308,Renato Braga,nao_entra,,"agrônomo, dicionário e livro de botânica"
+Q10359309,Renato Borghi,nao_entra,,sem confirmação: Dito ator e autor; falta citar peça escrita por ele
+Q10359475,René Thiollier,ja_esta,,"René_Thiollier: mesmo nome, morte e cidade"
+Q10360215,Revocata dos Passos Figueiroa de Melo,nao_entra,,chamada só de escritora; nenhum gênero ou obra na ficha
+Q10361096,Ricardo Callado,nao_entra,,sem confirmação: consta como poeta só na categoria; falta o gênero do livro Poeta das Praias
+Q10361137,Ricardo Freire,entra,crônica,"cronista semanal do Estadão, com livros de humor e viagem"
+Q10363054,Rita Santana,entra,conto|poesia,um livro de contos e dois de poesia
+Q10363242,Roberto Athayde,ja_esta,,Roberto_José_Autregésilo_de_Ataíde: mesmo ano e cidade
+Q10363378,Roberto Lyra Filho,entra,poesia,"jurista que publicou poesia, como Para(h)élio"
+Q10363440,Roberto Shinyashiki,nao_entra,,autoajuda e negócios
+Q10363935,Rodrigo Rodrigues,nao_entra,,"Jornalista esportivo, sem obra literária citada"
+Q10364108,Rogério de Campos,entra,romance,editor que lançou o romance Revanchismo
+Q10364326,Ronald Câmara,entra,crônica,enxadrista com livro de crônicas sobre xadrez
+Q10364746,Rovílio Costa,nao_entra,,"sem confirmação: historiador; falta saber se ""História, estórias e poesias"" tem textos literários dele"
+Q10365065,Rubem César Fernandes,nao_entra,,"antropólogo, sem obra literária"
+Q10365118,Rubens Saraceni,entra,romance,autor umbandista com romances espiritualistas
+Q10365123,Rubens de Azevedo,nao_entra,,astrônomo e quadrinista; ficha não aponta gênero literário
+Q10365143,Ruby Felisbino Medeiros,nao_entra,,Pesquisador de ficção científica; só índice e fanzine
+Q10365188,Rudá de Andrade,nao_entra,,sem confirmação: Cineasta; falta o gênero do livro Cela 3
+Q10365439,Ruy Carlos Ostermann,entra,conto,"cronista esportivo, mas contista na coletânea Nove do Sul"
+Q10367029,Salomão Ribas Júnior,entra,conto,político com livro de contos
+Q10367030,Salomão Sousa,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q10367120,Salvador Nogueira,entra,conto,divulgador científico com conto publicado na Nature
+Q10367319,Samuel Albernaz,nao_entra,,Economista e consultor; sem obra literária
+Q10367560,Sandra Pesavento,nao_entra,,Historiadora acadêmica
+Q10369105,Sebastião Leão,nao_entra,,médico; estudos clínicos e criminológicos
+Q10369172,Sebastião de Oliveira Cintra,nao_entra,,"sem confirmação: Chamado de cronista, mas de história local; falta livro de crônicas literárias"
+Q10371383,Siegfried Ellwanger,nao_entra,,"escritos negacionistas, nada literário"
+Q10371511,Sylvan Paezzo,ja_esta,,Silvan_Paezzo: mesma pessoa
+Q10371558,Silvia Mendes Cajado,nao_entra,,"sem confirmação: Tradutora; falta o gênero do livro Desvio, de 1951"
+Q10371583,Sílvio Félix,entra,poesia|conto|crônica,político com livro de poesia e contos e crônicas premiados
+Q10372883,Socorro Santana,entra,poesia,"chamada de poetisa, presente em coletâneas de poetas"
+Q10372996,Solange Castro Neves,entra,romance,"escreveu romances sob pseudônimos, além de telenovelas"
+Q10374688,Sueli Carneiro,nao_entra,,filósofa; só ensaios
+Q10375186,Susana Vernieri,entra,novela|poesia|conto|romance|infantil|crônica,obra variada em prosa e verso
+Q10375430,Sydney Sanches,nao_entra,,jurista
+Q10376108,Sérgio Borja,entra,poesia|prosa,jurista com quatro livros de poesia; não é o parecido
+Q10376152,Sérgio Lima,entra,poesia,poeta surrealista
+Q10376351,Sílvia Serafim,entra,poesia|crônica|conto,"livro de poemas, além de crônicas e contos em jornais"
+Q10377996,Tamara Taxman,nao_entra,,"sem confirmação: atriz; só a categoria cita infantojuvenil, falta título de livro"
+Q10378339,Tatiana Maciel,entra,romance,"romance O homem dos sonhos (Ediouro, 2007), no verbete"
+Q10379329,Telêmaco Borba,nao_entra,,Etnógrafo e político
+Q10380248,Teodoro Braga,nao_entra,,"pintor e historiador, obras técnicas"
+Q10380417,Teotônio Freire,ja_esta,,"Teotônio_Freire: mesmo ano, morte e cidade"
+Q10380918,Tessy Callado,nao_entra,,sem confirmação: atriz e escritora; falta saber o gênero do livro Faro Felino
+Q10382000,Theodoro De Bona,nao_entra,,Pintor; nenhuma obra literária citada
+Q10382351,Tiago Santiago,entra,teatro,autor de TV com peças próprias encenadas
+Q10383080,Tomás Fontes,nao_entra,,sacerdote e jornalista; sem obra literária
+Q10383087,Tomás Antônio de Paula Pessoa,nao_entra,,"sem confirmação: escreveu crônicas, sem título; falta saber se são literárias ou históricas"
+Q10383194,Toninho Vaz,entra,conto|poesia,biógrafo com contos e participação em antologia poética
+Q10385450,Tuna Dwek,nao_entra,,Atriz e tradutora; sem obra literária
+Q10385804,Tácito de Almeida,ja_esta,,"Tácito_de_Almeida: mesmo nome, 1899 a 1940, Campinas"
+Q10387208,Ulisses Mendes,nao_entra,,"artesão do barro, sem obra literária"
+Q10388222,Urbano Lóes,nao_entra,,"radialista e ator, sem obra literária; poeta é o filho"
+Q10388750,Valdon Varjão,nao_entra,,político; obras maçônicas e históricas
+Q10389104,Vanilda Bordieri,nao_entra,,cantora e compositora gospel
+Q10389262,Varneci Nascimento,entra,cordel,Cordelista com centenas de folhetos
+Q10390217,Vicente Amar,nao_entra,,compositor; nenhum gênero literário na ficha
+Q10390236,Vicente Falconi,nao_entra,,consultor; livros de gestão
+Q10390378,Victor Silva,ja_esta,,Víctor_Domingo_Silva: mesmos anos e cidade
+Q10391516,Vilma Guimarães Rosa Reeves,entra,prosa,"vários livros de ficção, um deles premiado pela ABL"
+Q10391624,Vinícius Campos,ja_esta,,vinicius-campos: mesmo nome; autor infantojuvenil premiado
+Q10391736,Virgílio Maia,entra,poesia,Vários livros de poemas
+Q10391738,Virgílio Maurício,nao_entra,,Pintor e crítico de arte; sem obra literária
+Q10391760,Aníbal Mascarenhas,ja_esta,,"Annibal_Mascarenhas: mesmos anos, grafia antiga do nome"
+Q10392079,Vitelio Brustolin,nao_entra,,sem confirmação: dois títulos que parecem ficção; falta o gênero
+Q10392720,Vítor Antônio Peluso Júnior,nao_entra,,Geógrafo; sem obra literária
+Q10392757,Vívian de Oliveira,nao_entra,,autora de telenovelas
+Q10392929,Waldemar Valente,nao_entra,,antropólogo e médico
+Q10392944,Waldimir Maia Leite,ja_esta,,"Vladimir_Maia_Leite: mesmo ano e cidade, muda só a grafia do prenome"
+Q10392953,Waldir Leite,entra,romance,"estreou com um romance policial em 1997, no verbete"
+Q10393034,Walter Avancini,nao_entra,,diretor e autor de TV
+Q10393125,Walter Zumblick,entra,crônica,"apresentado como cronista, autor de Este meu Tubarão"
+Q10393326,Wega Nery,entra,poesia,Publicou poemas em O Malho; não é Jari Gomes
+Q10393685,William Douglas,nao_entra,,"juiz, livros de direito e autoajuda"
+Q10393719,William Roberto Cereja,nao_entra,,autor de gramáticas e didáticos
+Q10393749,Willys de Castro,entra,poesia,Artista neoconcreto que escreveu poemas concretos
+Q10393810,Wilson Brandão,nao_entra,,Político e historiador
+Q10393930,Wlademir Dias-Pino,ja_esta,,"Vlademir_Dias_Pino: mesmo ano e cidade, só muda a grafia"
+Q10394548,Yan Michalski,nao_entra,,"crítico e estudioso de teatro, sem peças citadas"
+Q10394800,Yves Hublet,entra,infantil,autor de livros infantis
+Q10394807,Yvonne Maggie,nao_entra,,antropóloga e blogueira; parecidos são outras pessoas
+Q10394960,Zeca Preto,entra,poesia,compositor com três livros de poemas; vive em Roraima
+Q10395127,Zila Mamede,ja_esta,,Zila_Mamede: mesmo nome e ano de morte
+Q10395369,Zuleika Alambert,nao_entra,,"militante, livros políticos"
+Q10395429,Zé Espinguela,nao_entra,,sambista e jornalista; o parecido é outra pessoa
+Q10395496,Zózimo Tavares Mendes,entra,cordel,jornalista com vários folhetos de cordel
+Q10395768,Álvaro Carlos Machado,entra,poesia|teatro,"poeta e dramaturgo fluminense, fundador da academia de Petrópolis"
+Q10395895,Álvaro de Moya,nao_entra,,estudioso de quadrinhos
+Q10395898,Álvaro de Sá,entra,poesia,"fundador do poema/processo, com livros; parecidos são outros"
+Q10396305,Émile Rouéde,entra,teatro,"francês radicado no Brasil, teatrólogo no Rio"
+Q10396361,Ênio Carvalho,nao_entra,,Ator; os títulos citados são estudos de teatro
+Q10857879,Ambrósio Schupp,nao_entra,,jesuíta; obras de ciência e relato histórico
+Q10947010,Ondina Ferreira,ja_esta,,Ondina_Ferreira: mesmo nome e mesmo ano de morte
+Q11095499,Maria Helena Cardoso,ja_esta,,"Maria_Helena_Cardoso: mesmo nome, morte em 1997 e três obras"
+Q11679807,Alzira Rufino,entra,poesia,"poesias próprias em ""Eu, mulher negra"""
+Q12120505,Olha Mack,nao_entra,,escritora ucraniana; não fez carreira literária no Brasil
+Q12350054,Júlio de Matos Ibiapina,nao_entra,,Livros didáticos de línguas
+Q12784268,Alexandre Kadunc,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q13212175,Darcy Luzzatto,entra,crônica,pesquisador do talian com livro de crônicas
+Q13212222,Honório Tonial,entra,poesia|prosa,Poeta e autor de histórias em talian e português
+Q13593797,Scarlet Moon,nao_entra,,"jornalista, sem obra citada"
+Q14638984,Noemia Hinata,nao_entra,,Autora de dicionários e livros de idioma
+Q15078848,Nascimento Morais Filho,ja_esta,,"Nascimento_Moraes_Filho: mesmo nome, ano e cidade"
+Q15433455,Cuti,ja_esta,,"Luís_Silva_Cuti: mesmo pseudônimo, ano e cidade"
+Q15439466,Olívio Jekupé,entra,infantil|conto,escritor guarani de narrativas infantojuvenis
+Q15631739,Antônio Batista Guedes,ja_esta,,UFSC: Antônio_Baptista_Guedes
+Q15631807,Luís Leopoldo Fernandes Pinheiro,ja_esta,,Fernandes_Pinheiro_Júnior: mesmo nome completo e cidade
+Q15834207,Maria Cristina Cavalcanti de Albuquerque,nao_entra,,talvez seja Maria Cristina Cavalcânti Albuquerque da UFSC; ano (1943 e 1934) e cidade divergem
+Q16141916,Abel Silva,entra,conto,"livro de contos Açougue das Almas, confirmado em busca"
+Q16142147,Affonso Solano,entra,fantasia,Série de livros O Espadachim de Carvão
+Q16142200,Abigail Moura,nao_entra,,Compositor e arranjador; poeta só no Wikidata
+Q16142592,Abraão de Almeida,nao_entra,,pastor; livros de teologia
+Q16142637,Adelaide Carraro,ja_esta,,Adelaide_Carraro: mesmo nome e morte em 1992
+Q16142867,Adelmo Simas Genro,entra,conto|crônica,livros de histórias e contos; cronista semanal
+Q16143109,Agassiz Almeida,nao_entra,,político e jurista; sem obra literária na ficha
+Q16143285,Adherbal de Carvalho,ja_esta,,"Adherbal_de_Carvalho: mesmo nome, datas e cidade"
+Q16144152,Adriana Armony,entra,romance,Cinco romances; não é Adriana Lisboa
+Q16144175,Adriana Brunstein,entra,teatro,"dramaturga, peça Flores de Asfalto"
+Q16144828,Abdala Mameri,ja_esta,,"Abdala_Mameri: mesmo nome, anos e cidade"
+Q16213827,Bruno Verner,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q16302355,Ivete Sacramento,nao_entra,,professora e reitora; nenhum gênero literário
+Q16334689,Thereza Santos,entra,teatro,"dramaturga, coautora da peça E agora falamos nós"
+Q16336289,Aleixo Belov,nao_entra,,"relatos de navegação, sem obra literária"
+Q16336377,Alfredo Lisboa,nao_entra,,"só chamado de escritor, sem gênero nem obra literária"
+Q16336580,André Gardel,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q16336737,Antônio Mendonça de Barros,entra,crônica,político que foi cronista em jornal de Campinas
+Q16336811,Astolfo Araújo,entra,romance,cineasta com dois romances
+Q16336915,Bia Corrêa do Lago,nao_entra,,pesquisadora e autora de TV; o parecido é outra pessoa
+Q16337027,Caio Fábio,nao_entra,,Pastor; livros religiosos
+Q16337047,Cândido Canela,ja_esta,,Simões_Cândido_Canela: mesmo ano e cidade
+Q16337082,Carlos Rennó,nao_entra,,letrista; livros sobre canção
+Q16337086,Carlos Sandroni,nao_entra,,músico e pesquisador; a escritora citada é parente
+Q16337096,Carolina Munhóz,entra,fantasia|infantil,dez livros de fantasia para jovens
+Q16337230,Cláudia Alencar,entra,poesia|conto,atriz com concurso de contos e livro; tida como poeta
+Q16337297,Conte Lopes,nao_entra,,Policial e político; sem obra literária
+Q16337329,Clinton Davisson Fialho,entra,ficção científica|romance|conto|teatro,"autor da série Hegemonia, com contos e uma peça"
+Q16337355,Dirceu Moreira,entra,infantil,Tem um conto infantojuvenil entre livros de autoajuda
+Q16337451,Felipe Cerquize,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q16337662,Jorge Andrade,entra,poesia|conto,poeta e contista de Belém; o parecido é o dramaturgo paulista
+Q16337834,Manuca Almeida,entra,poesia|infantil,compositor com livros de poesia e infantis
+Q16466533,Evaristo de Miranda,nao_entra,,pesquisador agrícola e ambiental
+Q16484620,Abel Cardoso Júnior,nao_entra,,"Musicólogo, livros sobre cantores"
+Q16485364,Ada Macaggi,entra,poesia|prosa,livro de poesia de 1927 e prosa de 1933
+Q16486751,Alaíde Lisboa,entra,infantil,autora de Bonequinha preta e outros livros infantis
+Q16486967,Alberto Guerra Vidal,ja_esta,,Guerra_Duval: mesmos anos e cidade
+Q16487479,Alcides Abreu,nao_entra,,"Economista e professor, sem obra literária citada"
+Q16487519,Alcides Maia,ja_esta,,"Alcides_Maya: mesmos anos e cidade, só muda a grafia"
+Q16487742,Aldo Cabral,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q16487770,Aldo Moraes,entra,romance|poesia|conto|infantil,músico com obras em quatro gêneros
+Q16487966,Alex Mir,entra,conto|fantasia|ficção científica,quadrinista com contos publicados e livro de terror
+Q16488126,Alexandre Machado,nao_entra,,"roteirista de TV, sem obra literária citada"
+Q16488294,Alfredo Bertoldo Klas,nao_entra,,"só chamado de escritor, sem gênero nem obra literária"
+Q16489812,Amir Labaki,entra,teatro,crítico de cinema que escreveu uma peça
+Q16490140,Anaximandro Amorim,entra,poesia|infantil|romance|conto|crônica,obras em vários gêneros literários
+Q16490587,Angélica Lopes,entra,romance|infantil,romance histórico e muitos livros juvenis
+Q16490779,Anna Maria Badaró,entra,poesia,artista plástica incluída em duas coletâneas de poetas
+Q16490795,Annita Costa Malufe,ja_esta,,annita-costa-malufe: mesmo nome
+Q16491114,Antônio Americano do Brasil,ja_esta,,Antônio_Americano_do_Brasil: mesmo nome e morte em 1932
+Q16491671,Antônio José Gonçalves Chaves,nao_entra,,político e charqueador; sem obra literária
+Q16491696,Antônio Henriques Leal,ja_esta,,A._Henriques_Leal: mesmos anos e cidade
+Q16492378,Antônio dos Santos Penna,nao_entra,,Sacerdote; livros religiosos afro-brasileiros
+Q16493661,Arlindo Pasqualini,ja_esta,,Arlindo_Pasqualini: mesma cidade natal e mesmas datas
+Q16495220,Augusto Gonçalves de Sousa Júnior,ja_esta,,"De_Sousa_Júnior: mesmos anos e estado, sobrenome igual"
+Q16495226,Augusto Leverger,nao_entra,,Militar; obras de geografia e história
+Q16495265,Augusto Nunes,nao_entra,,jornalista político
+Q16495890,Ayrton Baffa,nao_entra,,jornalista premiado; sem obra literária
+Q16497582,Belmonte,ja_esta,,Belmonte_(cartunista): mesmos anos e cidade
+Q16497749,Silva Freire,ja_esta,,"Benedito_Sant'Anna_da_Silva_Freire: mesmo nome, anos e cidade"
+Q16497786,Benito Barros,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q16497798,Benjamin Cattan,nao_entra,,ator e diretor; a peça citada é de outro autor
+Q16497816,Benjamin Teixeira de Aguiar,nao_entra,,Médium e palestrante; sem gênero literário indicado
+Q16501257,Alberto Campos,entra,poesia,poeta modernista mineiro; o Alberto Campos de SE é outro
+Q16593041,Moema Libera Viezzer,nao_entra,,"socióloga, livro de depoimento"
+Q16593113,Sara Huff,nao_entra,,Ativista política; sem obra literária
+Q16599523,Maria Lucia de Barros Mott,nao_entra,,sem confirmação: historiadora; falta saber se O romance de Ana Durocher é ficção ou biografia
+Q16728123,Dan Baron,nao_entra,,arte-educador britânico radicado no Brasil; sem peça confirmada
+Q16728657,Raphael Draccon,entra,romance|fantasia,Série de fantasia Dragões de Éter
+Q16898381,Raimundo Arruda Sobrinho,entra,poesia|conto,Poemas e contos escritos quando vivia na rua
+Q16930012,Clementino Fausto Barcelos de Brito,nao_entra,,sem confirmação: só um link para site de poetas sugere poesia; falta gênero ou obra
+Q16930066,Esther Nunes Bibas,entra,poesia,"autora do livro de poesias ""Rimas do Coração"""
+Q16930130,Itamar de Santiago Espíndola,nao_entra,,sem confirmação: lista de obras cortada na parte jurídica; falta ver se há seção literária
+Q16930335,Jenny Klabin Segall,nao_entra,,Tradutora de Goethe
+Q16930351,Sylvio Van Erven,nao_entra,,"Militar e político, sem obra literária citada"
+Q16939594,Bruno Porto,nao_entra,,designer e pesquisador
+Q16939615,Caio Flávio Prates da Silveira,nao_entra,,sem confirmação: presidiu a Estância da Poesia Crioula; falta gênero ou obra
+Q16939617,Caio Lóssio Botelho,nao_entra,,obras de geografia
+Q16939636,Carina Luft,entra,romance|conto,Romance policial e contos em antologias
+Q16939672,Carlos Vazconcelos,entra,conto|romance,livro de contos e romance premiados
+Q16939777,Cid Teixeira de Abreu,ja_esta,,"Cid_Teixeira_de_Abreu: mesmo nome, ano e cidade"
+Q16939791,Ciro Saraiva,nao_entra,,"radialista e jornalista, sem obra citada"
+Q16939793,Clara Averbuck,entra,romance,ficcionista de Máquina de Pinball
+Q16939967,Clóvis Bulcão,entra,romance|conto,romance histórico e participação em livro de contos
+Q16939995,Erickson de Almeida Maió,entra,prosa,Histórias romanceadas sobre Canudos e o sertão
+Q16940022,Flávio Augusto da Silva,nao_entra,,empresário; só livros de negócios
+Q16940091,Eliza Teixeira de Andrade,entra,romance,publicou romance em 2011
+Q16940124,Fábio Ferrari Porchat de Assis,ja_esta,,Fábio_Porchat: mesmo nome e cidade; ano com uma década de diferença
+Q16940148,Fernando Fiúza,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q16940234,Haroldo Dutra Dias,nao_entra,,Juiz e autor espírita; sem obra literária
+Q16940327,Moacyr Costa Ferreira,entra,infantil|romance|poesia,"produção inclui juvenis, romances e poemas; parecido é outra pessoa"
+Q16940359,João Féder,nao_entra,,só livros de direito e comunicação
+Q16940425,José Newton Cardoso Marchiori,nao_entra,,"botânico e historiador local, sem obra literária clara"
+Q16940432,José Rezende,ja_esta,,jose-rezende-jr: mesmo autor
+Q16940433,Oton Mário José Lustosa Torres,entra,conto|romance,magistrado que é contista e romancista
+Q16940456,Juliana Frank,entra,romance|conto|teatro,"romance, conto em coletânea e uma peça"
+Q16940494,Paulo Rezzutti,entra,teatro,biógrafo com um texto teatral encenado em 2019
+Q16940697,Roger Franchini,entra,romance,"livros policiais, entre eles o romance Matar Alguém"
+Q16940753,Marília Arnaud,ja_esta,,"marilia-arnaud: mesma escritora, nome igual"
+Q16940757,Mário Teixeira de Carvalho,nao_entra,,Historiador e genealogista; não é Mário Faccini
+Q16940859,Paula Pimenta,entra,romance|infantil|poesia,Romances para adolescentes e livro de poemas
+Q16940898,Pepita de Leão,entra,infantil,"dedicou-se à literatura infantil, além de traduzir"
+Q16940902,Plínio Olinto,nao_entra,,"psiquiatra, livros técnicos"
+Q16940915,Raul Drewnick,entra,crônica|infantil,cronista de jornal com livros infantojuvenis
+Q16940926,Reinaldo Polito,nao_entra,,Livros sobre oratória
+Q16940974,Uadi Lammêgo Bulos,nao_entra,,obras de direito
+Q16941025,Sônia Fátima da Conceição,entra,novela|conto|poesia,"novela própria, contos e poemas nos Cadernos Negros"
+Q16941032,Stella Libânio,nao_entra,,livros de culinária
+Q16941265,Marisa Raja Gabaglia,ja_esta,,"Marisa_Raja_Gabaglia: mesmo nome, nascida no Rio, morta em 2003"
+Q16944803,Joaquim Norberto de Sousa Silva,ja_esta,,Joaquim_Norberto: mesmos anos e cidade
+Q17267170,Estevão Ribeiro,entra,romance,Quadrinista que também publicou romance
+Q17413831,Gerardo Magela Fernandes Torres da Costa,entra,poesia,Chamado de poeta; nascido em Caicó
+Q17490110,Luiz Biajoni,entra,romance|novela|crônica,Romances e novelas policiais
+Q17490164,Riograndino da Costa e Silva,nao_entra,,"militar, livros de história regional"
+Q18101984,Ísis Valéria Gomes,nao_entra,,Editora e crítica; só resenha livros infantis
+Q18237113,Agostinho Gósson,entra,poesia,jornalista com livro de poemas
+Q18243142,Célio Pezza,entra,crônica|prosa,livros de ficção de suspense e crônicas
+Q18246554,Enio Mainardi,entra,poesia,publicitário com livro de poesia em 2007
+Q18275040,Flávia Côrtes,entra,infantil|fantasia,Livros infantis e juvenis
+Q18275637,Heloísa Hasperoy,entra,romance,romancista da Biblioteca das Moças
+Q18276058,Jamil Snege,entra,conto|novela|poesia|teatro|crônica,Ficcionista de obra variada
+Q18276305,José Camelo de Melo Rezende,entra,cordel|poesia,"cordelista ligado ao ""Pavão Misterioso"""
+Q18276447,Júlio Andrade Ferreira,nao_entra,,"pastor, obras de teologia e história da igreja"
+Q18276510,Karina Rabinovitz,entra,poesia,poeta com vários livros
+Q18276803,Lillo Parra,nao_entra,,roteirista de quadrinhos; romance gráfico não conta
+Q18277446,Maria Clara Drummond,entra,romance,Romance de estreia em 2013
+Q18279643,Paula Gaitán,entra,poesia,Chamada de poeta; vive no Brasil desde 1977
+Q18280100,Primavera das Neves,nao_entra,,sem confirmação: poemas só aparecem num documentário; falta saber se publicou obra literária própria
+Q18280334,Raul Cruz,entra,teatro,artista plástico que também escreveu peças
+Q18280818,Lino Martins da Silva,nao_entra,,livros de contabilidade
+Q18280886,Sonia Lins,entra,crônica|poesia,crônicas e poemas em jornal e livros de artista
+Q18285240,Mauro Iasi,entra,poesia,sociólogo com coletânea de poemas; não é nenhum dos parecidos
+Q18285258,Natália Nami,entra,conto|romance,um livro de contos e dois romances
+Q18285387,Vincent Villari,nao_entra,,autor de telenovelas
+Q18472568,Felipe d'Avila,nao_entra,,Cientista político; história e política
+Q18475570,Miguel de Almeida,ja_esta,,"Miguel_de_Almeida_(jornalista): mesmo nome, ano e profissão"
+Q18477695,Fernando Weyne,entra,poesia|conto|teatro,"poeta, contista e comediógrafo radicado no Ceará"
+Q18669910,Veronica Rossi,entra,romance|ficção científica|infantil,séries de ficção juvenil; nascida no Rio
+Q18707886,Célio Khouri,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q18708113,Rogério Ratner,nao_entra,,músico; livros sobre a cena musical gaúcha
+Q18815013,Márcio Roberto Vieira Valadão,nao_entra,,"pastor evangélico, sem literatura"
+Q18922498,Muniz Barreto,ja_esta,,"Moniz_Barreto: mesmo poeta repentista, cidade e anos"
+Q19589622,Claudia Wallin,nao_entra,,"jornalista, sem obra literária; a parecida é outra pessoa"
+Q19604177,Palmerinda Donato,nao_entra,,Memorialista e biógrafa
+Q19607926,Marcelo Fróes,nao_entra,,produtor e pesquisador musical
+Q19607937,Myriam Taubkin,nao_entra,,pesquisadora musical
+Q19607946,Paulo Luna,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q19607963,Thais Matarazzo,nao_entra,,"sem confirmação: Pesquisadora de música; fez poemas aos 18, falta saber se publicou literatura"
+Q19708352,Flávia Muniz,nao_entra,,"cantora e compositora, sem obra literária"
+Q19709814,Ilana Casoy,entra,romance,"criminóloga coautora da ficção Bom Dia, Verônica"
+Q19934659,Estevão Leitão de Carvalho,nao_entra,,"militar, obras de assunto militar; parecido é outra pessoa"
+Q19968001,Jurandyr Noronha,nao_entra,,cineasta e roteirista
+Q19997472,Andrei Netto,nao_entra,,jornalista correspondente
+Q20045570,Adolpho Lindenberg,nao_entra,,"engenheiro, livro de economia; o parecido nasceu em 1872"
+Q20045727,Irineu Resende Guimarães,nao_entra,,monge; livros de educação para a paz
+Q20045809,Guilherme Boulos,nao_entra,,político; ensaio
+Q20045869,Jenny Pimentel de Borba,ja_esta,,Jenny_Pimentel_de_Borba: mesmas datas e cidade
+Q20046067,Nelson Ramos Barretto,nao_entra,,jornalista; livros sobre questão agrária
+Q20046084,Oswaldo Munteal,nao_entra,,Historiador
+Q20047792,Juanribe Pagliarin,nao_entra,,"pastor, livros religiosos"
+Q20047941,Beto Ribeiro,nao_entra,,roteirista de TV; livros sobre empresas e crime
+Q20047971,Coronel Silvino,nao_entra,,policial; manuais da profissão
+Q20047982,Dante Mendonça,nao_entra,,"jornalista e cartunista, sem obra literária citada"
+Q20048018,Estevam de Oliveira,ja_esta,,Estevão_José_Cardoso_de_Oliveira.: mesmo nome completo e anos
+Q20048096,Janethe Fontes,entra,romance,"Romances, inclusive policiais"
+Q20048129,Lamartine Posella,nao_entra,,Pastor; livros religiosos
+Q20048207,Tristão de Alencar Araripe,nao_entra,,"marechal, história militar; homônimo do parecido, de outro século"
+Q20048270,Nestor Tangerini,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q20048369,Rui Torneze,nao_entra,,maestro e violeiro
+Q20048406,Tharcisio Rocha,entra,romance|infantil,Romance de 1986 e livros infantis
+Q20048456,Zé Praxédi,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q20048669,José Cândido da Silva,entra,romance,compositor que publicou o romance O querubim
+Q20048688,Maria Thereza Leite,entra,conto|crônica,quatro livros de contos e prêmio por crônica
+Q20048717,Luciana Pessanha,entra,teatro|prosa,peças encenadas e livros por editoras literárias
+Q20048731,Maria Alzira Brum Lemos,entra,romance|novela,Romance em português e novelas saídas no México
+Q20048815,Reinaldo Carlos Montoro,nao_entra,,"ensaísta português, só estudos e elogio histórico"
+Q20048824,Roberto Menezes,entra,romance|conto,vários romances e um livro de contos
+Q20048835,Ronize Aline,entra,infantil|conto,Autora de livros infantis e conto em antologia
+Q20048836,Rosier Alexandre,nao_entra,,"alpinista, relatos de escalada"
+Q20048884,Thomaz Pompeu Lopes Ferreira,ja_esta,,"Thomaz_Pompeu_Ferreira_Lopes: mesmos anos e cidade, sobrenomes trocados"
+Q20048915,Vinicius Piedade,nao_entra,,sem confirmação: Ator e diretor; falta confirmar se as peças citadas são de autoria dele
+Q20048924,Wander Shirukaya,entra,conto|romance,Livro de contos e romance premiado
+Q20056036,Humberto de Campos,ja_esta,,Humberto de Campos: mesmas datas; Miritiba é o nome antigo da cidade
+Q20058937,Juli Manzi,entra,poesia,Músico que publica poemas e integrou coletivos de poesia
+Q20942014,Clóvis Moraes Rêgo,nao_entra,,Historiógrafo; monografias
+Q21020033,Leo Felipe,entra,novela,"novelas experimentais, como a sex shop de drugs & food"
+Q21020062,Gilberto Gerlach,nao_entra,,livros de história regional
+Q21020152,Lula Vieira,nao_entra,,"publicitário, sem obra literária na ficha"
+Q21020178,Nelson Bomilcar,nao_entra,,"músico e teólogo, sem obra literária citada"
+Q21285634,Aline Valek,entra,romance|conto|crônica|ficção científica,"Romances, contos e crônicas publicados"
+Q21290087,Vicente Adorno,nao_entra,,jornalista; livro sobre o rio Tietê
+Q21290351,Luiza Trigo,entra,infantil|conto,"Livros para adolescentes, inclusive de contos"
+Q21290370,Mirella Ferraz,entra,romance|conto,romance sobre sereias e contos em coletânea
+Q21568512,Lino Rojas,entra,teatro,Dramaturgo peruano com carreira em São Paulo
+Q21679956,Cleodes Piazza Júlio Ribeiro,nao_entra,,Historiadora e antropóloga
+Q21705837,Eliana Machado,entra,poesia|romance|ficção científica|conto,poetisa com romance de ficção científica
+Q22276857,Ana Paula Arendt,entra,poesia|teatro,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q23660396,Carlos Lébeis,entra,infantil,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q23673927,Mônica Buonfiglio,nao_entra,,livros esotéricos sobre anjos
+Q23892645,Klester Cavalcanti,nao_entra,,jornalista; livros de reportagem
+Q23892844,Bosco Martins,entra,crônica|poesia,Livro de crônicas e livro de poemas
+Q23893488,Gerson Camarotti,nao_entra,,Jornalista; livros-reportagem
+Q23893495,Chico Lopes,ja_esta,,chico-lopes: mesmo nome e mesma cidade natal
+Q23893532,Renato Essenfelder,entra,crônica|romance,cronista e autor do romance Febre
+Q23893608,João Targino de Araújo,entra,romance,Médico que publicou o romance Armadilha
+Q23893661,Coriolano de Medeiros,ja_esta,,Coriolano_Medeiros: mesmas datas e cidade
+Q24691890,Antonio Carlos Olivieri,entra,infantil,"ficção juvenil, como Um Bom Sujeito, confirmado em busca"
+Q25175955,Marcelo Auler,nao_entra,,"jornalista, sem obra literária citada"
+Q25336885,Márcia Bechara,entra,prosa,livros literários como Casa das Feras; gênero não informado
+Q25336886,Manuela Duarte,nao_entra,,"sem confirmação: atriz; falta saber o gênero do único livro, Salto Alto (2013)"
+Q25418917,Rosana Munhoz Silva,nao_entra,,roteirista e ilustradora; sem obra literária na ficha
+Q25419247,Luiz Maria de Souza Delgado,ja_esta,,UFSC: Luís_Delgado (mesmos anos e cidade)
+Q25421343,Darci Prado,nao_entra,,Livros de gerenciamento de projetos
+Q25438973,Goli Guerreiro,entra,romance,antropóloga com um romance publicado
+Q25449064,José Maria Amorim de Carvalho,nao_entra,,"poeta português, sem ligação com o Brasil"
+Q25859802,José Joaquim Corrêa de Almeida,ja_esta,,Padre_Correia_de_Almeida: mesmos anos e cidade
+Q25885585,Francisco Ferreira Barreto,ja_esta,,UFSC: Padre_Francisco_Ferreira_Barreto
+Q26213586,Helena do Sul,entra,romance|conto|crônica|poesia,estreou com romance e publicou nos quatro gêneros
+Q26256240,Renata Felinto,nao_entra,,Artista plástica e pesquisadora
+Q26692155,Danielle Noce,nao_entra,,confeiteira; livros de culinária
+Q26692168,João Lyra Filho,nao_entra,,Jurista do direito desportivo
+Q26715817,Paulo Bentancur,ja_esta,,"Paulo_Bentacur: mesmos anos e cidade, grafia variante"
+Q26869063,Durval Lourenço Pereira,nao_entra,,historiador militar
+Q27094806,Noé von Atzingen,nao_entra,,biólogo; editou livros de outros autores
+Q27176446,Raul Moreau,entra,crônica|poesia,vários livros de crônicas
+Q27303865,Enric Furtună,nao_entra,,poeta romeno
+Q27835439,Artur Xexéo,entra,teatro,jornalista e dramaturgo; nenhum dos parecidos é ele
+Q27836025,Marcos Kirst,entra,romance|poesia|crônica,"romance premiado, livro de poemas e coluna de crônicas"
+Q27836045,Paulo Ricardo,nao_entra,,"padre, obras de teologia; parecido é outra pessoa"
+Q27862797,Beatriz Alvarenga,nao_entra,,didáticos de física
+Q27994872,Bianca Santana,nao_entra,,"biografia, relatos reais e didático"
+Q28028880,Eudósia Acuña,nao_entra,,Atriz e fonoaudióloga; sem obra literária
+Q28028906,Lívia Natália,entra,poesia|infantil,"poeta premiada, com um título infantojuvenil"
+Q28037251,Isa Colli,entra,infantil|romance|poesia|conto,"Infantojuvenis, romance e livro de poesia"
+Q28334405,Karina Biondi,nao_entra,,antropóloga; etnografia
+Q28355345,Zé Gomes,entra,poesia,"apresentado como poeta, das academias do Tocantins"
+Q28465233,Berenice Bento,nao_entra,,socióloga; ensaios de gênero e sexualidade
+Q28465705,Júlio Hatchwell,entra,poesia,músico também apresentado como poeta
+Q28465714,Carlos Sussekind,ja_esta,,"Carlos_Süssekind_de_Mendonça_Filho: mesmo nome completo, ano e cidade"
+Q28474696,Manoel Segundo Wanderley,ja_esta,,Manuel_Segundo_Vanderlei: mesma cidade e morte
+Q28555861,Almandrade,entra,poesia,Artista plástico e poeta com livros de poemas
+Q28654257,Francisco Pereira da Silva,ja_esta,,Francisco_das_Chagas_Pereira_da_Silva: mesmo nome e anos
+Q28660348,Virgínia Schall,entra,infantil|poesia,escritora infantil e poetisa premiada
+Q28677252,Ismael Gaião,entra,cordel|poesia,cordelista e poeta com dezenas de folhetos
+Q28677580,Zé Wellington,nao_entra,,roteirista de quadrinhos
+Q28677591,Ubirajara Rodrigues,nao_entra,,ufólogo; só não ficção
+Q28677692,Heloisa Schurmann,nao_entra,,Relatos de viagem à vela
+Q28678025,Djamila Ribeiro,nao_entra,,"filósofa, ensaios"
+Q28678328,Rô Mierling,entra,conto|crônica,"autora de ""Contos e Crônicas do Absurdo"""
+Q28678410,Claudine de Castro,nao_entra,,"chamada de escritora, mas sem gênero ou obra na ficha"
+Q28678492,Carlos Eugênio Paz,nao_entra,,"Músico e guerrilheiro, sem obra literária na ficha"
+Q28754119,Luiz Beltrão,ja_esta,,UFSC: Luís_Beltrão_de_Andrade_Lima
+Q28758690,Helio Brasil,entra,romance|crônica,arquiteto e ficcionista com romances e crônicas
+Q28890058,Cyro de Lavra Pinto,ja_esta,,"Ciro_de_Lavra_Pinto: mesmos anos e cidade, só muda a grafia"
+Q28890064,Benjamim Costallat,ja_esta,,"Benjamin_Costallat: mesmos anos e cidade, só muda a grafia"
+Q28920786,Rodrigo Alvarez,nao_entra,,"jornalista; ficção só como escritos de juventude, sem obra"
+Q28930002,Pedro Costa,nao_entra,,"cordelista; pode ser o Pedro Costa que já está aqui, sem dados para saber"
+Q28973813,Christina Rickardsson,nao_entra,,"escritora sueca, livro de memórias"
+Q28973817,Myriam Campello,ja_esta,,Myriam_Campello_Macedo_Fragoso: mesma cidade; ano diverge
+Q29415823,Altino do Tojal,nao_entra,,Escritor português
+Q29415832,Gabriel Pardal,entra,conto|crônica,livro de dez contos e crônicas no site Ornitorrinco
+Q29415841,Carlos Eduardo Lins da Silva,nao_entra,,"jornalista e professor, sem obra literária"
+Q29474204,Milton Célio,entra,infantil|poesia,Livros infantis e poemas em antologias
+Q30141721,Cau Barata,nao_entra,,Genealogista e historiador
+Q30933017,William Zeytounlian,entra,poesia,esgrimista e poeta de Diáspora
+Q30933127,Felipe Moura Brasil,nao_entra,,jornalista e comentarista político
+Q30933367,Joice Hasselmann,nao_entra,,"jornalista e política, sem obra literária citada"
+Q30934752,Mayrant Gallo,entra,novela,"ficcionista baiano, novela Moinhos entre as obras"
+Q30934979,João da Cunha Vargas,entra,poesia,Poeta gaúcho com livro póstumo
+Q30935517,Alexandre Staut,entra,romance|crônica|infantil|teatro,"Romances, infantil, peças e crônicas"
+Q30937947,Rita Brugger,entra,infantil,escritora e ilustradora para público infantojuvenil
+Q30938410,Ana Rüsche,entra,poesia|romance,livros de poesia e o romance Acordados
+Q30938547,João de Mello Macedo,entra,poesia,poeta com três livros de versos
+Q39040513,José Monir Nasser,nao_entra,,economista e conferencista; só ensaios e palestras
+Q42564974,Ulisses Lins,entra,poesia,poeta e memorialista em artigo da revista Ciência & Trópico (Fundaj)
+Q42964463,Dalcides Biscalquin,nao_entra,,"apresentador, livros sem gênero literário indicado"
+Q43193313,Roberto Assaf,nao_entra,,Livros sobre história do futebol
+Q43193315,Antônio Carlos Napoleão,nao_entra,,historiador do futebol
+Q43193721,Letícia Palmeira,entra,conto|crônica|poesia|romance,estreou com textos curtos e publicou romance em 2015
+Q44072015,Eduardo Marinho,nao_entra,,"artista plástico e ativista, sem obra literária na ficha"
+Q45843669,Fanny Abramovich,entra,infantil,muitos livros infantojuvenis além da pedagogia
+Q46506852,Melinda Garcia,nao_entra,,"escultora, obras são esculturas"
+Q47009133,Mariana Torres,entra,prosa,"nascida em Angra, vive na Espanha; livro de ficção em espanhol"
+Q47537802,Frederico Manica,entra,infantil|poesia|conto|crônica,Livros infantojuvenis; também poeta e cronista
+Q47539930,Marcelo Rocha,entra,conto|crônica,Contos premiados e livro de crônicas
+Q48122887,Otoniel Fernandes Neto,nao_entra,,"pintor, livros de viagem pictórica; não é Lira Neto"
+Q48123022,Marcos de Andrade Filho,entra,poesia,o verbete lista cinco livros de poesia
+Q48123239,Flavio Chame Barreto,entra,romance|poesia,biólogo com dois romances e um livro de poesia; não é o parecido
+Q48123466,Francisco Roberto Silveira de Pontes Medeiros,ja_esta,,"Roberto_Pontes: mesmo poeta, nome de batismo"
+Q48645102,Nola Araújo,ja_esta,,Georgeta_Pereira_de_Araújo: Nola é pseudônimo; mesmos anos e cidade
+Q48645105,Olga Reverbel,nao_entra,,sem confirmação: obras de teatro-educação; falta saber se A Chave Perdida é peça dela
+Q48867638,Manoel Soares,entra,infantil|poesia,livros infantojuvenis e haicais em coletânea
+Q48872711,Wilson Solon,entra,teatro,"diretor que escreveu a peça ""Luxúria, Soberba e Ira"""
+Q48873346,Jurandy Leite,ja_esta,,Jurandi_Leite: mesmo ano e cidade
+Q48876722,César do Canto Machado,nao_entra,,livros de história e biografias
+Q48877055,Pedro Guerra,entra,romance|infantil|conto|crônica|poesia,cronista de jornal com romances policiais e juvenis
+Q48877224,André Laurentino,entra,romance,"romance A paixão de Amâncio Amaro (2005), estudado em artigo da PUCRS"
+Q48878117,Geraldo Galvão Ferraz,nao_entra,,crítico e tradutor
+Q48878855,JB Oliveira,nao_entra,,Livros de oratória e cerimonial
+Q48878863,Rob Gordon,nao_entra,,roteirista de quadrinhos e blogueiro
+Q48879539,Bruno Lima Penido,nao_entra,,"roteirista e diretor; dramaturgo só na categoria, ligado à TV"
+Q48879557,Ivan Freitas da Costa,nao_entra,,curador e colecionador de quadrinhos
+Q48879641,Sueli Maria de Regino,entra,infantil|teatro|novela|conto,"Novelas juvenis, contos infantis e peças"
+Q48879763,Luiz Bernardo Pericás,entra,romance,"historiador com o romance Cansaço, a longa estação"
+Q49320307,Betty Mindlin,entra,crônica,Antropóloga com livro de crônicas de 2017
+Q51882053,Agamémnon Parente Moraes,nao_entra,,médico; ensaio e biografias
+Q51882210,Martha Azevedo Pannunzio,entra,infantil,Jabuti de estreante em literatura infantil
+Q51882230,Maria Sabina,ja_esta,,Maria_Sabina_de_Albuquerque: mesmos anos e cidade
+Q51882256,Gilberto Camargo,nao_entra,,sem confirmação: roteirista de HQ; falta saber se o livro Jadhy de 2010 é prosa ou quadrinho
+Q51882285,Paulo César Teixeira,nao_entra,,jornalista; biografias e reportagens
+Q51882480,Oscar dos Santos Júnior,ja_esta,,Oscar_Santos_Júnior: mesmo nome e mesmos anos
+Q51882925,Silva Ferraz,nao_entra,,"poeta português, sem ligação com o Brasil"
+Q51882927,Manuel de Seixas,nao_entra,,Escritor português
+Q51882951,Ryane Leão,entra,poesia,poeta com dois livros publicados
+Q52156323,George Agnew Chamberlain,nao_entra,,romancista estadunidense nascido em São Paulo
+Q52436876,Ricardo Lessa,nao_entra,,"Jornalista, sem obra literária citada"
+Q53678433,Newton de Castro Belleza,ja_esta,,Newton_de_Castro_Beleza: mesmo nome e ano
+Q53871455,Fernanda Santos,nao_entra,,sem confirmação: jornalista; falta saber se coescrever o musical ¡Americano! conta como peça
+Q54000637,Assionara Souza,entra,conto|poesia|teatro,"Contos, poesia e peça encenada"
+Q54167416,Irany Novah Moraes,nao_entra,,"médico, livros técnicos"
+Q54477997,Polibio Alves,ja_esta,,Políbio_Alves_dos_Santos: mesmo nome e cidade
+Q55281911,Gumercindo Rocha Dorea,ja_esta,,Gumercindo_Rocha_Dória: mesmos anos e cidade
+Q55340901,Joaquim Falcão,nao_entra,,"jurista, obras de direito e política"
+Q55621991,Sebastião Carneiro de Almeida,nao_entra,,livros de matemática
+Q55722468,César Barros Leal,nao_entra,,obras jurídicas e de criminologia
+Q55753373,Ricardo Guilherme Dicke,ja_esta,,"Ricardo_Gilherme_Dicke: mesmos anos, nome com erro de grafia"
+Q55855591,Antônio de Albuquerque Sousa Filho,nao_entra,,reitor; só memórias profissionais
+Q55870768,Ireleno Porto Benevides,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q55988072,Dário Moreira de Castro Alves,nao_entra,,"diplomata, ensaios sobre Eça e tradução de Púchkin"
+Q55996425,José Guimarães Duque,nao_entra,,agrônomo; obras técnicas
+Q56072477,Domingos Quadro Barbosa Álvares,ja_esta,,"Domingos_Quadros_Barbosa_Álvares: mesmo nome, ano e cidade"
+Q56072481,Alfredo de Assis Castro,ja_esta,,Alfredo_de_Assis: mesmos anos e cidade
+Q56099281,Pedro Sisnando Leite,nao_entra,,economista; obra técnica e histórica
+Q56183888,Estrigas,nao_entra,,pintor e crítico; livros sobre arte
+Q56199260,Alfredo da Costa Weyne,nao_entra,,Militar; nenhuma obra ou gênero citado
+Q56218866,Francisco Corrêa Vasques,ja_esta,,"Francisco_Correia_Vasques: mesma cidade e anos, muda só a grafia"
+Q56221422,Constantino Ianni,nao_entra,,economista; só ensaios
+Q56234896,Andrade Furtado,ja_esta,,Manuel_Antônio_Andrade_Furtado: mesmas datas e cidade
+Q56243610,Thomaz Pompeu Sobrinho,nao_entra,,Engenheiro; não é Thomaz Lopes; obras técnicas sobre açudes
+Q56254889,Raimundo Ulisses de Albuquerque Penaforte,ja_esta,,"Cônego_Ulisses_de_Penaforte: mesmos anos e cidade, mesmo religioso"
+Q56257019,Virgílio de Morais,nao_entra,,obras jurídicas
+Q56261086,Álvaro Teixeira de Sousa Mendes,nao_entra,,"advogado, só trabalho sobre moinhos"
+Q56347475,Thata Alves,entra,poesia|infantil,poeta da periferia com livro infantil
+Q56347537,Fábio Mandingo,entra,conto,três livros de contos
+Q56347761,Djonga,nao_entra,,"rapper, só letras de música"
+Q56349000,Miró da Muribeca,entra,poesia,poeta no verbete
+Q56349146,Heraldo Barbuy,ja_esta,,Heraldo_Barbuí: mesmos anos e cidade
+Q56349368,Ronaldo Poletti,nao_entra,,Jurista
+Q56349563,Afonso Borges,entra,poesia|infantil|conto,"três livros de poemas, um infantil e um de contos"
+Q56350462,Carlos Cardoso,entra,poesia,poeta premiado; o parecido é outra pessoa
+Q56350509,José Luís Araújo Lira,nao_entra,,hagiólogo; só ensaio biográfico
+Q56350604,Altino Gomes da Silva,entra,poesia|romance|conto,"sonetos, romance histórico e contos históricos"
+Q56350783,Nélson França Furtado,nao_entra,,"engenheiro, livros técnicos"
+Q56350835,Jomar Moraes,ja_esta,,"Jomar_da_Silva_Morais: mesmo nome completo, ano e cidade"
+Q56351115,Fred Di Giacomo,ja_esta,,"fred-di-giacomo-rocha: mesmo nome completo, autor de Desamparo"
+Q56352036,Monique Prada,nao_entra,,ativista; ensaio e manifesto
+Q56355534,Antonia Pellegrino,entra,conto,roteirista com contos em antologias
+Q56355631,Nina Krivochein,entra,infantil|conto|romance,contos infantis e um romance
+Q56384227,Frances de Pontes Peebles,entra,romance,"romancista no Wikidata, com registro na Library of Congress"
+Q56426762,Lourdinha Leite Barbosa,entra,conto,livro de contos de 2002 e prêmio de contos
+Q56466049,Geraldo da Silva Nobre,nao_entra,,historiador; Francisco Silva Nobre é outra pessoa
+Q56682067,Antônio Colaço Martins,nao_entra,,Educador; livros de filosofia e universidade
+Q56682586,Antero Coelho Neto,entra,poesia,médico com Poemas do Outro entre os livros
+Q56860893,Ângela Gutiérrez,entra,romance|poesia,"Romancista e poeta, com livro de poesia de 1997"
+Q56883250,Antônio Argos Ponte de Vasconcelos,nao_entra,,médico; livros de história militar
+Q57085431,Francisco Ernando Uchôa Lima,nao_entra,,"advogado, ensaios e textos jurídicos"
+Q57087632,Samir Machado de Machado,entra,romance|novela,Vários romances e novelas
+Q57829607,João W. Nery,nao_entra,,"psicólogo e ativista, livros de memórias; não é o parecido"
+Q58070273,José Augusto Corrêa,ja_esta,,José_A._Correia: mesmos anos e cidade
+Q58318414,Gabi Benvenutti,nao_entra,,Relatos autobiográficos
+Q58606825,Lu Ain-Zaila,entra,romance|conto|ficção científica|fantasia,Romances e contos afrofuturistas
+Q58642905,Ernesto Araújo,entra,poesia|romance,diplomata com livro de poemas e três de ficção
+Q59104105,Mel Duarte,entra,poesia,poeta de slam com livros próprios
+Q59245500,Felipe Castilho,entra,romance|fantasia|infantil,"séries de fantasia, uma delas juvenil"
+Q59288008,Lucy Teixeira,ja_esta,,"Luci_Teixeira: mesma cidade e anos, muda só a grafia"
+Q59288069,Luz Ribeiro,entra,poesia,poeta de slam com vários livros
+Q59309221,Paulo Henrique de Lima,nao_entra,,biógrafo e historiador; nenhum gênero literário próprio
+Q59309229,Athos Beuren,entra,infantil|poesia,Livros-jogos juvenis de ficção e um de poesia
+Q59309239,Márcio Américo,nao_entra,,sem confirmação: humorista dito escritor; falta a lista de livros e o gênero
+Q59572133,Daniel Blume,entra,poesia,poeta com quatro livros
+Q59572699,Zéfere,entra,poesia,autor do livro de poemas A Coesia das Coisas
+Q59656343,Henry Bugalho,entra,conto|prosa,"livros de contos, fábulas e série de ficção"
+Q59773033,Paulo Elpídio de Menezes Neto,nao_entra,,cientista político; ensaios e memórias; parecido é outra pessoa
+Q60024496,Thomaz Pompeu Gomes de Matos,nao_entra,,"historiador, sem ficção"
+Q60053890,Carlos de Oliveira Ramos,nao_entra,,jurista; obras de direito
+Q60233283,Ednilo Gomes de Soárez,nao_entra,,sem confirmação: Falta o gênero de A Brisa do Mar e Náufragos do Porto; o resto é ensaio
+Q60297287,Noemi Elisa Aderaldo,nao_entra,,Ensaísta e professora
+Q60301154,Flávio Leitão,entra,conto,"médico, autor de A Ventura de Gamalielzinho & Outros Contos"
+Q60315818,João Soares Neto,entra,conto,"Livro Microcontos, de 2000"
+Q60835946,Luísa Marilac,nao_entra,,só livro de memórias
+Q60999496,Eduardo Moreira,entra,teatro|infantil|romance,peça infantil e romance filosófico; não é Eduardo Spohr
+Q60999619,Lúcia Santos,ja_esta,,"Lúcia_dos_Santos: mesmo ano e cidade, Arari"
+Q61000274,Marlon de Almeida,entra,poesia,poeta com oito livros
+Q61000338,David de Medeiros Leite,entra,poesia,jurista; livro bilíngue e guia em que se apresenta como poeta
+Q61000430,Lindevania Martins,entra,conto|poesia,três livros de contos e um de poesia
+Q61000491,José Walter Pires,entra,cordel|infantil,"membro da academia de cordel, dezenas de folhetos"
+Q61000501,Luiza Cantanhede,ja_esta,,Luiza_Cantanhede: mesmo nome e mesma cidade
+Q61000502,Rita Isadora Pessoa,entra,poesia,Poeta premiada
+Q61000506,Suzana Albornoz,entra,romance|poesia|conto,"romance premiado, poemas e contos"
+Q61000512,Kátia Maciel,entra,poesia,livros de poemas ZUN e Trailer
+Q61000735,Rubem Novaes,nao_entra,,Economista; não é o parecido listado
+Q61000754,Marcos Cavalcanti,nao_entra,,"só chamado de escritor, sem gênero nem obra literária"
+Q62102044,Cristóvão Valente,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q62108275,Adriana Griner,entra,conto,"livro de contos premiado, no início"
+Q62108296,Armando Vieira da Silva,ja_esta,,Vieira_da_Silva: mesmos anos e cidade
+Q62108324,Ranulpho Prata,ja_esta,,Ranulfo_Prata: mesmos anos e cidade
+Q64039123,JM Trevisan,entra,conto|fantasia,contos de fantasia do universo Tormenta
+Q64495824,Godofredo Emerson Barnsley,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q64831969,Carlos Alberto Machado,nao_entra,,político; sem catálogo de biblioteca
+Q65026376,Nilma Bentes,nao_entra,,"ativista, livros de luta antirracista"
+Q65164429,Durval de Moraes,ja_esta,,"Durval_de_Morais: mesmos anos e cidade, só muda a grafia"
+Q65164909,Nirlando Beirão,entra,romance,jornalista; o verbete cita um romance sobre o avô
+Q65165096,Wagner de Assis,nao_entra,,"cineasta, livros biográficos sobre atores"
+Q65165256,Barulhista,entra,conto|poesia|romance,"músico com contos, poesia e romance"
+Q65165589,Joice Berth,nao_entra,,"arquiteta e feminista, sem obra literária"
+Q65167208,Tania Zagury,entra,romance,educadora com o romance Rampa
+Q65170443,Wagner William,nao_entra,,jornalista; biografias e reportagem
+Q65174995,Wilson Seraine,entra,poesia,professor com livro de haicais
+Q65929795,Lady Sybylla,entra,conto|ficção científica,Contos de ficção científica
+Q66370888,Elias Jabbour,nao_entra,,Geógrafo; estudos sobre a China
+Q67221895,Tito Aureliano,entra,romance,"romance Realidade oculta, no verbete"
+Q73716840,Bruno Paes Manso,nao_entra,,"jornalista, livros-reportagem sobre violência"
+Q74830026,Norval Baitello Junior,nao_entra,,teórico da comunicação
+Q74930439,Francisco das Chagas Batista,entra,cordel,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q75135750,Joao Alberto Lima Fortes,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q77057681,Cesar Bravo,entra,romance|conto,Romances e contos de horror
+Q77116964,Lucio Luiz,entra,poesia,quadrinista com livro de poesias de 2002
+Q79615515,Eduardo Guimarães,entra,poesia,Linguista e poeta; o parecido é homônimo de outra época
+Q85854039,Tânia Maria Penso Ghedin,entra,teatro,historiadora com a peça Revolta dos Posseiros
+Q85854173,Manoel Caetano Bandeira de Mello,ja_esta,,"Manuel_Caetano_Bandeira_de_Melo: mesmo ano e cidade, grafia diferente"
+Q85869288,Bartyra Soares,entra,poesia|conto,Livros de poesia e de contos
+Q85871503,Eduardo Barão,nao_entra,,jornalista; livro de histórias reais sobre colega
+Q85873080,Jonas Reis,entra,poesia|novela|conto|crônica,"haicais, novela, contos e crônicas"
+Q85876490,Paulo Ghiraldelli,nao_entra,,livros de filosofia e educação
+Q85876938,Ricardo Labuto Gondim,entra,ficção científica|romance|conto|infantil,"autor de ""Corrosão"" e de contos"
+Q85877512,Sônia Almeida,ja_esta,,"Sônia_Oliveira_de_Almeida: mesmo ano e cidade, nome mais curto"
+Q87816107,Jota Mombaça,nao_entra,,artista e ensaísta; o poeta citado é outra pessoa
+Q88485178,Ana Maria Stoppa,entra,poesia|infantil,livros de poesia e literatura infantil
+Q89496142,Anita Orientar,nao_entra,,pintora e historiadora de arte alemã
+Q90828367,Rodolfo de Melo Machado,ja_esta,,Rodolpho_Machado: mesma pessoa
+Q93856895,Fares Butrus,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q94112415,Enio Squeff,nao_entra,,artista e crítico; o romance citado é de outro autor
+Q94133235,Otávio Roth,entra,infantil,"artista gráfico, coautor de livros infantis com Ruth Rocha"
+Q94657949,Anna Ribeiro de Góes Bittencourt,ja_esta,,"Ana_Ribeiro: mesmo ano e cidade, nome mais curto"
+Q94787044,Daniel Leb Sasaki,nao_entra,,jornalista e roteirista; sem gênero ou obra literária
+Q94788600,Alexey Dodsworth,entra,romance|conto|ficção científica|fantasia,Romances e contos de ficção científica
+Q94876436,Jairo Dias de Carvalho,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q94994251,Augusto Alves Pinto,nao_entra,,empresário e compositor de música sertaneja
+Q94994309,Raul Carrion,nao_entra,,político e historiador
+Q95417693,Olga Silveira,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q95448297,J. A. Gueiros,entra,romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q95718114,Ciça Fittipaldi,nao_entra,,sem confirmação: premiada como ilustradora; falta saber se também assina textos infantis
+Q95916849,Nasr Salim Isa Sam'an,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q96064726,Oswaldo de Camargo,ja_esta,,"Osvaldo_de_Camargo: mesmo ano e estado, só muda a grafia do nome"
+Q96099289,Gaudêncio Torquato,nao_entra,,jornalista; comunicação e política
+Q96140229,Esther Dweck,nao_entra,,Economista e ministra
+Q96483268,Gilney Viana,nao_entra,,"Político, sem obra literária citada"
+Q96483275,Aracy Fróes,ja_esta,,Araci_da_Silva_Fróis_Peres: mesmo ano e cidade
+Q97013725,Giu Yukari Murakami,entra,conto|fantasia,Conto de fantasia urbana e textos em antologias
+Q97013727,Carlos de Assumpção,entra,poesia,"poeta, autor de ""Protesto"""
+Q97013761,Neusa Santos Souza,nao_entra,,psicanalista; obra teórica sobre negritude
+Q97013779,Núbia Nascimento Marques,ja_esta,,"Núbia_Nascimento_Marques: mesmo nome, cidade e anos"
+Q97161674,Tathi Piancastelli,entra,teatro,Atriz que escreveu duas peças
+Q97273407,Joaquim Nogueira,entra,romance|conto|crônica,"Romances policiais, além de contos e crônicas"
+Q97273547,Noenio Spinola,entra,prosa|conto,quatro títulos de ficção e contos em jornal
+Q97377409,Ester Abreu Vieira de Oliveira,ja_esta,,"Ester_Abreu: mesmo ano e cidade, Muqui"
+Q97377651,Renato Vianna,ja_esta,,Renato_Viana: mesmos anos e cidade
+Q97609824,Hemetério dos Santos,ja_esta,,Hemetério_dos_Santos: mesmos anos e cidade
+Q97840702,Paola Giometti,entra,fantasia|infantil,livros de fantasia e literatura juvenil
+Q97932895,Rafael Caputo,entra,romance|infantil,Três romances e uma história infantojuvenil
+Q98024234,Herculano Moraes,entra,poesia|romance|conto|crônica,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q98113414,Fabio Brandi Torres,entra,teatro,Dramaturgo encenado em vários países; não é Brunelli
+Q98152436,Nicolas Brito Sales,nao_entra,,sem confirmação: falta saber se Ivana e a cura para o preconceito é ficção infantil
+Q98387845,Adília de Albuquerque Moraes,ja_esta,,"Adélia_de_Albuquerque_Morais: mesmos anos e cidade, grafia variante"
+Q99465930,Jones Manoel,nao_entra,,"Historiador, textos políticos"
+Q99543769,Theobaldo Miranda Santos,nao_entra,,sem confirmação: educador; falta saber se escreveu literatura infantil ou só sobre ela
+Q99857321,Ventura Profana,entra,poesia,poema seu incluído em antologia
+Q99857404,Magson Gomes da Silva,ja_esta,,Magson_Gomes_de_Silva: mesmos anos e cidade
+Q99857449,Helena Sangirardi,nao_entra,,"radialista, sem obra literária citada"
+Q99897497,Alcina Leite Pindahíba,ja_esta,,"Alcina_Leite_Pindahíba: mesmo nome, anos e cidade"
+Q100146225,Sylvia de Leon Chalreo,nao_entra,,"jornalista e crítica de arte, sem obra literária citada"
+Q100355406,Mardokêo Nacre,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q100890444,Dib Carneiro Neto,entra,teatro,peças encenadas e premiadas
+Q100963278,Paula Abramo,nao_entra,,poeta mexicana
+Q101235764,Ingrid Koudela,nao_entra,,"pesquisadora e tradutora de teatro, só estudos"
+Q101235905,Luiz Barco,nao_entra,,"matemático e apresentador, sem obra literária"
+Q101242607,Lalo Leal,nao_entra,,Jornalista; estudos sobre televisão
+Q101242716,Regina Machado,entra,infantil,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q102046737,Sophia Mendonça,entra,romance,"romances Danielle, Asperger e A Influenciadora e o Crítico"
+Q102258151,Nikelen Witter,entra,romance|conto|ficção científica|fantasia,Romances e contos steampunk
+Q102351220,Fabio Fernandes,entra,teatro,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q102887918,Heloísa Starling,nao_entra,,"historiadora, só obras de história e ensaio"
+Q103838569,Octavio Sarmento,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q104193124,João Batista de Castro Rebelo Júnior,ja_esta,,"Rebelo_Júnior: mesmo sobrenome, nascimento e cidade; morte difere um ano"
+Q105227196,Corina Coaraci,nao_entra,,Jornalista e tradutora; crônicas só como correspondente de jornal
+Q105228227,Carmem Freire,ja_esta,,Dona_Carmen_Freire: mesmos anos e cidade
+Q105274911,Alzira Nogueira Reis,ja_esta,,"Alzira_Reis_Vieira_Ferreira: mesmo nome de casada, atuou no RJ"
+Q105531489,Octavio Guedes,nao_entra,,jornalista político; sem obra literária
+Q105546390,José Paulo Netto,nao_entra,,teórico marxista; só ensaios; parecido é outra pessoa
+Q105546434,Marcia Prates,nao_entra,,roteirista de telenovelas
+Q105563954,Janduhy Finizola,entra,poesia,médico e compositor com três livros de poemas
+Q105626767,Preta Ferreira,nao_entra,,"ativista, livro é diário de prisão"
+Q105712982,Marco Catalão,entra,,não é Marco Haurélio: outra cidade
+Q105740613,Maha Mamo,nao_entra,,ativista; livro autobiográfico
+Q105772556,Barbara Nonato,entra,romance|conto,romances policiais e contos
+Q106086218,Urariano Mota,entra,romance,o verbete lista romances e um prêmio de romance
+Q106146971,Fernando Naporano,entra,poesia,poeta com vários livros
+Q106190182,Max Moreno,entra,romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q106256004,Edison Veiga,entra,infantil,jornalista que também publicou literatura infantil
+Q106319886,Emílio Doux,entra,teatro,"dramaturgo francês radicado no Rio, onde morreu; ficha não cita peças"
+Q106367370,Mário Ottoboni,entra,teatro,"Autor de peças, uma delas censurada"
+Q106388846,Vera Cleser,nao_entra,,autora de manual de economia doméstica
+Q106444097,Mário Magalhães,nao_entra,,Jornalista e biógrafo
+Q106542724,Beatriz Puertas Moura,entra,poesia,poeta caiçara com vários livros
+Q106543881,Dyene Galantini,nao_entra,,relato autobiográfico; parecido é outra pessoa
+Q106544711,Erico Lucas Kneubühler,entra,infantil,Livro infantojuvenil Coração de Urso
+Q106546122,Leonardo Avritzer,nao_entra,,cientista político
+Q106547863,Sonia Rodrigues,entra,infantil|prosa,Trinta livros de ficção e prêmio de livro para jovens
+Q106600819,Alípio Freire,entra,poesia,"livro de poemas Estação Paraíso, confirmado em busca"
+Q106762471,Antônio Bispo dos Santos,entra,poesia,Pensador quilombola que também publicou poemas
+Q106772193,Pedro Duarte,entra,conto,Publicou conto em 2020 e outros livros
+Q106804375,Marília Samper,entra,teatro,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q106977922,Xamã,nao_entra,,"rapper e ator, só música"
+Q107075140,Chico Felitti,nao_entra,,Jornalista; livros-reportagem e biografias
+Q107123065,Fuad Noman,entra,romance,político autor de três romances
+Q107178936,Ana Pi,nao_entra,,Coreógrafa; peças são de dança
+Q107233749,Adrilles Jorge,entra,poesia,apresentado como poeta
+Q107297851,Anita Carrijo,nao_entra,,"dentista e militante, sem obra literária"
+Q107356662,Clemente da Cunha Ferreira,ja_esta,,"Clemente_Miguel_da_Cunha_Ferreira: mesmo nome de batismo, anos e cidade"
+Q107633541,Tereza Albues,ja_esta,,"Teresa_Albues: mesma romancista de MT, só variam grafia e ano"
+Q107958523,Franthiesco Ballerini,nao_entra,,"jornalista, livros sobre cinema e cultura"
+Q107975583,Taurino Araújo,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q107985263,Ian Fraser,entra,teatro|romance|infantil,"peças premiadas, inclusive infantojuvenil, e romances"
+Q108180247,Silvana Holzmeister,nao_entra,,Livros sobre moda
+Q108211227,Tania Rivera,nao_entra,,"psicanalista e curadora, sem obra literária"
+Q108332382,Luiza Leonardo,ja_esta,,"Dona_Luíza_Leonardo_Marques: mesmos anos e cidade, mesmo prenome e sobrenome"
+Q108527823,Enéias Tavares,entra,ficção científica,série Brasiliana Steampunk
+Q108540460,André Baniwa,nao_entra,,Liderança indígena; livro sobre associativismo
+Q108550761,Jair Pereira Ramalho,nao_entra,,sem confirmação: só o Wikidata diz poeta; falta obra ou menção no verbete do médico
+Q108715703,Flávia Gasi,nao_entra,,"jornalista, só roteiro de quadrinhos"
+Q108752343,Silnei Siqueira,nao_entra,,diretor de teatro; sem peça de sua autoria
+Q108764038,Conde Belamorte,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q108792130,Daniella Zupo,nao_entra,,Relato próprio sobre câncer
+Q108816080,Paula Febbe,entra,conto|romance|fantasia,ficção de horror e fantasia
+Q108843384,Pedro Rhuas,entra,romance|novela|infantil,romance jovem e novelas
+Q108871632,Márcio Benjamin,entra,romance|conto,romances e contos de horror
+Q108871706,Bruno Ribeiro,entra,romance|conto|fantasia,"ficção de terror e fantasia, com romance e conto premiados"
+Q108871722,Verena Cavalcante,entra,conto,contos e livros de horror
+Q108871740,Marco de Castro,entra,conto|crônica,"contos de terror, um deles adaptado ao cinema"
+Q108895135,Vitor Martins,entra,romance|conto|infantil,romances jovens e contos em antologias
+Q109328753,Nenê Macaggi,ja_esta,,"Nenê_Macagi: mesmos anos e cidade, grafia diferente"
+Q109341151,Gilles Eduar,entra,infantil|poesia,Livros infantis e de poesia
+Q109380375,Virgílio de Lemos,ja_esta,,"Virgílio_Lemos: mesma cidade e ano de morte, nascimento difere um ano"
+Q109448199,Antônio Ferreira França,ja_esta,,"Antônio_Ferreira_França,_1º: mesmo nome, anos e cidade"
+Q109448203,José Alfredo de Campos França,nao_entra,,"advogado e político, sem obra literária; parecido é outra pessoa"
+Q109466879,Pedro Eunápio da Silva Deiró,ja_esta,,"Eunápio_Deiró: nome mais curto, mesma cidade e anos"
+Q109500935,João Eurico Matta,nao_entra,,obras de administração; o parecido é outra pessoa
+Q109597755,Carla Madeira,entra,romance|conto,quatro romances e conto em antologia
+Q109615820,Gonçalo Moniz,nao_entra,,médico; sem obra literária
+Q109625943,Eliane Egpy Ganem,entra,infantil,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q109747717,Francisco Senna,nao_entra,,"historiador e arquiteto, sem obra literária"
+Q109747881,Marcus Vinícius Rodrigues,nao_entra,,sem confirmação: Só diz escritor e acadêmico; faltam obras e gênero
+Q109758676,Emerson Alcalde,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q109780852,Walter da Silveira,nao_entra,,crítico de cinema e jurista
+Q109791783,Marcelino Juvêncio Freire,ja_esta,,pessoa: marcelino-freire (item repetido no Wikidata)
+Q109857225,José Rodrigues de Mello,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q109950295,Gianfranco Beting,nao_entra,,livros sobre aviação
+Q109982953,Mary França,entra,infantil,centenas de livros infantis
+Q110315495,Lourenço Cardoso,entra,poesia,Historiador com livro de poesia de 2002
+Q110376896,Edward Lopes,entra,romance,linguista também apresentado como romancista
+Q110439988,Ale Santos,entra,ficção científica|fantasia|conto,ficção afrofuturista e contos
+Q110627335,Leo Gonçalves,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q110733037,Sandra Trabucco Valenzuela,entra,infantil,Recontos infantis de Pinóquio e A Bela e a Fera
+Q110764024,Tamara Klink,nao_entra,,sem confirmação: parecem relatos de viagem; falta o gênero de Um mundo em poucas linhas
+Q110898873,Phellip Willian,nao_entra,,roteirista de quadrinhos; o romance citado é gráfico
+Q111087952,Laura Castro,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q111171430,Julieta Barbara,ja_esta,,Julieta_Guerrini: mesma cidade; sobrenome de família
+Q111212671,Vicente Morelatto,entra,cordel|poesia,Poema em sextilhas de cordel; nascido em Estrela
+Q111284801,Rose Araujo,nao_entra,,"quadrinista e ilustradora, sem livro literário citado"
+Q111462315,Gilberto Dupas,entra,romance,economista com dois romances
+Q111659028,Castiel Vitorino Brasileiro,nao_entra,,artista visual; sem obra literária na ficha
+Q111740881,Carmélia Maria de Souza,entra,crônica,"cronista capixaba, livro póstumo Vento Sul"
+Q111743980,Miriam Moreira Leite,nao_entra,,"socióloga, ensaio premiado; não é a parecida"
+Q111838567,Cláudia Maria de Vasconcellos,entra,teatro|infantil,dramaturga infantojuvenil; nenhuma das parecidas é ela
+Q111917782,Fernando Braga,ja_esta,,"Fernando_Braga_dos_Santos: mesmo nome completo, ano e cidade"
+Q111918259,Fernando Morgado,nao_entra,,biografias e livros de comunicação
+Q111918365,Abner Ferreira,nao_entra,,"bispo e teólogo, sem obra literária"
+Q112052888,Olavo Romano,entra,conto,prosador mineiro com livros de contos
+Q112360208,José Paulo Cavalcanti Filho,entra,romance,ficha o trata como romancista; parecidos são outras pessoas
+Q112667585,Brígido Ibanhes,entra,conto|infantil,contos de fronteira e livro infantojuvenil
+Q112673253,Júlia Rocha,nao_entra,,médica e cantora; livro sobre o cotidiano no SUS
+Q112813445,Paulo Leão,nao_entra,,"sem confirmação: Ator e diretor; dramaturgo só na categoria, falta peça de sua autoria"
+Q112934062,Ademir Braz,entra,poesia|conto|crônica,escreveu nos três gêneros
+Q113433467,Alan Mendonça,entra,poesia|teatro,dramaturgo com vários livros de poemas
+Q113558470,Samuel Murgel Branco,nao_entra,,Biólogo; paradidáticos de ciência
+Q113637220,Jairo Arco e Flexa,nao_entra,,ator e crítico; obras listadas são programas de espetáculos
+Q113645164,Triscila Oliveira,nao_entra,,roteiro de quadrinhos e ativismo
+Q113666069,Urânia Vanério,entra,poesia,"autora do poema ""Lamentos de uma Baiana"""
+Q113822151,Eneida D. Gaspar,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q114430786,Aristóteles Drummond,nao_entra,,Ensaio político e memórias
+Q114453142,Rita Lobo,nao_entra,,Livros de culinária; as crônicas acompanham receitas
+Q115122118,Maria Giulia Pinheiro,entra,poesia|teatro,poeta e dramaturga paulistana
+Q115200809,Carina Rissi,entra,romance|conto,séries de romances e um conto
+Q115459367,Ivan Mizanzuk,entra,romance,"romance Até o fim da queda (Draco, 2014), no Skoob"
+Q115683150,Laura Santos,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q115704156,Sergio Flaksman,nao_entra,,tradutor
+Q115977996,Antonio Moreno,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q116003340,Nelly Alves de Almeida,ja_esta,,Neli_Alves_de_Almeida: mesma cidade; muda a grafia
+Q116151345,Alex Araújo,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q116151973,Eugenio Asano,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q116168901,Jaci Bezerra,ja_esta,,José_Jaci_de_Lima_Bezerra: mesmo poeta de Murici
+Q116175301,Bismael Batista de Moraes,ja_esta,,UFSC: Bismael_Batista_de_Morais
+Q116198040,Julio Murillo,nao_entra,,romancista espanhol apenas nascido em São Paulo
+Q116203690,João Affonso,ja_esta,,"João_Afonso_do_Nascimento: mesmo nome completo, anos e cidade"
+Q116218121,Bruna Maia,entra,romance,quadrinista que lançou o romance Com todo o meu rancor
+Q116309954,Maria Homem,nao_entra,,"psicanalista, só ensaios"
+Q116509116,Saulo Pessato,entra,poesia|teatro|infantil,livros de poesia e peças infantojuvenis
+Q116700361,José Salomão Schwartzman,nao_entra,,"médico, livros sobre autismo; não é nenhum dos parecidos"
+Q116731762,Fausto Castilho,nao_entra,,filósofo e tradutor
+Q117467313,Elias Yaguakãg,entra,infantil,"Aventuras do Menino Kawã, confirmado em busca"
+Q117691922,Luiz Teixeira Gomes,entra,poesia|conto|crônica,poemas em jornais e livros de humor; deixou contos e crônicas
+Q117861225,Angelo Oswaldo,nao_entra,,Jornalista e político; sem obra literária
+Q118220886,Epaminondas Gustavo,entra,crônica|poesia|conto,livros de crônicas de humor e de poemas
+Q118333955,Gabriel Galípolo,nao_entra,,"economista, sem obra literária"
+Q118358523,Ana Pereira Braga,nao_entra,,"Historiadora e política, sem obra literária própria"
+Q118645177,Adriano Barroso,entra,teatro,apresentado como autor e dramaturgo; peças não listadas
+Q118859429,Zeneida Lima,entra,prosa,lendas amazônicas e histórias de bichos em livro
+Q119179093,Antônio Moura,entra,poesia,poeta com vários livros
+Q119179413,Mayara La-Rocque,entra,conto,Contos premiados e em coletâneas
+Q119186456,Ubiraci Conceição,entra,cordel,cordelista paraense
+Q119217839,Adão Almeida,entra,poesia|cordel|conto,"poeta, cordelista e contista"
+Q119218009,Lusa Silva,entra,cordel|poesia,cordelista com livros próprios
+Q119221319,Valdir de Araújo,entra,cordel|poesia,Cordelista de Marabá com livro de poesias
+Q119226260,Chico,entra,cordel,cordelista paraense
+Q119399105,Odilon Gomes de Oliveira,nao_entra,,"só chamado de escritor, sem gênero nem obra literária"
+Q119465793,Eidorfe Moreira,nao_entra,,"geógrafo da Amazônia, livros de ensaio"
+Q119850689,Ullisses Campbell,nao_entra,,"jornalista, livros-reportagem sobre crimes"
+Q120235556,Cesar Calejon,nao_entra,,jornalista; livros de análise política
+Q120335983,Maria Mazarello Rodrigues,nao_entra,,editora da Mazza; sem obra literária própria
+Q120730187,Aline Pachamama,entra,prosa,Tem dois livros listados como ficção
+Q121227361,Kunumi MC,entra,conto,"livro Os Contos dos Kunumi Guarani, com o irmão"
+Q121717749,Marina Monteiro,entra,conto,livros de contos premiados
+Q121782639,Sonia Zaghetto,entra,romance|conto|crônica,"romance finalista de prêmio, contos e crônicas"
+Q122100281,Feliciano Lana,entra,prosa,livro de narrativas míticas desanas
+Q122735588,Júlia de Carvalho Hansen,ja_esta,,julia-de-carvalho-hansen: mesmo nome
+Q122790236,Alice Carvalho,entra,teatro|crônica,Atriz e dramaturga com livro de crônicas
+Q123055918,Frederico Castello Branco Clark,nao_entra,,diplomata; sem gênero ou obra literária
+Q123126588,Sérgio Danese,entra,prosa,"A Sombra do Meio-Dia é sua estreia na ficção, confirmado em busca"
+Q123173770,Fran Teixeira,ja_esta,,"Fran_Teixeira: mesmo nome artístico e estado, sem dado contrário"
+Q123378208,Adalberto Scardelai,entra,poesia|romance,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q123474861,Elisama Santos,entra,romance,"dois romances pela Record, confirmado em busca"
+Q123486302,Léa Aparecida de Oliveira,entra,poesia,Livros de poemas nos anos 1980
+Q123550951,José Guaraci Fraga,entra,crônica|infantil|teatro,"humorista com crônicas premiadas, livro infantil e peça"
+Q123575016,Jana Bianchi,entra,fantasia|ficção científica|conto|novela|romance,ficção especulativa em vários formatos
+Q123692555,Elisabeth Veiga,ja_esta,,"Elisabete_de_Melo_Veiga_da_Silva: mesmo nome completo, ano e cidade"
+Q124313252,Xavier Júnior,ja_esta,,"José_Xavier_Almeida_Júnior: mesmo nome completo, ano e estado"
+Q124365445,Flávio Neves,nao_entra,,psiquiatra; obras técnicas e ensaísticas
+Q124486079,Araken Vaz Galvão,nao_entra,,sem confirmação: Chamado só de escritor; faltam títulos e gênero
+Q124561215,Jackson da Silva Lima,ja_esta,,Jackson_da_Silva_Lima: mesmo nome completo e estado; ano e cidade divergem
+Q124635349,Anízio Vianna,entra,poesia,vários livros de poemas
+Q124819355,Bárbara Carine,nao_entra,,sem confirmação: há título em verso e prosa e outro talvez infantil; falta o gênero dessas obras
+Q124839836,Claudia Alexandre,nao_entra,,Pesquisadora de religião e samba
+Q125144681,Adelina Clara Hess de Souza,nao_entra,,empresária fundadora da Dudalina
+Q125306501,Wanir Delfino César,ja_esta,,Vanir_Delfino_César: mesmo ano e cidade
+Q125306705,Wesley Barbosa,entra,conto|romance,coletâneas de contos e o romance Viela ensanguentada
+Q125471857,Geni Núñez,entra,infantil,tem livro infantil sobre o saci guarani
+Q125499096,Iracema Guimarães Vilela,ja_esta,,"Iracema_Guimarães_Vilela: mesmo nome, morte e cidade"
+Q125572990,Irka Barrios,entra,romance|conto,"romance ""Lauren"" e livro de contos"
+Q125623697,Marcelo Saravá,entra,teatro,"escreve textos para teatro, além de cinema, TV e quadrinhos"
+Q125936723,Juliana Correia,entra,conto|infantil|crônica,"livro de contos, infantojuvenis e crônica premiada"
+Q125938454,Marília Beatriz,entra,poesia,poetisa com vários livros; não é o parecido
+Q125940141,Luciene Carvalho,entra,poesia|teatro,poetisa e dramaturga
+Q125949581,Glória Albuês,nao_entra,,cineasta e roteirista
+Q125958975,Aclyse de Mattos,entra,poesia|conto,Poeta e contista de Mato Grosso
+Q126500939,João Falcão,nao_entra,,"Advogado e jornalista, sem obra literária citada"
+Q126508231,Rubem Nogueira,nao_entra,,"obras jurídicas, biografias e memórias"
+Q126718236,Raymundo Brito,ja_esta,,Raimundo_de_Sousa_Brito: mesmos anos e cidade
+Q126723407,Guilherme Radel,nao_entra,,engenheiro e acadêmico; sem gênero ou obra na ficha
+Q126725331,Gaspar Sadoc,nao_entra,,"Padre, sem obra literária citada"
+Q126891287,Guapo,nao_entra,,"Músico e pesquisador, sem obra literária própria na ficha"
+Q126897052,Pedro Moacir Maia,nao_entra,,editor e tradutor; nenhum gênero ou obra literária citados
+Q126903017,Tadáskía,nao_entra,,"artista plástica, sem gênero literário indicado"
+Q126911915,Janice Caiafa,ja_esta,,Janice_Caiafa_Pereira_e_Silva: mesmo nome e ano
+Q127009173,Raul Juste Lores,nao_entra,,jornalista; livro sobre arquitetura
+Q127164496,Liana John,nao_entra,,"jornalista ambiental, livros de não ficção"
+Q127444245,Alex Antunes,entra,prosa,"autor de A estratégia de Lilith, ficção levada ao cinema"
+Q127648827,Carvalho Filho,ja_esta,,"José_Luís_de_Carvalho_Filho: mesmo nome, ano e cidade"
+Q128796792,Elaine Pereira da Silva,nao_entra,,médica; livro autobiográfico
+Q128964845,Alemberg Quindins,nao_entra,,sem confirmação: falta saber se Poemas HQ (2023) é poesia ou só quadrinhos
+Q130480571,Binho,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q130545330,Flavia Stefani,entra,conto|poesia,publica contos e poemas em revistas e antologia
+Q130634115,Oluwa Seyi,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q130634360,Zainne Lima,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q130642159,Renan Wangler,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q130677782,Akins Kintê,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q130751256,Flávio Viegas Amoreira,entra,poesia|conto|romance|teatro,autor da Geração 00 em vários gêneros
+Q131632680,Marcelo Alonso,nao_entra,,repórter; livros sobre lutas
+Q131758748,Guellwaar Adún,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q131861548,Eberson Terra,entra,romance|conto|fantasia,Romance policial premiado e contos em antologias
+Q131986576,Donatilla Dantas,ja_esta,,Donatila_Dantas: mesma poeta do RN
+Q132168068,Tallis Gomes,nao_entra,,"empresário, livro de negócios"
+Q133189694,Anita Brito,nao_entra,,livros sobre autismo e inclusão
+Q133830892,Davi de Jesus do Nascimento,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q133871525,Eduardo de Oliveira,ja_esta,,"Eduardo_Ferreira_de_Oliveira: mesmo ano e cidade, nome mais curto"
+Q134113599,Trajano Galvão de Carvalho,ja_esta,,Trajano_Galvão-_Galvão_de_Carvalho: mesmos anos e cidade
+Q134470883,Alba Valdez,entra,conto|crônica,Contos e crônicas de memória da infância
+Q134741050,Maria Stella de Novaes,ja_esta,,"Maria_Estela_de_Novais: mesmos anos e cidade, só muda a grafia"
+Q134942760,Thereza Christina Rocque da Motta,ja_esta,,Teresa_Cristina_Roque_da_Mota: mesma pessoa
+Q134989859,Daniel Cruz,nao_entra,,"criador de site de true crime, sem obra literária"
+Q135126818,Leila Danziger,entra,poesia,"artista com livros de poemas, como Ano Novo; parecido é outra"
+Q135181794,Úrsula Garcia,ja_esta,,Úrsula_Garcia: mesmos anos e cidade
+Q135225475,Renan de Souza,nao_entra,,"jornalista, livro de política internacional"
+Q135232995,Tiago Pavinatto,nao_entra,,Advogado; ensaios políticos
+Q135515502,Wallace de Lira,nao_entra,,ativista do autismo; sem obra literária
+Q135911499,Laura Conceição,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q135979790,Naiá Curumim,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q135989459,Allyrio Meira Wanderley,entra,romance,autor de Sol Criminoso e Bolsos Vazios
+Q136108695,Débora de Araújo Seabra de Moura,entra,infantil,Livro infantil de fábulas de 2013
+Q136375852,Eurídice Natal e Silva,ja_esta,,Eurídice_Natal: mesmos anos e estado
+Q136542296,Castro Nery,ja_esta,,José_Pedro_Bueno_de_Castro_Nery: mesmos anos e cidade
+Q136652653,José Arthur Rios,ja_esta,,José_Artur_Alves_da_Cruz_Rios: nome curto da mesma pessoa
+Q136657247,Mady Benoliel Benzecry,ja_esta,,"Mady_Benzecry: mesmo nome artístico, ano e cidade"
+Q136723903,Palmyra Wanderley,ja_esta,,Palmira_Wanderley: mesmos anos e cidade
+Q136723904,Anna Autran,ja_esta,,Ana_Autran: mesmos anos e cidade
+Q136723906,Miss Cyclone,entra,prosa,"modernista, coautora do diário coletivo organizado por Oswald de Andrade"
+Q136791564,Léia Cassol,entra,infantil,dezenas de livros infantis
+Q136802477,Ligia Gonçalves Diniz,nao_entra,,Crítica literária e ensaio
+Q136842652,Carlos Emílio Corrêa Lima,ja_esta,,Carlos_Emílio_Correia_Lima: mesmo nome
+Q137101650,Gustavo Polycarpo,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q137299236,Maria Eugênia Celso,ja_esta,,"Maria_Eugênia_Celso: mesmo nome, cidade e morte; só o nascimento difere"
+Q137371660,Adelina Tecla Correia Lyrio,ja_esta,,Adelina_Lírio: mesma pessoa
+Q137583576,Cândida Fortes Brandão,ja_esta,,Cândida_de_Oliveira_Fortes_Brandão: mesmo nome completo e morte
+Q137587255,Geferson Santana,entra,romance,historiador com um romance publicado em 2016
+Q137711487,Guilherme Dei Svaldi,entra,conto|fantasia,autor de RPG com conto publicado em antologia de Tormenta
+Q137738680,Fernando Palacios,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q138388853,Betina Anton,nao_entra,,Livro-reportagem
+Q138547095,Luiz Fernando Whitaker Tavares da Cunha,ja_esta,,"Luís_Fernando_Whitaker_da_Cunha: mesmo ano e cidade, nome em versão mais curta"
+Q138588350,Ray Tavares,entra,romance|conto,romances e coletânea de contos
+Q138867125,Rafael Zoehler,ja_esta,,rafael-zoheler: premiado com o nome grafado errado
+Q139038222,Yeda Prates Bernis,ja_esta,,"Ieda_Prates_Bernis: mesma cidade e ano, muda só a grafia"
+Q139412620,Elienai Menezes,entra,poesia,Poetisa premiada pelo MinC
+Q139412982,Madu Costa,entra,infantil|cordel,livros para leitores iniciantes e Zumbi em cordel
+Q139413583,Márcia Silva de Oliveira Moura,entra,conto,Prêmio Sesc 2025 na categoria conto
+Q139416173,Leandro Lima do Nascimento,entra,infantil,séries infantis e livro para adolescentes
+Q139434350,Marília de Camargo César,nao_entra,,jornalista; biografia e reportagem religiosa
+Q139437421,Martina Schreiner,entra,infantil,ilustradora premiada como autora de livro infantil
+Q139470514,Miracy Gustin,nao_entra,,"só chamado de escritor, sem gênero nem obra literária"
+Q139480775,Rodrigo Ortiz Vinholo,entra,poesia|conto|fantasia,roteirista de quadrinhos com poesia e contos em antologias
+Q139501307,Adélia Bezerra de Menezes,nao_entra,,crítica literária; só ensaios
+Q139565380,Pricila Elspeth,nao_entra,,"sem confirmação: venceu prêmio de literatura, mas faltam título e gênero da obra"
+Q139574662,Priscila Pasko,entra,conto,livro de contos premiado em 2020
+Q139581828,Priscila Malfatti Vieira Corilow,entra,romance|infantil,romance juvenil premiado
+Q139594772,Jadna Alana,entra,conto|fantasia,Conto premiado e obra finalista de prêmio de fantasia
+Q139594895,Denise Crispun,entra,teatro,"peças premiadas, como A Carpa"
+Q139720799,Felipe Parucci,nao_entra,,quadrinista
+Q139743713,Paloma Amado,nao_entra,,Livros de culinária e sobre a obra do pai
+Q139798842,Aidil Araújo Lima,entra,conto|poesia,dois livros de contos e poemas premiados
+Q139798942,Consuelo Dores Silva,entra,infantil,"autora de ""O elefantinho da tromba caída"""
+Q140073904,Francisco Marcelo de Araújo Oliveira,nao_entra,,"jogador de damas, livro técnico"
+Q140541171,Marcelo Almeida,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q140986106,Mazé Torquato Chotil,entra,romance,jornalista que também publica romances
+Q141175224,Lucas França,nao_entra,,"encenador e performer, sem peça escrita ou publicada na ficha"
+Q141178723,Dado Silva,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q141197587,Lucas de Morais,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q141581302,Ademir Pascale,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q141597685,Lucas dos Reis Arieme,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q141642735,Sofia Favero,nao_entra,,psicóloga; ensaios sobre gênero
+Q141737075,Jomard Muniz de Britto,ja_esta,,UFSC: Jornard_José_Muniz_de_Brito (mesmo ano e cidade)
+Q141755983,Marcio Junqueira,entra,poesia,"gênero no Wikidata, com registro em biblioteca ou verbete em outra língua"
+Q141912372,Alessandra Piano,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q142113786,Débora de Oliveira,nao_entra,,sem verbete e sem registro em catálogo de biblioteca
+Q142239603,Lauro Escorel,ja_esta,,"Lauro_Escorel_de_Morais: mesmo ano e cidade, nome mais longo"
+Q142388299,Coriolano Cidade Lindoso,nao_entra,,"magistrado e político, sem obra literária"
+Q142392970,Monica Rosenberg,nao_entra,,Advogada; livro sobre corrupção
+Q142393439,Leonel Caldela,entra,romance|fantasia,"romances de fantasia, inclusive a trilogia de Tormenta"

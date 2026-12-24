@@ -769,6 +769,7 @@ def test_contexto_e_banco_por_modulo():  # CA-31.7, D37
     # CA-12.15: nenhuma tabela ou view do banco fica sem skill, e a ficha de cada skill existe na Diadorim.
     ctxs = [json.loads(a.read_text(encoding="utf-8")) for a in mods]
     objetos = set(re.findall(r"CREATE (?:TABLE|VIEW) (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8")))
+    objetos -= {"autor_wikidata"}  # só entra na Diadorim com a coleta do país inteiro (T65.5)
     assert objetos == {o for c in ctxs for o in (*c["tabelas"], *c["views"])}
     assert set(json.loads((web / "banco" / "tabelas.json").read_text(encoding="utf-8"))) == {t for c in ctxs for t in c["tabelas"]}
     fichas = (web / "diadorim.js").read_text(encoding="utf-8").split("export const SKILLS = {")[1].split("\n};")[0]
@@ -1459,6 +1460,35 @@ def test_build_falha_autor_ufsc(mini, muda):  # CA-42.1, CA-42.2, CA-42.4
     _territorio_mini(mini)
     _csv(mini / "autor_ufsc.csv", [{**UFSC, **muda}])
     with pytest.raises(build.BuildError, match="autor_ufsc"):
+        _build(mini)
+
+
+AUTOR_WD = {"id": "Q1", "nome": "Ana Poeta", "genero": "mulher", "ano_nascimento": "1950", "ano_morte": "", "municipio": "4205407", "uf": "SC", "generos_literarios": "poesia|conto",
+      "url": "https://pt.wikipedia.org/wiki/Ana_Poeta", "entrada": "direta", "consultado_em": "2026-12-24"}
+
+
+def test_autor_wikidata_entra_na_lista_e_na_busca_sem_mudar_o_resto(mini):  # CA-46.5, CA-46.8, CA-46.9, CA-46.11
+    _base_mapa(mini)
+    web = mini.parent
+    tirar = lambda j: {k: v for k, v in j.items() if k != "gerado_em"} if isinstance(j, dict) else j
+    ler_tudo = lambda: {str(a.relative_to(web)): tirar(json.loads(a.read_text(encoding="utf-8"))) for a in web.rglob("*.json") if "autores-ufsc" not in a.parts}
+    _csv(mini / "autor_ufsc.csv", [UFSC])
+    _build(mini)
+    antes = ler_tudo()
+    _csv(mini / "autor_wikidata.csv", [AUTOR_WD, {**AUTOR_WD, "id": "Q2", "nome": "Zé", "municipio": "", "uf": "", "generos_literarios": "", "url": "https://www.wikidata.org/wiki/Q2"}])
+    _build(mini)
+    assert ler_tudo() == antes
+    sc = json.loads((web / "autores-ufsc" / "SC.json").read_text(encoding="utf-8"))
+    assert sc["municipios"]["4205407"] == [["Ana Poeta", 1950, None, None, AUTOR_WD["url"], None, "poesia|conto"], ["Fulana", 1850, 1900, 3, UFSC["url"], None]] and sc["so_estado"] == 0
+    assert json.loads((web / "autores-ufsc" / "busca.json").read_text(encoding="utf-8"))["e"] == [
+        ["Fulana", 1, 1850, 1900, 0], ["Ana Poeta", AUTOR_WD["url"], 1950, 0, 0], ["Zé", "https://www.wikidata.org/wiki/Q2", 1950, 0, -1]]
+
+
+@pytest.mark.parametrize("muda", [{"id": "1"}, {"url": "https://outro.com/x"}, {"entrada": "x"}, {"consultado_em": "2099-01-01"}, {"municipio": "9999999"}, {"uf": "SP"}, {"ano_nascimento": "2012"}, {"ano_morte": "1940"}])
+def test_build_falha_autor_wikidata(mini, muda):  # CA-46.3, CA-46.5
+    _territorio_mini(mini)
+    _csv(mini / "autor_wikidata.csv", [{**AUTOR_WD, **muda}])
+    with pytest.raises(build.BuildError, match="autor_wikidata"):
         _build(mini)
 
 

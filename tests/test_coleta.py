@@ -545,3 +545,61 @@ def test_ufsc_para_se_quem_pediu_para_sair_mudou_de_id(bruto, monkeypatch):  # C
     monkeypatch.setattr(coleta.sys, "argv", ["coleta.py", "ufsc"])
     with pytest.raises(SystemExit, match="fulana-velha"):
         coleta.ufsc()
+
+
+def test_linhas_wikidata():  # CA-46.1, CA-46.2, CA-46.3, CA-46.6, CA-46.7
+    P = lambda i, nome, ano="", mun="", uf="", wd="": {"id": i, "nome": nome, "ano_nascimento": ano, "municipio_nascimento": mun, "uf_nascimento": uf, "wikidata": wd}
+    U = lambda i, nome, ano="", mun="": {"id": i, "nome": nome, "ano_nascimento": ano, "municipio": mun, "uf": "PE", "ano_morte": ""}
+    poeta, escritor = {"Q49757"}, {"Q36180"}
+    a = lambda n, ano="1950", oficio=poeta, verbete=True, **k: {"rotulo": {n}, "nasc": {ano} if ano else set(), "oficio": oficio, "municipio": {"1"}, "sigla": "PE", "prova": {"x"}, **({"verbete": {n}} if verbete else {}), **k}
+    achados = {"Q1": a("Rui Direto"), "Q2": a("Rui Escritor", oficio=escritor), "Q3": a("Rui Ator"), "Q4": a("Rui Estrangeiro"), "Q5": a("Rui Sociólogo", oficio=escritor), "Q6": a("Rui Novo", "2012"),
+               "Q7": a("Rui Sem Verbete", verbete=False), "Q8": a("Rui Base"), "Q9": a("Ana Lima", "1901"), "Q10": a("Eva Reis", ""), "Q11": a("Ivo Sá", "1900"), "Q12": a("Osvaldo Santiago", "1902"),
+               "Q13": a("Rui Dois Anos", nasc={"1950", "1951"}), "Q14": a("Rui Decidido", oficio=escritor, verbete=False), "Q15": a("Rui Recusado"), "Q16": a("Rui (poeta)", nome={"Rui Souza Poeta"}), "Q17": a("Rui Menor Decidido", "2015"), "Q18": a("Jomard Muniz de Britto", "1937"), "Q19": a("Maria Cavalcanti de Sousa", "1943"), "Q20": a("José Francisco Borges", "1935"), "Q21": a("Rui Só Escritor", oficio=escritor),
+               "Q22": a("Pagu", "1910"), "Q23": a("Adelina Correia Lyrio", "1863"), "Q24": a("Sylvan Paezzo", "1937"), "Q25": a("Segundo Wanderley", "1860", morte={"1909"})}
+    textos = {i: "Fulano (Recife, 1950) é poeta brasileiro." for i, x in achados.items() if "verbete" in x} | {"Q3": "Rui é um ator brasileiro.", "Q4": "Rui (Rio de Janeiro, 1950) foi um poeta estadunidense.", "Q5": "Rui é um sociólogo brasileiro.", "Q21": "Rui é um escritor brasileiro."}
+    decisoes = {i: {"decisao": d, "generos": g, "motivo": "m"} for i, d, g in (("Q14", "entra", "romance"), ("Q15", "nao_entra", ""), ("Q17", "entra", ""))}
+    linhas, revisar = coleta.linhas_wikidata(achados, textos, [P("rui", "Outro Nome", wd="Q8")], [U("Ana_Lima", "Ana Lima", "1900"), U("Eva_Reis", "Eva Reis", "1920", "1"), U("Ivo_Sá", "Ivo Sá", "1850", "1"), U("Osvaldo_Nery_Santiago", "Osvaldo Nery Santiago", "1902"),
+                                              U("Jornard", "Jornard José Muniz de Brito", "1937", "1"), U("Maria", "Maria Cavalcânti Sousa", "1934", "2"), U("Francisco", "Francisco José Borges", "1819", "2"),
+                                              U("Pagu", "Pagu", "1910"), U("Adelina", "Adelina Lírio", "1863"), U("Silvan", "Silvan Paezzo", "", "1"), U("Manuel", "Manuel Segundo Vanderlei", "1864") | {"ano_morte": "1909"}],
+                                             {}, decisoes, {"1": "Recife"}, "2026-12-24")
+    L, S = {l["id"]: l for l in linhas}, {r["id"]: r["situacao"] for r in revisar}
+    assert {i: l["entrada"] for i, l in L.items()} == {"Q1": "direta", "Q13": "direta", "Q14": "conferida", "Q16": "direta", "Q20": "direta"}
+    assert S == {"Q2": "espera", "Q3": "espera", "Q4": "espera", "Q5": "fora", "Q7": "espera", "Q8": "ja_esta", "Q9": "ja_esta", "Q10": "ja_esta", "Q11": "espera", "Q12": "espera", "Q13": "oculto", "Q15": "fora", "Q18": "espera", "Q19": "espera", "Q21": "espera", "Q22": "ja_esta", "Q23": "espera", "Q24": "espera", "Q25": "espera"}
+    assert L["Q13"]["ano_nascimento"] == "" and L["Q14"]["generos_literarios"] == "romance" and L["Q14"]["url"].endswith("/Q14") and L["Q1"]["generos_literarios"] == "poesia"
+    assert L["Q16"]["nome"] == "Rui" and L["Q16"]["url"] == "https://pt.wikipedia.org/wiki/Rui_%28poeta%29"
+    with pytest.raises(ValueError, match="Q1 tem a decisão"):
+        coleta.linhas_wikidata({"Q1": a("Rui Direto")}, {}, [], [], {}, {"Q1": {"decisao": "sim"}}, {}, "2026-12-24")
+
+
+def _wikidata_falso(monkeypatch, tmp_path, argv, excluidos=(), antigas=()):
+    base = [{"p": "http://www.wikidata.org/entity/" + q} for q in ("Q1", "Q2", "Q3")]
+    fatos = [{"p": b["p"], "k": k, "v": v} for b in base for k, v in (("rotulo", "Pessoa " + b["p"][-2:]), ("verbete", "Pessoa " + b["p"][-2:]), ("oficio", "http://www.wikidata.org/entity/Q49757"), ("municipio", "26" if b["p"].endswith("3") else "11"))]
+    monkeypatch.setattr(coleta, "_sparql", lambda q: base if "P27" in q else [f for f in fatos if "wd:" + f["p"][-2:] in q] if "rdfs:label" in q else [])
+    monkeypatch.setattr(coleta, "_territorios", lambda: {"11": {"tipo": "municipio", "nome": "Recife", "pai": "1"}, "1": {"tipo": "uf", "nome": "Pernambuco", "sigla": "PE", "pai": "0"},
+                                                         "26": {"tipo": "municipio", "nome": "Natal", "pai": "2"}, "2": {"tipo": "uf", "nome": "Rio Grande do Norte", "sigla": "RN", "pai": "0"}})
+    monkeypatch.setattr(coleta, "_wikidata_csv", lambda n: [{"id": i} for i in excluidos] if n == "excluidos" else [])
+    monkeypatch.setattr(coleta, "_ufsc_csv", lambda n: [])
+    monkeypatch.setattr(coleta, "introducoes", lambda ts: {t: "É poeta brasileiro." for t in ts})
+    monkeypatch.setattr(coleta, "ler", lambda n: list(antigas) if n == "autor_wikidata" else [])
+    monkeypatch.setattr(coleta, "BRUTO", tmp_path)
+    (tmp_path / "autores-wikidata").mkdir()
+    gravado = []
+    monkeypatch.setattr(coleta, "gravar", lambda nome, linhas: gravado.extend(linhas))
+    monkeypatch.setattr(coleta.sys, "argv", ["coleta.py", "autores_wikidata", *argv])
+    return gravado
+
+
+def test_autores_wikidata_um_estado_por_vez(monkeypatch, tmp_path):  # CA-46.13, D62
+    velha = lambda i, uf: {"id": i, "uf": uf, "municipio": ""}
+    gravado = _wikidata_falso(monkeypatch, tmp_path, ["PE"], excluidos=["Q2"], antigas=[velha("Q1", ""), velha("Q2", "PE"), velha("Q9", "SP")])
+    coleta.autores_wikidata()
+    assert [(l["id"], l["uf"]) for l in gravado] == [("Q1", "PE"), ("Q9", "SP")]  # refaz quem ficou sem lugar, não traz quem pediu para sair, não mexe nos outros estados
+    assert "Q2" not in (tmp_path / "autores-wikidata" / "revisar.csv").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("excluidos,antigas,erro", [(["Q7"], [], "Q7"), ([], [{"id": f"Q{i}", "uf": "PE", "municipio": ""} for i in range(1, 5)], "antes eram 4")])
+def test_autores_wikidata_para_sem_gravar(monkeypatch, tmp_path, excluidos, antigas, erro):  # CA-46.13, D62
+    gravado = _wikidata_falso(monkeypatch, tmp_path, ["PE"], excluidos, antigas)
+    with pytest.raises(SystemExit, match=erro):
+        coleta.autores_wikidata()
+    assert not gravado

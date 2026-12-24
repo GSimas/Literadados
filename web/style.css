@@ -524,7 +524,16 @@ blockquote { margin: .35rem 0; padding: .2rem 0 .2rem .8rem; border-left: 3px so
   transform-origin: top left; }
 .sel-lista:not([hidden]), .menu:not([hidden]) { animation: entra-menu var(--dur-2) var(--curva); }
 .sel-lista.saindo, .menu.saindo { animation: sai-menu var(--dur-1) var(--curva) forwards; }
-.sel-lista:focus { outline: none; }
+.sel-lista:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+.sel-lista { width: max-content; max-width: calc(100vw - 16px); }
+@media (max-width: 480px) { .sel-lista ul li { white-space: normal; } }
+.sel-lista ul { min-height: 0; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.sel-lista ul:focus { outline: none; }
+/* Busca no topo dos menus com mais de 4 itens: não alarga o menu e, no de caixas, fica presa ao rolar. */
+input[type="search"].menu-busca { flex: none; width: 0; min-width: 100%; padding: .3rem .55rem; }
+.sel-lista .menu-busca { margin-bottom: 5px; }
+.filtro-menu .menu-busca { position: sticky; top: 0; z-index: 1; }
+.menu-vazio { margin: 0; padding: .4rem .7rem; }
 .sel-lista li, .menu button { display: flex; align-items: center; gap: .55rem; width: 100%; padding: .4rem .7rem; border-radius: 8px; cursor: pointer; white-space: nowrap;
   border: 0; background: none; color: inherit; text-align: left; transition: background-color var(--dur-1); }
 .sel-lista li.ativo, .sel-lista li:hover, .menu button:hover, .menu button:focus-visible { background: var(--superficie-2); outline: none; }

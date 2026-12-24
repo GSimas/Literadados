@@ -763,3 +763,19 @@ CREATE TABLE autor_ufsc (
   consultado_em   DATE NOT NULL,
   CHECK (ano_morte - ano_nascimento BETWEEN 0 AND 110)
 );
+
+-- Autores literários brasileiros do Wikidata que não estão em pessoa nem em autor_ufsc (RF-46, D62). Outro cadastro à parte dos prêmios.
+CREATE TABLE autor_wikidata (
+  id                  TEXT PRIMARY KEY CHECK (regexp_matches(id, '^Q[0-9]+$')),
+  nome                TEXT NOT NULL,
+  genero              TEXT CHECK (genero IN ('homem', 'mulher', 'nao_binario')),
+  ano_nascimento      INTEGER CHECK (ano_nascimento BETWEEN 1500 AND 2100),
+  ano_morte           INTEGER CHECK (ano_morte BETWEEN 1500 AND 2100),
+  municipio           TEXT REFERENCES territorio(codigo),
+  uf                  TEXT REFERENCES uf(uf),
+  generos_literarios  TEXT,             -- separados por "|"
+  url                 TEXT NOT NULL CHECK (regexp_matches(url, '^https://(pt\.wikipedia|www\.wikidata)\.org/wiki/')),
+  entrada             TEXT NOT NULL CHECK (entrada IN ('direta', 'conferida')),
+  consultado_em       DATE NOT NULL,
+  CHECK (ano_morte - ano_nascimento BETWEEN 0 AND 110)
+);

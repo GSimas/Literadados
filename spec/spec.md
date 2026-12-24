@@ -129,7 +129,7 @@ Os CSVs em `dados/` são a fonte da verdade e seguem `schema.sql`. Um comando ge
 
 ### RF-19 Sistema visual próprio
 - **CA-19.1 👁** Motion: transições sutis e consistentes (tokens de duração e curva). Botões reagem a hover e clique; seções entram com fade ao rolar; perfil, painel de filtros, menus, notas do botão "i" e todo bloco recolhível (`<details>`: tabelas, temas da Leitura, consultas da Diadorim) abrem e fecham animados; no recolhível, a altura acompanha (pedido de 2026-12-11). Com `prefers-reduced-motion`, nada anima.
-- **CA-19.2 👁** Nenhum controle com aparência nativa do sistema: listas de opções (selects) viram menus próprios, operáveis por teclado (setas, Enter, Esc, Home/End) e com `role="listbox"`. Só um clique na própria caixa abre a lista, não no rótulo nem no espaço ao lado. Caixas de seleção, campos, diálogos, dicas dos gráficos e tabelas recolhíveis seguem o estilo do Literadados. As barras de rolagem são próprias e **grossas** (14 px).
+- **CA-19.2 👁** Nenhum controle com aparência nativa do sistema: listas de opções (selects) viram menus próprios, operáveis por teclado (setas, Enter, Esc, Home/End) e com `role="listbox"`. Só um clique na própria caixa abre a lista, não no rótulo nem no espaço ao lado. Todo menu de escolha com mais de 4 itens (listas de opções e menus de caixas de seleção, como prêmios e categorias) abre com um campo de busca 🧪, que filtra por parte do nome, sem acento nem caixa, e avisa quando nada combina. Menus de navegação ficam de fora. Caixas de seleção, campos, diálogos, dicas dos gráficos e tabelas recolhíveis seguem o estilo do Literadados. As barras de rolagem são próprias e **grossas** (14 px).
 - **CA-19.3 👁** Nenhum link azul sublinhado: nomes de pessoas, fontes, links externos e referências aparecem como chips clicáveis. Links dentro de texto corrido usam a cor da marca, com sublinhado animado no hover.
 - **CA-19.4 👁** Abertura: o fundo é um carrossel contínuo de fotos livres em faixas que correm em sentidos opostos, com pontos e brilho animados de leve. Os números da abertura contam até o valor.
 - **CA-19.5 👁** No cabeçalho, a marca é o hexágono de sete células de dados, sem referência a um prêmio, à esquerda do nome "literadados" em minúsculas, os dois na cor da marca do tema (D51; o hexágono saiu em 2026-12-21 e voltou em 2026-12-22, a pedido do mantenedor). No hover e no foco, o hexágono gira de leve e as células acendem em sequência; com movimento reduzido, não há animação. O movimento da marca não desloca os botões do cabeçalho. Abaixo de 360 px de largura, fica só o hexágono. O hexágono também está no README e no ícone da aba.
@@ -522,7 +522,7 @@ Por isso o módulo tem **duas leituras que nunca se somam**: os indicadores do p
 - **CA-40.4 🧪** Privacidade (DB-6): a lista de candidatas do CNPJ fica fora do repositório. O repositório guarda só as contagens por cidade. Nome de titular, CNPJ, telefone e e-mail do cadastro nunca são publicados; endereço, só o de loja aberta ao público, dito numa fonte da própria livraria ou de terceiros.
 
 **Painel (`livrarias.html`)**
-- **CA-40.5 🧪👁** A abertura separa as duas leituras, cada número com o ano e a fonte: "livrarias conferidas em N cidades" e "o que dizem os cadastros oficiais" (CNPJ ativo e municípios com livraria na MUNIC). O aviso do cadastro nomeia as cidades percorridas por inteiro, a partir dos dados.
+- **CA-40.5 🧪👁** A abertura separa as duas leituras, cada número com o ano e a fonte: "livrarias conferidas em N cidades" e "o que dizem os cadastros oficiais" (CNPJ ativo e municípios com livraria na MUNIC). O aviso do cadastro diz, a partir dos dados, quais cidades foram percorridas por inteiro ("as 27 capitais", quando são exatamente elas; senão, pelo nome) e o que há nas demais. O mesmo vale para a lista em `/livrarias/`.
 - **CA-40.6 👁** Mapa por UF, que desce ao município, com escolha da medida: municípios com livraria (MUNIC, só por UF), CNPJ por 100 mil habitantes ou livrarias conferidas. Nesta última, cidade não conferida tem padrão próprio, diferente de zero. Tabela equivalente e exportação.
 - **CA-40.7 👁** Cidade (`#/cidade/<código>`), hoje o bloco de livrarias do perfil de município (RF-41): estado de cobertura e data, livrarias confirmadas, CNPJ ativos ao lado, com a frase que explica a diferença, e "Sugerir uma livraria", que abre o formulário com o tipo e a cidade preenchidos.
 - **CA-40.8 🧪👁** Filtros por nome, UF, cidade, tipo, rede ou independente e situação valem para a lista e os números do cadastro e ficam na URL. Números de funções puras testadas.
@@ -699,6 +699,41 @@ Cadastro curado de clubes de leitura em atividade no Brasil, para a pessoa achar
 - **DB-36 Prisões:** clubes de remição de pena não entram como registro, porque não são abertos ao público e expõem quem participa. Se houver dado agregado oficial, vira indicador em Leitura.
 - **DB-37 Piloto:** as 27 capitais (bibliotecas públicas, Sesc, universidades e livrarias) e as cidades da lista do Leia Mulheres, só com prova de 2026. Depois, outras cidades por estado.
 - **DB-38 Instagram:** não é lido por robô. O perfil público pode ser o link do clube, mas a prova vem de outra fonte ou do próprio clube pelo formulário.
+
+### RF-46 Autores brasileiros do Wikidata
+> Proposta e medições em `spec/proposta-autores-wikidata.md`, aprovada pelo mantenedor em 2026-12-24 (DB-39 a DB-43). Desenho: D62. **Fase atual:** piloto em Pernambuco, sem publicar.
+
+Autores literários brasileiros que ainda não estão no site, em cadastro separado dos prêmios.
+
+**Quem entra**
+- **CA-46.1 🧪** Entra direto quem tem as duas coisas: um gênero literário entre as ocupações do Wikidata e a introdução do verbete na Wikipédia em português citando gênero ou obra literária. Quem tem só uma das duas, ou é chamado só de "escritor" na introdução, espera decisão humana. Quem não tem nada disso não entra. Os três casos ficam em `revisar.csv`.
+- **CA-46.2 🧪** Só entra pessoa brasileira, nata ou naturalizada. Se a introdução do verbete não diz que é brasileira, a decisão é humana.
+- **CA-46.3 🧪** Menor de 18 anos não entra, e o nome não aparece em `revisar.csv`, que é público. Pessoa sem verbete só entra por decisão humana.
+- **CA-46.4 🧪** Raça não é coletada.
+
+**Base e coleta**
+- **CA-46.5 🧪** Tabela `autor_wikidata` (`dados/autor_wikidata.csv`): `id` (código Q), `nome`, `genero`, `ano_nascimento`, `ano_morte`, `municipio`, `uf`, `generos_literarios`, `url`, `entrada` (`direta` ou `conferida`) e `consultado_em`. Só guarda quem não está em `pessoa` nem em `autor_ufsc`. O build falha com endereço de outro site, território inexistente, data no futuro ou código que já está em `pessoa`.
+- **CA-46.6 🧪** É a mesma pessoa que já está no site quando o código do Wikidata ou o verbete coincide, ou quando o nome (ou apelido) é igual **e** o ano também bate (até um de diferença) ou, faltando o ano em um dos lados, o município. Esperam decisão humana: nome igual sem isso; nome parecido, ou um contido no outro, com ano próximo; um sobrenome em comum com a mesma cidade e ano próximo; e nome contido no outro com a mesma cidade (quando falta o ano na UFSC) ou o mesmo ano de morte. A comparação ignora a grafia antiga (Lyrio = Lírio), e nome de uma palavra só casa com o ano idêntico.
+- **CA-46.7 🧪** Ano ou cidade que diverge do verbete é ocultado, não corrigido (como na DB-25). Dois anos diferentes no próprio Wikidata também deixam o campo vazio.
+
+**Telas**
+- **CA-46.8 🧪👁** Onde há autores do Wikidata, o bloco do acervo da UFSC no município e no estado vira um só, "Outros autores nascidos aqui", com a fonte ao lado de cada nome, o crédito das duas e o aviso de que não é censo. Cada pessoa aparece uma vez no bloco.
+- **CA-46.9 🧪👁** A busca do cabeçalho acha essas pessoas, com o rótulo "Wikipédia" ou "Wikidata", junto com as do acervo da UFSC e depois dos resultados do Literadados.
+- **CA-46.10 🧪👁** O nome leva ao verbete da Wikipédia ou, sem verbete, à página do Wikidata. Não há página própria.
+
+**Separação, uso e direitos**
+- **CA-46.11 🧪** Com ou sem `autor_wikidata`, os números de Prêmios, de Mapeamento e dos perfis existentes são idênticos. Nada dela preenche `pessoa`.
+- **CA-46.12 🧪👁** Sai em Dados abertos como CC0, com crédito ao Wikidata. Entra na página Sobre, em `LICENSE-DADOS.md` e na Diadorim, com a mesma trava do acervo da UFSC.
+- **CA-46.13 🧪** Pedido de remoção é atendido: o código vai para `excluidos.csv`, sem motivo, e a coleta seguinte não o traz de volta.
+
+**Fora deste requisito:** obras, fotos, biografias, API e MCP.
+
+**Decisões** (2026-12-24, pelo mantenedor)
+- **DB-39 Regra de entrada:** gênero literário no Wikidata e no verbete; quem tem só um passa por conferência.
+- **DB-40 Obra publicada:** não é exigida prova de livro.
+- **DB-41 Uma lista só:** UFSC e Wikidata no mesmo bloco, com a fonte por nome.
+- **DB-42 Pessoas vivas:** nome, ano e cidade de nascimento são publicados, com remoção a pedido.
+- **DB-43 Piloto:** Pernambuco.
 
 ## 5. Requisitos não funcionais
 

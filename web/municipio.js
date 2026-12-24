@@ -185,8 +185,21 @@ function blocoLivrarias(cod, uf, nome, L, C, ls) {
 
 // Acervo da UFSC (RF-42): cadastro à parte dos prêmios, com o crédito pedido pelo NUPILL e o limite do que ele diz.
 const CREDITO_UFSC = `<a href="https://literaturabrasileira.ufsc.br/" target="_blank" rel="noopener noreferrer">Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)</a>`;
+const vida = (n, m) => (n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "");
+// Com autores do Wikidata no lugar (linha sem número de obras), o bloco vira um só, com a fonte por nome (CA-46.8).
+const temWikidata = (xs) => xs.some((x) => x[3] == null);
+// Quem já está na lista de Prêmios do mesmo município não se repete entre os "outros".
+const outros = (xs, premiadas = []) => { const ja = new Set(premiadas.map(([id]) => id)); return xs.filter((x) => !ja.has(x[5])); };
+function blocoOutros(xs, consulta) {
+  const fora = (url, texto) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(texto)}\u00a0↗</a>`;
+  return cartao("Outras fontes", `Outros autores nascidos aqui: ${fmt(xs.length)}`, `
+    ${lista(xs, ([nome, n, m, obras, url, id, generos]) => `${id ? `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(nome)}</a>` : fora(url, nome)}
+      <span class="muted">${[vida(n, m), obras ? plural(obras, "obra", "obras") : esc((generos ?? "").replaceAll("|", ", ")), M.fonteDoAutor(url)].filter(Boolean).join(" · ")}</span>`)}
+    ${rodapeOutros(consulta)}`);
+}
+const rodapeOutros = (consulta) => `<p class="muted pequeno">Não é um censo: a lista junta quem tem obra registrada no acervo da UFSC e autores literários brasileiros do Wikidata. Quando o ano ou a cidade divergem da Wikipédia ou do nosso cadastro, o dado não aparece. Pode haver erro. Quem está aqui não necessariamente concorreu a prêmio.</p>
+    <p class="muted pequeno">Fontes: ${CREDITO_UFSC} e <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>, última consulta em ${data(consulta)}.</p>`;
 function blocoUfsc(xs, consulta) {
-  const vida = (n, m) => (n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "");
   return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(xs.length, "pessoa nascida aqui", "pessoas nascidas aqui")}`, `
     ${lista(xs, ([nome, n, m, obras, url, id]) => `${id ? `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(nome)}</a>` : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}\u00a0↗</a>`}
       <span class="muted">${[vida(n, m), id ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${plural(obras, "obra", "obras").replace(" ", "\u00a0")}\u00a0↗</a>` : plural(obras, "obra", "obras")].filter(Boolean).join(" · ")}</span>`)}
@@ -198,14 +211,15 @@ const rodapeUfsc = (consulta) => `<p class="muted pequeno">É um catálogo hist�
 export async function blocoUfscEstado(uf) {
   const [U, T] = await Promise.all([talvez(`/autores-ufsc/${uf}.json`), talvez(`/leitura/municipios/${uf}.json`)]);
   if (!U || !T) return "";
-  const nomes = new Map(T.municipios), cidades = Object.entries(U.municipios).map(([cod, xs]) => [cod, xs.length]).sort((a, b) => b[1] - a[1] || nomes.get(a[0]).localeCompare(nomes.get(b[0]), "pt-BR"));
+  const misto = Object.values(U.municipios).some(temWikidata);
+  const nomes = new Map(T.municipios), cidades = Object.entries(U.municipios).map(([cod, xs]) => [cod, misto ? outros(xs, T.pessoas[cod]).length : xs.length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || nomes.get(a[0]).localeCompare(nomes.get(b[0]), "pt-BR"));
   const total = cidades.reduce((s, [, n]) => s + n, U.so_estado);
   if (!total) return "";
-  return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(total, "pessoa nascida no estado", "pessoas nascidas no estado")}`, `
+  return cartao(misto ? "Outras fontes" : "Acervo da UFSC", misto ? `Outros autores nascidos no estado: ${fmt(total)}` : `No acervo da UFSC: ${plural(total, "pessoa nascida no estado", "pessoas nascidas no estado")}`, `
     ${cidades.length ? `<p>Em ${plural(cidades.length, "município", "municípios")}, do que tem mais nomes para o que tem menos:</p>
     ${lista(cidades, ([cod, n]) => `${linkMunicipio(cod, nomes.get(cod))} <span class="muted">${plural(n, "pessoa", "pessoas")}</span>`)}` : ""}
     ${U.so_estado ? `<p>${plural(U.so_estado, "pessoa tem", "pessoas têm")} só o estado, sem a cidade.</p>` : ""}
-    ${rodapeUfsc(U.consultado_em)}`);
+    ${(misto ? rodapeOutros : rodapeUfsc)(U.consultado_em)}`);
 }
 // "N obras na Biblioteca Digital da UFSC" no perfil de quem está nas duas bases (CA-42.11). O arquivo só é pedido quando um perfil abre.
 export async function ligarUfsc(raiz, id) {
@@ -231,7 +245,7 @@ async function preencher(corpo, cod, atual) {
       ${cenario ? cartao("Cenário de Florianópolis", "Cena literária mapeada", `<p>${fmt(cenario.livrarias.filter((x) => x.situacao === "ativa").length)} livrarias ativas · ${fmt(cenario.clubes.length)} clubes do livro · ${fmt(cenario.editoras.length)} editoras · ${fmt(cenario.pessoas.length)} autoras e autores</p>
         <p><a class="botao" href="/mapeamento.html">Abrir o mapeamento →</a></p>`) : ""}
       ${pessoas.length ? cartao("Prêmios", `Pessoas-autoras nascidas aqui: ${fmt(pessoas.length)}`, lista(pessoas, ([id, n]) => `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(n)}</a>`)) : ""}
-      ${U?.municipios[cod] ? blocoUfsc(U.municipios[cod], U.consultado_em) : ""}
+      ${!U?.municipios[cod] ? "" : temWikidata(U.municipios[cod]) ? blocoOutros(outros(U.municipios[cod], pessoas), U.consultado_em) : blocoUfsc(U.municipios[cod], U.consultado_em)}
       ${r.editoras.length ? cartao("Editoras", `Editoras com sede aqui: ${fmt(r.editoras.length)}`, `${lista(r.editoras, (x) => `<a href="${x.ind ? rota("premios", `#/editora/${encodeURIComponent(x.id)}`) : `/editoras.html?q=${encodeURIComponent(x.nome)}`}">${esc(x.nome)}</a>${x.ind ? ` <span class="muted">${plural(x.ind, "indicação", "indicações")} a prêmios</span>` : ""}`)}
         <p class="muted pequeno">Mapeadas até agora; não é censo.</p>`) : ""}
       ${r.eventos.length ? cartao("Eventos", `Eventos literários: ${fmt(r.eventos.length)}`, lista(r.eventos, (x) => `<a href="${rota("eventos", `#/evento/${esc(x.id)}`)}">${esc(x.nome)}</a> <span class="muted">${esc(M.TIPOS_EVENTO[x.tipo])}</span>`)) : ""}

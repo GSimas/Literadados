@@ -1376,6 +1376,11 @@ def pagina_pessoa_mapeada(M, cid, p, ufsc="") -> str:
                   corpo, ld, [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], f"/mapeamento/{cid}/"), (p["nome"], base)], "/mapeamento/")
 
 
+# Códigos do IBGE das 27 capitais (com Brasília): o aviso do cadastro de livrarias só diz "as 27 capitais" quando são elas as percorridas (CA-40.5).
+CAPITAIS = set("""1100205 1200401 1302603 1400100 1501402 1600303 1721000 2111300 2211001 2304400 2408102 2507507 2611606 2704302
+2800308 2927408 3106200 3205309 3304557 3550308 4106902 4205407 4314902 5002704 5103403 5208707 5300108""".split())
+
+
 def paginas_livrarias(con) -> dict:
     """/livrarias/, /livrarias/<uf>/<cidade>/ e /livrarias/<uf>/<cidade>/<id>/ (CA-40.12, D52). Só cidade com livraria conferida ganha página;
     a do Cenário tem a página dela em /mapeamento/, endereço estático único do registro (CA-40.9)."""
@@ -1423,8 +1428,12 @@ def paginas_livrarias(con) -> dict:
     ufs = {}
     for ls in por.values():
         ufs.setdefault(ls[0]["estado"], []).append(ls)
+    fora = [m for m in por if m not in conferidas]
+    percorridas = ("As 27 capitais foram percorridas por inteiro" if set(conferidas) == CAPITAIS
+                   else f"Percorridas por inteiro: {', '.join(sorted((por[m][0]['cidade'] for m in conferidas if m in por), key=slug_cidade)) or 'nenhuma ainda'}")
+    demais = (f"; nas outras {fmt(len(fora))} cidades, " + ("só entraram lojas de rede por enquanto" if all(l["rede"] for m in fora for l in por[m]) else "a cobertura é parcial")) if fora else ""
     corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Livrarias</p><h1>Livrarias do Brasil, por cidade</h1>
-<p class="lead">{fmt(len(livs))} livrarias e sebos conferidos em {fmt(len(por))} cidades, cada um com fonte e data. O cadastro está no começo e não é censo: cidade que não aparece aqui ainda não foi conferida.</p>
+<p class="lead">{fmt(len(livs))} livrarias e sebos conferidos em {fmt(len(por))} cidades, cada um com fonte e data. {e(percorridas + demais)}. Cidade que não aparece aqui ainda não foi conferida.</p>
 <p class="links-externos"><a class="chip-link" href="/livrarias.html">Abrir o painel, com mapa e números oficiais</a></p></header>
 {"".join(f'<h2>{e(uf)}</h2><ul>' + "".join(f'<li>{lnk_mun(ls[0]["municipio"], ls[0]["cidade"], base(ls[0]))} <span class="muted">{qtd(len(ls), "livraria", "livrarias")}</span></li>' for ls in cs) + "</ul>" for uf, cs in sorted(ufs.items()))}</article>"""
     paginas["livrarias/index.html"] = pagina("/livrarias/", "Livrarias do Brasil por estado e cidade | Literadados",

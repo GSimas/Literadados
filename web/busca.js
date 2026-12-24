@@ -90,7 +90,7 @@ export function montarBusca(D, prefixo = "") {
     lista.innerHTML = itens.length
       ? itens.map((e, i) => `<li id="busca-op-${i}" role="option" aria-selected="false" data-i="${i}">
           <span class="busca-tipo">${esc(e.tipo)}${/^https:/.test(e.href) ? "\u00a0↗" : ""}</span><span class="busca-txt"><b>${destacar(e.rotulo, campo.value)}</b><small>${esc(e.sub)}</small></span></li>`).join("")
-      : `<li class="busca-vazio" role="option" aria-disabled="true">${noAcervo && !acervo ? "Procurando no acervo da UFSC…" : `Nada encontrado para “${esc(termo)}”.`}</li>`;
+      : `<li class="busca-vazio" role="option" aria-disabled="true">${noAcervo && !acervo ? "Procurando em outras fontes…" : `Nada encontrado para “${esc(termo)}”.`}</li>`;
     lista.hidden = false;
     campo.setAttribute("aria-expanded", "true");
     marcar(itens.length ? Math.max(0, itens.indexOf(antes)) : -1);
