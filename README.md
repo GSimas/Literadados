@@ -9,8 +9,8 @@
 Plataforma de dados abertos organizada em módulos, com fonte em cada número. O módulo <b>Prêmios</b> mostra gênero, raça autodeclarada e local de nascimento de quem escreveu as obras indicadas a prêmios literários de língua portuguesa, lado a lado. Hoje a base tem oito prêmios por livro — Jabuti (1959–2026), Oceanos (2003–2025), São Paulo de Literatura (2008–2025), Biblioteca Nacional (1995–2026), Sesc de Literatura (2004–2026), LeYa (2008–2025), José Saramago (1999–2024) e os prêmios da Academia Brasileira de Letras (1999–2026) — e, à parte, dois prêmios pelo conjunto da obra: Camões (1989–2026) e Machado de Assis (1941–2026). Há painel interativo, perfis de pessoas, livros, editoras, edições e lugares, história guiada, páginas para buscadores e IAs, e uma IA que responde perguntas com SQL sobre a base.</p>
 
 <p align="center">
-  <a href="https://literadados.gustavosimas.com"><img alt="Site no ar" src="https://img.shields.io/website?url=https%3A%2F%2Fliteradados.gustavosimas.com&label=literadados.gustavosimas.com&up_message=no%20ar&down_message=fora%20do%20ar"></a>
-  <a href="https://literadados.gustavosimas.com"><img alt="Deploy no Netlify" src="https://api.netlify.com/api/v1/badges/71004ad7-14d2-473b-8ac2-5244594d3421/deploy-status"></a>
+  <a href="https://literadados.guma.digital"><img alt="Site no ar" src="https://img.shields.io/website?url=https%3A%2F%2Fliteradados.guma.digital&label=literadados.guma.digital&up_message=no%20ar&down_message=fora%20do%20ar"></a>
+  <a href="https://literadados.guma.digital"><img alt="Deploy no Netlify" src="https://api.netlify.com/api/v1/badges/71004ad7-14d2-473b-8ac2-5244594d3421/deploy-status"></a>
   <a href="https://github.com/GSimas/Literadados/commits/main"><img alt="Último commit" src="https://img.shields.io/github/last-commit/GSimas/Literadados?label=%C3%BAltimo%20commit"></a>
   <a href="https://github.com/GSimas/Literadados"><img alt="Tamanho do repositório" src="https://img.shields.io/github/repo-size/GSimas/Literadados?label=reposit%C3%B3rio"></a>
   <br>
@@ -69,15 +69,15 @@ O painel é desenhado por JavaScript e os perfis vivem em rotas `#/...`, que bus
 
 | Página | Conteúdo |
 |---|---|
-| [`/premios/`](https://literadados.gustavosimas.com/premios/), `/premios/<prêmio>/`, `/premios/<prêmio>/<ano>/` | Cada prêmio (números por etapa, mais premiados, formatos, edições) e cada edição (vencedores, texto de contexto, números, obras por categoria, júri) |
-| [`/pessoas/`](https://literadados.gustavosimas.com/pessoas/), `/pessoas/<id>/` | Pessoas de A a Z; perfil com gênero, raça declarada (trecho e fonte), nascimento e trajetória |
-| [`/editoras/`](https://literadados.gustavosimas.com/editoras/), `/editoras/<id>/` | Ranking de editoras; perfil de cada uma |
-| [`/livrarias/`](https://literadados.gustavosimas.com/livrarias/), `/livrarias/<uf>/<cidade>/`, `…/<id>/` | Livrarias conferidas, por estado e cidade; perfil de cada uma (`BookStore`) |
-| [`/estados/`](https://literadados.gustavosimas.com/estados/), `/estados/<UF>/` | Onde nasceram as pessoas-autoras |
-| [`/perguntas/`](https://literadados.gustavosimas.com/perguntas/) | Perguntas frequentes respondidas com números da base e n (`FAQPage`) |
-| [`/dados-abertos/`](https://literadados.gustavosimas.com/dados-abertos/) | Tabelas para baixar (Parquet e CSV), regras de uso dos números e como citar (`Dataset`) |
+| [`/premios/`](https://literadados.guma.digital/premios/), `/premios/<prêmio>/`, `/premios/<prêmio>/<ano>/` | Cada prêmio (números por etapa, mais premiados, formatos, edições) e cada edição (vencedores, texto de contexto, números, obras por categoria, júri) |
+| [`/pessoas/`](https://literadados.guma.digital/pessoas/), `/pessoas/<id>/` | Pessoas de A a Z; perfil com gênero, raça declarada (trecho e fonte), nascimento e trajetória |
+| [`/editoras/`](https://literadados.guma.digital/editoras/), `/editoras/<id>/` | Ranking de editoras; perfil de cada uma |
+| [`/livrarias/`](https://literadados.guma.digital/livrarias/), `/livrarias/<uf>/<cidade>/`, `…/<id>/` | Livrarias conferidas, por estado e cidade; perfil de cada uma (`BookStore`) |
+| [`/estados/`](https://literadados.guma.digital/estados/), `/estados/<UF>/` | Onde nasceram as pessoas-autoras |
+| [`/perguntas/`](https://literadados.guma.digital/perguntas/) | Perguntas frequentes respondidas com números da base e n (`FAQPage`) |
+| [`/dados-abertos/`](https://literadados.guma.digital/dados-abertos/) | Tabelas para baixar (Parquet e CSV), regras de uso dos números e como citar (`Dataset`) |
 
-Toda página tem título e descrição próprios, URL canônica, Open Graph e dados estruturados JSON-LD (`ProfilePage`/`Person`, `Book`, `Organization`, `ItemList`, `FAQPage`, `Dataset`, `BreadcrumbList`). As regras do painel valem nelas: percentual com n, piso de pessoas negras, raça só com autodeclaração (e nunca no JSON-LD), gênero atribuído marcado. Os números são testados contra o que o painel calcula. O build também grava `sitemap.xml` (o `lastmod` só muda quando a página muda), [`llms.txt`](https://literadados.gustavosimas.com/llms.txt) e [`llms-full.txt`](https://literadados.gustavosimas.com/llms-full.txt), e escreve na abertura do painel de prêmios (`premios.html`) os números reais, para quem lê sem JavaScript. `robots.txt` libera buscadores e robôs de IA.
+Toda página tem título e descrição próprios, URL canônica, Open Graph e dados estruturados JSON-LD (`ProfilePage`/`Person`, `Book`, `Organization`, `ItemList`, `FAQPage`, `Dataset`, `BreadcrumbList`). As regras do painel valem nelas: percentual com n, piso de pessoas negras, raça só com autodeclaração (e nunca no JSON-LD), gênero atribuído marcado. Os números são testados contra o que o painel calcula. O build também grava `sitemap.xml` (o `lastmod` só muda quando a página muda), [`llms.txt`](https://literadados.guma.digital/llms.txt) e [`llms-full.txt`](https://literadados.guma.digital/llms-full.txt), e escreve na abertura do painel de prêmios (`premios.html`) os números reais, para quem lê sem JavaScript. `robots.txt` libera buscadores e robôs de IA.
 
 Não há filtro global. O panorama, cada gráfico e a galeria de autores têm **filtro próprio** (período, categorias e papel), com o resumo do recorte e um botão de CSV. Cada filtro fica na URL (`?funil=2019-2025~Poesia`), e o link pode ser compartilhado. A história e a Diadorim usam o recorte completo.
 
@@ -89,7 +89,7 @@ Não há filtro global. O panorama, cada gráfico e a galeria de autores têm **
 - **Todo percentual mostra o n.** As séries usam proporções, porque o número de vagas mudou em 2018.
 - **Edições sem dados** aparecem como lacuna, nunca como zero.
 
-> **Encontrou um erro?** Os dados atribuídos podem estar errados. Use o [formulário da página Sobre](https://literadados.gustavosimas.com/sobre.html#sugerir) (em último caso, **contato@guma.digital**) com o nome, o dado correto e, se possível, uma fonte pública. A correção entra pelos arquivos de `dados/` e fica registrada.
+> **Encontrou um erro?** Os dados atribuídos podem estar errados. Use o [formulário da página Sobre](https://literadados.guma.digital/sobre.html#sugerir) (em último caso, **contato@guma.digital**) com o nome, o dado correto e, se possível, uma fonte pública. A correção entra pelos arquivos de `dados/` e fica registrada.
 
 ## Rodar
 
@@ -116,9 +116,9 @@ Coletas dos módulos novos (os downloads brutos ficam em `~/Library/Caches/liter
 
 O painel não precisa de chave nenhuma. Para conversar com a Diadorim, clique no botão do canto e entre com sua conta do OpenRouter: a chave fica só no seu navegador.
 
-**No ar:** https://literadados.gustavosimas.com (Cloudflare Workers, arquivos estáticos). O build gera `web/dados.json`, `web/edicoes.json`, `web/leitura.json` (e os arquivos por UF), `web/mapeamento/<município>.json`, `web/contexto-<módulo>.json`, `web/banco/*.parquet` e as páginas estáticas, e a Diadorim consulta o banco num DuckDB que roda no próprio navegador (DuckDB-WASM). Não há servidor de aplicação. Para publicar: `python build.py`, commit e push para o `main`. O Cloudflare publica a cada push no `main` (`wrangler.jsonc`, `worker/`); o formulário guarda os pedidos no D1 (D54).
+**No ar:** https://literadados.guma.digital (Cloudflare Workers, arquivos estáticos). O build gera `web/dados.json`, `web/edicoes.json`, `web/leitura.json` (e os arquivos por UF), `web/mapeamento/<município>.json`, `web/contexto-<módulo>.json`, `web/banco/*.parquet` e as páginas estáticas, e a Diadorim consulta o banco num DuckDB que roda no próprio navegador (DuckDB-WASM). Não há servidor de aplicação. Para publicar: `python build.py`, commit e push para o `main`. O Cloudflare publica a cada push no `main` (`wrangler.jsonc`, `worker/`); o formulário guarda os pedidos no D1 (D54).
 
-**API e MCP:** os mesmos dados, só leitura e sem chave, em https://literadados.gustavosimas.com/api/ (JSON estático em `web/api/v1/`, gerado pelo build) e um servidor MCP em `/mcp` (`worker/index.js`), que entra no ar com o Cloudflare.
+**API e MCP:** os mesmos dados, só leitura e sem chave, em https://literadados.guma.digital/api/ (JSON estático em `web/api/v1/`, gerado pelo build) e um servidor MCP em `/mcp` (`worker/index.js`), que entra no ar com o Cloudflare.
 
 ## Testes
 
@@ -172,4 +172,4 @@ A IA e o banco rodam no navegador de quem pergunta. O DuckDB-WASM é montado a p
 - **Dados e textos próprios:** [CC BY 4.0](LICENSE-DADOS.md), com crédito ao Literadados.
 - **Material de terceiros** (indicadores de leitura, fotos, capas, logotipos, mapas, trechos citados): a licença de cada fonte, listada em [LICENSE-DADOS.md](LICENSE-DADOS.md).
 
-Para citar, use a referência em [Dados abertos](https://literadados.gustavosimas.com/dados-abertos/).
+Para citar, use a referência em [Dados abertos](https://literadados.guma.digital/dados-abertos/).

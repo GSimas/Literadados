@@ -22,7 +22,11 @@
   // Aviso de cada pedido: sai de aviso.guma.digital para contato@guma.digital (domínio de envio e destino verificados no Email Service).
   "send_email": [{ "name": "AVISO" }],
   "observability": { "enabled": true },
-  // Domínio próprio na zona gustavosimas.com do Cloudflare (proposta-api-mcp.md §9); workers.dev fica para conferência.
-  "routes": [{ "pattern": "literadados.gustavosimas.com", "custom_domain": true }],
+  // Domínio principal na zona guma.digital (RNF-07). O antigo continua ligado só para existir no DNS: uma regra de redirecionamento
+  // da zona gustavosimas.com manda tudo para o novo (308, com caminho e busca). workers.dev fica para conferência.
+  "routes": [
+    { "pattern": "literadados.guma.digital", "custom_domain": true },
+    { "pattern": "literadados.gustavosimas.com", "custom_domain": true }
+  ],
   "workers_dev": true
 }

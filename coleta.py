@@ -29,7 +29,7 @@ from pathlib import Path
 RAIZ = Path(__file__).parent
 DADOS = RAIZ / "dados"
 BRUTO = DADOS / "coleta"
-UA = "Literadados (https://literadados.gustavosimas.com)"
+UA = "Literadados (https://literadados.guma.digital)"
 
 CAMPOS = {
     "obra_mapeada": ["obra_id", "municipio", "isbn", "ambientada", "fonte", "verificado_em"],

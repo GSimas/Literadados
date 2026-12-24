@@ -14,7 +14,7 @@ Plataforma de dados sobre literatura e leitura no Brasil, em módulos (RF-31, D3
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # uma vez
 .venv/bin/python build.py            # CSVs → literadados.duckdb + web/dados.json + páginas estáticas (seo.py); falha se dado inconsistente
 .venv/bin/python server.py           # http://localhost:8000 = portal; painel de prêmios em /premios.html (só estático; a Diadorim usa OpenRouter + DuckDB-WASM no navegador)
-git push origin main                 # deploy automático (Workers Builds do Cloudflare e, até a troca de DNS, o Netlify) em literadados.gustavosimas.com; rode build.py e commite antes
+git push origin main                 # deploy automático (Workers Builds do Cloudflare e, até a troca de DNS, o Netlify) em literadados.guma.digital; rode build.py e commite antes
 npx --yes wrangler@4 deploy --dry-run --outdir /tmp/wr   # confere o empacotamento do Worker (MCP) sem publicar; o deploy de verdade é do Workers Builds (D47)
 .venv/bin/python -m pytest -q        # testes Python
 node --test tests/*.test.mjs         # testes das métricas do frontend (Node 24 não aceita pasta)

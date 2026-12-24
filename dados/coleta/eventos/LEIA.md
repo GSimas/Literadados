@@ -36,7 +36,7 @@ pública completa (ex.: verbete da Wikipédia com a lista de edições e datas),
 
 - Sites oficiais dos eventos (página "edições anteriores", "história", programação).
 - API da pt.wikipedia (`action=query&prop=extracts` ou `index.php?title=…&action=raw`), com User-Agent só com o nome e a URL do
-  projeto: `Literadados (https://literadados.gustavosimas.com)` (nunca e-mail).
+  projeto: `Literadados (https://literadados.guma.digital)` (nunca e-mail).
 - PublishNews, G1, agências estaduais de notícias.
 - Não use Instagram nem redes que exigem login.
 
