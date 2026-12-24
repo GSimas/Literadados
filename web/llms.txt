@@ -25,7 +25,7 @@ Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licens
 - [Pessoas de A a Z](https://literadados.guma.digital/pessoas/): perfil de cada pessoa, com fontes
 - [Estados](https://literadados.guma.digital/estados/): onde nasceram as pessoas-autoras
 - [Editoras](https://literadados.guma.digital/editoras/): cada editora, com indicações, premiadas e autores publicados
-- [Cadastro de editoras](https://literadados.guma.digital/editoras.html): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios
+- [Cadastro de editoras](https://literadados.guma.digital/editoras): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios
 - [Leitura](https://literadados.guma.digital/leitura/): indicadores de alfabetização, leitores, escolas com biblioteca, livrarias e editoras por território
 - [Livrarias](https://literadados.guma.digital/livrarias/): livrarias e sebos conferidos, por estado e cidade (cadastro em andamento, não censo)
 - [Eventos](https://literadados.guma.digital/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições
@@ -33,7 +33,7 @@ Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licens
 - [Clubes do livro](https://literadados.guma.digital/clubes/): clubes de leitura do Brasil com encontro recente comprovado: cidade, formato, custo e como entrar (cadastro, não censo)
 - [Dados abertos](https://literadados.guma.digital/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar
 - [API e MCP](https://literadados.guma.digital/api/): JSON estático em https://literadados.guma.digital/api/v1/index.json e servidor MCP em https://literadados.guma.digital/mcp (só leitura, sem chave)
-- [Método](https://literadados.guma.digital/sobre.html): fontes, definições, protocolo de raça, cobertura
+- [Método](https://literadados.guma.digital/sobre): fontes, definições, protocolo de raça, cobertura
 
 ## Prêmios
 
@@ -49,5 +49,5 @@ Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licens
 ## Optional
 
 - [Texto completo: premiadas de cada edição e contexto](https://literadados.guma.digital/llms-full.txt)
-- [Painel interativo](https://literadados.guma.digital/premios.html): gráficos, filtros e a Diadorim
+- [Painel interativo](https://literadados.guma.digital/premios): gráficos, filtros e a Diadorim
 

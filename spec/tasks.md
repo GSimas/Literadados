@@ -369,7 +369,7 @@
 ## T44 Novas editoras todo mês (dez/2026, RF-37, D48)
 - [x] T44.1 `coleta.py editoras_novas` (SNEL e Wikidata), com a base do que já foi visto (CA-37.1 a 37.4) 🧪
 - [x] T44.2 Passo no `atualizar-dados.yml` (CA-37.5)
-- [ ] T44.3 Primeira execução no GitHub depois do merge em `main` ("Run workflow") 👁
+- [x] T44.3 Primeira execução no GitHub depois do merge em `main` ("Run workflow") 👁 (execução agendada sem erro em 02/12/2026)
 - [ ] T44.4 Autorização do SNEL para usar a lista inteira no site (decisão do mantenedor)
 
 ## T45 Módulo Editoras (dez/2026, RF-38, D49)
@@ -512,3 +512,4 @@
 - [x] T63.1 Domínio próprio no Worker (zona guma.digital) e regra de redirecionamento 308 na zona gustavosimas.com, com caminho e busca 👁
 - [x] T63.2 Endereço canônico, sitemap, dados abertos, API, MCP e documentação no domínio novo 🧪
 - [ ] T63.3 Depois de publicar: conferir canônico e sitemap no ar e avisar a mudança no Google Search Console (mantenedor) 👁
+- [x] T63.4 Endereço oficial sem `.html` nas páginas escritas à mão, no sitemap e no `llms.txt` (CA-27.2) 🧪
