@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://literadados.guma.digital/</loc></url>
-  <url><loc>https://literadados.guma.digital/premios.html</loc></url>
-  <url><loc>https://literadados.guma.digital/leitura.html</loc></url>
-  <url><loc>https://literadados.guma.digital/leitura.html?aba=livros</loc></url>
-  <url><loc>https://literadados.guma.digital/mapeamento.html</loc></url>
-  <url><loc>https://literadados.guma.digital/eventos.html</loc></url>
-  <url><loc>https://literadados.guma.digital/editoras.html</loc></url>
-  <url><loc>https://literadados.guma.digital/livrarias.html</loc></url>
-  <url><loc>https://literadados.guma.digital/concursos.html</loc></url>
-  <url><loc>https://literadados.guma.digital/clubes.html</loc></url>
-  <url><loc>https://literadados.guma.digital/sobre.html</loc></url>
+  <url><loc>https://literadados.guma.digital/premios</loc></url>
+  <url><loc>https://literadados.guma.digital/leitura</loc></url>
+  <url><loc>https://literadados.guma.digital/leitura?aba=livros</loc></url>
+  <url><loc>https://literadados.guma.digital/mapeamento</loc></url>
+  <url><loc>https://literadados.guma.digital/eventos</loc></url>
+  <url><loc>https://literadados.guma.digital/editoras</loc></url>
+  <url><loc>https://literadados.guma.digital/livrarias</loc></url>
+  <url><loc>https://literadados.guma.digital/concursos</loc></url>
+  <url><loc>https://literadados.guma.digital/clubes</loc></url>
+  <url><loc>https://literadados.guma.digital/sobre</loc></url>
   <url><loc>https://literadados.guma.digital/clubes/bece-otaku-clube-fortaleza/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/clubes/clube-afro-leituras-biblion/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/clubes/clube-da-leitura-curitiba/</loc><lastmod>2026-12-23</lastmod></url>
@@ -1340,11 +1340,26 @@
   <url><loc>https://literadados.guma.digital/livrarias/pb/campina-grande/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pb/campina-grande/leitura-partage-campina-grande/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pb/campina-grande/paulus-livraria-campina-grande/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/casa-do-livro-da-editora-ufpb-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/comic-house-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/esquina-das-letras-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/leitura-manaira-shopping-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/leitura-mangabeira-shopping-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/livraria-a-uniao-poeta-juca-pontes-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/livraria-almeida-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/livraria-do-luiz-centro-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/livraria-do-luiz-mag-shopping-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/livraria-leon-denis-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/livraria-paideia-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/logos-livraria-crista-liv-mall-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/logos-livraria-crista-shopping-tambia-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/o-sebo-cultural-bancarios-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/o-sebo-cultural-centro-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/o-sebo-cultural-manaira-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/paulinas-livraria-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/paulus-livraria-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://literadados.guma.digital/livrarias/pb/joao-pessoa/saraiva-manaira-shopping-joao-pessoa/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pe/caruaru/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pe/caruaru/leitura-caruaru-shopping-caruaru/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://literadados.guma.digital/livrarias/pe/olinda/</loc><lastmod>2026-12-23</lastmod></url>

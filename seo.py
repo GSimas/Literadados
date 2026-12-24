@@ -1149,7 +1149,7 @@ def llms(b, qs):
           f"- [Pessoas de A a Z]({SITE}/pessoas/): perfil de cada pessoa, com fontes",
           f"- [Estados]({SITE}/estados/): onde nasceram as pessoas-autoras",
           f"- [Editoras]({SITE}/editoras/): cada editora, com indicações, premiadas e autores publicados",
-          f"- [Cadastro de editoras]({SITE}/editoras.html): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios",
+          f"- [Cadastro de editoras]({SITE}/editoras): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios",
           f"- [Leitura]({SITE}/leitura/): indicadores de alfabetização, leitores, escolas com biblioteca, livrarias e editoras por território",
           f"- [Livrarias]({SITE}/livrarias/): livrarias e sebos conferidos, por estado e cidade (cadastro em andamento, não censo)",
           f"- [Eventos]({SITE}/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições",
@@ -1157,10 +1157,10 @@ def llms(b, qs):
           f"- [Clubes do livro]({SITE}/clubes/): clubes de leitura do Brasil com encontro recente comprovado: cidade, formato, custo e como entrar (cadastro, não censo)",
           f"- [Dados abertos]({SITE}/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar",
           f"- [API e MCP]({SITE}/api/): JSON estático em {SITE}/api/v1/index.json e servidor MCP em {SITE}/mcp (só leitura, sem chave)",
-          f"- [Método]({SITE}/sobre.html): fontes, definições, protocolo de raça, cobertura", "", "## Prêmios", ""]
+          f"- [Método]({SITE}/sobre): fontes, definições, protocolo de raça, cobertura", "", "## Prêmios", ""]
     s += [f"- [{p['nome']}]({SITE}/premios/{p['id']}/)" for p in ativos]
     s += ["", "## Optional", "", f"- [Texto completo: premiadas de cada edição e contexto]({SITE}/llms-full.txt)",
-          f"- [Painel interativo]({SITE}/premios.html): gráficos, filtros e a Diadorim", ""]
+          f"- [Painel interativo]({SITE}/premios): gráficos, filtros e a Diadorim", ""]
     full = ["# Literadados — texto completo", "", s[2], "", s[4], "", s[6], ""]
     full += ["## Perguntas frequentes", ""]
     for q, a in qs:
@@ -1761,9 +1761,9 @@ def gerar(con, web: Path) -> dict:
             elif arq.is_dir() and not any(arq.iterdir()):
                 arq.rmdir()
 
-    urls = [(f"{SITE}/", None), (f"{SITE}/premios.html", None), *([(f"{SITE}/leitura.html", None)] if inds else []),
-            *([(f"{SITE}/leitura.html?aba=livros", None)] if (web / "livros.json").exists() else []), *([(f"{SITE}/mapeamento.html", None)] if "mapeamento/index.html" in paginas else []), *([(f"{SITE}/eventos.html", None)] if "eventos/index.html" in paginas else []),
-            *([(f"{SITE}/editoras.html", None)] if (web / "editoras.json").exists() else []), *([(f"{SITE}/livrarias.html", None)] if "livrarias/index.html" in paginas else []), *([(f"{SITE}/concursos.html", None)] if "concursos/index.html" in paginas else []), *([(f"{SITE}/clubes.html", None)] if "clubes/index.html" in paginas else []), (f"{SITE}/sobre.html", None)]
+    urls = [(f"{SITE}/", None), (f"{SITE}/premios", None), *([(f"{SITE}/leitura", None)] if inds else []),
+            *([(f"{SITE}/leitura?aba=livros", None)] if (web / "livros.json").exists() else []), *([(f"{SITE}/mapeamento", None)] if "mapeamento/index.html" in paginas else []), *([(f"{SITE}/eventos", None)] if "eventos/index.html" in paginas else []),
+            *([(f"{SITE}/editoras", None)] if (web / "editoras.json").exists() else []), *([(f"{SITE}/livrarias", None)] if "livrarias/index.html" in paginas else []), *([(f"{SITE}/concursos", None)] if "concursos/index.html" in paginas else []), *([(f"{SITE}/clubes", None)] if "clubes/index.html" in paginas else []), (f"{SITE}/sobre", None)]
     for rel in sorted(paginas):
         loc = f"{SITE}/{rel.removesuffix('index.html')}"
         urls.append((loc, hoje if rel in mudou or loc not in antigo else antigo[loc]))

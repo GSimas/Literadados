@@ -128,6 +128,8 @@ def test_metadados_e_json_ld(site):  # CA-27.2
     for arq in ("index.html", "premios.html", "sobre.html"):  # escritos à mão
         p = Pagina((RAIZ / "web" / arq).read_text(encoding="utf-8"))
         assert p.canonical and p.meta.get("og:title") and p.ld and p.h1 <= 1
+    for arq in (RAIZ / "web").glob("*.html"):  # o Cloudflare redireciona /x.html para /x: o endereço oficial é o que abre direto
+        assert not re.search(rf'"{re.escape(seo.SITE)}/[a-z0-9]+\.html"', arq.read_text(encoding="utf-8")), arq.name
 
 
 def test_regras_eticas_nas_paginas(site):  # CA-27.3
@@ -196,7 +198,7 @@ def test_numeros_iguais_ao_painel(site):  # CA-27.4, CA-28.2
 def test_sitemap_estavel_e_textos_para_ias(site):  # CA-27.5
     mapa = (site / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", mapa)
-    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios.html", f"{seo.SITE}/leitura.html", *([f"{seo.SITE}/leitura.html?aba=livros"] if (site / "livros.json").exists() else []), f"{seo.SITE}/mapeamento.html", f"{seo.SITE}/livrarias.html", *([f"{seo.SITE}/eventos.html"] if (site / "eventos.json").exists() else []), *([f"{seo.SITE}/concursos.html"] if (site / "concursos.json").exists() else []), f"{seo.SITE}/clubes.html", f"{seo.SITE}/editoras.html", f"{seo.SITE}/sobre.html", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site))}
+    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios", f"{seo.SITE}/leitura", *([f"{seo.SITE}/leitura?aba=livros"] if (site / "livros.json").exists() else []), f"{seo.SITE}/mapeamento", f"{seo.SITE}/livrarias", *([f"{seo.SITE}/eventos"] if (site / "eventos.json").exists() else []), *([f"{seo.SITE}/concursos"] if (site / "concursos.json").exists() else []), f"{seo.SITE}/clubes", f"{seo.SITE}/editoras", f"{seo.SITE}/sobre", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site))}
     antes = {p: p.stat().st_mtime_ns for p in site.rglob("*.html")}
     con = duckdb.connect(str(site.parent / "s.duckdb"), read_only=True)
     # Página que não mudou não é regravada e mantém o lastmod; página que mudou ganha a data de hoje.
