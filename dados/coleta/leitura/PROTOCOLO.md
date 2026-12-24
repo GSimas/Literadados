@@ -27,4 +27,4 @@ só o que está escrito na fonte, com a página ou a aba.
 - `ano`: ano de referência do dado (ano da prova, ano de campo, ano das vendas).
 
 Escreva sempre com o módulo `csv` do Python. Downloads ficam fora do projeto (diretório temporário). User-Agent em pedidos a
-sites: `Literadados (https://literadados.gustavosimas.com)`, nunca e-mail. Não use Instagram nem redes com login.
+sites: `Literadados (https://literadados.guma.digital)`, nunca e-mail. Não use Instagram nem redes com login.

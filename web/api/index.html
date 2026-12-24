@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API e MCP | Literadados</title>
 <meta name="description" content="API em JSON e servidor MCP do Literadados: prêmios literários, pessoas, editoras e indicadores de leitura, só leitura e sem chave.">
-<link rel="canonical" href="https://literadados.gustavosimas.com/api/">
+<link rel="canonical" href="https://literadados.guma.digital/api/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Gustavo Simas">
 <meta property="og:type" content="website">
@@ -13,8 +13,8 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="API e MCP | Literadados">
 <meta property="og:description" content="API em JSON e servidor MCP do Literadados: prêmios literários, pessoas, editoras e indicadores de leitura, só leitura e sem chave.">
-<meta property="og:url" content="https://literadados.gustavosimas.com/api/">
-<meta property="og:image" content="https://literadados.gustavosimas.com/og.png">
+<meta property="og:url" content="https://literadados.guma.digital/api/">
+<meta property="og:image" content="https://literadados.guma.digital/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -24,7 +24,7 @@
 <link rel="preload" href="/fontes/outfit-400.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="/fontes/outfit-700.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://literadados.gustavosimas.com/"},{"@type":"ListItem","position":2,"name":"API e MCP","item":"https://literadados.gustavosimas.com/api/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://literadados.guma.digital/"},{"@type":"ListItem","position":2,"name":"API e MCP","item":"https://literadados.guma.digital/api/"}]}</script>
 </head>
 <body class="estatica">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -56,11 +56,11 @@
 <p>Arquivos JSON estáticos, atualizados a cada publicação do site. Descrição em <a href="/api/openapi.json">OpenAPI</a>; catálogo em <a href="/api/v1/index.json">/api/v1/index.json</a>.</p>
 <div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Endereço</th><th scope="col">Conteúdo</th></tr></thead><tbody><tr><td><code>/api/v1/index.json</code></td><td>Catálogo: endpoints, licença, downloads</td></tr><tr><td><code>/api/v1/premios.json</code></td><td>Prêmios da base, com anos e formato</td></tr><tr><td><code>/api/v1/premios/{premio}.json</code></td><td>Um prêmio: edições, anos sem lista (com o motivo) e distinções</td></tr><tr><td><code>/api/v1/premios/{premio}/{ano}.json</code></td><td>Uma edição: categorias, indicações, júri, contexto e resumo</td></tr><tr><td><code>/api/v1/estatisticas/{premio}.json</code></td><td>Série por ano e total: pessoas, mulheres, negras (piso), UF, por etapa</td></tr><tr><td><code>/api/v1/pessoas.json</code></td><td>Índice de pessoas: id, nome, nº de indicações e de júris</td></tr><tr><td><code>/api/v1/pessoas/{id}.json</code></td><td>Perfil: gênero, raça (só autodeclaração, com fonte e trecho), nascimento, indicações, júris</td></tr><tr><td><code>/api/v1/obras/{id}.json</code></td><td>Livro: título e indicações</td></tr><tr><td><code>/api/v1/editoras/{id}.json</code></td><td>Editora: grupo, sede e indicações</td></tr><tr><td><code>/api/v1/leitura/indicadores.json</code></td><td>Indicadores de leitura: definição, fonte, anos, limitações</td></tr><tr><td><code>/api/v1/leitura/{indicador}/{territorio}.json</code></td><td>Série do indicador: BR (país, regiões, UFs) ou sigla da UF (UF e municípios), em colunas</td></tr></tbody></table></div>
 <p>Exemplo:</p>
-<pre><code>curl https://literadados.gustavosimas.com/api/v1/premios.json</code></pre>
+<pre><code>curl https://literadados.guma.digital/api/v1/premios.json</code></pre>
 <p>A base inteira, para análise, está em <a href="/dados-abertos/">Dados abertos</a> (Parquet e CSV).</p>
 <h2>Servidor MCP</h2>
-<p>Endereço <code>https://literadados.gustavosimas.com/mcp</code> (Streamable HTTP, sem estado e sem login). No Claude, em Configurações → Conectores → Adicionar conector personalizado, cole esse endereço. Em outros clientes:</p>
-<pre><code>{"mcpServers": {"literadados": {"type": "http", "url": "https://literadados.gustavosimas.com/mcp"}}}</code></pre>
+<p>Endereço <code>https://literadados.guma.digital/mcp</code> (Streamable HTTP, sem estado e sem login). No Claude, em Configurações → Conectores → Adicionar conector personalizado, cole esse endereço. Em outros clientes:</p>
+<pre><code>{"mcpServers": {"literadados": {"type": "http", "url": "https://literadados.guma.digital/mcp"}}}</code></pre>
 <p>Ferramentas, todas só de leitura:</p>
 <ul><li><code>buscar</code>: acha pessoas, livros, editoras, edições, lugares, indicadores, eventos, concursos e clubes do livro pelo nome</li><li><code>perfil_pessoa</code>: perfil com gênero, raça autodeclarada (com fonte), nascimento, indicações e júris</li><li><code>edicao</code>: uma edição de prêmio; ano sem lista devolve o motivo</li><li><code>obra</code>: um livro e suas indicações</li><li><code>estatisticas</code>: perfil de quem chega a um prêmio num recorte de anos, categoria e etapa (números do painel)</li><li><code>comparar_premios</code>: os mesmos números, uma linha por prêmio, nunca somados</li><li><code>indicadores_leitura</code>: catálogo dos indicadores de leitura</li><li><code>serie_leitura</code>: série de um indicador no Brasil, numa UF ou num município</li></ul>
 <p>Recursos: <code>literadados://metodo</code> (as regras acima, para o modelo ler antes de interpretar um número) e <code>literadados://premios</code>.</p>

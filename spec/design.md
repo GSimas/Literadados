@@ -424,7 +424,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Critério para ser automático.** Coleta de API pública, sem cota nem login, que reescreve o arquivo inteiro e cujo resultado o
   build consegue checar: IBGE (localidades, SIDRA 4709, 9542, 7113, 7125) e OpenStreetMap (Overpass + Nominatim, 1 pedido/s).
-  User-Agent `Literadados (https://literadados.gustavosimas.com)`, nunca e-mail (já é o `UA` de `coleta.py`).
+  User-Agent `Literadados (https://literadados.guma.digital)`, nunca e-mail (já é o `UA` de `coleta.py`).
 
   **Fica manual.** Tudo o que pede julgamento ou transcrição: listas de prêmios, raça por autodeclaração, Retratos da Leitura,
   INAF, SAEB, PISA, mercado do livro, SNBP/MUNIC (`leitura arquivo`), mapeamento e eventos. Também `leitura cnpj` (base do CNPJ

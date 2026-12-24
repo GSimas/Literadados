@@ -491,6 +491,7 @@
 - [x] T60.2 Piloto: concursos abertos agora e de 2026, conferidos no edital; tabelas, validações e testes (CA-43.1 a 43.4) 🧪 · 79 concursos, 8 com prazo aberto em 23/12/2026; 27 pistas pendentes em `dados/coleta/concursos/pistas.csv`
 - [x] T60.3 Painel, filtros, perfil e lembrete (CA-43.5 a 43.9, 43.12) 🧪👁
 - [x] T60.4 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-43.10) 🧪👁
+- [x] T60.7 Pistas do Seleções Literárias: sete concursos conferidos no edital, quatro cadastrados (83 no total) e três pendentes 🧪
 - [ ] T60.5 Aviso semanal de pistas, depois do acordo com o blog (CA-43.11) 🧪
 - [ ] T60.6 Histórico das séries que se repetem (DB-30)
 
@@ -506,3 +507,8 @@
 - [x] T62.3 Piloto: capitais e cidades do Leia Mulheres; validações e testes (CA-45.1 a 45.4) 🧪 · 106 clubes ativos em 44 cidades em 23/12/2026; 194 pistas em `dados/coleta/clubes/pistas.csv`
 - [x] T62.4 Painel, filtros e perfil (CA-45.5 a 45.9, 45.12) 🧪👁
 - [x] T62.5 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-45.10, 45.11) 🧪👁
+
+## T63 Domínio principal literadados.guma.digital (dez/2026, RNF-07)
+- [x] T63.1 Domínio próprio no Worker (zona guma.digital) e regra de redirecionamento 308 na zona gustavosimas.com, com caminho e busca 👁
+- [x] T63.2 Endereço canônico, sitemap, dados abertos, API, MCP e documentação no domínio novo 🧪
+- [ ] T63.3 Depois de publicar: conferir canônico e sitemap no ar e avisar a mudança no Google Search Console (mantenedor) 👁

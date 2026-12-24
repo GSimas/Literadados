@@ -73,7 +73,7 @@ Livrarias e editoras do CNPJ ou do OpenStreetMap que não entraram, com o motivo
 
 - OpenStreetMap: Overpass API (`https://overpass-api.de/api/interpreter`, consulta `shop=books` na área do município) e
   Nominatim (`https://nominatim.openstreetmap.org/search?format=json&q=…`, 1 pedido por segundo, User-Agent só com o nome e a
-  URL do projeto: `Literadados (https://literadados.gustavosimas.com)`).
+  URL do projeto: `Literadados (https://literadados.guma.digital)`).
 - API da pt.wikipedia (`prop=extracts|pageprops`; categorias como "Naturais de Florianópolis") e Wikidata (`wbsearchentities`).
 - Sites de editoras e livrarias (catálogos, páginas "quem somos").
 - Base do próprio projeto: `dados/pessoa.csv` (quem nasceu em Florianópolis), `dados/editora.csv` (sede).

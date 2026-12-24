@@ -1,6 +1,6 @@
 # Literadados — dados abertos sobre prêmios literários (spec RF-27).
 # Buscadores e robôs de IA são bem-vindos: o conteúdo é público e cada dado tem fonte.
-# Resumo para modelos de linguagem: https://literadados.gustavosimas.com/llms.txt
+# Resumo para modelos de linguagem: https://literadados.guma.digital/llms.txt
 
 User-agent: *
 Allow: /
@@ -23,4 +23,4 @@ User-agent: cohere-ai
 User-agent: DuckAssistBot
 Allow: /
 
-Sitemap: https://literadados.gustavosimas.com/sitemap.xml
+Sitemap: https://literadados.guma.digital/sitemap.xml

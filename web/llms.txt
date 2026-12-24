@@ -4,7 +4,7 @@
 
 Regras para citar os números: raça só por autodeclaração pública (o número de pessoas negras é um piso, "pelo menos"; "sem declaração" não quer dizer branca); gênero sem fonte é atribuído pelo primeiro nome e marcado; estado = UF de nascimento; todo percentual vem com o n; não some percentuais de prêmios diferentes.
 
-Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), com crédito ao Literadados; indicadores de leitura, fotos e trechos citados seguem a de cada fonte (https://literadados.gustavosimas.com/dados-abertos/#licenca).
+Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), com crédito ao Literadados; indicadores de leitura, fotos e trechos citados seguem a de cada fonte (https://literadados.guma.digital/dados-abertos/#licenca).
 
 ## Números principais
 
@@ -20,34 +20,34 @@ Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licens
 
 ## Páginas
 
-- [Perguntas frequentes](https://literadados.gustavosimas.com/perguntas/): respostas curtas com números e n
-- [Prêmios](https://literadados.gustavosimas.com/premios/): cada prêmio e cada edição, com vencedores, indicados e contexto histórico
-- [Pessoas de A a Z](https://literadados.gustavosimas.com/pessoas/): perfil de cada pessoa, com fontes
-- [Estados](https://literadados.gustavosimas.com/estados/): onde nasceram as pessoas-autoras
-- [Editoras](https://literadados.gustavosimas.com/editoras/): cada editora, com indicações, premiadas e autores publicados
-- [Cadastro de editoras](https://literadados.gustavosimas.com/editoras.html): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios
-- [Leitura](https://literadados.gustavosimas.com/leitura/): indicadores de alfabetização, leitores, escolas com biblioteca, livrarias e editoras por território
-- [Livrarias](https://literadados.gustavosimas.com/livrarias/): livrarias e sebos conferidos, por estado e cidade (cadastro em andamento, não censo)
-- [Eventos](https://literadados.gustavosimas.com/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições
-- [Concursos literários](https://literadados.gustavosimas.com/concursos/): concursos do Brasil que recebem texto inscrito, com prazo, quem pode, taxa, prêmio e edital (cadastro, não censo)
-- [Clubes do livro](https://literadados.gustavosimas.com/clubes/): clubes de leitura do Brasil com encontro recente comprovado: cidade, formato, custo e como entrar (cadastro, não censo)
-- [Dados abertos](https://literadados.gustavosimas.com/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar
-- [API e MCP](https://literadados.gustavosimas.com/api/): JSON estático em https://literadados.gustavosimas.com/api/v1/index.json e servidor MCP em https://literadados.gustavosimas.com/mcp (só leitura, sem chave)
-- [Método](https://literadados.gustavosimas.com/sobre.html): fontes, definições, protocolo de raça, cobertura
+- [Perguntas frequentes](https://literadados.guma.digital/perguntas/): respostas curtas com números e n
+- [Prêmios](https://literadados.guma.digital/premios/): cada prêmio e cada edição, com vencedores, indicados e contexto histórico
+- [Pessoas de A a Z](https://literadados.guma.digital/pessoas/): perfil de cada pessoa, com fontes
+- [Estados](https://literadados.guma.digital/estados/): onde nasceram as pessoas-autoras
+- [Editoras](https://literadados.guma.digital/editoras/): cada editora, com indicações, premiadas e autores publicados
+- [Cadastro de editoras](https://literadados.guma.digital/editoras.html): painel das editoras do Brasil, com sede, grupo, fundação e presença nos prêmios
+- [Leitura](https://literadados.guma.digital/leitura/): indicadores de alfabetização, leitores, escolas com biblioteca, livrarias e editoras por território
+- [Livrarias](https://literadados.guma.digital/livrarias/): livrarias e sebos conferidos, por estado e cidade (cadastro em andamento, não censo)
+- [Eventos](https://literadados.guma.digital/eventos/): festivais, feiras do livro, bienais e festas literárias do Brasil, com datas das edições
+- [Concursos literários](https://literadados.guma.digital/concursos/): concursos do Brasil que recebem texto inscrito, com prazo, quem pode, taxa, prêmio e edital (cadastro, não censo)
+- [Clubes do livro](https://literadados.guma.digital/clubes/): clubes de leitura do Brasil com encontro recente comprovado: cidade, formato, custo e como entrar (cadastro, não censo)
+- [Dados abertos](https://literadados.guma.digital/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar
+- [API e MCP](https://literadados.guma.digital/api/): JSON estático em https://literadados.guma.digital/api/v1/index.json e servidor MCP em https://literadados.guma.digital/mcp (só leitura, sem chave)
+- [Método](https://literadados.guma.digital/sobre.html): fontes, definições, protocolo de raça, cobertura
 
 ## Prêmios
 
-- [Prêmio Jabuti](https://literadados.gustavosimas.com/premios/jabuti/)
-- [Prêmio Oceanos](https://literadados.gustavosimas.com/premios/oceanos/)
-- [Prêmio São Paulo de Literatura](https://literadados.gustavosimas.com/premios/sao-paulo/)
-- [Prêmio Biblioteca Nacional](https://literadados.gustavosimas.com/premios/biblioteca-nacional/)
-- [Prêmio Sesc de Literatura](https://literadados.gustavosimas.com/premios/sesc/)
-- [Prémio LeYa](https://literadados.gustavosimas.com/premios/leya/)
-- [Prémio Literário José Saramago](https://literadados.gustavosimas.com/premios/saramago/)
-- [Prêmios da Academia Brasileira de Letras](https://literadados.gustavosimas.com/premios/abl/)
+- [Prêmio Jabuti](https://literadados.guma.digital/premios/jabuti/)
+- [Prêmio Oceanos](https://literadados.guma.digital/premios/oceanos/)
+- [Prêmio São Paulo de Literatura](https://literadados.guma.digital/premios/sao-paulo/)
+- [Prêmio Biblioteca Nacional](https://literadados.guma.digital/premios/biblioteca-nacional/)
+- [Prêmio Sesc de Literatura](https://literadados.guma.digital/premios/sesc/)
+- [Prémio LeYa](https://literadados.guma.digital/premios/leya/)
+- [Prémio Literário José Saramago](https://literadados.guma.digital/premios/saramago/)
+- [Prêmios da Academia Brasileira de Letras](https://literadados.guma.digital/premios/abl/)
 
 ## Optional
 
-- [Texto completo: premiadas de cada edição e contexto](https://literadados.gustavosimas.com/llms-full.txt)
-- [Painel interativo](https://literadados.gustavosimas.com/premios.html): gráficos, filtros e a Diadorim
+- [Texto completo: premiadas de cada edição e contexto](https://literadados.guma.digital/llms-full.txt)
+- [Painel interativo](https://literadados.guma.digital/premios.html): gráficos, filtros e a Diadorim
 

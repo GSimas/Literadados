@@ -11,7 +11,7 @@
  },
  "servers": [
   {
-   "url": "https://literadados.gustavosimas.com"
+   "url": "https://literadados.guma.digital"
   }
  ],
  "components": {
@@ -381,7 +381,7 @@
   }
  },
  "x-mcp": {
-  "url": "https://literadados.gustavosimas.com/mcp",
+  "url": "https://literadados.guma.digital/mcp",
   "transporte": "Streamable HTTP, sem estado"
  }
 }

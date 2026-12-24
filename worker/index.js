@@ -3,7 +3,7 @@
 // só leitura. Os dados vêm do próprio site (binding ASSETS) e ficam na memória do isolate; as contas são as do painel (metricas.js).
 import * as M from "../web/metricas.js";
 
-const SITE = "https://literadados.gustavosimas.com";
+const SITE = "https://literadados.guma.digital";
 const LICENCA = "CC BY 4.0"; // a de seo.LICENCA (CA-36.9, conferida em tests/mcp.test.mjs)
 const VERSOES = ["2025-11-25", "2025-06-18", "2025-03-26"]; // a pedida, se aceita; senão a mais nova
 const MAX_CORPO = 64 * 1024;

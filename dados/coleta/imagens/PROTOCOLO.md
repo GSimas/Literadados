@@ -20,7 +20,7 @@ Um CSV por agente, gravado com o módulo `csv` do Python (UTF-8), nesta pasta:
 Só linhas com imagem achada (quem ficou sem imagem não entra). `pessoa_id`/`obra_id` e `nome`/`titulo` exatamente como na fila.
 
 - `imagem_url` / `capa_url`: URL **direta** da imagem (https), que responde 200 com `Content-Type: image/*` **sem**
-  cabeçalho Referer e também com `Referer: https://literadados.gustavosimas.com/` (há sites que bloqueiam imagem em
+  cabeçalho Referer e também com `Referer: https://literadados.guma.digital/` (há sites que bloqueiam imagem em
   outro domínio). Prefira a maior versão estável (sem token que expira, sem `?v=` que muda sozinho, quando der). Mínimo de
   ~150 px de largura.
 - `pagina`: a página onde a imagem aparece (é o link do crédito). Nunca a URL de uma busca.
@@ -43,7 +43,7 @@ Foto de homônimo é pior que nenhuma foto.
 ## Regras gerais
 
 - `curl` não gasta a cota de busca web; prefira APIs e páginas por curl. User-Agent:
-  `Literadados (https://literadados.gustavosimas.com)` (nunca e-mail). Algumas lojas exigem User-Agent de navegador: use
+  `Literadados (https://literadados.guma.digital)` (nunca e-mail). Algumas lojas exigem User-Agent de navegador: use
   `Mozilla/5.0` sem dados pessoais. Pausa de ~0,3–1 s entre pedidos ao mesmo site; respeite 429.
 - Teto de buscas web: o número dado no pedido.
 - Não edite nenhum outro arquivo do projeto. Scripts e caches ficam no scratchpad indicado no pedido.

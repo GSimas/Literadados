@@ -8,7 +8,7 @@ A licença MIT do arquivo [LICENSE](LICENSE) vale só para o **código**. Os **d
 Você pode copiar, adaptar e republicar, inclusive para fins comerciais, desde que dê o crédito, indique a licença com
 um link e diga se fez mudanças. Crédito sugerido:
 
-> SIMAS, Gustavo. *Literadados*: dados sobre literatura e leitura. Disponível em: https://literadados.gustavosimas.com/. CC BY 4.0.
+> SIMAS, Gustavo. *Literadados*: dados sobre literatura e leitura. Disponível em: https://literadados.guma.digital/. CC BY 4.0.
 
 ## O que não está coberto
 
@@ -34,4 +34,4 @@ Parte das coordenadas de livrarias e clubes pode vir do OpenStreetMap (© colabo
 
 A licença trata de direito autoral. Ela não autoriza qualquer uso de dados pessoais, e raça é dado pessoal sensível.
 Ao reutilizar, mantenha a raça junto da evidência e da fonte, e não a infira para quem está sem declaração.
-Pedidos de correção ou remoção: <https://literadados.gustavosimas.com/sobre.html#sugerir>.
+Pedidos de correção ou remoção: <https://literadados.guma.digital/sobre.html#sugerir>.
