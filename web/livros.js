@@ -9,8 +9,12 @@ const ORDENS = { titulo: "Título", recentes: "Ano (recentes primeiro)", antigas
 const COL = (c) => (c === 1 ? "1º lugar" : c ? `${c}º lugar` : "indicada");
 
 export async function montar() {
-  const J = await fetch("livros.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [J, B] = await Promise.all(["livros.json", "bau/obras.json"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   if (!J) { $("#liv-kpis").innerHTML = `<p class="vazio">Não foi possível carregar o catálogo. Recarregue a página para tentar de novo.</p>`; return null; }
+  for (const o of J.obras) { // ano do BAU onde só havia o da indicação (CA-48.6)
+    const b = B?.itens[o[0]];
+    if (o[2] == null && b?.[0]) { o[2] = b[0]; o[3] = `bau:${b[2]}`; }
+  }
   const OBRAS = M.expandirObras(J);
   let filtro = M.obrasDeTexto(location.search, J), ordem = "titulo";
   const ed = (o) => J.editoras[o.ed];
@@ -43,7 +47,7 @@ export async function montar() {
     const el = $("#g-liv-anos"), com = os.filter((o) => o.ano != null);
     const porAno = [...d3.rollup(com, (v) => [v.filter((o) => !o.anoIndicacao).length, v.filter((o) => o.anoIndicacao).length], (o) => o.ano)].sort((a, b) => a[0] - b[0]);
     const nInd = com.filter((o) => o.anoIndicacao).length;
-    $("#liv-anos-nota").textContent = `n = ${fmt(com.length)} obras${nPequeno(com.length)}. ${fmt(nInd)} sem ano de publicação conferido entram pelo ano da 1ª indicação (cinza). Fontes do ano: listas dos prêmios, Google Books e Open Library.`;
+    $("#liv-anos-nota").textContent = `n = ${fmt(com.length)} obras${nPequeno(com.length)}. ${fmt(nInd)} sem ano de publicação conferido entram pelo ano da 1ª indicação (cinza). Fontes do ano: listas dos prêmios, Google Books, Open Library e BAU.`;
     tabela($("#t-liv-anos"), porAno, [{ rot: "Ano", k: 0 }, { rot: "Ano de publicação", f: (d) => fmt(d[1][0]), num: true }, { rot: "Ano da 1ª indicação", f: (d) => fmt(d[1][1]), num: true }]);
     if (!com.length) return vazio(el, "Nenhuma obra com ano no filtro.");
     const TIPOS = ["Ano de publicação", "Ano da 1ª indicação"];

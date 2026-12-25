@@ -1,4 +1,4 @@
-// Módulo Editoras (spec RF-38, design D49): cadastro das editoras do Brasil. Dados em editoras.json; o perfil de cada uma vive em premios.html.
+// Módulo Editoras (spec RF-38, design D49): cadastro das editoras do Brasil. Dados em editoras.json; o perfil abre em janela (RF-44).
 import * as M from "./metricas.js";
 import { $, $$, fmt, fmtPct, nPequeno, esc, css, largura, larguraTexto, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
@@ -12,7 +12,6 @@ const VAZIO = { q: "", uf: "", cidade: "", grupo: "", origem: "" };
 const MEDIDAS = { cadastro: "Editoras do cadastro", ...(CNPJ ? { cnpj: "CNPJ ativos", taxa: "CNPJ ativos por 100 mil hab." } : {}) };
 const ORDENS = { nome: "Nome", ind: "Indicações", ini: "Fundação (mais antigas)" };
 let filtro = J ? M.editorasDeTexto(location.search, J) : VAZIO, medida = "cadastro", ordem = "nome", malha = null;
-const perfil = (e) => (e.ind ? `premios.html#/editora/${encodeURIComponent(e.id)}` : null);
 const cidade = (c) => (J.municipios[c] ? `${J.municipios[c][0]} (${J.municipios[c][1]})` : "");
 const sede = (e) => cidade(e.mun) || e.uf || "";
 const pct = (n, total) => (total ? fmtPct((100 * n) / total) : "–");
@@ -72,7 +71,7 @@ function renderDecadas(eds) {
 function renderPremios(eds) {
   const com = eds.filter((e) => e.ind).sort((a, b) => b.ind - a.ind || (b.pre ?? 0) - (a.pre ?? 0) || a.nome.localeCompare(b.nome, "pt-BR")), total = d3.sum(com, (e) => e.ind);
   const top = com.slice(0, 15), n15 = d3.sum(top, (e) => e.ind);
-  barras($("#g-ed-premios"), top, { rot: (e) => e.nome, n: (e) => e.ind, href: perfil, titulo: "Editoras com mais indicações a prêmios literários",
+  barras($("#g-ed-premios"), top, { rot: (e) => e.nome, n: (e) => e.ind, href: M.enderecoDeEditora, titulo: "Editoras com mais indicações a prêmios literários",
     partes: [{ rot: "Premiadas", f: (e) => e.pre ?? 0, cor: css("--s1") }, { rot: "Não premiadas", f: (e) => e.ind - (e.pre ?? 0), cor: css("--s-na") }] });
   $("#ed-premios-nota").textContent = com.length > 15 ? `As 15 primeiras reúnem ${pct(n15, total)} das indicações do filtro (${fmt(n15)} de ${fmt(total)}).` : `${fmt(total)} indicações no filtro${nPequeno(total)}.`;
   tabela($("#t-ed-premios"), com, [{ rot: "Editora", k: "nome" }, { rot: "Indicações", k: "ind", num: true }, { rot: "Premiadas", f: (e) => fmt(e.pre ?? 0), num: true },
@@ -123,7 +122,7 @@ function renderLista(eds) {
   tabela($("#t-editoras"), ls, [{ rot: "Editora", k: "nome" }, { rot: "Sede", h: (e) => linkMunicipio(e.mun, sede(e)) }, { rot: "Grupo", f: (e) => e.grupo ?? "" }, { rot: "Fundação", f: (e) => (e.ini ? `${e.ini}${e.fim ? `–${e.fim}` : ""}` : e.fim ? `até ${e.fim}` : ""), num: true },
     { rot: "Indicações", f: (e) => fmt(e.ind ?? 0), num: true }, { rot: "Premiadas", f: (e) => fmt(e.pre ?? 0), num: true }, { rot: "1º lugar", f: (e) => fmt(e.ven ?? 0), num: true }, { rot: "Links", f: () => "" }]);
   $$("#t-editoras tbody tr").forEach((tr, i) => { const e = ls[i], tds = tr.children;
-    if (perfil(e)) tds[0].innerHTML = `<a href="${esc(perfil(e))}">${esc(e.nome)}</a>`;
+    tds[0].innerHTML = `<a href="${esc(M.enderecoDeEditora(e))}">${esc(e.nome)}</a>`;
     tds[7].innerHTML = [e.site && `<a href="${esc(e.site)}" rel="noopener" target="_blank" aria-label="Site de ${esc(e.nome)}">site</a>`,
       e.wd && `<a href="https://www.wikidata.org/wiki/${esc(e.wd)}" rel="noopener" target="_blank" aria-label="${esc(e.nome)} no Wikidata">Wikidata</a>`].filter(Boolean).join(" · "); });
 }
@@ -180,6 +179,15 @@ if (J) {
   $("#ed-aviso").textContent = `Mapeadas até agora. ${fmt(J.fora)} editoras estrangeiras ou sem país informado aparecem só no módulo Prêmios.`;
   $("#gerado-em").textContent = `Dados gerados em ${new Date(J.gerado_em).toLocaleString("pt-BR")}.`;
   montarFiltros();
+  // Endereço #/editora/<id> de quem não está nos prêmios (as outras vivem em premios.html).
+  const doEndereco = () => {
+    const u = new URL(location.href);
+    if (!M.rotaDePerfil(u)) return;
+    history.replaceState(null, "", location.pathname + location.search); // fechada a janela, o mesmo link abre de novo
+    import("./perfil.js").then((m) => m.abrirPerfil(u));
+  };
+  addEventListener("hashchange", doEndereco);
+  doEndereco();
   await render();
 } else $("#ed-kpis").innerHTML = `<p class="vazio">Ainda não há editoras no cadastro.</p>`;
 luzNosBlocos();

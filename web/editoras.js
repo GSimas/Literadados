@@ -41,6 +41,7 @@ export function htmlEditora(id, { D, linhas, logos: L = {} }) {
   const resultado = (o) => (o.colocacao ? `${o.colocacao}º lugar` : o.lista_curta === 1 ? "finalista" : ROT_ETAPA[etapaDe.get(`${o.premio}|${o.ano}|${o.nome_original}`)] ?? "lista");
   const multi = p.porPremio.length > 1;
   const sede = [ed.municipio_sede && `<span data-municipio-de="editora:${esc(ed.id)}">${esc(ed.municipio_sede)}</span>`, ed.uf_sede && esc(ed.uf_sede)].filter(Boolean).join("/");
+  const autores = [...p.autores, ...(ed.cen ?? []).map(([id, nome]) => ({ id, nome }))]; // cen: quem só publicou por ela no Cenário (build)
   const pessoa = (x) => `<a href="#/pessoa/${esc(x.id)}">${esc(x.nome)}</a>`;
   const html = `<article class="editora">
     <header class="perfil-cab editora-cab">
@@ -63,8 +64,9 @@ export function htmlEditora(id, { D, linhas, logos: L = {} }) {
       <section><h3>Indicações por edição</h3><div class="grafico" id="editora-anos"></div>
         <p class="muted pequeno">Obras com autoria publicadas por ${esc(ed.nome)} na lista de cada edição; a cor separa as premiadas. Editora = a edição que concorreu.</p>
         <details><summary>Ver dados em tabela</summary><div id="t-editora-anos"></div></details></section>
-      ${p.maisPublicados.length ? `<section><h3>Quem mais chegou aos prêmios por ${esc(ed.nome)}</h3>
-        <p class="chips">${p.maisPublicados.map((x) => `<a class="chip-link" href="#/pessoa/${esc(x.id)}">${esc(x.nome)} <span class="muted">${x.indicacoes}</span></a>`).join("")}</p></section>` : ""}
+      ${autores.length ? `<section><h3>Autoras e autores publicados (${fmt(autores.length)})</h3>
+        <p class="chips">${autores.map((x) => `<a class="chip-link" href="#/pessoa/${esc(x.id)}">${esc(x.nome)}${x.indicacoes ? ` <span class="muted">${x.indicacoes}</span>` : ""}</a>`).join("")}</p>
+        <p class="muted pequeno">Todas as pessoas autoras com livro de ${esc(ed.nome)} na nossa base, não o catálogo inteiro da editora. O número é o de indicações a prêmios por ela${ed.cen ? "; sem número, o livro vem do Cenário de Florianópolis" : ""}.</p></section>` : ""}
       <section><h3>Obras (${fmt(p.obras.length)})</h3>
         <ol class="obras-edicao">${[...p.obras].reverse().map((o) => `<li${o.colocacao === 1 ? ' class="venceu"' : ""}><span class="resultado">${o.ano} · ${resultado(o)}</span>
           <span><a href="#/obra/${esc(o.obra_id)}"><i>${esc(o.titulo)}</i></a>${o.autores.length ? `, de ${o.autores.map(pessoa).join(", ")}` : ""}

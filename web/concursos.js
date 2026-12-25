@@ -2,6 +2,7 @@
 // Aberto ou encerrado é calculado aqui, pela data em Brasília: o prazo vencido sai das "abertas" sem novo build (CA-43.12).
 import * as M from "./metricas.js";
 import { $, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
+import { deConcursos } from "./cadastro-perfil.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -9,22 +10,8 @@ import { montarExportacao } from "./exportar.js";
 
 const [J, malha] = await Promise.all(["concursos.json", "br-uf.json"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
 const HOJE = M.hojeBrasilia(), ANO = +HOJE.slice(0, 4);
-const CON = new Map((J?.concursos ?? []).map((c) => [c.id, c]));
-const ED = new Map((J?.edicoes ?? []).map((e) => [`${e.concurso}|${e.fim}`, e]));
+const { CON, NI, data, reais, link, lugar, sit, generos, taxa, premio, nome, faltam, lembrete, perfil } = deConcursos(J);
 let filtro = M.concursosDeTexto(location.search), ano = ANO;
-const NI = "não informado";
-const data = (s, op = { day: "numeric", month: "short", year: "numeric" }) => new Date(`${s}T12:00:00`).toLocaleDateString("pt-BR", op);
-const reais = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: v % 1 ? 2 : 0 });
-const link = (u, t, classe = "") => `<a href="${esc(u)}"${classe ? ` class="${classe}"` : ""} rel="noopener" target="_blank">${t}</a>`;
-const lugar = (c) => (J.lugares[c] ? `${J.lugares[c][0]} (${J.lugares[c][1]})` : c);
-const sit = (e) => M.situacaoConcurso(e, HOJE);
-const generos = (e) => (e.generos ?? []).map((g) => M.GENEROS_CONCURSO[g]).join(", ") || `Gênero ${NI}`;
-const taxa = (e) => (e.taxa == null ? "Taxa não informada" : e.taxa === 0 ? "Gratuito" : `Taxa de ${reais(e.taxa)}`);
-const premio = (e) => (e.dinheiro == null ? `Prêmio: ${NI}` : !e.dinheiro ? "Sem prêmio em dinheiro" : e.premio_maior ? `Prêmio de até ${reais(e.premio_maior)}` : "Prêmio em dinheiro");
-const idade = (e) => (e.idade_min && e.idade_max ? `de ${e.idade_min} a ${e.idade_max} anos` : e.idade_min ? `a partir de ${e.idade_min} anos` : e.idade_max ? `até ${e.idade_max} anos` : NI);
-const nome = (e) => `${e.numero ? `${e.numero}º ` : ""}${CON.get(e.concurso).nome}`;
-const faltam = (e) => { const d = M.diasAte(e.fim, HOJE); return d === 0 ? "último dia" : d === 1 ? "falta 1 dia" : `faltam ${fmt(d)} dias`; };
-const lembrete = (e) => `<button class="link-pessoa" type="button" data-ics="${esc(`${e.concurso}|${e.fim}`)}" aria-label="Baixar lembrete do prazo de ${esc(CON.get(e.concurso).nome)}">Lembrete</button>`;
 
 // ---------- abertas e que vão abrir (CA-43.5) ----------
 function cartao(e) {
@@ -138,25 +125,7 @@ function montarFiltros() {
   for (const id of ["#cl-genero", "#cl-uf", "#cl-sit", "#cl-ano"]) melhorarSelect($(id));
 }
 
-// ---------- perfil (CA-43.8) ----------
-function perfil(id) {
-  const c = CON.get(id);
-  if (!c) return null;
-  const eds = J.edicoes.filter((e) => e.concurso === id).sort((a, b) => b.fim.localeCompare(a.fim));
-  const quem = (e) => e.quem_pode ?? (e.territorio ? e.territorio.map(lugar).join(", ") : NI);
-  const linha = (r, v) => `<tr><th scope="row">${r}</th><td>${v}</td></tr>`;
-  const edicao = (e) => `<section class="cl-edicao"><h3>${e.numero ? `${e.numero}ª edição, inscrições` : "Inscrições"} ${e.inicio ? `de ${data(e.inicio)} a ${data(e.fim)}` : `até ${data(e.fim)}`}</h3>
-    <p><b>${M.SITUACOES_CONCURSO[sit(e)]}</b>${sit(e) === "aberta" ? ` · ${faltam(e)}` : ""}${e.prorrogado ? " · prazo prorrogado" : ""}</p>
-    <div class="rolagem"><table class="tabela"><tbody>${linha("Gêneros", esc(generos(e)))}${linha("Quem pode", esc(quem(e)))}${linha("Idade", idade(e))}${e.publico ? linha("Reservado a", esc(e.publico)) : ""}
-    ${linha("Obras", { inedita: "inéditas", publicada: "publicadas", ambas: "inéditas ou publicadas" }[e.obras] ?? NI)}${linha("Taxa", e.taxa == null ? NI : e.taxa ? reais(e.taxa) : "gratuito")}
-    ${linha("Prêmio", e.dinheiro == null ? NI : e.dinheiro ? `em dinheiro${e.premio_maior ? `, até ${reais(e.premio_maior)}` : ""}` : "sem prêmio em dinheiro")}${linha("Publicação dos textos", e.publicacao == null ? NI : e.publicacao ? "prevista" : "não prevista")}
-    ${linha("Inscrição", e.forma ? e.forma.map((f) => M.FORMAS_CONCURSO[f]).join(", ") : NI)}</tbody></table></div>
-    <p class="links-externos">${e.edital ? link(e.edital, "Edital", "chip-link") : ""}${e.resultado ? link(e.resultado, "Resultado", "chip-link") : ""}${link(e.fonte, "Fonte", "chip-link")}${/^(aberta|abre)$/.test(sit(e)) ? lembrete(e) : ""}</p>
-    <p class="muted pequeno">Conferido em ${data(e.verificado_em)}. Prazo e regras podem mudar: confira o edital antes de se inscrever.</p></section>`;
-  return `<header class="perfil-cab simples"><p class="sobretitulo">${esc(M.TIPOS_ORGANIZADOR[c.tipo_organizador])} · ${linkMunicipio(c.municipio, lugar(c.municipio))}</p><h2 id="perfil-nome">${esc(c.nome)}</h2>
-    <p>Organização: ${esc(c.organizador)}${c.ano_inicio ? ` · desde ${c.ano_inicio}` : ""}${c.site ? ` · ${link(c.site, "site")}` : ""}${c.premio_id ? ` · <a href="/premios/${esc(c.premio_id)}/">edições no módulo Prêmios</a>` : ""}</p></header>
-    <div class="perfil-lugar">${eds.map(edicao).join("")}</div>`;
-}
+// ---------- perfil (CA-43.8), em cadastro-perfil.js ----------
 let fundo = "";
 function rota() {
   const id = location.hash.match(/^#\/concurso\/([\w-]+)$/)?.[1], dlg = $("#perfil"), html = id && J ? perfil(id) : null;
@@ -167,16 +136,6 @@ function rota() {
 $("#perfil").addEventListener("close", () => { if (/^#\/concurso\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });
 addEventListener("hashchange", rota);
 fecharPerfilAoClicarFora($("#perfil"));
-// Lembrete (CA-43.9): arquivo gerado aqui mesmo, nada é enviado.
-document.addEventListener("click", (ev) => {
-  const e = ED.get(ev.target.closest("[data-ics]")?.dataset.ics);
-  if (!e) return;
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([M.icsConcurso(CON.get(e.concurso).nome, e, `${location.origin}/concursos.html#/concurso/${e.concurso}`)], { type: "text/calendar" }));
-  a.download = `prazo-${e.concurso}.ics`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
 
 // ---------- início ----------
 montarFundo(document.querySelector(".modulo-fundo .portal-fundo"));

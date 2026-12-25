@@ -2,6 +2,7 @@
 // CNPJ e nome de cada município em leitura/livrarias_cnpj/<UF>.json e leitura/municipios/<UF>.json, os mesmos do módulo Leitura.
 import * as M from "./metricas.js";
 import { $, $$, fmt, fmtPct, nPequeno, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, enxugar, cartaoKpi, fecharPerfilAoClicarFora, linkMunicipio } from "./ui.js";
+import { deLivrarias } from "./cadastro-perfil.js";
 import { abrirMunicipio } from "./municipio.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
@@ -10,15 +11,13 @@ import { montarExportacao } from "./exportar.js";
 
 const J = await fetch("livrarias.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const VAZIO = { q: "", uf: "", cidade: "", tipo: "", rede: "", sit: "" };
-const CNPJ = J?.cnpj, MUNIC = J?.munic, LIV = new Map((J?.livrarias ?? []).map((l) => [l.id, l]));
+const CNPJ = J?.cnpj, MUNIC = J?.munic;
 const MEDIDAS = { ...(MUNIC ? { munic: "Municípios com livraria (IBGE)" } : {}), ...(CNPJ ? { taxa: "CNPJ ativos por 100 mil hab." } : {}), cadastro: "Livrarias conferidas" };
 let filtro = J ? M.livrariasDeTexto(location.search, J) : VAZIO, medida = CNPJ ? "taxa" : "cadastro";
 const nomeUF = (uf) => J.ufs[uf]?.[1] ?? uf;
 const cidade = (c) => (J.municipios[c] ? `${J.municipios[c].nome} (${J.municipios[c].uf})` : "");
 const plural = (n, um, varios) => `${fmt(n)} ${n === 1 ? um : varios}`;
-const data = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR") : "–");
-const link = (u, rot) => `<a href="${esc(u)}" rel="noopener" target="_blank">${rot}</a>`;
-const sitDe = (l) => M.SITUACOES_LIVRARIA[l.sit ?? "ativa"];
+const { data, link, sitDe, perfil } = deLivrarias(J);
 const buscarJson = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const cache = new Map();
 const umaVez = (u) => { if (!cache.has(u)) cache.set(u, buscarJson(u)); return cache.get(u); };
@@ -147,25 +146,14 @@ async function render() {
   renderCnpj(); renderMunic();
 }
 
-// ---------- perfil de livraria (CA-40.9); o de cidade é a janela de municipio.js (CA-40.7, RF-41) ----------
-function perfilLivraria(l) {
-  const m = J.municipios[l.mun], cen = J.cenario.includes(l.mun), conferir = M.aConferir({ verificado_em: l.ver }, J.gerado_em);
-  return `<header class="perfil-cab simples"><p class="sobretitulo">${esc(M.TIPOS_LIVRARIA[l.tipo])}${l.foco ? ` · ${esc(l.foco)}` : ""} · ${l.rede ? "rede" : "independente"}</p><h2 id="perfil-nome">${esc(l.nome)}</h2>
-    <p>${esc(sitDe(l))}${l.ini ? ` · ${l.sit === "encerrada" ? "aberta em" : "desde"} ${l.ini}` : ""}${l.fim ? ` · encerrada em ${l.fim}` : ""}</p></header>
-    <div class="perfil-lugar"><p>${[l.end, l.bairro].filter(Boolean).map(esc).join(" · ")}${l.end || l.bairro ? " · " : ""}${linkMunicipio(l.mun, `${m.nome} (${m.uf})`)}
-      ${l.lat != null ? link(`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=18/${l.lat}/${l.lon}`, "ver no OpenStreetMap") : ""}</p>
-    <p>${[l.site && link(l.site, "site"), ...(l.redes ?? "").split(" ; ").filter(Boolean).map((u) => link(u, "rede social"))].filter(Boolean).join(" · ")}</p>
-    ${cen ? `<p><a href="mapeamento.html#/livraria/${esc(l.id)}">Ver no Cenário de ${esc(m.nome)}</a></p>` : ""}
-    ${(J.clubes?.[l.id] ?? []).map(([id, n]) => `<p>Clube do livro aqui: <a href="clubes.html#/clube/${esc(id)}">${esc(n)}</a></p>`).join("")}
-    <p class="muted pequeno">Fonte: ${link(l.fonte, "página consultada")} · conferido em ${data(l.ver)}${conferir ? ' <span class="selo-conferir" title="Verificado há mais de 12 meses">a conferir</span>' : ""}</p>
-    <p class="muted pequeno">Mudou de endereço ou fechou? <a href="sobre.html?pedido=corrigir&amp;tipo=livraria&amp;registro=${encodeURIComponent(l.nome)}#sugerir">Avise pelo formulário</a>.</p></div>`;
-}
+// ---------- perfil de livraria (CA-40.9), em cadastro-perfil.js; o de cidade é a janela de municipio.js (CA-40.7, RF-41) ----------
 const ROTA = /^#\/livraria\/([\w-]+)$/;
 function rota() {
   const m = location.hash.match(ROTA), dlg = $("#perfil");
   if (!m || !J) { if (dlg.open) dlg.close(); return; }
-  if (!LIV.has(m[1])) return;
-  $("#perfil-corpo").innerHTML = perfilLivraria(LIV.get(m[1]));
+  const html = perfil(m[1]);
+  if (!html) return;
+  $("#perfil-corpo").innerHTML = html;
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }

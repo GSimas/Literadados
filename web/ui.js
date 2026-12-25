@@ -44,6 +44,11 @@ export function avisoPremios(el, L) {
   p.textContent = `Este gráfico junta ${ps.length} prêmios (${ps.map(([k, n]) => `${NOME_PREMIO[k] ?? k}: ${fmt(n)} participações`).join("; ")}), `
     + "com formatos e períodos diferentes. Para comparar, escolha um prêmio por vez no filtro.";
 }
+// Ano, editora e outros livros do BAU (RF-48, CA-48.6), buscados só quando um perfil abre.
+export const ligarBau = async (raiz, tipo, id) => {
+  if (tipo !== "pessoa" && tipo !== "obra") return; // o ponto e vírgula antes do import() também tira o módulo do pré-carregamento (seo._IMPORT)
+  await import("./bau.js").then((m) => m.ligar(raiz, tipo, id)).catch((e) => console.error(e));
+};
 // dados.json e, se houver, as partes de outros prêmios (dados-<prêmio>.json, CA-26.14), carregadas em paralelo.
 export async function carregarDados(base = "") {
   const ler = (arq) => fetch(`${base}${arq}`).then((r) => { if (!r.ok) throw new Error(`${arq}: HTTP ${r.status}`); return r.json(); });
@@ -257,7 +262,7 @@ export const ICONE_DO_ROTULO = {
   "Pessoas": "pessoas", "Pessoas-autoras": "pessoas", "Cobertura de raça": "barras", "Estados de nascimento": "mapa", "Nascidas no Sudeste": "mapa",
   "Indicações": "lista", "Premiadas": "trofeu", "Por milhão de hab.": "barras", "Tipo de fonte": "documento",
   "Módulos e princípios": "grade", "Como contribuir": "lapis", "Prêmios: fontes e definições": "trofeu", "Raça, gênero e fotos": "fala", "Cobertura e referências": "lista",
-  "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario", "Acervo da UFSC": "pessoas",
+  "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario", "Acervo da UFSC": "pessoas", "Autores do Wikidata": "pessoas", "Livros do BAU": "livro",
   "Concursos literários": "lapis", "Concursos": "lapis", "Inscrições abertas": "relogio", "Gratuitos": "etiqueta", "Com prêmio em dinheiro": "trofeu", "Maior prêmio, valor mediano": "barras",
   "Obras": "livro", "De grupo editorial": "camadas", "Ano de publicação conferido": "relogio",
 };
@@ -265,6 +270,25 @@ export const icone = (nome) => (ICONES[nome] ? `<svg class="ic-modulo" viewBox="
 // Bloco de número: rótulo com ícone, valor e detalhe (HTML já escapado por quem chama).
 export const cartaoKpi = (rot, val, det = "", ic = ICONE_DO_ROTULO[rot]) =>
   `<div class="kpi"><div class="rot">${icone(ic)}<span>${rot}</span></div><div class="val">${val}</div><div class="det">${det}</div></div>`;
+
+// Campo de busca dos menus com mais de 4 itens (CA-19.2). Os eventos não sobem: filtro e formulário em volta só ouvem a escolha.
+const MAX_SEM_BUSCA = 4;
+const VAZIO_MENU = `<p class="menu-vazio muted pequeno" role="status" hidden>Nenhum item encontrado.</p>`;
+const toque = () => matchMedia("(pointer: coarse)").matches; // no toque, o teclado do aparelho só abre se a pessoa tocar no campo
+function campoDeMenu(nome, aoDigitar) {
+  const campo = Object.assign(document.createElement("input"), { type: "search", className: "menu-busca", placeholder: "Buscar", autocomplete: "off", spellcheck: false });
+  campo.setAttribute("aria-label", nome ? `Buscar em ${nome}` : "Buscar na lista");
+  for (const t of ["input", "change"]) campo.addEventListener(t, (e) => { e.stopPropagation(); if (t === "input") aoDigitar(); });
+  return campo;
+}
+// Mostra o menu, trava a largura (a busca esconde itens sem o menu encolher) e o puxa para dentro da tela quando passa da borda.
+function mostrarMenu(menu) {
+  Object.assign(menu.style, { minWidth: "", left: "", right: "" });
+  menu.hidden = false;
+  const w = menu.offsetWidth, x = menu.offsetParent.getBoundingClientRect().left + menu.offsetLeft, tela = document.documentElement.clientWidth;
+  const dx = Math.max(8 - x, Math.min(0, tela - 8 - x - w));
+  Object.assign(menu.style, { left: `${menu.offsetLeft + dx}px`, right: "auto", minWidth: `${w}px` }); // fixa a posição: o botão muda de largura com a escolha
+}
 
 // Select próprio (CA-19.2): o <select> nativo fica escondido como fonte do valor e dos eventos "change";
 // por cima, um botão que abre uma listbox operável por teclado.
@@ -275,7 +299,8 @@ export function melhorarSelect(sel) {
   const id = sel.id || `sel-${++nSel}`;
   const raiz = Object.assign(document.createElement("span"), { className: "sel" });
   const botao = Object.assign(document.createElement("button"), { type: "button", className: "sel-botao", id: `${id}-botao` });
-  const lista = Object.assign(document.createElement("ul"), { className: "sel-lista", id: `${id}-lista`, hidden: true, tabIndex: -1 });
+  const caixa = Object.assign(document.createElement("div"), { className: "sel-lista", hidden: true, innerHTML: VAZIO_MENU });
+  const lista = Object.assign(document.createElement("ul"), { id: `${id}-lista`, tabIndex: -1 });
   botao.setAttribute("aria-haspopup", "listbox");
   botao.setAttribute("aria-controls", lista.id);
   botao.setAttribute("aria-expanded", "false");
@@ -287,14 +312,28 @@ export function melhorarSelect(sel) {
   sel.hidden = true;
   sel.tabIndex = -1;
   sel.after(raiz);
-  raiz.append(botao, lista);
-
   let ativo = 0;
+  const visiveis = () => [...lista.children].filter((li) => !li.hidden);
+  const filtrar = () => {
+    for (const li of lista.children) li.hidden = !M.opcaoCombina(li.textContent, campo.value);
+    $(".menu-vazio", caixa).hidden = visiveis().length > 0;
+  };
+  const campo = campoDeMenu(nome, () => { filtrar(); ativo = +(visiveis()[0]?.dataset.i ?? -1); marcar(); });
+  campo.setAttribute("role", "combobox");
+  campo.setAttribute("aria-autocomplete", "list");
+  campo.setAttribute("aria-expanded", "true");
+  campo.setAttribute("aria-controls", lista.id);
+  caixa.prepend(campo, lista);
+  raiz.append(botao, caixa);
+
   const desenhar = () => {
     const ops = [...sel.options];
     lista.innerHTML = ops.map((o, i) => `<li role="option" id="${lista.id}-${i}" data-i="${i}" aria-selected="${o.selected}">${esc(o.textContent)}</li>`).join("");
     botao.innerHTML = `<span>${esc(sel.selectedOptions[0]?.textContent ?? "")}</span><svg class="sel-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
     if (nome) botao.setAttribute("aria-label", `${nome}: ${sel.selectedOptions[0]?.textContent ?? ""}`);
+    campo.hidden = ops.length <= MAX_SEM_BUSCA;
+    if (campo.hidden) campo.value = "";
+    filtrar();
   };
   // Mudança programática (sel.value = x) não dispara evento: o setter da instância redesenha.
   const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
@@ -304,23 +343,28 @@ export function melhorarSelect(sel) {
 
   const marcar = () => {
     [...lista.children].forEach((li, i) => li.classList.toggle("ativo", i === ativo));
-    lista.setAttribute("aria-activedescendant", `${lista.id}-${ativo}`);
+    for (const el of [lista, campo]) {
+      if (ativo < 0) el.removeAttribute("aria-activedescendant");
+      else el.setAttribute("aria-activedescendant", `${lista.id}-${ativo}`);
+    }
     lista.children[ativo]?.scrollIntoView({ block: "nearest" });
   };
   const abrir = () => {
-    if (!lista.hidden) return;
-    lista.hidden = false;
+    if (!caixa.hidden) return;
+    campo.value = "";
+    filtrar();
+    mostrarMenu(caixa);
     raiz.classList.add("aberto");
     botao.setAttribute("aria-expanded", "true");
     ativo = Math.max(0, sel.selectedIndex);
     marcar();
-    lista.focus();
+    (campo.hidden || toque() ? lista : campo).focus();
   };
   const fechar = (foco = true) => {
-    if (lista.hidden) return;
+    if (caixa.hidden) return;
     raiz.classList.remove("aberto");
     botao.setAttribute("aria-expanded", "false");
-    fecharAnimado(lista);
+    fecharAnimado(caixa);
     if (foco) botao.focus();
   };
   const escolher = (i) => {
@@ -331,14 +375,15 @@ export function melhorarSelect(sel) {
     }
     fechar();
   };
-  botao.addEventListener("click", () => (lista.hidden ? abrir() : fechar()));
+  botao.addEventListener("click", () => (caixa.hidden ? abrir() : fechar()));
   botao.addEventListener("keydown", (e) => { if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); abrir(); } });
   lista.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) escolher(+li.dataset.i); });
-  lista.addEventListener("keydown", (e) => {
-    const n = lista.children.length;
-    const mover = { ArrowDown: ativo + 1, ArrowUp: ativo - 1, Home: 0, End: n - 1, PageDown: ativo + 5, PageUp: ativo - 5 }[e.key];
-    if (mover != null) { e.preventDefault(); ativo = Math.max(0, Math.min(n - 1, mover)); marcar(); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); escolher(ativo); }
+  caixa.addEventListener("keydown", (e) => {
+    const noCampo = e.target === campo, vs = visiveis(), pos = vs.findIndex((li) => +li.dataset.i === ativo);
+    // No campo, espaço escreve e, com texto digitado, Home e End andam no texto.
+    const mover = { ArrowDown: pos + 1, ArrowUp: pos - 1, PageDown: pos + 5, PageUp: pos - 5, ...(!noCampo || !campo.value ? { Home: 0, End: vs.length - 1 } : {}) }[e.key];
+    if (mover != null) { e.preventDefault(); if (vs.length) { ativo = +vs[Math.max(0, Math.min(vs.length - 1, mover))].dataset.i; marcar(); } }
+    else if (e.key === "Enter" || (e.key === " " && !noCampo)) { e.preventDefault(); if (ativo >= 0) escolher(ativo); }
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); }
     else if (e.key === "Tab") fechar(false);
   });
@@ -418,9 +463,17 @@ function menuMarcavel(wrap, { id, rotulo, opcoes, todos, obter, definir, resumo,
   wrap.innerHTML = `<button type="button" class="sel-botao" id="${id}" aria-haspopup="true" aria-expanded="false" aria-controls="${id}-menu"></button>
     <span class="menu filtro-menu" id="${id}-menu" role="group" aria-label="${esc(rotulo)}" hidden>
       ${opcoes.map((o) => `<label class="chip"><input type="checkbox" value="${esc(o.v)}">${esc(o.rot)}</label>`).join("")}
+      ${VAZIO_MENU}
       <span class="filtro-menu-acoes"><button type="button" class="chip-link" data-todas>${esc(todos)}</button></span>
     </span>`;
   const botao = $("button.sel-botao", wrap), menu = $(".filtro-menu", wrap), caixas = $$("input", menu);
+  // Mais de 4 opções: busca no topo, que só esconde caixas; o que está marcado continua marcado.
+  const filtrar = () => {
+    for (const c of caixas) c.parentElement.hidden = !M.opcaoCombina(c.parentElement.textContent, campo.value);
+    $(".menu-vazio", menu).hidden = caixas.some((c) => !c.parentElement.hidden);
+  };
+  const campo = campoDeMenu(rotulo, filtrar);
+  if (opcoes.length > MAX_SEM_BUSCA) menu.prepend(campo);
   const sincronizar = () => {
     caixas.forEach((c) => { c.checked = obter().includes(c.value); });
     botao.innerHTML = `<span>${esc(resumo())}</span><svg class="sel-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
@@ -431,10 +484,12 @@ function menuMarcavel(wrap, { id, rotulo, opcoes, todos, obter, definir, resumo,
   $("[data-todas]", menu).addEventListener("click", () => { definir(opcoes.map((o) => o.v)); aoMudar(); });
   botao.addEventListener("click", () => {
     if (!menu.hidden) return fechar();
-    menu.hidden = false;
+    campo.value = "";
+    filtrar();
+    mostrarMenu(menu);
     botao.setAttribute("aria-expanded", "true");
     wrap.closest(".filtro")?.classList.add("cats-aberto");
-    caixas[0]?.focus();
+    (campo.isConnected && !toque() ? campo : caixas[0])?.focus();
   });
   menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(true); } });
   document.addEventListener("pointerdown", (e) => { if (!wrap.contains(e.target)) fechar(); });

@@ -100,7 +100,7 @@
       <a class="chip-link" href="/premios/">Prêmios e edições</a> <a class="chip-link" href="/pessoas/">Pessoas de A a Z</a> <a class="chip-link" href="/editoras/">Editoras</a>
       <a class="chip-link" href="/estados/">Estados</a> <a class="chip-link" href="/perguntas/">Perguntas frequentes</a> <a class="chip-link" href="/leitura/">Indicadores de leitura</a>
       <a class="chip-link" href="/livrarias/">Livrarias</a> <a class="chip-link" href="/mapeamento/">Cenário de Florianópolis</a> <a class="chip-link" href="/eventos/">Eventos</a> <a class="chip-link" href="/dados-abertos/">Dados abertos</a></p>
-      <p class="muted pequeno">Fotos: Wikimedia Commons e sites creditados nos perfis. Capas ao fundo da página inicial, das Editoras e das Livrarias: Martins Fontes, Companhia das Letras e Livrarias Curitiba (direitos reservados). Mapas: IBGE e © colaboradores do OpenStreetMap. Autores do acervo da UFSC: Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC). Indicadores: IBGE, INEP, Receita Federal, Instituto Pró-Livro e as fontes citadas em cada número.</p>
+      <p class="muted pequeno">Fotos: Wikimedia Commons e sites creditados nos perfis. Capas ao fundo da página inicial, das Editoras e das Livrarias: Martins Fontes, Companhia das Letras e Livrarias Curitiba (direitos reservados). Mapas: IBGE e © colaboradores do OpenStreetMap. Autores do acervo da UFSC: Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC). Outros autores: Wikidata (CC0). Indicadores: IBGE, INEP, Receita Federal, Instituto Pró-Livro e as fontes citadas em cada número.</p>
     </div>
     </div>
   </section>
@@ -153,7 +153,7 @@
   </section>
 
   <section id="modulos-metodo" class="secao" aria-labelledby="h-modulos-metodo">
-    <header class="secao-cab"><p class="sobretitulo">Módulos</p><h2 id="h-modulos-metodo">Concursos, eventos, editoras, livrarias, clubes do livro, leitura, cenário de Florianópolis e acervo da UFSC</h2></header>
+    <header class="secao-cab"><p class="sobretitulo">Módulos</p><h2 id="h-modulos-metodo">Concursos, eventos, editoras, livrarias, clubes do livro, leitura, cenário de Florianópolis, acervo da UFSC e autores do Wikidata</h2></header>
     <div class="blocos-fonte">
     <div class="bloco" id="leitura" data-titulo="Leitura" data-resumo="Como ler os indicadores e a ficha de cada um: definição, fonte, anos, nível territorial e limitações.">
 <h3>Como ler os indicadores</h3>
@@ -248,7 +248,7 @@
     <div class="bloco" id="acervo-ufsc" data-titulo="Acervo da UFSC" data-resumo="De onde vêm os autores do acervo da UFSC, o que é conferido e o que pode ter erro.">
 <p>Pessoas nascidas no Brasil com obra na <a href="https://literaturabrasileira.ufsc.br/" rel="noopener">Biblioteca Digital de Literatura de Países Lusófonos</a>, do NUPILL, núcleo de pesquisa da Universidade Federal de Santa Catarina. O NUPILL autorizou o uso, com citação da fonte. É um catálogo histórico, não um censo.</p>
 <h3>Onde aparece</h3>
-<p>No perfil dos municípios e dos estados, na busca do cabeçalho, nas respostas da Diadorim em Prêmios e em Leitura e em <a href="/dados-abertos/">Dados abertos</a>. Quem também está na base do Literadados tem, no próprio perfil, um link para as obras no acervo.</p>
+<p>Na lista <a href="/pessoas/">Pessoas de A a Z</a>, no perfil dos municípios e dos estados, na busca do cabeçalho, nas respostas da Diadorim em Prêmios e em Leitura e em <a href="/dados-abertos/">Dados abertos</a>. Quem também está na base do Literadados tem, no próprio perfil, um link para as obras no acervo.</p>
 <h3>Cadastro à parte</h3>
 <p>Esses autores não entram nas contagens nem nos gráficos dos prêmios. Estar no acervo não quer dizer que a pessoa concorreu a algum prêmio.</p>
 <h3>O que é conferido</h3>
@@ -258,6 +258,33 @@
       <li><b>O que pode ter erro:</b> muitos nomes não têm outra fonte para comparar.</li></ul>
 <h3>O que não entra</h3>
 <p>Biografias, fotos e nomes civis da UFSC, quem nasceu fora do Brasil e quem não tem lugar de nascimento no acervo. O acervo não informa raça, e nada é deduzido. Correções e pedidos de remoção: <a href="#sugerir">formulário no fim desta página</a>.</p>
+    </div>
+    <div class="bloco" id="bau" data-titulo="Livros do BAU" data-resumo="Como o ano, a editora e os outros livros de quem está no Literadados vêm do BAU, e o que pode ter erro.">
+<p>O <a href="https://bau.kafka.com.br/" rel="noopener">BAU, Banco de Acervos Unificado</a>, da Kafka Tech, reúne registros de livros publicados no Brasil. Consultamos a API pública em dezembro de 2026, em seis gêneros: romance, conto, poesia, ensaio, quadrinhos e infantil. Livro sem gênero no BAU ficou de fora.</p>
+<h3>O que entra</h3>
+<ul>
+      <li><b>Outros livros de uma pessoa:</b> só quando ela tem no BAU o mesmo nome e pelo menos um livro em comum com o Literadados. Livro só autopublicado fica de fora, porque ali os homônimos se misturam mais.</li>
+      <li><b>Ano e editora de um livro:</b> só onde faltavam, e só de edição que já existia até um ano depois da primeira indicação a prêmio. Edição mais nova é reedição.</li></ul>
+<h3>O que pode ter erro</h3>
+<p>Pode haver livro de outra pessoa com o mesmo nome, e o ano da lista de livros pode ser o de uma reedição. Cada livro leva à ficha no BAU. Correções e pedidos de remoção: <a href="#sugerir">formulário no fim desta página</a>.</p>
+<h3>Onde aparece</h3>
+<p>No perfil das pessoas e dos livros e no catálogo da aba <a href="/leitura.html?aba=livros">Livros</a>. Esses dados não entram nas contagens dos prêmios, nas respostas da Diadorim nem em <a href="/dados-abertos/">Dados abertos</a>, e não estão sob a licença do Literadados: seguem os <a href="https://bau.kafka.com.br/termos" rel="noopener">termos do BAU</a>.</p>
+    </div>
+    <div class="bloco" id="autores-wikidata" data-titulo="Autores do Wikidata" data-resumo="Como entram os autores que não estão nos prêmios nem no acervo da UFSC, o que é conferido e o que pode ter erro.">
+<p>Autoras e autores literários brasileiros que têm registro no <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, a base de dados livre ligada à Wikipédia, e que ainda não estavam no Literadados. Os dados do Wikidata são de domínio público (CC0). Não é um censo.</p>
+<h3>Quem entra</h3>
+<ul>
+      <li><b>Direto:</b> quem tem um gênero literário no Wikidata, como poesia ou romance, e um gênero ou uma obra literária no começo do verbete da Wikipédia em português.</li>
+      <li><b>Depois de leitura:</b> quem tem só um dos dois, ou é chamado apenas de "escritor". A leitura foi feita com inteligência artificial, caso a caso, com o motivo anotado.</li>
+      <li><b>Não entra:</b> quem só publicou livros técnicos, acadêmicos ou jornalísticos, menores de 18 anos e quem já está nos prêmios ou no acervo da UFSC.</li></ul>
+<h3>Onde aparece</h3>
+<p>Na lista <a href="/pessoas/">Pessoas de A a Z</a>, no perfil dos municípios e dos estados, junto com o acervo da UFSC e com a fonte ao lado de cada nome, na busca do cabeçalho, nas respostas da Diadorim e em <a href="/dados-abertos/">Dados abertos</a>. O nome leva à Wikipédia ou ao Wikidata. Esses autores não entram nas contagens nem nos gráficos dos prêmios.</p>
+<h3>O que pode ter erro</h3>
+<ul>
+      <li><b>Datas e lugar de nascimento:</b> são os do Wikidata. Quando divergem da Wikipédia, o dado não aparece. Quem fica sem estado só é achado pela busca.</li>
+      <li><b>Nomes repetidos:</b> foram procurados, mas quem está no acervo da UFSC com outra grafia pode ter escapado.</li>
+      <li><b>Gêneros literários:</b> são os citados nas fontes, e podem estar incompletos.</li></ul>
+<p>Raça não é informada nem deduzida. Correções e pedidos de remoção: <a href="#sugerir">formulário no fim desta página</a>.</p>
     </div>
     </div>
   </section>

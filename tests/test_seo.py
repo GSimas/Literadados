@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 import duckdb
 import pytest
@@ -311,6 +312,19 @@ def test_portal_numeros_do_build(site):  # CA-31.2, D37
     assert idx.count('class="cartao-grafico"') == 2 + com_leitura + com_mapa + com_eventos + (site / "editoras.json").exists() + (site / "livrarias.json").exists() + (site / "concursos.json").exists() + (site / "clubes.json").exists()  # módulo sem dado não ganha cartão
     assert ('href="leitura.html"' in idx) == com_leitura
     assert "dados.json" not in idx and 'href="premios.html"' in idx
+
+
+def test_lista_de_autores_tem_todo_mundo(site):  # CA-47.1, CA-47.2, CA-47.3
+    con = duckdb.connect(str(site.parent / "s.duckdb"), read_only=True)
+    n = con.execute("SELECT (SELECT COUNT(*) FROM pessoa) + (SELECT COUNT(*) FROM autor_ufsc WHERE pessoa_id IS NULL) + (SELECT COUNT(*) FROM autor_wikidata)").fetchone()[0]
+    pag = (site / "pessoas" / "index.html").read_text(encoding="utf-8")
+    itens = re.findall(r"<li>(.*?)</li>", pag.split("</header>")[-1].split("</article>")[0])
+    letras = re.findall(r'<details class="letra"><summary><h2>(.)</h2> [\d.]+ nomes?</summary><ul class="colunas-lista" id="letra-(.)">', pag)  # CA-47.5
+    assert letras and all(a == b for a, b in letras) and [b for _, b in letras] == re.findall(r'<a href="#letra-(.)">', pag)
+    daqui = [h for i in itens for h in re.findall(r'href="(/[^"]+)"', i)]
+    assert len(itens) == n and len(set(daqui)) == len(daqui)
+    assert not [h for h in daqui if not (site / unquote(h).strip("/") / "index.html").exists()]
+    assert f"<b>{seo.fmt(n)}</b> nomes · <b>{seo.fmt(len(daqui))}</b> perfis" in (site / "index.html").read_text(encoding="utf-8")
 
 
 def test_anos_da_livraria_encerrada():

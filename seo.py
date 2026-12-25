@@ -775,32 +775,66 @@ def pagina_pessoa(b, pid):
                   [("Pessoas", "/pessoas/"), (p["nome"], f"/pessoas/{quote(pid)}/")], "/pessoas/", "profile", img_url)
 
 
-def _inicial(nome):
+def _sem_acento(nome):
     import unicodedata
-    c = unicodedata.normalize("NFD", nome.strip()[:1].upper())[:1]
+    return "".join(c for c in unicodedata.normalize("NFD", nome.strip().lower()) if not unicodedata.combining(c))
+
+
+def _inicial(nome):
+    c = _sem_acento(nome)[:1].upper()
     return c if c.isalpha() else "#"
 
 
-def pagina_pessoas(b):
+def lista_autores(b) -> list[dict]:
+    """Todo mundo com dado coletado, uma vez cada (CA-47.1): a base (página própria ou, sem ela, a da UFSC), depois quem só está na UFSC ou no Wikidata, com link para a fonte."""
     contagem = defaultdict(lambda: [0, 0])
     for o in obras_de(b, b.autores):
         for i in o["autor"]:
             contagem[i][0] += 1
             contagem[i][1] += bool(o["colocacao"])
-    distinguidas = {d["pessoa_id"] for d in b.distincoes}
+    distinguidas, com_pagina = {d["pessoa_id"] for d in b.distincoes}, set(b.ids)
+    mapeadas = {i: (f"/mapeamento/{slug_cidade(n)}/pessoas/{quote(i)}/", n) for i, n in
+                b.con.execute("SELECT m.pessoa_id, t.nome FROM v_pessoa_mapeada m JOIN territorio t ON t.codigo = m.municipio ORDER BY 2 DESC").fetchall()}
+    na_ufsc = dict(b.con.execute("SELECT pessoa_id, url FROM autor_ufsc WHERE pessoa_id IS NOT NULL").fetchall())
+    lista = []
+    for i, p in b.pessoas.items():
+        ind, premios = contagem[i]
+        if i in com_pagina:
+            href = f"/pessoas/{quote(i)}/"
+            nota = (f"{fmt(ind)} ind." if ind else "conjunto da obra" if i in distinguidas else "júri") + (f" · {fmt(premios)} prêmio{'s' if premios > 1 else ''}" if premios else "")
+        else:
+            href, cidade = mapeadas.get(i, (None, None))
+            nota = e(cidade) if href else "UFSC\u00a0↗" if i in na_ufsc else ""
+        lista.append({"nome": p["nome"], "href": href or na_ufsc.get(i), "nota": nota, "origem": "perfil" if href else "sem_perfil"})
+    for nome, nasc, morte, uf, url, origem in b.con.execute("""SELECT nome, ano_nascimento, ano_morte, uf, url, 'ufsc' FROM autor_ufsc WHERE pessoa_id IS NULL
+                                                               UNION ALL SELECT nome, ano_nascimento, ano_morte, uf, url, 'wikidata' FROM autor_wikidata""").fetchall():
+        vida = f"{nasc}–{morte}" if nasc and morte else f"nasc. {nasc}" if nasc else f"m. {morte}" if morte else ""
+        fonte = "UFSC" if origem == "ufsc" else "Wikipédia" if "wikipedia.org" in url else "Wikidata"
+        lista.append({"nome": nome, "href": url, "nota": "\u00a0· ".join(x for x in (vida, uf, f"{fonte}\u00a0↗") if x), "origem": origem})
+    return sorted(lista, key=lambda x: (_sem_acento(x["nome"]), x["nota"]))
+
+
+def pagina_pessoas(b):
+    lista = lista_autores(b)
+    n = Counter(x["origem"] for x in lista)
     grupos = defaultdict(list)
-    for i in b.ids:
-        grupos[_inicial(b.pessoas[i]["nome"])].append(i)
-    letras = sorted(grupos)
-    secoes = "".join(f'<section id="letra-{l}"><h2>{l}</h2><ul class="colunas-lista">' + "".join(
-        f'<li>{lnk_pessoa(b, i)} <span class="muted pequeno">{fmt(contagem[i][0]) + " ind." if contagem[i][0] else "conjunto da obra" if i in distinguidas else "júri"}{" · " + fmt(contagem[i][1]) + " prêmio" + ("s" if contagem[i][1] > 1 else "") if contagem[i][1] else ""}</span></li>'
-        for i in sorted(grupos[l], key=lambda x: b.pessoas[x]["nome"].lower())) + "</ul></section>" for l in letras)
+    for x in lista:
+        grupos[_inicial(x["nome"])].append(x)
+    letras = sorted(grupos, key=lambda l: (l == "#", l))
+    item = lambda x: (f'<a href="{e(x["href"])}">{e(x["nome"])}</a>' if x["href"] else e(x["nome"])) + (f' <small>{x["nota"]}</small>' if x["nota"] else "")
+    # id na lista, dentro do <details>: o link da letra e a busca do navegador abrem a letra sozinhos (CA-47.5)
+    secoes = "".join(f'<details class="letra"><summary><h2>{l}</h2> {fmt(len(grupos[l]))} nome{"s" if len(grupos[l]) > 1 else ""}</summary><ul class="colunas-lista" id="letra-{l}">'
+                     + "".join(f"<li>{item(x)}</li>" for x in grupos[l]) + "</ul></details>" for l in letras)
+    fontes = [t for t in (n["ufsc"] and f'{fmt(n["ufsc"])} vêm do <a href="/sobre.html#acervo-ufsc">acervo da UFSC</a>',
+                          n["wikidata"] and f'{fmt(n["wikidata"])} do <a href="/sobre.html#autores-wikidata">Wikidata</a>') if t]
+    fora = f" {' e '.join(fontes)}, e o nome abre a página da fonte (↗)." if fontes else ""
     corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Pessoas</p><h1>Pessoas de A a Z</h1>
-<p class="lead">As {fmt(len(b.ids))} pessoas da base — autoria, ilustração, organização e júri — com perfil, fontes e a trajetória em cada prêmio.</p>
+<p class="lead">{fmt(len(lista))} nomes com dados coletados. {fmt(n["perfil"])} têm perfil no Literadados: autoria, ilustração, organização e júri dos prêmios, e o Cenário de Florianópolis.{fora}</p>
+<p class="muted pequeno">A lista não é um censo. Quem vem da UFSC ou do Wikidata não necessariamente concorreu a um prêmio e não entra nos números dos prêmios.</p>
 <nav class="letras" aria-label="Letras">{" ".join(f'<a href="#letra-{l}">{l}</a>' for l in letras)}</nav></header>
 {secoes}</article>"""
-    return pagina("/pessoas/", "Pessoas de A a Z nos prêmios literários | Literadados",
-                  f"As {fmt(len(b.ids))} pessoas que chegaram aos prêmios literários da base do Literadados, de A a Z, com perfil, obras e fontes.",
+    return pagina("/pessoas/", "Autores e pessoas do livro de A a Z | Literadados",
+                  f"{fmt(len(lista))} nomes da literatura, de A a Z: {fmt(n['perfil'])} com perfil, obras e fontes no Literadados, e os outros com link para a UFSC, a Wikipédia ou o Wikidata.",
                   corpo, [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Pessoas de A a Z", "url": f"{SITE}/pessoas/", "inLanguage": "pt-BR"}],
                   [("Pessoas", "/pessoas/")], "/pessoas/")
 
@@ -917,7 +951,7 @@ def pagina_editora(b, eid, posicao, total_ed):
 <h2>Quem a editora levou aos prêmios</h2>
 {kpis_resumo(r)}
 {NOTA}
-<p>Mais indicações por esta editora: {", ".join(f"{lnk_pessoa(b, i)} ({n})" for i, n in sorted(autores.items(), key=lambda x: (-x[1], b.pessoas[x[0]]["nome"]))[:12])}.</p>
+<p>Autoras e autores publicados ({fmt(len(autores))}), com as indicações por esta editora: {", ".join(f"{lnk_pessoa(b, i)} ({n})" for i, n in sorted(autores.items(), key=lambda x: (-x[1], b.pessoas[x[0]]["nome"])))}.</p>
 <h2>Obras</h2>
 <div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Ano</th><th scope="col">Prêmio</th><th scope="col">Categoria</th><th scope="col">Obra</th><th scope="col">Resultado</th></tr></thead>
 <tbody>{linhas_t}</tbody></table></div>
@@ -1070,6 +1104,7 @@ TABELAS_DOC = {
     "evento": "eventos literários (tipo, cidade-sede, organizador, site, fonte)", "evento_edicao": "edições dos eventos (datas, cidade, local, tema, situação, público com fonte)",
     "evento_homenageado": "homenageados de cada edição (com link para a pessoa quando está na base)",
     "autor_ufsc": "autores nascidos no Brasil com obra na Biblioteca Digital da UFSC (nome, anos, município ou estado de nascimento, número de obras, página na fonte). Cadastro à parte: não some com as pessoas dos prêmios",
+    "autor_wikidata": "autores literários do Brasil no Wikidata que não estão nos prêmios nem no acervo da UFSC (nome, anos, lugar de nascimento, gêneros literários, página na fonte). Cadastro à parte: não some com as pessoas dos prêmios",
     "editora_wikidata": "editoras do Brasil no Wikidata, conferidas (sede, fundação, encerramento, site), com a editora da base quando é a mesma",
 }
 
@@ -1077,7 +1112,7 @@ TABELAS_DOC = {
 # Tabelas que não são (ou não são só) CC BY 4.0 (CA-36.9, D55); as outras são. O detalhe está em LICENSE-DADOS.md.
 LICENCA_TABELA = {
     "indicador_valor": "termos da fonte de cada indicador", "territorio": "IBGE, com crédito", "uf": "IBGE, com crédito",
-    "livraria_cnpj_ano": "Receita Federal, com crédito", "editora_wikidata": "CC0 (Wikidata)", "autor_ufsc": "NUPILL/UFSC, com crédito", "obra_ano": "Open Library",
+    "livraria_cnpj_ano": "Receita Federal, com crédito", "editora_wikidata": "CC0 (Wikidata)", "autor_ufsc": "NUPILL/UFSC, com crédito", "autor_wikidata": "CC0 (Wikidata)", "obra_ano": "Open Library",
     "pessoa": f"{LICENCA}, menos os trechos citados", "pessoa_midia": f"{LICENCA}; cada foto tem a sua licença",
     "pessoa_foto": f"{LICENCA}; as fotos, não", "obra_capa": f"{LICENCA}; as capas, não", "editora_logo": f"{LICENCA}; os logotipos, não",
 }
@@ -1105,10 +1140,11 @@ def pagina_dados(b, con):
 <li>Gênero com fonte; sem fonte, atribuído pelo primeiro nome e marcado (<code>genero_evidencia = 'atribuicao'</code>).</li>
 <li>Estado = UF de nascimento. Mostre sempre o n junto do percentual. Compare edições em proporção (as vagas mudam).</li>
 <li>Não some percentuais de prêmios diferentes: formatos e períodos diferem.</li>
-<li>O acervo da UFSC (<code>autor_ufsc</code>) é um catálogo histórico, não um censo, e quem está nele não necessariamente concorreu a prêmio. Ao usar, cite a <a href="https://literaturabrasileira.ufsc.br/" rel="noopener">Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)</a>.</li></ul>
+<li>O acervo da UFSC (<code>autor_ufsc</code>) é um catálogo histórico, não um censo, e quem está nele não necessariamente concorreu a prêmio. Ao usar, cite a <a href="https://literaturabrasileira.ufsc.br/" rel="noopener">Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)</a>.</li>
+<li>Os autores do Wikidata (<code>autor_wikidata</code>) também não são um censo nem uma lista de quem concorreu a prêmio. Ninguém está nessa tabela e em <code>autor_ufsc</code> ao mesmo tempo. Lugar ou ano vazio quer dizer desconhecido ou divergente entre as fontes.</li></ul>
 <h2 id="licenca">Licença</h2>
 <p>Os dados e textos próprios do Literadados estão sob <a href="{LICENCA_URL}deed.pt-br" rel="license noopener">{LICENCA}</a>: use, adapte e republique, inclusive para fins comerciais, com crédito ao Literadados. O código está sob <a href="{REPO}/blob/main/LICENSE" rel="noopener">MIT</a>.</p>
-<ul><li>O que é de terceiros segue a licença de cada fonte: valores dos indicadores de leitura, autores do acervo da UFSC, fotos, capas, logotipos, mapas e trechos citados. A lista completa está em <a href="{REPO}/blob/main/LICENSE-DADOS.md" rel="noopener">LICENSE-DADOS.md</a>.</li>
+<ul><li>O que é de terceiros segue a licença de cada fonte: valores dos indicadores de leitura, autores do acervo da UFSC e do Wikidata, ano, editora e outros livros do BAU, fotos, capas, logotipos, mapas e trechos citados. A lista completa está em <a href="{REPO}/blob/main/LICENSE-DADOS.md" rel="noopener">LICENSE-DADOS.md</a>.</li>
 <li>A licença trata de direito autoral e não autoriza qualquer uso de dados de pessoas. Raça é dado sensível: mantenha a evidência e a fonte junto.</li></ul>
 <h2>Como citar</h2>
 <p>SIMAS, Gustavo. <i>Literadados</i>: dados sobre literatura e leitura. {date.today().year}. Disponível em: <a href="{SITE}/">{SITE}/</a>.</p>
@@ -1376,6 +1412,11 @@ def pagina_pessoa_mapeada(M, cid, p, ufsc="") -> str:
                   corpo, ld, [("Cenário de Florianópolis", "/mapeamento/"), (M["nome"], f"/mapeamento/{cid}/"), (p["nome"], base)], "/mapeamento/")
 
 
+# Códigos do IBGE das 27 capitais (com Brasília): o aviso do cadastro de livrarias só diz "as 27 capitais" quando são elas as percorridas (CA-40.5).
+CAPITAIS = set("""1100205 1200401 1302603 1400100 1501402 1600303 1721000 2111300 2211001 2304400 2408102 2507507 2611606 2704302
+2800308 2927408 3106200 3205309 3304557 3550308 4106902 4205407 4314902 5002704 5103403 5208707 5300108""".split())
+
+
 def paginas_livrarias(con) -> dict:
     """/livrarias/, /livrarias/<uf>/<cidade>/ e /livrarias/<uf>/<cidade>/<id>/ (CA-40.12, D52). Só cidade com livraria conferida ganha página;
     a do Cenário tem a página dela em /mapeamento/, endereço estático único do registro (CA-40.9)."""
@@ -1423,8 +1464,12 @@ def paginas_livrarias(con) -> dict:
     ufs = {}
     for ls in por.values():
         ufs.setdefault(ls[0]["estado"], []).append(ls)
+    fora = [m for m in por if m not in conferidas]
+    percorridas = ("As 27 capitais foram percorridas por inteiro" if set(conferidas) == CAPITAIS
+                   else f"Percorridas por inteiro: {', '.join(sorted((por[m][0]['cidade'] for m in conferidas if m in por), key=slug_cidade)) or 'nenhuma ainda'}")
+    demais = (f"; nas outras {fmt(len(fora))} cidades, " + ("só entraram lojas de rede por enquanto" if all(l["rede"] for m in fora for l in por[m]) else "a cobertura é parcial")) if fora else ""
     corpo = f"""<article class="secao"><header class="secao-cab"><p class="sobretitulo">Livrarias</p><h1>Livrarias do Brasil, por cidade</h1>
-<p class="lead">{fmt(len(livs))} livrarias e sebos conferidos em {fmt(len(por))} cidades, cada um com fonte e data. O cadastro está no começo e não é censo: cidade que não aparece aqui ainda não foi conferida.</p>
+<p class="lead">{fmt(len(livs))} livrarias e sebos conferidos em {fmt(len(por))} cidades, cada um com fonte e data. {e(percorridas + demais)}. Cidade que não aparece aqui ainda não foi conferida.</p>
 <p class="links-externos"><a class="chip-link" href="/livrarias.html">Abrir o painel, com mapa e números oficiais</a></p></header>
 {"".join(f'<h2>{e(uf)}</h2><ul>' + "".join(f'<li>{lnk_mun(ls[0]["municipio"], ls[0]["cidade"], base(ls[0]))} <span class="muted">{qtd(len(ls), "livraria", "livrarias")}</span></li>' for ls in cs) + "</ul>" for uf, cs in sorted(ufs.items()))}</article>"""
     paginas["livrarias/index.html"] = pagina("/livrarias/", "Livrarias do Brasil por estado e cidade | Literadados",
@@ -1620,7 +1665,9 @@ def _portal(web: Path, b, r: dict, con):
     n_cl, n_cle = con.execute("SELECT (SELECT COUNT(*) FROM concurso), COUNT(*) FROM concurso_edicao").fetchone()
     if n_cle:
         cartao("concursos.html", "Concursos literários", "Prazos, taxas e prêmios de concursos literários", f"<b>{fmt(n_cl)}</b> concursos · <b>{fmt(n_cle)}</b> edições")
-    cartao("pessoas/", "Autores", "Perfil, obras e fontes de cada pessoa, de A a Z", f"<b>{fmt(len(b.ids))}</b> perfis")
+    autores = lista_autores(b)
+    cartao("pessoas/", "Autores", "Todos os nomes com dados coletados, de A a Z",
+           f"<b>{fmt(len(autores))}</b> nomes · <b>{fmt(sum(x['origem'] == 'perfil' for x in autores))}</b> perfis")
     n_ev, n_ed = con.execute("SELECT (SELECT COUNT(*) FROM evento), COUNT(*) FROM evento_edicao").fetchone()
     if n_ed:
         cartao("eventos.html", "Eventos", "Festivais, feiras e bienais literárias do Brasil", f"<b>{fmt(n_ev)}</b> eventos · <b>{fmt(n_ed)}</b> edições")

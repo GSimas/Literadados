@@ -1,7 +1,7 @@
 // Painel Literadados: estado, navegação e ciclo de desenho. Agregações em metricas.js (testadas);
 // seções em explorar.js, historia.js, linha-do-tempo.js, mapa.js e pessoas.js.
 import * as M from "./metricas.js";
-import { $, $$, fmt, fmtPct, esc, CATEGORIAS, PREMIOS, definirDados, nomesPremios, carregarDados, astGenero, CONTATO, fecharAnimado, contar, melhorarSelect, movimentoReduzido, luzNosBlocos, montarFiltro, carregarGraficos, enxugar } from "./ui.js";
+import { $, $$, fmt, fmtPct, esc, CATEGORIAS, PREMIOS, definirDados, nomesPremios, carregarDados, astGenero, CONTATO, fecharAnimado, contar, melhorarSelect, movimentoReduzido, luzNosBlocos, montarFiltro, carregarGraficos, enxugar, ligarBau } from "./ui.js";
 import { renderPanorama, renderEvolucao, renderFunil, renderSegregacao, renderSankey, renderIdade, renderEditoras, renderJuri, renderRanking, renderEntrePremios, renderConjuntoObra } from "./explorar.js";
 import { montarHistoria } from "./historia.js";
 import { renderLinhaDoTempo, montarTrilho } from "./linha-do-tempo.js";
@@ -192,13 +192,17 @@ async function rota() {
   if (location.hash !== destino) return;
   if (!r?.html) { // quem só está no mapeamento abre lá, em vez de não acontecer nada
     const la = await perfilNoMapeamento(tipo, decodeURIComponent(chave));
-    if (la && location.hash === destino) location.replace(la);
+    if (!la || location.hash !== destino) return;
+    history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`);
+    if (dlg.open) dlg.close();
+    (await import("./perfil.js")).abrirPerfil(new URL(la, location.origin)); // na mesma página (RF-44)
     return;
   }
   $("#perfil-corpo").innerHTML = r.html;
   ligarMunicipios($("#perfil-corpo"));
   if (tipo === "pessoa") ligarUfsc($("#perfil-corpo"), decodeURIComponent(chave));
   if (["pessoa", "obra", "editora"].includes(tipo)) blocoMapeamento($("#perfil-corpo"), tipo, decodeURIComponent(chave));
+  ligarBau($("#perfil-corpo"), tipo, decodeURIComponent(chave));
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   if (r.desenhar) { await carregarGraficos().catch((e) => console.error(e)); r.desenhar(); } // gráficos do perfil de lugar: depois de abrir, com a largura conhecida

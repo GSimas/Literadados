@@ -1,6 +1,7 @@
 // Módulo Clubes do livro (spec RF-45, design D61): clubes de leitura do Brasil com prova recente de encontro. Dados em clubes.json.
 import * as M from "./metricas.js";
 import { $, fmt, esc, css, largura, tabela, dica, vazio, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
+import { deClubes } from "./cadastro-perfil.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -9,21 +10,11 @@ import { montarExportacao } from "./exportar.js";
 const buscar = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const [J, brasil] = await Promise.all(["clubes.json", "br-uf.json"].map(buscar));
 const HOJE = M.hojeBrasilia(), NI = "não informado", VAZIO = { q: "", uf: "", mun: "", formato: "", org: "", gratis: false };
-const CLU = new Map((J?.clubes ?? []).map((c) => [c.id, c]));
+const { CLU, data, cidade, onde, antigo, encontro, canal, perfil } = deClubes(J);
 let filtro = J ? M.clubesDeTexto(location.search, J) : VAZIO;
-const data = (s) => new Date(`${s}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
-const link = (u, t, classe = "") => `<a href="${esc(u)}"${classe ? ` class="${classe}"` : ""} rel="noopener" target="_blank">${t}</a>`;
 const plural = (n, um, varios) => `${fmt(n)} ${n === 1 ? um : varios}`;
 const maiuscula = (s) => s && s[0].toUpperCase() + s.slice(1);
-const cidade = (m) => (m ? `${J.lugares[m][0]} (${J.lugares[m][1]})` : "Sem cidade informada");
 const ativo = (c) => c.situacao === "ativa";
-const onde = (c) => [c.local_nome ?? M.LOCAIS_CLUBE[c.local_tipo], c.bairro].filter(Boolean).join(", ");
-// Conferido há mais de um ano (CA-45.12): conta a partir de hoje, sem novo build.
-const antigo = (c) => (M.aConferir(c, HOJE) ? ' <span class="selo-conferir">conferido há mais de um ano</span>' : "");
-const encontro = (c) => (!c.ultimo_encontro ? NI : `${data(c.ultimo_encontro)}${c.ultimo_encontro > c.verificado_em ? " (anunciado)" : ""}`);
-
-// Sem canal próprio do clube, o link é a página onde ele foi anunciado: o rótulo não promete inscrição.
-const canal = (c) => link(c.link, c.link === c.fonte ? "Onde foi anunciado" : "Canal para entrar", "chip-link");
 
 // ---------- cartões (CA-45.5) ----------
 const cartao = (c) => `<div class="cartao-grafico cartao-duplo"><span class="cg-sobre">${esc(cidade(c.municipio))} · ${M.FORMATOS_CLUBE[c.formato]}</span>
@@ -117,24 +108,12 @@ function montarFiltros() {
   $("#cb-lista").addEventListener("click", (e) => { if (e.target.id !== "cb-mais") return; const de = visiveis; visiveis += LOTE; renderLista(M.filtrarClubes(J, filtro)); $("#cb-lista").children[de]?.querySelector("a")?.focus(); });
 }
 
-// ---------- perfil (CA-45.8) ----------
-function perfil(c) {
-  const linha = (r, v) => `<tr><th scope="row">${r}</th><td>${v}</td></tr>`;
-  const local = c.livraria_id ? `<a href="livrarias.html#/livraria/${esc(c.livraria_id)}">${esc(c.local_nome)}</a>${c.bairro ? `, ${esc(c.bairro)}` : ""}` : esc(onde(c));
-  return `<header class="perfil-cab simples"><p class="sobretitulo">${M.FORMATOS_CLUBE[c.formato]} · ${c.municipio ? linkMunicipio(c.municipio, cidade(c.municipio)) : cidade()}</p><h2 id="perfil-nome">${esc(c.nome)}</h2>
-    <p>${{ ativa: "Ativo", incerta: "Sem prova recente de encontro", encerrada: `Encerrado${c.encerrado_em ? ` em ${data(c.encerrado_em)}` : ""}` }[c.situacao]} · Organização: ${esc(c.organizacao)}</p></header>
-    <div class="perfil-lugar cl-edicao"><div class="rolagem"><table class="tabela"><tbody>${linha("Quando se reúne", esc(c.periodicidade ?? NI))}${linha("O que lê", esc(c.foco ?? NI))}${linha("Para quem", esc(c.publico ?? NI))}
-    ${linha("Aceita gente nova", c.aberto == null ? NI : c.aberto ? "sim" : "não")}${linha("Custo", c.gratuito == null ? NI : M.custoClube(c).toLowerCase())}${linha("Como entrar", esc(c.como_entrar ?? NI))}${linha("Onde", local)}
-    ${linha(c.ultimo_encontro > c.verificado_em ? "Encontro anunciado" : "Último encontro comprovado", c.ultimo_encontro ? data(c.ultimo_encontro) : encontro(c))}</tbody></table></div>
-    <p class="links-externos">${canal(c)}${c.link === c.fonte ? "" : link(c.fonte, "Fonte", "chip-link")}${J.cenario.includes(c.municipio) ? `<a class="chip-link" href="mapeamento.html#/clube/${esc(c.id)}">Ver no Cenário de ${esc(J.lugares[c.municipio][0])}</a>` : ""}</p>
-    <p class="muted pequeno">Conferido em ${data(c.verificado_em)}${antigo(c)}. Data e lugar mudam: confirme no canal do clube antes de ir.</p>
-    <p class="muted pequeno">Algo mudou? <a href="sobre.html?pedido=corrigir&amp;tipo=clube&amp;registro=${encodeURIComponent(c.nome)}#sugerir">Corrija pelo formulário</a>.</p></div>`;
-}
+// ---------- perfil (CA-45.8), em cadastro-perfil.js ----------
 let fundo = "";
 function rota() {
-  const c = CLU.get(location.hash.match(/^#\/clube\/([\w-]+)$/)?.[1]), dlg = $("#perfil");
-  if (!c) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
-  $("#perfil-corpo").innerHTML = perfil(c);
+  const html = perfil(location.hash.match(/^#\/clube\/([\w-]+)$/)?.[1]), dlg = $("#perfil");
+  if (!html) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
+  $("#perfil-corpo").innerHTML = html;
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }

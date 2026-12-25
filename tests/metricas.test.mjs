@@ -509,7 +509,9 @@ test("perfilEditora: indicações como no gráfico de editoras, posição e pess
   assert.equal(a.pessoas, 3); assert.equal(a.negras, 1); // c, a, d; ilustrador fora
   assert.deepEqual(a.obras.map((o) => o.obra_id), ["o3", "o1", "o4", "o5"]); // ano, depois categoria
   assert.deepEqual(a.porAno.map((d) => [d.ano, d.premiadas, d.outras]), [[2016, 1, 1], [2023, 1, 1]]);
-  assert.equal(a.maisPublicados[0].id, "a");
+  assert.equal(a.autores[0].id, "a");
+  const muitos = M.perfilEditora(Array.from({ length: 30 }, (_, i) => ({ ...ls[0], editora: "Ed A", papel: "autor", pessoa_id: `p${i}`, obra_id: `x${i}` })), "Ed A");
+  assert.deepEqual([muitos.autores.length, muitos.pessoas], [30, 30]); // todas as pessoas, sem corte
   const b = M.perfilEditora(ls, "Ed B");
   assert.equal(b.posicao, 2); assert.equal(b.indicacoes, 1);
 });
@@ -760,6 +762,10 @@ const JLV = {
     { id: "c", nome: "Loja C", mun: "2", tipo: "geral", sit: "encerrada" }, { id: "d", nome: "Rede D", mun: "3", tipo: "geral", rede: true, sit: "incerta" }],
   cnpj: { ufs: { BR: [9, 1], SC: [4, 1], SP: [5, 1], AC: [0, 0] } }, cnpj_ano: { SC: [[2015, 1, 2, 30], [2014, 1, 0, 0]], SP: [[2015, 3, 4, 50]] },
 };
+test("menus: a busca acha por parte do nome, sem acento e em qualquer ordem (CA-19.2)", () => {
+  const todas = ["Todas", "São Paulo", "Rio de Janeiro", "Livraria & sebo"], acha = (q) => todas.filter((r) => M.opcaoCombina(r, q));
+  assert.deepEqual([acha("sao"), acha("janeiro RIO"), acha("e sebo"), acha("  "), acha("xyz")], [["São Paulo"], ["Rio de Janeiro"], ["Livraria & sebo"], todas, []]);
+});
 test("livrarias: filtros por nome ou bairro sem acento, UF, cidade, tipo, rede e situação (CA-40.8)", () => {
   const ids = (f) => M.filtrarLivrarias(JLV, f).map((l) => l.id).join("");
   assert.deepEqual([ids({}), ids({ q: "acai" }), ids({ q: "centro" }), ids({ uf: "SP" }), ids({ cidade: "2" }), ids({ tipo: "sebo" }), ids({ rede: "sim" }), ids({ rede: "nao" }), ids({ sit: "ativa" }), ids({ sit: "incerta" })],
@@ -768,7 +774,9 @@ test("livrarias: filtros por nome ou bairro sem acento, UF, cidade, tipo, rede e
 test("livrarias: resumo conta rede e independentes só entre as ativas (CA-40.5)", () => {
   assert.deepEqual(M.resumoLivrarias(JLV, JLV.livrarias), { n: 4, ativas: 2, rede: 1, independentes: 1, sebos: 1, cidades: 3, ufs: 2, conferidas: 1 });
   assert.equal(M.resumoLivrarias(JLV, []).cidades, 0);
-  assert.equal(M.avisoCadastro(JLV), "O cadastro está no começo. Só uma cidade foi percorrida por inteiro: A. Nas demais, a cobertura é parcial: 2 de rede e 1 independente.");
+  const resto = "No resto do país, as livrarias ainda não foram conferidas.";
+  assert.equal(M.avisoCadastro(JLV), `Uma cidade foi percorrida por inteiro: A. Em outras 2 cidades, a cobertura é parcial: 2 de rede e 1 independente. ${resto}`);
+  assert.equal(M.avisoCadastro({ ...JLV, capitais: true, livrarias: JLV.livrarias.filter((l) => l.id !== "c") }), `As 27 capitais foram percorridas por inteiro. Em outras 2 cidades, o cadastro só tem lojas de rede por enquanto: são 2. ${resto}`);
 });
 test("livrarias: cidade sem registro é 'ainda não conferida', nunca zero (CA-40.2)", () => {
   assert.deepEqual(["1", "2", "9"].map((m) => M.coberturaCidade(JLV, m)), ["conferida", "parcial", "nao"]);
@@ -841,11 +849,29 @@ test("acervo da UFSC na busca: link, detalhe e índice à parte (CA-42.10)", () 
   assert.equal(M.buscar(az, "azevedo", 1)[0].rotulo, "Aluísio de Azevedo"); // mais obras antes do nome mais curto
 });
 
+test("autores do Wikidata na busca: fonte, detalhe e link (CA-46.9, CA-46.10)", () => {
+  const ix = M.entradasUfsc({ l: ["Recife (PE)"], e: [["Ana Poeta", "https://pt.wikipedia.org/wiki/Ana_Poeta", 1950, 0, 0], ["Ana Só", "https://www.wikidata.org/wiki/Q2", 0, 0, -1], ["Ana da UFSC", 7, 0, 0, -1]] });
+  assert.deepEqual(ix.map((e) => [e.tipo, e.sub]), [["Wikipédia", "nasc. 1950 · Recife (PE) · abre na Wikipédia ↗"], ["Wikidata", "abre no Wikidata ↗"], ["Acervo da UFSC", "abre no site da UFSC ↗"]]);
+  assert.equal(ix[0].href, "https://pt.wikipedia.org/wiki/Ana_Poeta");
+});
+
+test("rotaDePerfil: módulos e páginas estáticas, com endereço único por perfil (CA-44.4)", () => {
+  const de = (h) => { const r = M.rotaDePerfil(new URL(h, "https://x.org/a/b/")); return r && M.enderecoDePerfil(r); };
+  for (const [a, b] of [["/eventos#/evento/flip", "/eventos.html#/evento/flip"], ["/eventos/flip/", "/eventos.html#/evento/flip"], ["/concursos/c/", "/concursos.html#/concurso/c"], ["/clubes/c/", "/clubes.html#/clube/c"],
+    ["/livrarias/sc/blumenau/l/", "/livrarias.html#/livraria/l"], ["/leitura.html#/uf/SC", "/leitura.html#/uf/SC"], ["/estados/SC/", "/premios.html#/uf/SC"], ["/premios/jabuti/2024/", "/premios.html#/edicao/jabuti/2024"],
+    ["/pessoas/a/", "/premios.html#/pessoa/a"], ["/editoras/e/", "/premios.html#/editora/e"], ["/mapeamento/florianopolis/clubes/c/", "/mapeamento.html#/clube/c"], ["/mapeamento?m=2611606#/obra/a", "/mapeamento.html?m=2611606#/obra/a"],
+    ["/editoras.html#/editora/Q2", "/editoras.html#/editora/Q2"]]) assert.equal(de(a), b, a);
+  assert.deepEqual([{ id: "a", ind: 1, mapa: true }, { id: "a", mapa: true }, { id: "a" }, { wd: "Q2" }].map(M.enderecoDeEditora),
+    ["/premios.html#/editora/a", "/mapeamento.html#/editora/a", "/editoras.html#/editora/a", "/editoras.html#/editora/Q2"]);
+  assert.ok(M.mesmoPerfil(M.rotaDePerfil(new URL("https://x.org/pessoas/a/")), M.rotaDePerfil(new URL("https://x.org/premios#/pessoa/a"))) && !M.mesmoPerfil(null, null));
+});
+
 test("rotaDePerfil: perfis dos prêmios e do mapeamento, com e sem .html (RF-44)", () => {
   const r = (h) => M.rotaDePerfil(new URL(h, "https://x.org/sobre"));
   assert.deepEqual(r("/premios.html#/pessoa/fabio-garcia"), { pagina: "premios", mapa: "4205407", tipo: "pessoa", chave: "fabio-garcia" });
   assert.deepEqual(r("/mapeamento?m=2611606#/obra/a"), { pagina: "mapeamento", mapa: "2611606", tipo: "obra", chave: "a" });
   assert.equal(r("/premios#/regiao/Centro-Oeste").chave, "Centro-Oeste");
   assert.equal(r("/premios.html#/edicao/jabuti/2019").chave, "jabuti/2019");
-  for (const fora of ["#/pessoa/a", "/premios.html#/grafico/funil", "/mapeamento.html#/clube/a", "/eventos.html#/evento/a", "/pessoas/a/"]) assert.equal(r(fora), null, fora);
+  for (const fora of ["#/pessoa/a", "/premios.html#/grafico/funil", "/eventos.html#/clube/a", "/pessoas/", "/premios/jabuti/", "/livrarias/sc/florianopolis/", "/mapeamento/florianopolis/", "/constructor.html#/uf/SC"])
+    assert.equal(r(fora), null, fora);
 });

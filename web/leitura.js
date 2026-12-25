@@ -2,11 +2,12 @@
 // UFs) e leitura/<indicador>/<UF>.json + leitura/municipios/<UF>.json (municípios), carregados quando a UF é escolhida.
 import * as M from "./metricas.js";
 import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, info, enxugar, blocosEmJanelas, icone, linkMunicipio } from "./ui.js";
+import { deLeitura } from "./cadastro-perfil.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
 import { montarExportacao } from "./exportar.js";
-import { DIMS, fmtValor, textoN, htmlIndicadores, ligarIndicadores, mapaBrasil, abrirMunicipio, blocoUfscEstado } from "./municipio.js";
+import { DIMS, fmtValor, textoN, abrirMunicipio } from "./municipio.js";
 
 const J = await fetch("leitura.json").then((r) => { if (!r.ok) throw new Error(`leitura.json: ${r.status}`); return r.json(); });
 const IND = new Map(J.indicadores.map((i) => [i.id, i]));
@@ -369,45 +370,19 @@ const VISTAS = $$("#mapa [role=tab]");
 ligarAbas(VISTAS, (id, foco) => { marcarAba(VISTAS, id, foco); $("#mapa .vista:not([hidden])").scrollTop = 0; renderTudo(); });
 if (estado.r !== "total") marcarAba(VISTAS, "vt-evolucao");  // link com recorte abre onde o recorte aparece
 
-// ---------- perfil de UF (CA-32.4, D38); o de município é a janela de municipio.js (RF-41) ----------
-async function perfilUF(sigla) {
-  const cod = COD_UF.get(sigla);
-  if (!cod) return null;
-  const nome = nomeTerr(cod);
-  let blocoEventos = "";
-  const [EVJ, CLJ, CBJ] = await Promise.all(["eventos.json", "concursos.json", "clubes.json"].map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
-  if (EVJ) {
-    const doLugar = EVJ.eventos.filter((e) => EVJ.municipios[e.municipio]?.[1] === sigla);
-    if (doLugar.length) blocoEventos = `<section class="cartao"><p class="sobretitulo">Eventos</p><h3>Eventos literários no estado</h3>
-      <ul>${doLugar.map((e) => `<li><a href="eventos.html#/evento/${esc(e.id)}">${esc(e.nome)}</a> <span class="muted">${linkMunicipio(e.municipio, EVJ.municipios[e.municipio][0])}</span></li>`).join("")}</ul></section>`;
-  }
-  const concursos = CLJ?.concursos.filter((c) => CLJ.lugares[c.municipio][1] === sigla) ?? [];
-  if (concursos.length) blocoEventos += `<section class="cartao"><p class="sobretitulo">Concursos</p><h3>Concursos literários organizados no estado</h3>
-      <ul>${concursos.map((c) => `<li><a href="concursos.html#/concurso/${esc(c.id)}">${esc(c.nome)}</a> <span class="muted">${linkMunicipio(c.municipio, CLJ.lugares[c.municipio][0])}</span></li>`).join("")}</ul>
-      <p><a href="concursos.html?uf=${esc(sigla)}">Concursos em que quem mora aqui pode se inscrever</a></p></section>`;
-  const clubes = CBJ?.clubes.filter((c) => c.situacao === "ativa" && CBJ.lugares[c.municipio]?.[1] === sigla) ?? [];
-  if (clubes.length) blocoEventos += `<section class="cartao"><p class="sobretitulo">Clubes do livro</p><h3>Clubes do livro ativos no estado</h3>
-      <ul>${clubes.map((c) => `<li><a href="clubes.html#/clube/${esc(c.id)}">${esc(c.nome)}</a> <span class="muted">${linkMunicipio(c.municipio, CBJ.lugares[c.municipio][0])}</span></li>`).join("")}</ul>
-      <p><a href="clubes.html?uf=${esc(sigla)}">Ver com filtros, e os on-line</a></p></section>`;
-  return `<header class="perfil-cab lugar-cab"><div class="lugar-mapa"></div><div><p class="sobretitulo">Estado</p><h2 id="perfil-nome">${esc(nome)}</h2>
-    <p class="muted">População (Censo 2022): ${fmt(J.territorios.find((t) => t.codigo === cod)?.populacao_2022)} · código IBGE ${esc(cod)}</p></div></header>
-    <div class="perfil-lugar">${htmlIndicadores(J, linhas, cod) || `<p class="muted">Sem indicadores para este território.</p>`}
-    <section class="cartao"><p class="sobretitulo">Prêmios</p><p><a class="botao" href="premios.html#/uf/${esc(sigla)}">Quem nasceu em ${esc(nome)} nos prêmios →</a></p></section>${await blocoUfscEstado(sigla)}${blocoEventos}</div>`;
-}
-
+// ---------- perfil de UF (CA-32.4, D38), em cadastro-perfil.js; o de município é a janela de municipio.js (RF-41) ----------
+const { perfil } = deLeitura(J);
 let fundo = "";
 async function rota() {
   const m = location.hash.match(/^#\/uf\/([A-Z]{2})$/);
   const dlg = $("#perfil");
   if (!m) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
-  const html = await perfilUF(m[1]);
-  if (!html) return;
-  $("#perfil-corpo").innerHTML = html;
+  const r = await perfil(m[1], linhas);
+  if (!r) return;
+  $("#perfil-corpo").innerHTML = r.html;
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
-  const cod = COD_UF.get(m[1]), corpo = $("#perfil-corpo").querySelector(".perfil-lugar"), alvo = $("#perfil-corpo .lugar-mapa");
-  mapaBrasil([m[1]], (s) => nomeTerr(COD_UF.get(s)), nomeTerr(cod)).then((f) => alvo.replaceChildren(f)).catch((e) => console.error(e));
-  await ligarIndicadores(corpo, J, linhas, cod);
+  await r.ligar($("#perfil-corpo"));
 }
 $("#perfil").addEventListener("close", () => { if (/^#\/uf\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });
 addEventListener("hashchange", rota);

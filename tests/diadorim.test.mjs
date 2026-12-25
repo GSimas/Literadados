@@ -118,6 +118,22 @@ test("acervo da UFSC: consulta à parte dos prêmios, com fonte e método sem de
   assert.ok(!referencias("São 3.", [{ ...c, sql: "SELECT nome FROM v_participacao" }]).texto.includes("UFSC"));
 });
 
+test("autores do Wikidata: mesma trava do acervo, fonte e método sem depender do modelo (CA-46.12)", async () => {
+  const { validarSQL } = await import("../web/banco.js");
+  const junto = "SELECT nome, url FROM autor_wikidata UNION ALL SELECT nome, url FROM autor_ufsc";
+  assert.equal(validarSQL(junto), junto);
+  for (const ruim of ["SELECT * FROM autor_wikidata a JOIN pessoa p ON p.wikidata = a.id", "SELECT nome FROM autor_wikidata UNION SELECT nome FROM v_participacao"])
+    assert.throws(() => validarSQL(ruim), /cadastro à parte/, ruim);
+  const { referencias } = await import("../web/diadorim.js");
+  const c = { sql: "SELECT nome, url FROM autor_wikidata", colunas: ["nome", "url"], linhas: [["Fulana", "https://pt.wikipedia.org/wiki/Fulana"], ["Beltrano", "https://www.wikidata.org/wiki/Q1"]] };
+  const r = referencias("São 2 pessoas.", [c]), rot = Object.fromEntries(r.links.map((l) => [l.href, l.rotulo]));
+  assert.ok(/Estes dados são do Wikidata/.test(r.texto) && !/UFSC/.test(r.texto));
+  assert.ok(rot["https://www.wikidata.org/"] && rot["sobre.html#autores-wikidata"] && !rot["sobre.html#acervo-ufsc"]);
+  assert.deepEqual([rot[c.linhas[0][1]], rot[c.linhas[1][1]]], ["Fulana, na Wikipédia", "Beltrano, no Wikidata"]);
+  const misto = referencias("São 2 pessoas.", [{ ...c, sql: junto }]);
+  assert.ok(/acervo da Biblioteca Digital da UFSC/.test(misto.texto) && /do Wikidata, um cadastro à parte/.test(misto.texto));
+});
+
 test("validarSQL: só um SELECT/WITH, sem escrita nem leitura de arquivo (CA-12.4)", async () => {
   const { validarSQL } = await import("../web/banco.js");
   assert.equal(validarSQL("SELECT 1;"), "SELECT 1");

@@ -185,8 +185,21 @@ function blocoLivrarias(cod, uf, nome, L, C, ls) {
 
 // Acervo da UFSC (RF-42): cadastro à parte dos prêmios, com o crédito pedido pelo NUPILL e o limite do que ele diz.
 const CREDITO_UFSC = `<a href="https://literaturabrasileira.ufsc.br/" target="_blank" rel="noopener noreferrer">Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)</a>`;
+const vida = (n, m) => (n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "");
+// Com autores do Wikidata no lugar (linha sem número de obras), o bloco vira um só, com a fonte por nome (CA-46.8).
+const temWikidata = (xs) => xs.some((x) => x[3] == null);
+// Quem já está na lista de Prêmios do mesmo município não se repete entre os "outros".
+const outros = (xs, premiadas = []) => { const ja = new Set(premiadas.map(([id]) => id)); return xs.filter((x) => !ja.has(x[5])); };
+function blocoOutros(xs, consulta) {
+  const fora = (url, texto) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(texto)}\u00a0↗</a>`;
+  return cartao("Outras fontes", `Outros autores nascidos aqui: ${fmt(xs.length)}`, `
+    ${lista(xs, ([nome, n, m, obras, url, id, generos]) => `${id ? `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(nome)}</a>` : fora(url, nome)}
+      <span class="muted">${[vida(n, m), obras ? plural(obras, "obra", "obras") : esc((generos ?? "").replaceAll("|", ", ")), M.fonteDoAutor(url)].filter(Boolean).join(" · ")}</span>`)}
+    ${rodapeOutros(consulta)}`);
+}
+const rodapeOutros = (consulta) => `<p class="muted pequeno">Não é um censo: a lista junta quem tem obra registrada no acervo da UFSC e autores literários brasileiros do Wikidata. Quando o ano ou a cidade divergem da Wikipédia ou do nosso cadastro, o dado não aparece. Pode haver erro. Quem está aqui não necessariamente concorreu a prêmio.</p>
+    <p class="muted pequeno">Fontes: ${CREDITO_UFSC} e <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>, última consulta em ${data(consulta)}.</p>`;
 function blocoUfsc(xs, consulta) {
-  const vida = (n, m) => (n && m ? `${n}–${m}` : n ? `nasc. ${n}` : m ? `m. ${m}` : "");
   return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(xs.length, "pessoa nascida aqui", "pessoas nascidas aqui")}`, `
     ${lista(xs, ([nome, n, m, obras, url, id]) => `${id ? `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(nome)}</a>` : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}\u00a0↗</a>`}
       <span class="muted">${[vida(n, m), id ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${plural(obras, "obra", "obras").replace(" ", "\u00a0")}\u00a0↗</a>` : plural(obras, "obra", "obras")].filter(Boolean).join(" · ")}</span>`)}
@@ -198,14 +211,15 @@ const rodapeUfsc = (consulta) => `<p class="muted pequeno">É um catálogo hist�
 export async function blocoUfscEstado(uf) {
   const [U, T] = await Promise.all([talvez(`/autores-ufsc/${uf}.json`), talvez(`/leitura/municipios/${uf}.json`)]);
   if (!U || !T) return "";
-  const nomes = new Map(T.municipios), cidades = Object.entries(U.municipios).map(([cod, xs]) => [cod, xs.length]).sort((a, b) => b[1] - a[1] || nomes.get(a[0]).localeCompare(nomes.get(b[0]), "pt-BR"));
+  const misto = Object.values(U.municipios).some(temWikidata);
+  const nomes = new Map(T.municipios), cidades = Object.entries(U.municipios).map(([cod, xs]) => [cod, misto ? outros(xs, T.pessoas[cod]).length : xs.length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || nomes.get(a[0]).localeCompare(nomes.get(b[0]), "pt-BR"));
   const total = cidades.reduce((s, [, n]) => s + n, U.so_estado);
   if (!total) return "";
-  return cartao("Acervo da UFSC", `No acervo da UFSC: ${plural(total, "pessoa nascida no estado", "pessoas nascidas no estado")}`, `
+  return cartao(misto ? "Outras fontes" : "Acervo da UFSC", misto ? `Outros autores nascidos no estado: ${fmt(total)}` : `No acervo da UFSC: ${plural(total, "pessoa nascida no estado", "pessoas nascidas no estado")}`, `
     ${cidades.length ? `<p>Em ${plural(cidades.length, "município", "municípios")}, do que tem mais nomes para o que tem menos:</p>
     ${lista(cidades, ([cod, n]) => `${linkMunicipio(cod, nomes.get(cod))} <span class="muted">${plural(n, "pessoa", "pessoas")}</span>`)}` : ""}
     ${U.so_estado ? `<p>${plural(U.so_estado, "pessoa tem", "pessoas têm")} só o estado, sem a cidade.</p>` : ""}
-    ${rodapeUfsc(U.consultado_em)}`);
+    ${(misto ? rodapeOutros : rodapeUfsc)(U.consultado_em)}`);
 }
 // "N obras na Biblioteca Digital da UFSC" no perfil de quem está nas duas bases (CA-42.11). O arquivo só é pedido quando um perfil abre.
 export async function ligarUfsc(raiz, id) {
@@ -231,8 +245,8 @@ async function preencher(corpo, cod, atual) {
       ${cenario ? cartao("Cenário de Florianópolis", "Cena literária mapeada", `<p>${fmt(cenario.livrarias.filter((x) => x.situacao === "ativa").length)} livrarias ativas · ${fmt(cenario.clubes.length)} clubes do livro · ${fmt(cenario.editoras.length)} editoras · ${fmt(cenario.pessoas.length)} autoras e autores</p>
         <p><a class="botao" href="/mapeamento.html">Abrir o mapeamento →</a></p>`) : ""}
       ${pessoas.length ? cartao("Prêmios", `Pessoas-autoras nascidas aqui: ${fmt(pessoas.length)}`, lista(pessoas, ([id, n]) => `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(n)}</a>`)) : ""}
-      ${U?.municipios[cod] ? blocoUfsc(U.municipios[cod], U.consultado_em) : ""}
-      ${r.editoras.length ? cartao("Editoras", `Editoras com sede aqui: ${fmt(r.editoras.length)}`, `${lista(r.editoras, (x) => `<a href="${x.ind ? rota("premios", `#/editora/${encodeURIComponent(x.id)}`) : `/editoras.html?q=${encodeURIComponent(x.nome)}`}">${esc(x.nome)}</a>${x.ind ? ` <span class="muted">${plural(x.ind, "indicação", "indicações")} a prêmios</span>` : ""}`)}
+      ${!U?.municipios[cod] ? "" : temWikidata(U.municipios[cod]) ? blocoOutros(outros(U.municipios[cod], pessoas), U.consultado_em) : blocoUfsc(U.municipios[cod], U.consultado_em)}
+      ${r.editoras.length ? cartao("Editoras", `Editoras com sede aqui: ${fmt(r.editoras.length)}`, `${lista(r.editoras, (x) => `<a href="${M.enderecoDeEditora(x)}">${esc(x.nome)}</a>${x.ind ? ` <span class="muted">${plural(x.ind, "indicação", "indicações")} a prêmios</span>` : ""}`)}
         <p class="muted pequeno">Mapeadas até agora; não é censo.</p>`) : ""}
       ${r.eventos.length ? cartao("Eventos", `Eventos literários: ${fmt(r.eventos.length)}`, lista(r.eventos, (x) => `<a href="${rota("eventos", `#/evento/${esc(x.id)}`)}">${esc(x.nome)}</a> <span class="muted">${esc(M.TIPOS_EVENTO[x.tipo])}</span>`)) : ""}
       ${r.concursos.length ? cartao("Concursos", `Concursos literários: ${fmt(r.concursos.length)}`, lista(r.concursos, (x) => `<a href="${rota("concursos", `#/concurso/${esc(x.id)}`)}">${esc(x.nome)}</a>`)) : ""}
@@ -266,16 +280,11 @@ function montar() {
   dlg.innerHTML = `<form method="dialog"><button class="fechar" aria-label="Fechar perfil do município">×</button></form><div class="mun-corpo"></div>`;
   document.body.append(dlg);
   fecharPerfilAoClicarFora(dlg);
-  dlg.addEventListener("close", () => { vez++; }); // o que ainda estiver chegando não escreve mais
+  dlg.addEventListener("close", () => { if (!dlg.open) vez++; }); // o que ainda estiver chegando não escreve mais
   // Link de dentro leva a outro perfil ou página: a janela sai da frente. (Outro município troca o conteúdo; ver o clique, abaixo.)
   dlg.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
-    if (!a || !/^[/#]/.test(a.getAttribute("href")) || comTecla(e)) return;
-    dlg.close();
-    const destino = new URL(a.href);
-    if (!M.rotaDePerfil(destino)) return;
-    e.preventDefault(); // pessoa, editora ou estado: perfil na mesma página (RF-44)
-    import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
+    if (a && /^[/#]/.test(a.getAttribute("href")) && !comTecla(e)) dlg.close();
   });
 }
 export async function abrirMunicipio(cod) {
@@ -295,12 +304,24 @@ const comTecla = (e) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.bu
 document.addEventListener("click", (e) => {
   const el = e.target.closest?.("a, [data-municipio]");
   if (!el || comTecla(e)) return;
-  const cod = el.dataset?.municipio ?? M.codigoMunicipio(el.getAttribute("href") ?? el.getAttributeNS("http://www.w3.org/1999/xlink", "href")); // o Plot faz <a xlink:href> no SVG
-  if (!cod) return;
+  const href = el.getAttribute("href") ?? el.getAttributeNS("http://www.w3.org/1999/xlink", "href"); // o Plot faz <a xlink:href> no SVG
+  const cod = el.dataset?.municipio ?? M.codigoMunicipio(href);
+  if (!cod) return abrirAqui(e, el, href);
   e.preventDefault();
   e.stopPropagation(); // o cartão ou a linha em volta não abre junto
   abrirMunicipio(cod);
 }, true);
+// Link de qualquer outro perfil: janela por cima da página atual (RF-44). Seguem como link: "#/…" (rota da própria página), o perfil
+// em que a pessoa já está ("Abrir no painel", "Página permanente") e os links de dentro da janela de perfil.js, que ela mesma trata.
+function abrirAqui(e, el, href) {
+  if (!href || href.startsWith("#") || el.closest("dialog[data-perfil]")) return;
+  const destino = new URL(href, location.href), r = destino.origin === location.origin && M.rotaDePerfil(destino);
+  if (!r || M.mesmoPerfil(r, M.rotaDePerfil(new URL(location.href)))) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (dlg?.open) dlg.close();
+  import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
+}
 // Endereço com #/municipio/…: abre a janela e devolve o endereço anterior antes que a rota da página o veja.
 addEventListener("hashchange", (e) => {
   const cod = M.codigoMunicipio(location.hash);

@@ -734,7 +734,7 @@ def test_busca_json():  # CA-31.5, D37
         assert href.startswith("/") and (web / pagina.partition("?")[0].lstrip("/")).exists(), href
         if rota.startswith("/pessoa/"):
             assert rota.removeprefix("/pessoa/") in pessoas, href
-        if rota.startswith("/editora/"):
+        if rota.startswith("/editora/") and pagina != "/editoras.html":
             assert rota.removeprefix("/editora/") in editoras, href
     assert {J["tipos"][x[0]] for x in J["e"]} >= {"Pessoa", "Editora", "Estado", "Livro"}
     # Todo resultado abre um perfil que existe na página de destino, e toda obra da base é achada.
@@ -745,6 +745,7 @@ def test_busca_json():  # CA-31.5, D37
     tem |= {f"/mapeamento.html#/{t}/{x['id']}" for t in ("pessoa", "obra", "editora") for x in M[t + "s"]}
     tem |= {f"/mapeamento.html#/pessoa/{a[0]}" for o in M["obras"] for a in o.get("autoria", [])}
     tem |= {f"/mapeamento.html#/editora/{o['editora_id']}" for o in M["obras"] if "editora_id" in o}
+    tem |= {f"/editoras.html#/editora/{x.get('id', x.get('wd'))}" for x in json.loads((web / "editoras.json").read_text(encoding="utf-8"))["editoras"]}  # CA-44.5
     alvos = {x[3] for x in J["e"] if re.search(r"#/(pessoa|obra|editora)/", str(x[3]))}
     assert not alvos - tem, sorted(alvos - tem)[:10]
     assert {h.rpartition("/")[2] for h in alvos if "#/obra/" in h} == {r[0] for r in con.execute("SELECT id FROM obra").fetchall()}
@@ -764,6 +765,7 @@ def test_contexto_e_banco_por_modulo():  # CA-31.7, D37
         assert set(ctx["views"]) <= todas_views, arq.name
         ufsc = arq.stem in ("contexto-premios", "contexto-leitura", "contexto-acervo")  # CA-42.14: só onde o acervo aparece, com as regras dele
         assert ("autor_ufsc" in ctx["tabelas"]) == ufsc == ("CREATE TABLE autor_ufsc" in ctx["sistema"]) == (build.REGRAS_UFSC in ctx["sistema"]), arq.name
+        assert ("autor_wikidata" in ctx["tabelas"]) == ufsc == ("CREATE TABLE autor_wikidata" in ctx["sistema"]) == (build.REGRAS_WIKIDATA in ctx["sistema"]), arq.name  # CA-46.12
         for o in (*ctx["tabelas"], *ctx["views"]):  # CA-12.15: tudo o que a skill carrega vai descrito para o modelo
             assert re.search(rf"CREATE (TABLE|VIEW) {o}\b", ctx["sistema"]), (arq.name, o)
     # CA-12.15: nenhuma tabela ou view do banco fica sem skill, e a ficha de cada skill existe na Diadorim.
@@ -966,6 +968,18 @@ def _base_mapa(mini):
     _csv(mini / "clube.csv", [CLU])
     _csv(mini / "pessoa_atuacao.csv", [{"pessoa_id": "a", "municipio": "4205407", "fonte": "http://f", "verificado_em": "2026-11-20"}])
     _csv(mini / "obra_mapeada.csv", [{"obra_id": "o1", "municipio": "4205407", "isbn": "", "ambientada": "true", "fonte": "http://f", "verificado_em": "2026-11-20"}])
+
+
+def test_editora_traz_quem_so_publicou_no_cenario(mini):  # CA-29.1
+    _base_mapa(mini)
+    _csv(mini / "mapeamento_autoria.csv", [{"obra_id": "o3", "pessoa_id": "c", "papel": "autor"}, {"obra_id": "o1", "pessoa_id": "a", "papel": "autor"}])
+    for arq, linha in (("pessoa.csv", {"id": "c", "nome": "C", "genero": "mulher", "raca": "sem_declaracao"}), ("obra.csv", {"id": "o3", "titulo": "O3", "editora_id": "ed"}),
+                       ("obra_mapeada.csv", {"obra_id": "o3", "municipio": "4205407", "ambientada": "true", "fonte": "http://f", "verificado_em": "2026-11-20"})):
+        linhas = list(csv.DictReader((mini / arq).open(encoding="utf-8")))
+        _csv(mini / arq, [*linhas, {**dict.fromkeys(linhas[0], ""), **linha}])
+    _build(mini)
+    ed = next(e for e in json.loads((mini.parent / "t.json").read_text(encoding="utf-8"))["editoras"] if e["id"] == "ed")
+    assert ed["cen"] == [["c", "C"]]  # "a" já aparece pelas indicações
 
 
 def test_vinculos_derivados_e_json_do_mapeamento(mini):  # CA-34.3, CA-34.10, CA-34.12
@@ -1209,7 +1223,7 @@ def test_editoras_json(mini):  # CA-38.1, CA-38.2, CA-38.7
     assert set(por) == {"Ed", "Só Wikidata"} and J["fora"] == 2  # estrangeira e sem país ficam fora; a que está nas duas fontes não repete
     assert (por["Ed"]["uf"], por["Ed"]["ini"], por["Ed"]["wd"], por["Ed"]["ind"], por["Ed"]["pre"], por["Ed"]["ven"]) == ("SP", 1950, "Q2", 2, 1, 1)  # a sede da base vence
     assert por["Só Wikidata"]["mun"] == "4205407" and "id" not in por["Só Wikidata"] and "ind" not in por["Só Wikidata"]
-    assert "/editoras.html?q=S%C3%B3+Wikidata" in (web / "busca.json").read_text(encoding="utf-8")
+    assert f"/editoras.html#/editora/{WD['wikidata']}" in (web / "busca.json").read_text(encoding="utf-8")
     ctx = json.loads((web / "contexto-editoras.json").read_text(encoding="utf-8"))
     assert "v_editora_brasil" in json.dumps(ctx, ensure_ascii=False)
 
@@ -1459,6 +1473,38 @@ def test_build_falha_autor_ufsc(mini, muda):  # CA-42.1, CA-42.2, CA-42.4
     _territorio_mini(mini)
     _csv(mini / "autor_ufsc.csv", [{**UFSC, **muda}])
     with pytest.raises(build.BuildError, match="autor_ufsc"):
+        _build(mini)
+
+
+AUTOR_WD = {"id": "Q1", "nome": "Ana Poeta", "genero": "mulher", "ano_nascimento": "1950", "ano_morte": "", "municipio": "4205407", "uf": "SC", "generos_literarios": "poesia|conto",
+      "url": "https://pt.wikipedia.org/wiki/Ana_Poeta", "entrada": "direta", "consultado_em": "2026-12-24"}
+
+
+def test_autor_wikidata_entra_na_lista_e_na_busca_sem_mudar_o_resto(mini):  # CA-46.5, CA-46.8, CA-46.9, CA-46.11
+    _base_mapa(mini)
+    web = mini.parent
+    tirar = lambda j: {k: v for k, v in j.items() if k != "gerado_em"} if isinstance(j, dict) else j
+    ler_tudo = lambda: {str(a.relative_to(web)): tirar(json.loads(a.read_text(encoding="utf-8"))) for a in web.rglob("*.json") if "autores-ufsc" not in a.parts}
+    _csv(mini / "autor_ufsc.csv", [UFSC])
+    _build(mini)
+    antes = ler_tudo()
+    _csv(mini / "autor_wikidata.csv", [AUTOR_WD, {**AUTOR_WD, "id": "Q2", "nome": "Zé", "municipio": "", "uf": "", "generos_literarios": "", "url": "https://www.wikidata.org/wiki/Q2"}])
+    _build(mini)
+    assert ler_tudo() == antes
+    sc = json.loads((web / "autores-ufsc" / "SC.json").read_text(encoding="utf-8"))
+    assert sc["municipios"]["4205407"] == [["Ana Poeta", 1950, None, None, AUTOR_WD["url"], None, "poesia|conto"], ["Fulana", 1850, 1900, 3, UFSC["url"], None]] and sc["so_estado"] == 0
+    assert json.loads((web / "autores-ufsc" / "busca.json").read_text(encoding="utf-8"))["e"] == [
+        ["Fulana", 1, 1850, 1900, 0], ["Ana Poeta", AUTOR_WD["url"], 1950, 0, 0], ["Zé", "https://www.wikidata.org/wiki/Q2", 1950, 0, -1]]
+    lista = (web / "pessoas" / "index.html").read_text(encoding="utf-8")  # CA-47.2
+    for url, nome, nota in [(AUTOR_WD["url"], "Ana Poeta", "nasc. 1950 · SC · Wikipédia ↗"), (UFSC["url"], "Fulana", "1850–1900 · SC · UFSC ↗"), ("https://www.wikidata.org/wiki/Q2", "Zé", "nasc. 1950 · Wikidata ↗")]:
+        assert f'<li><a href="{url}">{nome}</a> <small>{nota}</small></li>' in lista.replace("\u00a0", " ")
+
+
+@pytest.mark.parametrize("muda", [{"id": "1"}, {"url": "https://outro.com/x"}, {"entrada": "x"}, {"consultado_em": "2099-01-01"}, {"municipio": "9999999"}, {"uf": "SP"}, {"ano_nascimento": "2012"}, {"ano_morte": "1940"}])
+def test_build_falha_autor_wikidata(mini, muda):  # CA-46.3, CA-46.5
+    _territorio_mini(mini)
+    _csv(mini / "autor_wikidata.csv", [{**AUTOR_WD, **muda}])
+    with pytest.raises(build.BuildError, match="autor_wikidata"):
         _build(mini)
 
 
