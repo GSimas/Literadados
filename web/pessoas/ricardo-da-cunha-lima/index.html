@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/jabuti/2001/">2001</a></td><td>Prêmio Jabuti</td><td>Infantil ou juvenil</td><td><i>De Cabeça pra Baixo</i></td><td><a href="/editoras/companhia-das-letras/">Companhia das Letras</a></td><td>2º lugar</td></tr></tbody></table></div>
 
 
-
+<div data-bau="ricardo-da-cunha-lima"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -69,5 +69,6 @@
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
 <script type="module">import { montarCapas3D } from "/capas-3d.js"; montarCapas3D(document.body);</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>

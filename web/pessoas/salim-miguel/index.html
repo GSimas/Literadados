@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/oceanos/2009/">2009</a></td><td>Prêmio Oceanos</td><td>Prêmio Portugal Telecom de Literatura em Língua Portuguesa</td><td><i>Jornada com Rupert</i></td><td><a href="/editoras/editora-record/">Editora Record</a></td><td>semifinalista</td></tr><tr><td><a href="/premios/oceanos/2008/">2008</a></td><td>Prêmio Oceanos</td><td>Prêmio Portugal Telecom de Literatura em Língua Portuguesa</td><td><i>O sabor da fome</i></td><td><a href="/editoras/editora-record/">Editora Record</a></td><td>semifinalista</td></tr><tr><td><a href="/premios/jabuti/2005/">2005</a></td><td>Prêmio Jabuti</td><td>Romance</td><td><i>Mare Nostrum</i></td><td><a href="/editoras/editora-record/">Editora Record</a></td><td>finalista</td></tr></tbody></table></div>
 <h2>Conjunto da obra</h2><p class="muted pequeno">Prêmio pela trajetória, sem livro concorrendo; fica fora das contas por livro.</p><ul><li>Prêmio Machado de Assis 2009 <span class="muted pequeno">(Prêmios da Academia Brasileira de Letras)</span> <a href="https://www.academia.org.br/academia/premios?field_ano_value=2009&amp;field_tipo_de_premio_tid=93" rel="noopener">fonte</a></li></ul>
 
-<h2>Cenário de Florianópolis</h2><p><a class="mun" href="/mapeamento/florianopolis/" data-municipio="4205407" aria-haspopup="dialog">Florianópolis</a>: vive ou trabalha na cidade. <a href="/mapeamento.html#/pessoa/salim-miguel">Abrir no mapeamento</a>.</p>
+<h2>Cenário de Florianópolis</h2><p><a class="mun" href="/mapeamento/florianopolis/" data-municipio="4205407" aria-haspopup="dialog">Florianópolis</a>: vive ou trabalha na cidade. <a href="/mapeamento.html#/pessoa/salim-miguel">Abrir no mapeamento</a>.</p><div data-bau="salim-miguel"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -68,5 +68,6 @@
   <p><b>Literadados</b> · Plataforma desenvolvida pela <a href="https://guma.digital" rel="noopener">Guma</a> | <a href="https://gustavosimas.com" rel="noopener">Gustavo Simas</a></p>
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>
