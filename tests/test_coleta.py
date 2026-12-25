@@ -649,6 +649,17 @@ def test_bau_casar_so_completa_quem_tem_livro_em_comum():  # CA-48.5
     assert r["pessoas"] == {"ana": [["Outro", 2015, "Casa", "outro-a"], ["Lago - volume 2", 2010, "Casa", "lago-2"]]}  # só o nome igual não basta
 
 
+def test_bau_novos_separa_quem_precisa_de_conferencia():  # CA-48.8
+    def w(i, titulo, *nomes, br=True, ed="Casa"):
+        return {"id": i, "slug": i, "titulo": titulo, "ano": 2020, "base": ["bb_author"] if br else [], "creditos": [[n, n, "A01"] for n in nomes], "editoras": [["e", ed]], "selos": []}
+    dois = lambda k, nome, **m: [w(f"{k}1", "Um", nome, **m), w(f"{k}2", "Dois", nome, **m)]
+    works = [*dois("a", "Ana Nova"), w("a3", "Um", "Ana Nova"), w("a4", "Solo", "Ana Nova", ed="Autopublicação"), *dois("b", "Já Aqui"), *dois("c", "Lírio Sá"), *dois("d", "Editora Mar"),
+             *dois("f", "William Fora"), *dois("g", "Sem País", br=False), *dois("h", "Só Auto", ed="Autopublicação"), w("i1", "Um", "Um Livro"), *dois("k", "Rita Lua"), *dois("l", "Rita Maria Lua"), w("k3", "Três", "Rita Lua"), *dois("m", "Joel Mar"), *(w(f"j{k}", f"T{k}", "Rui Antologia", "B C", "D E", "F G") for k in "12")]
+    dentro, conferir = coleta.bau_novos(works, ["Já Aqui", "Lyrio Sá"], {"william-fora"}, {"um": {"joel-silva-mar"}})
+    assert set(dentro) == {"ana-nova", "rita-lua"} and dentro["ana-nova"] == ["Ana Nova", [["Dois", 2020, "Casa", "a2"], ["Um", 2020, "Casa", "a1"]]]
+    assert [(c["nome"], c["motivo"].split()[0]) for c in conferir] == [("Editora Mar", "não"), ("Joel Mar", "mesmo"), ("Lírio Sá", "grafia"), ("Sem País", "sem"), ("William Fora", "estrangeiro"), ("Rita Maria Lua", "mesmo")]
+
+
 def test_bau_lista_segue_as_paginas_sem_dado_de_contato():
     paginas = {"/v1/x?size=200": {"results": [{"id": 1, "identifiers": [{"value": "cnpj"}], "imprints": [{"id": 9, "image": {}}]}], "next": "/p2"}, "/p2": {"results": [{"id": 2, "social": []}], "next": None}}
     assert coleta.bau_lista(paginas.get, "x") == [{"id": 1, "imprints": [{"id": 9}]}, {"id": 2}]

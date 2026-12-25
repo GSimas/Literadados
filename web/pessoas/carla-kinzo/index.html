@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/jabuti/2025/">2025</a></td><td>Prêmio Jabuti</td><td>Conto</td><td><i>Ursa menor</i></td><td><a href="/editoras/quelonio/">Editora Quelônio</a></td><td>semifinalista</td></tr><tr><td><a href="/premios/biblioteca-nacional/2024/">2024</a></td><td>Prêmio Biblioteca Nacional</td><td>Prêmio Clarice Lispector</td><td><i>Ursa menor</i></td><td><a href="/editoras/quelonio/">Editora Quelônio</a></td><td>3º lugar</td></tr></tbody></table></div>
 
 
-
+<div data-bau="carla-kinzo"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -68,5 +68,6 @@
   <p><b>Literadados</b> · Plataforma desenvolvida pela <a href="https://guma.digital" rel="noopener">Guma</a> | <a href="https://gustavosimas.com" rel="noopener">Gustavo Simas</a></p>
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>

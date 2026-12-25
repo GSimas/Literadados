@@ -23,6 +23,7 @@ def site(tmp_path_factory):
     (web / "pessoas" / "fantasma" / "index.html").write_text("velha", encoding="utf-8")
     shutil.copy(RAIZ / "web" / "premios.html", web / "premios.html")
     shutil.copy(RAIZ / "web" / "index.html", web / "index.html")
+    shutil.copytree(RAIZ / "web" / "bau", web / "bau")
     build.build(RAIZ / "dados", web.parent / "s.duckdb", web / "dados.json")
     return web
 
@@ -68,6 +69,9 @@ def test_paginas_geradas(site):  # CA-27.1
     assert {f"pessoas/{i}/index.html" for i in pessoas} <= set(pags)
     com_foto = [h for i in pessoas if "foto-estatica" in (h := pags[f"pessoas/{i}/index.html"])]
     assert all("foto-palco" in h and "/capas-3d.js" in h for h in com_foto)  # a foto inclina (CA-24.3)
+    bau = {i for arq in (site / "bau").glob("?.json") for i in json.loads(arq.read_text(encoding="utf-8"))["itens"]}
+    assert bau and {i for i in pessoas if f'<div data-bau="{i}">' in (h := pags[f"pessoas/{i}/index.html"]) and "/bau.js" in h} == bau & pessoas  # CA-48.6
+    assert not any("/bau.js" in pags[f"pessoas/{i}/index.html"] for i in pessoas - bau)  # CA-48.7
     assert {f"premios/{e}/index.html" for e in edicoes} <= set(pags)
     assert {f"estados/{u}/index.html" for u in ufs} <= set(pags)
     assert {f"editoras/{x}/index.html" for x in eds} <= set(pags)  # CA-29.3

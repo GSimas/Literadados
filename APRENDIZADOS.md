@@ -257,3 +257,4 @@ antigo deixar de valer, corrija a linha dele e diga desde quando. Se a lição v
 - 2026-12-24 — A introdução do verbete chama muito romancista só de "escritor" e deixa o romance para o corpo do texto, quando o cita. Meça também quem a regra deixa de fora, não só quem entra.
 - 2026-12-24 — Achar uma palavra de nacionalidade na introdução não prova a nacionalidade da pessoa: "escritores brasileiros" fez Helen Caldwell, estadunidense, entrar como brasileira. Leia a lista final de quem entrou direto.
 - 2026-12-24 — Repetido entre bases costuma ser erro de digitação ou nome de batismo na outra base, e nem a regra nem a leitura pegam todos: em 945 nomes, sobraram 26. Compare de novo, com critério mais largo, no fim.
+- 2026-12-25 — `_grafia` compara nomes que já passaram por `slug`. Com o nome cru, “Lírio” e “Lyrio” não casavam, por causa do acento, e 91 variações de gente do site entravam como autores novos.

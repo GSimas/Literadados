@@ -70,7 +70,8 @@ export async function abrirPerfil(url) {
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   try {
-    const r = pagina === "premios" ? await htmlDoPerfil(tipo, chave, await lerDados()) : pagina === "mapeamento" ? { html: (await lerMapa(mapa))(tipo, chave) } : await perfilDeCadastro(pagina, chave);
+    const r = pagina === "premios" ? await htmlDoPerfil(tipo, chave, await lerDados()) : pagina === "mapeamento" ? { html: (await lerMapa(mapa))(tipo, chave) }
+      : tipo === "bau" ? { html: await (await import("./bau-autores.js")).htmlAutor(chave) } : await perfilDeCadastro(pagina, chave);
     const la = !r?.html && pagina === "premios" ? await perfilNoMapeamento(tipo, chave) : null; // quem só está no mapeamento
     if (!atual()) return;
     if (la) return abrirPerfil(new URL(la, location.origin));
@@ -80,7 +81,7 @@ export async function abrirPerfil(url) {
     for (const a of corpo.querySelectorAll("a[href]")) a.href = absoluto(a.getAttribute("href")).href; // nova aba e "copiar endereço" levam à página certa
     dlg.setAttribute("aria-label", corpo.querySelector("h2").textContent);
     if (tipo === "pessoa") ligarUfsc(corpo, chave);
-    ligarBau(corpo, tipo, chave);
+    if (tipo !== "bau") ligarBau(corpo, tipo, chave);
     Promise.resolve(r.ligar?.(corpo)).catch((e) => console.error(e));
     if (pagina === "premios") {
       ligarMunicipios(corpo);

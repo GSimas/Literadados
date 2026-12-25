@@ -754,8 +754,10 @@ Autores literários brasileiros que ainda não estão no site, em cadastro separ
 - **CA-48.3** A cópia de trabalho fica fora do repositório público: os termos do BAU toleram a redistribuição, mas não dão licença aberta (compatível com a CC BY 4.0).
 - **CA-48.4** Pessoa sem nacionalidade no BAU vai para conferência: não é publicada nem descartada sozinha.
 - **CA-48.5 🧪** Quem já está na base recebe dados do BAU só se tiver o mesmo nome e pelo menos um livro em comum. Livro só autopublicado fica fora. Ano e editora só entram onde faltam e só de edição que já existia até um ano depois da primeira indicação; com mais de uma editora no registro, a editora fica vazia.
-- **CA-48.6 🧪👁** O site mostra ano e editora no perfil do livro, ano no catálogo de Livros e "outros livros registrados com este nome" no perfil da pessoa, sempre com a fonte, o aviso de reedição e de homônimo e o caminho para corrigir. A página Sobre explica as regras. Os dados ficam em `web/bau/`, fora da CC BY, do banco aberto e das contagens dos prêmios.
+- **CA-48.6 🧪👁** O site mostra ano e editora no perfil do livro, ano no catálogo de Livros e "outros livros registrados com este nome" no perfil da pessoa, na janela e na página própria dela, sempre com a fonte, o aviso de reedição e de homônimo e o caminho para corrigir. A página Sobre explica as regras. Os dados ficam em `web/bau/`, fora da CC BY, do banco aberto e das contagens dos prêmios.
 - **CA-48.7 🧪** O arquivo de um perfil só é baixado quando o perfil abre, e traz só a letra inicial daquela pessoa.
+- **CA-48.9 🧪👁** Quando nem a lista do prêmio nem o BAU trazem o ano do livro, o perfil dele mostra o ano coletado no Google Books ou na Open Library (o mesmo do catálogo de Livros), com o link da fonte. Sem ano em nenhuma fonte, fica "–".
+- **CA-48.8 🧪👁** Piloto dos autores novos, só no app local (localhost), com os dados fora do git. Entra quem não está no Literadados e tem dois títulos ou mais por editora, em livro de até três autores, com a maioria das obras marcada como brasileira. Vai para conferência quem não parece uma pessoa, tem grafia ou livro em comum com alguém da lista ou do site, ou divide o nome com quem escreve em outro país (Wikidata). Os nomes entram em Pessoas de A a Z e na busca com a marca “BAU” e abrem uma janela com os livros, sem biografia.
 
 ## 5. Requisitos não funcionais
 

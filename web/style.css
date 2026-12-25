@@ -1017,7 +1017,7 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
   font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.1rem; line-height: 1.15; overflow-wrap: anywhere; overflow: hidden; }
 .capa-tip small { font-family: var(--fonte); font-weight: 500; font-size: .74rem; opacity: .85; }
 .obras-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .9rem; }
-@media (max-width: 720px) { .obra-cab .capa-palco { width: 140px; } }
+@media (max-width: 720px) { .obra-cab { grid-template-columns: 1fr; } .obra-cab .capa-palco { width: 140px; } }
 
 /* Perfil de edição (RF-28) */
 .editora-cab { grid-template-columns: 180px 1fr; align-items: start; }

@@ -20,3 +20,5 @@ node_modules/
 
 # Cópia de trabalho do BAU (coleta.py bau): sem licença aberta, não vai para o repositório
 dados/coleta/bau/bruto/
+# Piloto dos autores novos do BAU (coleta.py bau_autores): só no app local até haver decisão (CA-48.8)
+web/bau-autores/

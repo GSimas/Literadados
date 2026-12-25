@@ -105,6 +105,7 @@ class Base:
         self.editoras = {x["id"]: x for x in _linhas(con, "SELECT * FROM editora ORDER BY nome")}
         self.mun_pessoa = dict(con.execute("SELECT pessoa_id, codigo FROM v_pessoa_municipio").fetchall())  # RF-41
         self.ufsc = _ufsc(con)
+        self.bau = set()  # quem tem outros livros no BAU (web/bau/, preenchido em gerar)
         self.mun_editora = dict(con.execute("SELECT editora_id, codigo FROM v_editora_municipio").fetchall())
         self.logos = {x["editora_id"]: x for x in _linhas(con, "SELECT * FROM editora_logo")}
         com_autoria = {l["editora"] for l in self.autores}
@@ -362,6 +363,10 @@ def _ld(obj) -> str:
 FOTO_3D = '\n<script type="module">import { montarCapas3D } from "/capas-3d.js"; montarCapas3D(document.body);</script>'
 
 
+# Os outros livros do BAU na página própria (CA-48.6): o mesmo bloco da janela, no lugar reservado; só carrega em quem tem dados.
+BAU_PAGINA = '\n<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>'
+
+
 def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og_tipo="website", imagem=None) -> str:
     url = SITE + caminho
     trilha = [("Início", "/"), *migalhas]
@@ -407,7 +412,7 @@ def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og
 {corpo}
 </main>
 {RODAPE}
-<script type="module">import {{ montarTema }} from "/tema.js"; import {{ montarBusca }} from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>{FOTO_3D if 'class="foto-palco"' in corpo else ""}
+<script type="module">import {{ montarTema }} from "/tema.js"; import {{ montarBusca }} from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>{FOTO_3D if 'class="foto-palco"' in corpo else ""}{BAU_PAGINA if "<div data-bau=" in corpo else ""}
 </body>
 </html>
 """
@@ -747,7 +752,7 @@ def pagina_pessoa(b, pid):
 {("<h2>Conjunto da obra</h2><p class=\"muted pequeno\">Prêmio pela trajetória, sem livro concorrendo; fica fora das contas por livro.</p><ul>" + "".join(f'<li>{e(d["nome_original"])} {d["ano"]} <span class="muted pequeno">({e(b.nome_premio[d["premio_id"]])})</span> {link_fonte(d["fonte"].split(" ; ")[0])}</li>' for d in sorted(dist, key=lambda d: -d["ano"])) + "</ul>") if dist else ""}
 {("<h2>Júri</h2><ul>" + "".join(f'<li><a href="/premios/{j["premio_id"]}/{j["ano"]}/">{e(b.nome_premio[j["premio_id"]])} {j["ano"]}</a> — {e(j["nome_original"])}</li>' for j in jur)
   + "".join(f'<li>{e(j["nome_original"])} {j["ano"]} <span class="muted pequeno">(conjunto da obra)</span></li>' for j in jur_dist) + "</ul>") if jur or jur_dist else ""}
-{bloco_mapeamento_pessoa(b, pid)}
+{bloco_mapeamento_pessoa(b, pid)}{f'<div data-bau="{e(pid)}"></div>' if pid in b.bau else ""}
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>"""
     pessoa = {"@type": "Person", "name": p["nome"], "url": f"{SITE}/pessoas/{quote(pid)}/"}
@@ -1759,6 +1764,7 @@ def _fundo_modulos(web: Path):
 def gerar(con, web: Path) -> dict:
     """Gera tudo em web/. Devolve {caminho relativo: html} das páginas (os testes leem daqui)."""
     b = Base(con)
+    b.bau = {pid for arq in (web / "bau").glob("?.json") for pid in json.loads(arq.read_text(encoding="utf-8"))["itens"]}
     b.con = con  # blocos dos módulos Leitura e Mapeamento nas páginas de lugar e de pessoa
     paginas = {}
     for p in b.premios:

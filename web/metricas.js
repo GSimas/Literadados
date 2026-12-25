@@ -1246,11 +1246,13 @@ export function rotaDePerfil(url) {
   const h = Object.hasOwn(TIPOS_PERFIL, p ?? "") && new RegExp(`^#/(${TIPOS_PERFIL[p]})/(.+)$`).exec(url.hash);
   if (h) return { pagina: p, mapa, tipo: h[1], chave: decodeURIComponent(h[2]) };
   for (const [rx, pagina, tipo] of ESTATICAS) { const m = rx.exec(url.pathname); if (m) return { pagina, mapa, tipo, chave: decodeURIComponent(m[1]) }; }
+  const bau = url.pathname === "/pessoas/" && /^#\/bau\/(.+)$/.exec(url.hash); // piloto dos autores do BAU (CA-48.8)
+  if (bau) return { pagina: "pessoas", mapa, tipo: "bau", chave: decodeURIComponent(bau[1]) };
   return null;
 }
 export const mesmoPerfil = (a, b) => !!a && !!b && a.pagina === b.pagina && a.tipo === b.tipo && a.chave === b.chave;
 export const enderecoDePerfil = ({ pagina, mapa = MAPA_PADRAO, tipo, chave }) =>
-  `/${pagina}.html${mapa === MAPA_PADRAO ? "" : `?m=${mapa}`}#/${tipo}/${encodeURIComponent(chave).replaceAll("%2F", "/")}`;
+  `/${pagina}${pagina === "pessoas" ? "/" : ".html"}${mapa === MAPA_PADRAO ? "" : `?m=${mapa}`}#/${tipo}/${encodeURIComponent(chave).replaceAll("%2F", "/")}`;
 // Onde está o perfil de uma linha de editoras.json: nos prêmios, no mapeamento ou só no cadastro (sem `id`, vale o item do Wikidata).
 export const enderecoDeEditora = (e) => enderecoDePerfil({ pagina: e.ind ? "premios" : e.mapa ? "mapeamento" : "editoras", tipo: "editora", chave: e.id ?? e.wd });
 export const codigoMunicipio = (href) => /#\/(?:municipio|cidade)\/(\d{7})$/.exec(href ?? "")?.[1] ?? null;

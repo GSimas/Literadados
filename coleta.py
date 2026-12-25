@@ -11,6 +11,7 @@
   python coleta.py autores_wikidata [UF] [--forcar]  # autores literários do Wikidata que faltam aqui → dados/autor_wikidata.csv (RF-46; com a UF, só aquele estado)
   python coleta.py bau          # obras literárias brasileiras do BAU, pela API pública → dados/coleta/bau/bruto/ (fora do git; umas 4 h, por causa do limite de 500 pedidos por hora)
   python coleta.py bau_perfis   # ano, editora e livros do BAU para quem já está na base → web/bau/*.json
+  python coleta.py bau_autores  # piloto: autores do BAU que não estão no site → web/bau-autores/ (fora do git; só o app local usa)
   python coleta.py malha        # limites das UFs (IBGE, malha mínima) → web/br-uf.json
 """
 import collections
@@ -2259,7 +2260,8 @@ def bau_casar(pessoas, obras, autoria, indicacoes, com_ano, works) -> dict:
     return {"obras": dict(sorted(nossas.items())), "pessoas": livros}
 
 
-def bau_perfis():
+def _bau_works() -> tuple[dict, str]:
+    """Obras da cópia de trabalho, uma vez cada, e a data da consulta."""
     arqs, works = sorted((BRUTO / "bau" / "bruto").glob("*-*.jsonl.gz")), {}
     for arq in arqs:
         with gzip.open(arq, "rt", encoding="utf-8") as f:
@@ -2268,8 +2270,12 @@ def bau_perfis():
                 works.setdefault(w["id"], w)
     if not works:
         raise SystemExit("sem a cópia de trabalho: rode antes coleta.py bau")
+    return works, datetime.date.fromtimestamp(max(a.stat().st_mtime for a in arqs)).isoformat()
+
+
+def bau_perfis():
+    works, consulta = _bau_works()
     r = bau_casar(ler("pessoa"), ler("obra"), ler("autoria"), ler("indicacao"), {a["obra_id"] for a in ler("obra_ano")}, works.values())
-    consulta = datetime.date.fromtimestamp(max(a.stat().st_mtime for a in arqs)).isoformat()
     pasta, partes = RAIZ / "web" / "bau", {"obras": r["obras"]} | {p["id"][0]: {} for p in ler("pessoa")}
     for pid, livros in r["pessoas"].items():
         partes[pid[0]][pid] = livros  # um arquivo por letra: o perfil não baixa os livros de todo mundo
@@ -2280,6 +2286,104 @@ def bau_perfis():
         (pasta / f"{nome}.json").write_text(json.dumps({"consultado_em": consulta, "itens": itens}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{sum(bool(o[0]) for o in r['obras'].values())} obras com ano, {sum(bool(o[1]) for o in r['obras'].values())} com editora; "
           f"{len(r['pessoas'])} pessoas com {sum(map(len, r['pessoas'].values()))} outros livros")
+
+
+BAU_NAO_PESSOA = re.compile(r"\b(editora|editorial|instituto|associa\w*|universidade|secretaria|funda[cç]\w*|prefeitura|escola|col[eé]gio|coletivo|academia|ltda|congresso|minist[eé]rio"
+                            r"|v[aá]ri[oa]s|divers[oa]s|autor[ae]s|equipe|grupo|igreja|studios?|est[uú]dio|livros?|books|company|conference|press|kids|world|ideas|projeto|cultural|ediciones"
+                            r"|sesc|sesi|senac|alunos|turma|et al|editores|kindersley)\b|\d|^\w+ e \w+$| e .* e |[;/&]", re.I)
+# Ofícios do Wikidata que fazem de um homônimo estrangeiro o provável autor do livro: escrita, quadrinhos, ilustração e pensamento.
+BAU_OFICIOS = set("Q36180 Q49757 Q6625963 Q4853732 Q214917 Q11774202 Q482980 Q28389 Q15949613 Q1114448 Q191633 Q11892507 Q715301 Q644687 Q4964182 Q1930187 Q333634 Q18844224 Q1607826 Q36834 Q201788 Q1234713".split())
+
+
+def bau_novos(works, nossos, de_fora, nossos_livros) -> tuple[dict, list]:
+    """Autores do BAU que não estão no site (CA-48.8): {chave: [nome, [[título, ano, editora, ficha]]]} e quem precisa de conferência, com o motivo.
+    Entra quem tem dois títulos por editora, em livro de até três autores, e a maioria das obras marcada como brasileira.
+    `nossos_livros`: {título em slug: {autores em slug}}, para achar quem já está no site com outra forma do nome."""
+    meus, grafias = {slug(n) for n in nossos}, {_grafia(slug(n)) for n in nossos}
+    casas = {slug(n) for w in works for _, n in w["editoras"] + w["selos"]}
+    gente = collections.defaultdict(lambda: ["", {}, set()])
+    for w in works:
+        autores = [(i, n) for i, n, papel in w["creditos"] if papel in ("A01", "A02")]
+        por_editora = any(n != "Autopublicação" for _, n in w["editoras"])
+        for _, nome in autores:
+            g = gente[slug(nome)]
+            g[0] = g[0] or nome
+            if por_editora:
+                g[1][w["id"]] = w
+                if len(autores) <= 3:
+                    g[2].add(slug(w["titulo"]))
+    dentro, conferir = {}, []
+    for chave, (nome, obras, titulos) in sorted(gente.items()):
+        if len(titulos) < 2 or chave in meus:
+            continue
+        br = sum("bb_author" in w["base"] for w in obras.values()) / len(obras)
+        motivo = ("não parece uma pessoa" if chave in casas or len(nome.split()) < 2 or BAU_NAO_PESSOA.search(nome)
+                  else "grafia parecida com a de alguém do site" if _grafia(chave) in grafias
+                  else "mesmo livro e nome parecido com o de alguém do site" if any(_nome_contido(chave, n) for t in titulos for n in nossos_livros.get(t, ()))
+                  else "estrangeiro com o mesmo nome no Wikidata" if chave in de_fora
+                  else "sem nacionalidade na maioria das obras" if br < .5 else "")
+        if motivo:
+            conferir.append({"nome": nome, "livros": len(titulos), "motivo": motivo})
+            continue
+        livros = {}
+        for w in sorted(obras.values(), key=lambda w: (w["ano"] or 9999, w["id"])):
+            livros.setdefault(slug(w["titulo"]), [w["titulo"], w["ano"], " / ".join(dict.fromkeys(n for _, n in w["editoras"])), w["slug"]])
+        dentro[chave] = [nome, sorted(livros.values(), key=lambda l: (-(l[1] or 0), slug(l[0])))]
+    # A mesma pessoa com duas formas do nome e um livro em comum: fica a que tem mais livros
+    por_titulo = collections.defaultdict(list)
+    for chave in sorted(dentro, key=lambda k: (-len(dentro[k][1]), k)):
+        nome, livros = dentro[chave]
+        igual = next((o for l in livros for o in por_titulo[slug(l[0])] if _nome_contido(chave, o)), None)
+        if igual:
+            conferir.append({"nome": nome, "livros": len(livros), "motivo": f"mesmo livro e nome parecido com {dentro[igual][0]}"})
+            continue
+        for l in livros:
+            por_titulo[slug(l[0])].append(chave)
+    fora = {c["nome"] for c in conferir}
+    return {k: v for k, v in dentro.items() if v[0] not in fora}, conferir
+
+
+def _bau_de_fora(nomes: list) -> set:
+    """Nomes que, no Wikidata, são de quem escreve e não é do Brasil, sem homônimo brasileiro que escreva. A resposta fica na cópia de trabalho."""
+    arq = BRUTO / "bau" / "bruto" / "wikidata.json"
+    vistos = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+    faltam = [n for n in nomes if n not in vistos]
+    for i in range(0, len(faltam), 150):
+        lote = faltam[i:i + 150]
+        valores = " ".join(f"{json.dumps(n, ensure_ascii=False)}@{l}" for n in lote for l in ("pt", "en", "pt-br"))
+        achados = _sparql(f"""SELECT ?n ?p (GROUP_CONCAT(DISTINCT STR(?k)) AS ?ks) (GROUP_CONCAT(DISTINCT STR(?o)) AS ?os) WHERE {{
+            VALUES ?n {{ {valores} }} ?p rdfs:label|skos:altLabel ?n; wdt:P31 wd:Q5; wdt:P106 ?o; wdt:P27 ?k }} GROUP BY ?n ?p""")
+        for n in lote:
+            quem = [r for r in achados if r["n"] == n and BAU_OFICIOS & {o.rsplit("/", 1)[1] for o in r["os"].split()}]
+            vistos[n] = bool(quem) and not any(k.endswith("/Q155") for r in quem for k in r["ks"].split())
+        arq.write_text(json.dumps(vistos, ensure_ascii=False), encoding="utf-8")
+        time.sleep(1)
+    return {slug(n) for n in nomes if vistos[n]}
+
+
+def bau_autores():
+    works, consulta = _bau_works()
+    nossos = [p["nome"] for t in ("pessoa", "autor_ufsc", "autor_wikidata") for p in ler(t)]
+    nome_de, livros = {p["id"]: slug(p["nome"]) for p in ler("pessoa")}, collections.defaultdict(set)
+    titulo_de = {o["id"]: slug(o["titulo"]) for o in ler("obra")}
+    for a in ler("autoria"):
+        livros[titulo_de[a["obra_id"]]].add(nome_de[a["pessoa_id"]])
+    candidatos, _ = bau_novos(works.values(), nossos, set(), livros)
+    dentro, conferir = bau_novos(works.values(), nossos, _bau_de_fora([n for n, _ in candidatos.values()]), livros)
+    pasta, partes = RAIZ / "web" / "bau-autores", collections.defaultdict(dict)
+    for chave, (nome, livros) in dentro.items():
+        partes[chave[:2]][chave] = [nome, livros]
+    pasta.mkdir(exist_ok=True)
+    for velho in pasta.glob("*.json"):
+        velho.unlink()
+    partes["lista"] = [[n, len(l), k] for k, (n, l) in dentro.items()]
+    for nome, itens in partes.items():
+        (pasta / f"{nome}.json").write_text(json.dumps({"consultado_em": consulta, "itens": itens}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    with open(BRUTO / "bau" / "bruto" / "conferir.csv", "w", encoding="utf-8", newline="") as f:
+        saida = csv.DictWriter(f, ["nome", "livros", "motivo"])
+        saida.writeheader()
+        saida.writerows(conferir)
+    print(f"{len(dentro)} autores com {sum(len(l) for _, l in dentro.values())} livros; para conferir: {dict(collections.Counter(re.sub('(?<=com ).*', '…', c['motivo']) for c in conferir))}")
 
 
 def autores_wikidata():
@@ -2327,6 +2431,6 @@ def autores_wikidata():
 
 
 if __name__ == "__main__":
-    {"bau": bau, "bau_perfis": bau_perfis, "ufsc": ufsc, "autores_wikidata": autores_wikidata, "leitura": leitura, "mapeamento": mapeamento, "livrarias": livrarias, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
+    {"bau": bau, "bau_perfis": bau_perfis, "bau_autores": bau_autores, "ufsc": ufsc, "autores_wikidata": autores_wikidata, "leitura": leitura, "mapeamento": mapeamento, "livrarias": livrarias, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
      "aplicar_pessoas": aplicar_pessoas, "verificar": verificar, "midia": midia, "malha": malha, "miniaturas": miniaturas, "capas": capas, "imagens": imagens, "contexto": contexto,
      "territorio": territorio, "malha_municipios": malha_municipios, "malha_cidade": malha_cidade, "editoras_novas": editoras_novas, "editoras_wikidata": editoras_wikidata, "anos": anos}[sys.argv[1]]()

@@ -40,6 +40,18 @@ Outros 28.957 estão sem nacionalidade e precisam de conferência. Restam 95.168
 | **Dois livros ou mais por editora, com até três autores (piloto)** | **15.522** |
 | Três livros ou mais, idem | 7.046 |
 
+**Piloto feito em 25/12/2026, só no app local (CA-48.8).** Entraram 14.615 autores, com 55.515 livros; 7.574 têm exatamente dois livros e 2.665 têm cinco ou mais. Ficaram para conferência, em `dados/coleta/bau/bruto/conferir.csv`:
+
+| Motivo | Nomes |
+|---|---|
+| Sem nacionalidade na maioria das obras | 2.482 |
+| Homônimo de quem escreve em outro país, no Wikidata | 340 |
+| Não parece uma pessoa | 316 |
+| Grafia parecida com a de alguém do site | 144 |
+| Livro em comum e nome parecido com o de outra pessoa | 100 |
+
+Numa amostra de 100, lida só pelos títulos e editoras, um nome é claramente estrangeiro (Lori Peckham). A leitura não descobre homônimos juntados no mesmo nome. O arquivo para o mantenedor conferir é `amostra-piloto.csv`, na mesma pasta.
+
 **Riscos.**
 - **A marca "brasileiro" erra nos dois sentidos.** Tolstói tem obra com ela; Samuel Rawet, não. O piloto precisa de uma amostra lida por uma pessoa antes de sair.
 - **Homônimos.** O BAU tem quase um cadastro por nome, então pessoas diferentes podem estar juntas. A página não pode afirmar biografia, só "livros registrados com este nome".
@@ -69,6 +81,6 @@ Outros 28.957 estão sem nacionalidade e precisam de conferência. Restam 95.168
 
 ## 7. Decisões
 
-1. Recorte do piloto: 15,5 mil (recomendado), 58 mil ou 95 mil.
+1. ~~Recorte do piloto~~: dois livros ou mais por editora, feito no app local. Falta ler a amostra e decidir se vai ao site.
 2. ~~Completar já o que é nosso (§3), só no app local~~: feito e publicado em 25/12/2026 (CA-48.5 a CA-48.7).
 3. Depois do piloto, ampliar por etapas ou parar nele.

@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/jabuti/2020/">2020</a></td><td>Prêmio Jabuti</td><td>Infantil</td><td><i>Tantãs</i></td><td><a href="/editoras/editora-moderna/">Editora Moderna</a></td><td>semifinalista</td></tr><tr><td><a href="/premios/biblioteca-nacional/2017/">2017</a></td><td>Prêmio Biblioteca Nacional</td><td>Prêmio Sylvia Orthof</td><td><i>Drufs</i></td><td><a href="/editoras/editora-moderna/">Editora Moderna</a></td><td>1º lugar</td></tr><tr><td><a href="/premios/jabuti/2017/">2017</a></td><td>Prêmio Jabuti</td><td>Infantil</td><td><i>Drufs</i></td><td><a href="/editoras/editora-moderna/">Editora Moderna</a></td><td>1º lugar</td></tr><tr><td><a href="/premios/jabuti/2014/">2014</a></td><td>Prêmio Jabuti</td><td>Infantil</td><td><i>Amarílis</i></td><td><a href="/editoras/editora-moderna/">Editora Moderna</a></td><td>finalista</td></tr><tr><td><a href="/premios/jabuti/2007/">2007</a></td><td>Prêmio Jabuti</td><td>Infantil</td><td><i>Felpo Filva</i></td><td><a href="/editoras/editora-moderna/">Editora Moderna</a></td><td>3º lugar</td></tr><tr><td><a href="/premios/jabuti/2006/">2006</a></td><td>Prêmio Jabuti</td><td>Infantil</td><td><i>Cacoete</i></td><td><a href="/editoras/atica/">Editora Ática</a></td><td>3º lugar</td></tr></tbody></table></div>
 
 
-
+<div data-bau="eva-furnari"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -69,5 +69,6 @@
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
 <script type="module">import { montarCapas3D } from "/capas-3d.js"; montarCapas3D(document.body);</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>

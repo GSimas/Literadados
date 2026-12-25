@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/sao-paulo/2024/">2024</a></td><td>Prêmio São Paulo de Literatura</td><td>Melhor Romance do Ano</td><td><i>A língua submersa</i></td><td><a href="/editoras/companhia-das-letras/">Companhia das Letras</a></td><td>finalista</td></tr><tr><td><a href="/premios/biblioteca-nacional/2018/">2018</a></td><td>Prêmio Biblioteca Nacional</td><td>Prêmio Machado de Assis</td><td><i>A jaca do cemitério é mais doce</i></td><td><a href="/editoras/alfaguara/">Alfaguara</a></td><td>2º lugar</td></tr><tr><td><a href="/premios/oceanos/2018/">2018</a></td><td>Prêmio Oceanos</td><td>Oceanos</td><td><i>A jaca do cemitério é mais doce</i></td><td><a href="/editoras/alfaguara/">Alfaguara</a></td><td>semifinalista</td></tr><tr><td><a href="/premios/jabuti/2015/">2015</a></td><td>Prêmio Jabuti</td><td>Poesia</td><td><i>A Comédia de Alissia Bloom</i></td><td><a href="/editoras/editora-patua/">Editora Patuá</a></td><td>3º lugar</td></tr><tr><td><a href="/premios/oceanos/2014/">2014</a></td><td>Prêmio Oceanos</td><td>Romance</td><td><i>Companhia Brasileira de Alquimia</i></td><td><a href="/editoras/editora-patua/">Editora Patuá</a></td><td>semifinalista</td></tr></tbody></table></div>
 
 
-
+<div data-bau="manoel-herzog"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -69,5 +69,6 @@
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
 <script type="module">import { montarCapas3D } from "/capas-3d.js"; montarCapas3D(document.body);</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>

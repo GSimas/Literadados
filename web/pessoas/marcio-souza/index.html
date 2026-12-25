@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/jabuti/1998/">1998</a></td><td>Prêmio Jabuti</td><td>Romance</td><td><i>Lealdade</i></td><td>–</td><td>2º lugar</td></tr></tbody></table></div>
 
 <h2>Júri</h2><ul><li><a href="/premios/biblioteca-nacional/2017/">Prêmio Biblioteca Nacional 2017</a> — Prêmio Machado de Assis</li><li><a href="/premios/oceanos/2011/">Prêmio Oceanos 2011</a> — Prêmio Portugal Telecom de Literatura em Língua Portuguesa</li><li>Prêmio Camões 1991 <span class="muted pequeno">(conjunto da obra)</span></li><li>Prêmio Camões 1992 <span class="muted pequeno">(conjunto da obra)</span></li><li>Prêmio Camões 1995 <span class="muted pequeno">(conjunto da obra)</span></li></ul>
-
+<div data-bau="marcio-souza"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -69,5 +69,6 @@
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
 <script type="module">import { montarCapas3D } from "/capas-3d.js"; montarCapas3D(document.body);</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>

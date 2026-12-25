@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/jabuti/2007/">2007</a></td><td>Prêmio Jabuti</td><td>Contos e Crônicas</td><td><i>Rremembranças da Menina de Rua Morta</i></td><td><a href="/editoras/companhia-das-letras/">Companhia das Letras</a></td><td>finalista</td></tr><tr><td><a href="/premios/jabuti/2005/">2005</a></td><td>Prêmio Jabuti</td><td>Contos e Crônicas</td><td><i>Crimes à Moda Antiga</i></td><td><a href="/editoras/publifolha/">Publifolha</a></td><td>finalista</td></tr><tr><td><a href="/premios/jabuti/2002/">2002</a></td><td>Prêmio Jabuti</td><td>Contos e Crônicas</td><td><i>Minha mãe morrendo e o menino mentindo</i></td><td><a href="/editoras/companhia-das-letras/">Companhia das Letras</a></td><td>finalista</td></tr></tbody></table></div>
 
 
-
+<div data-bau="valencio-xavier"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -68,5 +68,6 @@
   <p><b>Literadados</b> · Plataforma desenvolvida pela <a href="https://guma.digital" rel="noopener">Guma</a> | <a href="https://gustavosimas.com" rel="noopener">Gustavo Simas</a></p>
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>

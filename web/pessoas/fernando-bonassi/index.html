@@ -60,7 +60,7 @@
 <tbody><tr><td><a href="/premios/oceanos/2022/">2022</a></td><td>Prêmio Oceanos</td><td>Oceanos</td><td><i>Degeneração</i></td><td><a href="/editoras/editora-record/">Editora Record</a></td><td>semifinalista</td></tr><tr><td><a href="/premios/sao-paulo/2022/">2022</a></td><td>Prêmio São Paulo de Literatura</td><td>Melhor Romance do Ano</td><td><i>Degeneração</i></td><td><a href="/editoras/editora-record/">Editora Record</a></td><td>finalista</td></tr><tr><td><a href="/premios/oceanos/2016/">2016</a></td><td>Prêmio Oceanos</td><td>Oceanos</td><td><i>Luxúria</i></td><td><a href="/editoras/editora-record/">Editora Record</a></td><td>semifinalista</td></tr><tr><td><a href="/premios/jabuti/2009/">2009</a></td><td>Prêmio Jabuti</td><td>Juvenil</td><td><i>Montanha-russa</i></td><td><a href="/editoras/cosac-naify/">Cosac Naify</a></td><td>finalista</td></tr><tr><td><a href="/premios/jabuti/2005/">2005</a></td><td>Prêmio Jabuti</td><td>Juvenil</td><td><i>Entre Vida e Morte - Casos de Polícia</i></td><td><a href="/editoras/ftd/">FTD Educação</a></td><td>finalista</td></tr><tr><td><a href="/premios/jabuti/2003/">2003</a></td><td>Prêmio Jabuti</td><td>Contos e Crônicas</td><td><i>São Paulo/Brasil</i></td><td><a href="/editoras/dimensao/">Dimensão</a></td><td>3º lugar</td></tr><tr><td><a href="/premios/jabuti/2002/">2002</a></td><td>Prêmio Jabuti</td><td>Infantil ou juvenil</td><td><i>Declaração universal do moleque invocado</i></td><td><a href="/editoras/cosac-naify/">Cosac Naify</a></td><td>finalista</td></tr></tbody></table></div>
 
 
-
+<div data-bau="fernando-bonassi"></div>
 <p class="muted pequeno">Raça só entra por autodeclaração pública, com link e trecho; gênero sem fonte é atribuído pelo nome e marcado. Encontrou um erro? Use o <a href="/sobre.html#sugerir">formulário da página Sobre</a>, com a fonte. <a href="/sobre.html">Método</a>.</p>
 </article>
 </main>
@@ -69,5 +69,6 @@
 </footer>
 <script type="module">import { montarTema } from "/tema.js"; import { montarBusca } from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>
 <script type="module">import { montarCapas3D } from "/capas-3d.js"; montarCapas3D(document.body);</script>
+<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>
 </body>
 </html>
