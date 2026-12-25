@@ -747,14 +747,15 @@ Autores literários brasileiros que ainda não estão no site, em cadastro separ
 - **CA-47.5 🧪👁** Cada letra abre e fecha com animação, mostra quantos nomes tem e começa fechada. O link da letra no alto da página abre a letra e leva até ela; esses botões sobem e se iluminam ao passar o ponteiro ou receber foco.
 
 ### RF-48 Autores, editoras e livros do BAU
-> Pedido do mantenedor em 2026-12-24. Fonte: BAU, Banco de Acervos Unificado (Kafka), pela API pública. Desenho: D64. **Fase atual:** coleta concluída em 2026-12-25; dados de quem já está na base, só no app local; publicação à espera de decisão (`proposta-bau.md`). Nada do BAU está no site.
+> Pedido do mantenedor em 2026-12-24. Fonte: BAU, Banco de Acervos Unificado (Kafka), pela API pública. Desenho: D64. **Fase atual:** coleta concluída em 2026-12-25; dados de quem já está na base, publicados por decisão do mantenedor em 2026-12-25. Autores novos: à espera de decisão (`proposta-bau.md`).
 
 - **CA-48.1 🧪** A coleta usa só a API pública, dentro do limite de 500 pedidos por hora, e traz todas as obras de um gênero apesar do corte de 10.000 resultados por busca. No fim de cada gênero, mostra quantas obras leu e o total que o BAU declara.
 - **CA-48.2** Só entram fatos bibliográficos: título, ano, gênero, autoria, editora e selo. Sinopse, capa, foto, preço, CNPJ e contato não são guardados.
 - **CA-48.3** A cópia de trabalho fica fora do repositório público: os termos do BAU toleram a redistribuição, mas não dão licença aberta (compatível com a CC BY 4.0).
 - **CA-48.4** Pessoa sem nacionalidade no BAU vai para conferência: não é publicada nem descartada sozinha.
-- **CA-48.5 🧪** Quem já está na base recebe dados do BAU só se tiver o mesmo nome e pelo menos um livro em comum. Ano e editora só entram onde faltam e só de edição que já existia até um ano depois da primeira indicação; com mais de uma editora no registro, a editora fica vazia.
-- **CA-48.6 🧪👁** Os dados aparecem só no app local (localhost), até o mantenedor decidir publicar: ano e editora no perfil do livro, ano no catálogo de Livros e "outros livros registrados com este nome" no perfil da pessoa, sempre com a fonte e com o aviso de reedição e de homônimo. `web/bau.json` fica fora do git. Nenhum número de Prêmios muda.
+- **CA-48.5 🧪** Quem já está na base recebe dados do BAU só se tiver o mesmo nome e pelo menos um livro em comum. Livro só autopublicado fica fora. Ano e editora só entram onde faltam e só de edição que já existia até um ano depois da primeira indicação; com mais de uma editora no registro, a editora fica vazia.
+- **CA-48.6 🧪👁** O site mostra ano e editora no perfil do livro, ano no catálogo de Livros e "outros livros registrados com este nome" no perfil da pessoa, sempre com a fonte, o aviso de reedição e de homônimo e o caminho para corrigir. A página Sobre explica as regras. Os dados ficam em `web/bau/`, fora da CC BY, do banco aberto e das contagens dos prêmios.
+- **CA-48.7 🧪** O arquivo de um perfil só é baixado quando o perfil abre, e traz só a letra inicial daquela pessoa.
 
 ## 5. Requisitos não funcionais
 

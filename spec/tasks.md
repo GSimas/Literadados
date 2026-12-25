@@ -538,5 +538,5 @@
 ## T68 Autores, editoras e livros do BAU (dez/2026, RF-48, D64)
 - [x] T68.1 Coleta pela API pública, retomável e dentro do limite (CA-48.1 a 48.3) 🧪
 - [x] T68.2 Cruzar com pessoas, editoras, UFSC e Wikidata; medir repetidos e quem falta conferir (CA-48.4)
-- [x] T68.4 Completar quem já está na base, só no app local (CA-48.5, CA-48.6) 🧪👁
-- [ ] T68.3 Decidir o recorte e a forma de publicar, com o mantenedor (`proposta-bau.md`)
+- [x] T68.4 Completar quem já está na base e publicar (CA-48.5 a CA-48.7) 🧪👁
+- [ ] T68.3 Autores novos: decidir o recorte e a forma de publicar, com o mantenedor (`proposta-bau.md`)

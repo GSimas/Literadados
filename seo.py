@@ -1144,7 +1144,7 @@ def pagina_dados(b, con):
 <li>Os autores do Wikidata (<code>autor_wikidata</code>) também não são um censo nem uma lista de quem concorreu a prêmio. Ninguém está nessa tabela e em <code>autor_ufsc</code> ao mesmo tempo. Lugar ou ano vazio quer dizer desconhecido ou divergente entre as fontes.</li></ul>
 <h2 id="licenca">Licença</h2>
 <p>Os dados e textos próprios do Literadados estão sob <a href="{LICENCA_URL}deed.pt-br" rel="license noopener">{LICENCA}</a>: use, adapte e republique, inclusive para fins comerciais, com crédito ao Literadados. O código está sob <a href="{REPO}/blob/main/LICENSE" rel="noopener">MIT</a>.</p>
-<ul><li>O que é de terceiros segue a licença de cada fonte: valores dos indicadores de leitura, autores do acervo da UFSC e do Wikidata, fotos, capas, logotipos, mapas e trechos citados. A lista completa está em <a href="{REPO}/blob/main/LICENSE-DADOS.md" rel="noopener">LICENSE-DADOS.md</a>.</li>
+<ul><li>O que é de terceiros segue a licença de cada fonte: valores dos indicadores de leitura, autores do acervo da UFSC e do Wikidata, ano, editora e outros livros do BAU, fotos, capas, logotipos, mapas e trechos citados. A lista completa está em <a href="{REPO}/blob/main/LICENSE-DADOS.md" rel="noopener">LICENSE-DADOS.md</a>.</li>
 <li>A licença trata de direito autoral e não autoriza qualquer uso de dados de pessoas. Raça é dado sensível: mantenha a evidência e a fonte junto.</li></ul>
 <h2>Como citar</h2>
 <p>SIMAS, Gustavo. <i>Literadados</i>: dados sobre literatura e leitura. {date.today().year}. Disponível em: <a href="{SITE}/">{SITE}/</a>.</p>

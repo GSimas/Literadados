@@ -643,7 +643,7 @@ def test_bau_casar_so_completa_quem_tem_livro_em_comum():  # CA-48.5
     autoria = [{"obra_id": o, "pessoa_id": p, "papel": "autor"} for o, p in (("mar", "ana"), ("rio", "ana"), ("lago", "ana"), ("foz", "ana"), ("cais", "bia"))]
     indicacoes = [{"obra_id": o, "ano": "2010"} for o in ("mar", "rio", "lago", "foz", "cais")]
     works = [w("mar-novo", "Mar", 2024), w("mar-1", "Mar", 2009), w("rio-1", "Rio", 2011), w("lago-2", "Lago - volume 2", 2010), w("foz-1", "Foz", 2008),
-             w("outro-b", "Outro", None), w("outro-a", "Outro", 2015), w("homonima", "Nada a ver", 2010, nome="Bia Lu")]
+             w("outro-b", "Outro", None), w("outro-a", "Outro", 2015), w("homonima", "Nada a ver", 2010, nome="Bia Lu"), w("auto", "Só meu", 2020, ("Autopublicação",))]
     r = coleta.bau_casar(pessoas, obras, autoria, indicacoes, {"foz"}, works)
     assert r["obras"] == {"foz": [None, "Casa", "foz-1"], "mar": [2009, "Casa", "mar-1"], "rio": [2011, "", "rio-1"]}  # reedição de 2024 e ano já conferido não entram
     assert r["pessoas"] == {"ana": [["Outro", 2015, "Casa", "outro-a"], ["Lago - volume 2", 2010, "Casa", "lago-2"]]}  # só o nome igual não basta

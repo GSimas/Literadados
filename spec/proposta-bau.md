@@ -1,6 +1,6 @@
 # Proposta: autores, editoras e livros do BAU (RF-48)
 
-Aguarda decisão. Nada do BAU está no site nem no repositório. Medições de 25/12/2026.
+Em 25/12/2026 o mantenedor decidiu publicar os dados de quem já está na base (§3, CA-48.5 a CA-48.7). Os autores novos (§4) aguardam decisão. Medições de 25/12/2026.
 
 ## 1. Recomendação
 
@@ -21,7 +21,7 @@ São 54.335 obras sem ano e 39.778 sem autor principal. O BAU ainda tem cerca de
 | Obras sem ano que ganharam ano, sem contar reedições | 383 de 1.539 |
 | Obras sem editora que ganharam editora da época | 10 de 457 |
 | Pessoas dos prêmios confirmadas por um título em comum | 879 de 2.369 |
-| Dessas, com outros livros no BAU | 770 pessoas, 6.883 livros |
+| Dessas, com outros livros no BAU | 759 pessoas, 6.726 livros |
 | Editoras nossas encontradas (nome simplificado) | 380 de 497 |
 | Eventos com edição desde 2025 que não temos pelo nome | 656 |
 
@@ -70,5 +70,5 @@ Outros 28.957 estão sem nacionalidade e precisam de conferência. Restam 95.168
 ## 7. Decisões
 
 1. Recorte do piloto: 15,5 mil (recomendado), 58 mil ou 95 mil.
-2. ~~Completar já o que é nosso (§3), só no app local~~: feito em 25/12/2026 (CA-48.5, CA-48.6). Falta decidir se vai ao site.
+2. ~~Completar já o que é nosso (§3), só no app local~~: feito e publicado em 25/12/2026 (CA-48.5 a CA-48.7).
 3. Depois do piloto, ampliar por etapas ou parar nele.

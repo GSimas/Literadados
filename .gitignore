@@ -20,4 +20,3 @@ node_modules/
 
 # Cópia de trabalho do BAU (coleta.py bau): sem licença aberta, não vai para o repositório
 dados/coleta/bau/bruto/
-web/bau.json

@@ -10,7 +10,7 @@
   python coleta.py ufsc [--forcar]  # autores do acervo da UFSC nascidos no Brasil → dados/autor_ufsc.csv (RF-42; uns 50 min, por causa do limite da Wikipédia)
   python coleta.py autores_wikidata [UF] [--forcar]  # autores literários do Wikidata que faltam aqui → dados/autor_wikidata.csv (RF-46; com a UF, só aquele estado)
   python coleta.py bau          # obras literárias brasileiras do BAU, pela API pública → dados/coleta/bau/bruto/ (fora do git; umas 4 h, por causa do limite de 500 pedidos por hora)
-  python coleta.py bau_perfis   # ano, editora e livros do BAU para quem já está na base → web/bau.json (fora do git; só o app local usa)
+  python coleta.py bau_perfis   # ano, editora e livros do BAU para quem já está na base → web/bau/*.json
   python coleta.py malha        # limites das UFs (IBGE, malha mínima) → web/br-uf.json
 """
 import collections
@@ -2251,8 +2251,8 @@ def bau_casar(pessoas, obras, autoria, indicacoes, com_ano, works) -> dict:
                 if falta_ano or falta_ed and len(w["editoras"]) == 1:
                     nossas[o] = [w["ano"] if falta_ano else None, casas(w) if falta_ed and len(w["editoras"]) == 1 else "", w["slug"]]
         if comuns:
-            outros = {}  # um por título, com o ano mais antigo
-            for w in sorted((w for w in achados if w["id"] not in comuns), key=lambda w: (w["ano"] or 9999, w["id"])):
+            outros = {}  # um por título, com o ano mais antigo; só autopublicado fica fora: é onde os homônimos se misturam
+            for w in sorted((w for w in achados if w["id"] not in comuns and casas(w) != "Autopublicação"), key=lambda w: (w["ano"] or 9999, w["id"])):
                 outros.setdefault(slug(w["titulo"]), [w["titulo"], w["ano"], casas(w), w["slug"]])
             if outros:
                 livros[p["id"]] = sorted(outros.values(), key=lambda l: (-(l[1] or 0), slug(l[0])))
@@ -2269,8 +2269,15 @@ def bau_perfis():
     if not works:
         raise SystemExit("sem a cópia de trabalho: rode antes coleta.py bau")
     r = bau_casar(ler("pessoa"), ler("obra"), ler("autoria"), ler("indicacao"), {a["obra_id"] for a in ler("obra_ano")}, works.values())
-    r["consultado_em"] = datetime.date.fromtimestamp(max(a.stat().st_mtime for a in arqs)).isoformat()
-    (RAIZ / "web" / "bau.json").write_text(json.dumps(r, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    consulta = datetime.date.fromtimestamp(max(a.stat().st_mtime for a in arqs)).isoformat()
+    pasta, partes = RAIZ / "web" / "bau", {"obras": r["obras"]} | {p["id"][0]: {} for p in ler("pessoa")}
+    for pid, livros in r["pessoas"].items():
+        partes[pid[0]][pid] = livros  # um arquivo por letra: o perfil não baixa os livros de todo mundo
+    pasta.mkdir(exist_ok=True)
+    for velho in pasta.glob("*.json"):
+        velho.unlink()
+    for nome, itens in partes.items():
+        (pasta / f"{nome}.json").write_text(json.dumps({"consultado_em": consulta, "itens": itens}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{sum(bool(o[0]) for o in r['obras'].values())} obras com ano, {sum(bool(o[1]) for o in r['obras'].values())} com editora; "
           f"{len(r['pessoas'])} pessoas com {sum(map(len, r['pessoas'].values()))} outros livros")
 
