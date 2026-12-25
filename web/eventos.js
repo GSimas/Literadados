@@ -1,6 +1,7 @@
 // Módulo Eventos (spec RF-35, design D41): eventos literários do Brasil, edições passadas e futuras. Dados em eventos.json.
 import * as M from "./metricas.js";
 import { $, $$, fmt, esc, css, largura, tabela, dica, desenhar, vazio, estilo, carregarGraficos, melhorarSelect, botaoExportarGrafico, textoSobre, luzNosBlocos, fecharPerfilAoClicarFora, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
+import { deEventos } from "./cadastro-perfil.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { montarDiadorim } from "./diadorim.js";
@@ -9,17 +10,11 @@ import { montarExportacao } from "./exportar.js";
 const J = await fetch("eventos.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const pad = (n) => String(n).padStart(2, "0");
 const d = new Date(), HOJE = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;  // data local do navegador (DB-10)
-const EV = new Map((J?.eventos ?? []).map((e) => [e.id, e]));
+const { EV, SIT_ROT, dataBR, periodo, cidade, cidadeLink, perfil, linhaDoTempo } = deEventos(J);
 const R = J ? M.resumoEventos(J, HOJE) : null;
 const ANO_PADRAO = R?.anos.includes(d.getFullYear()) ? d.getFullYear() : R?.anos.at(-1);
 let filtro = J ? M.eventosDeTexto(location.search, ANO_PADRAO) : null;
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const SIT_ROT = { ...M.SITUACOES_EVENTO, a_conferir: "Prevista, a conferir" };
-const dataBR = (s) => new Date(`${s}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
-const periodo = (e) => (e.inicio === e.fim ? dataBR(e.inicio) : `${dataBR(e.inicio)} a ${dataBR(e.fim)}`) + ` de ${e.fim.slice(0, 4)}`;
-const cidade = (c) => (J.municipios[c] ? `${J.municipios[c][0]} (${J.municipios[c][1]})` : c);
-const cidadeLink = (c) => linkMunicipio(J.municipios[c] && c, cidade(c));
-const link = (u, t) => (u ? `<a href="${esc(u)}" rel="noopener" target="_blank">${t}</a>` : "");
 
 function renderNumeros() {
   if (!J) { $("#eventos-kpis").innerHTML = `<p class="vazio">Ainda não há eventos no cadastro.</p>`; return; }
@@ -134,42 +129,12 @@ async function renderMapa(eds) {
   el.replaceChildren(svg.node(), botaoExportarGrafico());
 }
 
-// ---------- perfil de evento (CA-35.6) ----------
-async function perfil(id) {
-  const ev = EV.get(id);
-  if (!ev) return null;
-  const eds = J.edicoes.filter((e) => e.evento === id).sort((a, b) => b.inicio.localeCompare(a.inicio));
-  const hom = (e) => J.homenageados.filter((h) => h.evento === id && h.inicio === e.inicio)
-    .map((h) => (h.pessoa_id ? `<a href="premios.html#/pessoa/${esc(h.pessoa_id)}">${esc(h.nome)}</a>` : esc(h.nome))).join(", ");
-  const linhas = eds.map((e) => `<tr><td>${esc(e.numero ? `${e.numero}ª` : "")}</td><td>${esc(periodo(e))}</td><td>${cidadeLink(e.municipio)}${e.local ? ` · ${esc(e.local)}` : ""}</td>
-    <td>${esc(e.tema ?? "")}${hom(e) ? `<br><span class="muted pequeno">Homenagem: ${hom(e)}</span>` : ""}</td>
-    <td>${esc(SIT_ROT[M.situacaoEvento(e, HOJE)])}${e.formato && e.formato !== "presencial" ? ` · ${esc(e.formato)}` : ""}</td>
-    <td class="num">${e.publico ? `${fmt(e.publico)} ${link(e.publico_fonte, "(fonte)")}` : ""}</td><td>${link(e.fonte, "fonte")}</td></tr>`).join("");
-  return `<header class="perfil-cab simples"><p class="sobretitulo">${esc(M.TIPOS_EVENTO[ev.tipo])} · ${cidadeLink(ev.municipio)}</p><h2 id="perfil-nome">${esc(ev.nome)}</h2>
-    <p>${ev.organizador ? `Organização: ${esc(ev.organizador)} · ` : ""}${ev.ano_inicio ? `desde ${ev.ano_inicio} · ` : ""}${fmt(eds.length)} edição(ões) no cadastro
-    ${ev.site ? ` · ${link(ev.site, "site")}` : ""}</p></header>
-    <div class="perfil-lugar"><div class="grafico" id="g-evento-linha"></div>
-    <div class="tabela-exportavel"><div class="rolagem"><table class="tabela"><thead><tr><th scope="col">Edição</th><th scope="col">Datas</th><th scope="col">Onde</th>
-    <th scope="col">Tema e homenagem</th><th scope="col">Situação</th><th class="num" scope="col">Público</th><th scope="col">Fonte</th></tr></thead><tbody>${linhas}</tbody></table></div></div>
-    <p class="muted pequeno">Fonte do cadastro: ${link(ev.fonte, "página consultada")} · conferido em ${new Date(`${ev.verificado_em}T12:00:00`).toLocaleDateString("pt-BR")}.</p></div>`;
-}
-async function linhaDoTempo(id) {
-  const el = document.getElementById("g-evento-linha");
-  const eds = J.edicoes.filter((e) => e.evento === id).map((e) => ({ ...e, ano: +e.inicio.slice(0, 4), sit: SIT_ROT[M.situacaoEvento(e, HOJE)] }));
-  if (!el || eds.length < 2) return;
-  await carregarGraficos();
-  // Eixo de anos inteiros (sem rótulos repetidos quando há poucas edições), no máximo ~12 rótulos.
-  const [a0, a1] = d3.extent(eds, (e) => e.ano), passo = Math.max(1, Math.ceil((a1 - a0 + 1) / 12));
-  desenhar(el, Plot.plot({ ...estilo(), width: largura(el), height: 120, marginLeft: 24, marginRight: 24,
-    x: { label: null, tickFormat: "d", domain: [a0 - 0.5, a1 + 0.5], ticks: d3.range(a0, a1 + 1, passo) }, y: { axis: null },
-    color: { legend: true, domain: Object.values(SIT_ROT) },
-    marks: [Plot.ruleY([0], { stroke: css("--borda") }), Plot.dot(eds, { x: "ano", y: () => 0, r: 6, fill: "sit", tip: true, title: (e) => `${e.ano}: ${periodo(e)}\n${e.sit}` })] }));
-}
+// ---------- perfil de evento (CA-35.6), em cadastro-perfil.js ----------
 let fundo = "";
 async function rota() {
   const m = location.hash.match(/^#\/evento\/([\w-]+)$/), dlg = $("#perfil");
   if (!m || !J) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
-  const html = await perfil(m[1]);
+  const html = perfil(m[1]);
   if (!html) return;
   $("#perfil-corpo").innerHTML = html;
   if (!dlg.open) dlg.showModal();

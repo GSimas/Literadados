@@ -644,6 +644,9 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   é o único lugar que escolhe o HTML de cada perfil, usado pela janela e pela rota de `app.js`. `busca.js` e `municipio.js` o importam sob demanda, e ele só então lê `dados.json`: nenhuma página fica mais pesada.
   `metricas.rotaDePerfil(url)` reconhece o endereço com e sem `.html` (o Cloudflare tira a extensão). Os perfis do mapeamento saíram de `mapeamento.js` para `mapeamento-perfil.js`. Os arquivos lidos pelos perfis têm
   caminho absoluto (`/capas.json`, `/fotos/…`), porque a janela também abre em páginas de subpasta, como `/pessoas/<id>/`.
+  **Ampliação (CA-44.4, 2026-12-24):** o mesmo ouvinte de clique que abre municípios em toda página (`municipio.js`) trata os outros perfis. `rotaDePerfil` reconhece também os módulos e as páginas estáticas, e
+  `enderecoDePerfil` dá o endereço único de cada um. Os perfis de evento, concurso, clube, livraria e estado (Leitura) saíram dos painéis para `cadastro-perfil.js`, com o mesmo HTML nos dois lugares. O endereço da página
+  não muda; no painel dono do perfil, vale a rota dele. `dados.json` traz em `editoras[].cen` quem só publicou pela editora no Cenário.
 - **D61** Módulo Clubes do livro (RF-45, DB-32 a DB-38, 2026-12-23).
   - Uma tabela só: `clube`, a mesma do Cenário (RF-34), com colunas novas. `clubes.html` + `clubes.js` seguem o módulo Concursos (D59); funções puras em `metricas.js`, páginas no `seo.py`. Sem dependência nova.
   - Origem dos dados: Florianópolis continua em `dados/coleta/mapeamento/4205407/clubes.csv`; o resto do país fica em `dados/coleta/clubes/clubes.csv`, com cidade e UF por nome. `coleta.py mapeamento` junta os dois em `dados/clube.csv`. O que falta provar fica em `dados/coleta/clubes/pistas.csv`, fora do site.
@@ -659,4 +662,15 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   - **Decisões** em `dados/coleta/autores-wikidata/decisoes.csv` (`entra`, `nao_entra` ou `ja_esta`, com gêneros e motivo) e `excluidos.csv` (só o código). `revisar.csv` é refeito a cada coleta e mostra também quem ficou de fora.
   - **Saída.** Nenhum arquivo novo: `exportar_ufsc` junta as duas tabelas em `autores-ufsc/<UF>.json` e `busca.json`. A linha do Wikidata tem `obras` vazio e os gêneros no fim; a fonte sai do endereço. Estado sem ninguém do Wikidata continua com o bloco de antes. No bloco único do município, quem já está na lista de Prêmios ao lado não se repete.
   - **Repetidos.** `_grafia` reduz o nome a palavras sem as diferenças de grafia antiga; `suspeito` decide quem espera leitura (CA-46.6). A regra não pega tudo: depois de cada coleta grande, faça uma busca mais larga antes de gravar as decisões.
-  - **Diadorim** só recebe a tabela na T65.5; até lá, `test_contexto_e_banco_por_modulo` tem essa exceção.
+  - **Diadorim (CA-46.12).** `REGRAS_WIKIDATA` acompanha `REGRAS_UFSC` nos três prompts. A trava de `validarSQL` e o crédito de `referencias` valem para as duas tabelas. A skill `acervo` passou a se chamar "Outros autores"; o código dela não mudou.
+- **D63** Lista única de autores (RF-47, 2026-12-24). `seo.lista_autores` monta a lista; a página `/pessoas/` e o cartão do portal contam por ela, e por isso não divergem.
+  - **Sem página por pessoa.** Seriam mais 14 mil arquivos: o site já tem 12 mil, e o Cloudflare aceita 20 mil no plano gratuito.
+  - **Uma página só**, para a busca do navegador achar qualquer nome. São 2,5 MB (360 KB comprimidos) e 0,13 s para desenhar. Não use `content-visibility`: a altura estimada fazia o link da letra M parar na J.
+  - **Animação das letras:** com a altura animada na abertura, o link `#letra-M` abria a letra sem rolar até ela. Por isso, só nessa abertura (`:target`), a altura muda de uma vez e quem se anima é a lista.
+- **D64** Dados do BAU (RF-48, 2026-12-24). `coleta.py bau` grava em `dados/coleta/bau/bruto/` (ignorado pelo git); para refazer uma parte, apague o arquivo dela.
+  - **Rota.** `/v1/works`, 200 obras por pedido. `/v1/works/editions` traz ISBN e páginas, mas só 50 por pedido.
+  - **Corte de 10.000.** A leitura vai pelas duas pontas do alfabeto, por ano de edição e, para obra sem ano, por editora: na ordem do ano, os sem ano ficam no fim. O filtro `author` procura trecho do nome e é lento; não use.
+  - **Nacionalidade.** `bb_author` ausente não quer dizer estrangeiro. Nos contos, 97 de 497 autores estavam sem ela: Saramago e Tchekhov, mas também Samuel Rawet e Kledir Ramil. Obra traduzida às vezes vem com português como idioma original.
+  - **Nome repetido.** A mesma pessoa aparece com grafias e ids diferentes (João Anzanello Carrascoza tem três).
+  - **Quem já está na base.** `coleta.py bau_perfis` gera `web/bau.json` a partir da cópia de trabalho. `ligarBau` (`ui.js`) só importa `bau.js` em localhost; para publicar, tire essa condição e o arquivo do `.gitignore`.
+  - **Ano.** De 836 obras com ano no BAU, 349 tinham ano posterior ao prêmio em mais de um: é reedição. Dentro do limite de um ano, 75 de 94 batem com o ano já conferido em outra fonte, com até um ano de diferença; fora dele, 1 de 224.

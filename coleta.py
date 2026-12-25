@@ -9,14 +9,18 @@
   python coleta.py editoras_novas  # editoras que apareceram no SNEL e no Wikidata → dados/coleta/editoras/novas.csv (RF-37)
   python coleta.py ufsc [--forcar]  # autores do acervo da UFSC nascidos no Brasil → dados/autor_ufsc.csv (RF-42; uns 50 min, por causa do limite da Wikipédia)
   python coleta.py autores_wikidata [UF] [--forcar]  # autores literários do Wikidata que faltam aqui → dados/autor_wikidata.csv (RF-46; com a UF, só aquele estado)
+  python coleta.py bau          # obras literárias brasileiras do BAU, pela API pública → dados/coleta/bau/bruto/ (fora do git; umas 4 h, por causa do limite de 500 pedidos por hora)
+  python coleta.py bau_perfis   # ano, editora e livros do BAU para quem já está na base → web/bau.json (fora do git; só o app local usa)
   python coleta.py malha        # limites das UFs (IBGE, malha mínima) → web/br-uf.json
 """
 import collections
 import concurrent.futures
 import csv
+import datetime
 import functools
 import difflib
 import glob
+import gzip
 import hashlib
 import html
 import itertools
@@ -26,6 +30,7 @@ import subprocess
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -1765,7 +1770,7 @@ def linhas_ufsc(achados, nomes_mun, pessoas, wiki, decisoes, excluidos, hoje) ->
             continue
         nomes_a = [n.strip() for n in html.unescape(a["nome"]).replace("\\'", "'").split(";") if n.strip()]  # a fonte junta as variantes com ";"
         nome = _nome_literario(i, nomes_a[0])
-        if max(map(len, slug(nome).split("-"))) < 2 or "ilegivel" in slug(nome):  # "* * *", "F. L.": obra sem autoria identificada, não uma pessoa
+        if max(map(len, slug(nome).split("-"))) < 2 or "ilegivel" in slug(nome) or nome.startswith("["):  # "* * *", "F. L.", "[não identificado]": obra sem autoria identificada, não uma pessoa
             continue
         avisar = lambda motivo, pid="": revisar.append({"id": i, "nome": nome, "motivo": motivo, "pessoa_id": pid})
         anos = {}
@@ -2096,6 +2101,180 @@ def linhas_wikidata(achados, textos, pessoas, da_ufsc, wiki, decisoes, nomes_mun
     return linhas, revisar
 
 
+# ---------- BAU (Banco de Acervos Unificado), API pública: https://kafka.com.br/docs/bau/api/ ----------
+BAU = "https://meta.kafka.com.br"
+BAU_GENEROS = ["novel", "short_stories", "poetry", "essay", "comics", "childrens"]
+BAU_ANOS = [(1, 2019), *((a, a) for a in range(2020, 2027)), (2027, 9999)]
+
+
+def _bau_get(caminho: str) -> dict:
+    """GET na API, no ritmo de 500 pedidos por hora do acesso sem token. 503 = busca ainda em cálculo: espera o Retry-After e repete."""
+    for _ in range(12):
+        time.sleep(max(0, _bau_get.livre - time.monotonic()))
+        _bau_get.livre = time.monotonic() + 7.3
+        try:
+            with urllib.request.urlopen(urllib.request.Request(BAU + caminho, headers={"User-Agent": "dados-literarios/1.0"}), timeout=90) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 422 and b"SearchWindowExceeded" in e.read():
+                return {"results": [], "next": None}
+            if e.code not in (429, 500, 502, 503, 504):
+                raise
+            time.sleep(int(e.headers.get("Retry-After") or 15))
+        except (TimeoutError, urllib.error.URLError):
+            time.sleep(30)
+    raise SystemExit(f"BAU sem resposta: {caminho}")
+
+
+_bau_get.livre = 0.0
+
+
+def bau_enxuta(o: dict) -> dict:
+    """Só os fatos bibliográficos de uma obra: sem sinopse, capa, foto nem preço."""
+    return {"id": o["id"], "slug": o["slug"], "titulo": o["original_title"], "idioma": o["original_language"], "genero": o["genre"], "ano": o["first_published_year"],
+            "base": o["brazilian_basis"], "fonte": o["source"]["class"], "creditos": [[c["person"], c["name"], c["role"]] for c in o["credits"]],
+            "editoras": [[c["id"], c["name"]] for c in o["publishers"]], "selos": [[c["id"], c["name"]] for c in o["imprints"]]}
+
+
+def bau_fatia(get, filtros: dict, obras: dict, sort="title", inicio=0) -> bool:
+    """Lê uma busca até o fim ou até a janela de 10.000 e guarda em `obras`. Devolve se a janela cortou a lista."""
+    url, lidas = "/v1/works?" + urllib.parse.urlencode({"scope": "brazilian", "size": 200, **filtros, "sort": sort, "cursor": inicio}), inicio
+    ano = filtros.get("year_from") if filtros.get("year_from") == filtros.get("year_to") else None  # a fatia de um ano só diz o ano da edição
+    while url:
+        d = get(url)
+        repetidas = 0
+        for o in d["results"]:
+            repetidas += o["id"] in obras
+            guardada = obras.setdefault(o["id"], bau_enxuta(o))
+            guardada["ano"] = guardada["ano"] or ano
+        lidas += len(d["results"])
+        if sort == "title_desc" and repetidas == len(d["results"]):
+            return False  # encontrou a leitura feita na outra ordem
+        url = d["next"]
+    return lidas >= 10000
+
+
+def bau_genero(get, genero: str, propria: str) -> dict:
+    """Todas as obras de um gênero, com (`yes`) ou sem (`no`) autopublicação. A busca para em 10.000, então a leitura vai por ano de edição e,
+    para quem não tem ano, por editora: na ordem do ano, os sem ano ficam no fim."""
+    f, obras = {"genre": genero, "self_published": propria}, {}
+    conta = lambda **k: get("/v1/works?" + urllib.parse.urlencode({"scope": "brazilian", "size": 1, **f, **k}))["count"]
+    total = get("/v1/stats?" + urllib.parse.urlencode({"metric": "works", "by": "genre", "scope": "brazilian", **f}))["total"]["value"]
+    if bau_fatia(get, f, obras):  # as duas pontas do alfabeto; também revelam editoras que só têm obra sem ano
+        bau_fatia(get, f, obras, "title_desc")
+    if total <= 20000:
+        return obras
+    for de, ate in BAU_ANOS:
+        g = {**f, "year_from": de, "year_to": ate}
+        if bau_fatia(get, g, obras):
+            bau_fatia(get, g, obras, "title_desc")
+    # ponytail: fica de fora obra sem ano do meio do alfabeto quando é autopublicada ou de editora que não apareceu até aqui; o total impresso mostra quantas
+    casas = sorted({c[0] for o in obras.values() for c in o["editoras"]}) if propria == "no" else []
+    lotes = [casas[i:i + 50] for i in range(0, len(casas), 50)]
+    while lotes:
+        lote = lotes.pop()
+        k = {"publisher": ",".join(lote)}
+        n = conta(**k)
+        if n["kind"] != "exact" and len(lote) > 1:
+            lotes += [lote[:len(lote) // 2], lote[len(lote) // 2:]]
+            continue
+        com_ano = conta(**k, year_from=1)["n"]
+        if com_ano < n["n"]:
+            bau_fatia(get, {**f, **k}, obras, "year", com_ano)
+    print(f"  {genero} {propria}: {len(obras)} de {total}", flush=True)
+    return obras
+
+
+def bau_lista(get, rota: str) -> list[dict]:
+    """Uma lista inteira (editoras, selos, prêmios, eventos), sem imagem, descrição, CNPJ nem rede social."""
+    linhas, url = [], f"/v1/{rota}{'&' if '?' in rota else '?'}size=200"
+    fora = {"image", "images", "description", "identifiers", "social"}
+    limpa = lambda x: {k: limpa(v) for k, v in x.items() if k not in fora} if isinstance(x, dict) else [limpa(v) for v in x] if isinstance(x, list) else x
+    while url:
+        d = get(url)
+        linhas += limpa(d["results"])
+        url = d["next"]
+    return linhas
+
+
+def bau():
+    pasta = BRUTO / "bau" / "bruto"
+    pasta.mkdir(parents=True, exist_ok=True)
+
+    def guardar(nome: str, ler_tudo):
+        arq = pasta / f"{nome}.jsonl.gz"
+        if arq.exists():
+            return  # para refazer, apague o arquivo
+        linhas = ler_tudo()
+        tmp = arq.with_suffix(".tmp")
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
+            f.writelines(json.dumps(o, ensure_ascii=False) + "\n" for o in linhas)
+        tmp.rename(arq)
+        print(time.strftime("%H:%M"), nome, len(linhas), flush=True)
+
+    for genero, propria in itertools.product(BAU_GENEROS, ("no", "yes")):
+        guardar(f"{genero}-{propria}", lambda: list(bau_genero(_bau_get, genero, propria).values()))
+    for nome, rota in (("premios", "prizes"), ("eventos", "events"), ("selos", "imprints"), ("editoras", "organizations?profile=pk_publisher&country=BR")):
+        guardar(nome, lambda: bau_lista(_bau_get, rota))
+
+
+def _bau_mesmo_titulo(a: str, b: str) -> bool:
+    """Iguais, ou uma fonte traz o subtítulo e a outra, não. Dois subtítulos diferentes são dois livros."""
+    curto = lambda t: slug(re.split(r": | - ", t)[0])
+    return slug(a) in (slug(b), curto(b)) or slug(b) == curto(a)
+
+
+def bau_casar(pessoas, obras, autoria, indicacoes, com_ano, works) -> dict:
+    """O que o BAU acrescenta a quem já está na base (CA-48.5): {"obras": {id: [ano, editora, ficha]}, "pessoas": {id: [[título, ano, editora, ficha]]}}.
+    Só entra a pessoa que tem o mesmo nome e pelo menos um livro em comum. Ano e editora só saem de edição que já existia
+    até um ano depois da primeira indicação: mais nova que isso, é reedição. Com várias editoras, não dá para saber qual é a dela."""
+    por_nome, titulo, dela, limite = collections.defaultdict(dict), {o["id"]: o for o in obras}, collections.defaultdict(set), {}
+    for w in works:
+        for _, nome, papel in w["creditos"]:
+            if papel in ("A01", "A02"):
+                por_nome[slug(nome)][w["id"]] = w
+    for a in autoria:
+        if a["papel"] == "autor":
+            dela[a["pessoa_id"]].add(a["obra_id"])
+    for i in indicacoes:
+        limite[i["obra_id"]] = min(limite.get(i["obra_id"], 9999), int(i["ano"]) + 1)
+    casas = lambda w: " / ".join(dict.fromkeys(n for _, n in w["editoras"]))
+    nossas, livros = {}, {}
+    for p in pessoas:
+        achados, comuns = list(por_nome.get(slug(p["nome"]), {}).values()), set()
+        for o in dela[p["id"]]:
+            iguais = [w for w in achados if _bau_mesmo_titulo(titulo[o]["titulo"], w["titulo"])]
+            comuns |= {w["id"] for w in iguais}
+            da_epoca = sorted((w for w in iguais if w["ano"] and w["ano"] <= limite.get(o, 0)), key=lambda w: (w["ano"], w["id"]))
+            if da_epoca:
+                w, falta_ano, falta_ed = da_epoca[0], not titulo[o]["ano_publicacao"] and o not in com_ano, not titulo[o]["editora_id"]
+                if falta_ano or falta_ed and len(w["editoras"]) == 1:
+                    nossas[o] = [w["ano"] if falta_ano else None, casas(w) if falta_ed and len(w["editoras"]) == 1 else "", w["slug"]]
+        if comuns:
+            outros = {}  # um por título, com o ano mais antigo
+            for w in sorted((w for w in achados if w["id"] not in comuns), key=lambda w: (w["ano"] or 9999, w["id"])):
+                outros.setdefault(slug(w["titulo"]), [w["titulo"], w["ano"], casas(w), w["slug"]])
+            if outros:
+                livros[p["id"]] = sorted(outros.values(), key=lambda l: (-(l[1] or 0), slug(l[0])))
+    return {"obras": dict(sorted(nossas.items())), "pessoas": livros}
+
+
+def bau_perfis():
+    arqs, works = sorted((BRUTO / "bau" / "bruto").glob("*-*.jsonl.gz")), {}
+    for arq in arqs:
+        with gzip.open(arq, "rt", encoding="utf-8") as f:
+            for l in f:
+                w = json.loads(l)
+                works.setdefault(w["id"], w)
+    if not works:
+        raise SystemExit("sem a cópia de trabalho: rode antes coleta.py bau")
+    r = bau_casar(ler("pessoa"), ler("obra"), ler("autoria"), ler("indicacao"), {a["obra_id"] for a in ler("obra_ano")}, works.values())
+    r["consultado_em"] = datetime.date.fromtimestamp(max(a.stat().st_mtime for a in arqs)).isoformat()
+    (RAIZ / "web" / "bau.json").write_text(json.dumps(r, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{sum(bool(o[0]) for o in r['obras'].values())} obras com ano, {sum(bool(o[1]) for o in r['obras'].values())} com editora; "
+          f"{len(r['pessoas'])} pessoas com {sum(map(len, r['pessoas'].values()))} outros livros")
+
+
 def autores_wikidata():
     """Autores literários brasileiros do Wikidata que não estão no site (RF-46): coleta.py autores_wikidata [UF] [--forcar]. Só à mão."""
     so_uf, forcar = next((x for x in sys.argv[2:] if re.fullmatch("[A-Z]{2}", x)), ""), "--forcar" in sys.argv
@@ -2141,6 +2320,6 @@ def autores_wikidata():
 
 
 if __name__ == "__main__":
-    {"ufsc": ufsc, "autores_wikidata": autores_wikidata, "leitura": leitura, "mapeamento": mapeamento, "livrarias": livrarias, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
+    {"bau": bau, "bau_perfis": bau_perfis, "ufsc": ufsc, "autores_wikidata": autores_wikidata, "leitura": leitura, "mapeamento": mapeamento, "livrarias": livrarias, "eventos": eventos, "normalizar": normalizar, "wikidata": wikidata, "aplicar_wikidata": aplicar_wikidata,
      "aplicar_pessoas": aplicar_pessoas, "verificar": verificar, "midia": midia, "malha": malha, "miniaturas": miniaturas, "capas": capas, "imagens": imagens, "contexto": contexto,
      "territorio": territorio, "malha_municipios": malha_municipios, "malha_cidade": malha_cidade, "editoras_novas": editoras_novas, "editoras_wikidata": editoras_wikidata, "anos": anos}[sys.argv[1]]()

@@ -70,6 +70,7 @@ def test_licenca_em_toda_resposta_e_tabela():
     assert "NUPILL/UFSC, com crédito" in pagina and "https://literaturabrasileira.ufsc.br/" in pagina  # CA-42.12
     sobre = (WEB / "sobre.html").read_text(encoding="utf-8")
     assert 'id="acervo-ufsc"' in sobre and "literaturabrasileira.ufsc.br" in sobre
+    assert 'id="autores-wikidata"' in sobre and seo.LICENCA_TABELA["autor_wikidata"] == "CC0 (Wikidata)" and "<code>autor_wikidata</code>" in pagina  # CA-46.12
     assert 'id="licenca"' in pagina and "dado sensível" in pagina and "a definir" not in (WEB / "api" / "index.html").read_text(encoding="utf-8")
     assert (RAIZ / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
     dados = (RAIZ / "LICENSE-DADOS.md").read_text(encoding="utf-8")

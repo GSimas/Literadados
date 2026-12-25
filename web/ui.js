@@ -44,6 +44,12 @@ export function avisoPremios(el, L) {
   p.textContent = `Este gráfico junta ${ps.length} prêmios (${ps.map(([k, n]) => `${NOME_PREMIO[k] ?? k}: ${fmt(n)} participações`).join("; ")}), `
     + "com formatos e períodos diferentes. Para comparar, escolha um prêmio por vez no filtro.";
 }
+// Dados do BAU (RF-48, CA-48.6): só no app local, até o mantenedor decidir publicar.
+export const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname);
+export const ligarBau = async (raiz, tipo, id) => {
+  if (!LOCAL) return; // o ponto e vírgula antes do import() também tira o módulo do pré-carregamento (seo._IMPORT)
+  await import("./bau.js").then((m) => m.ligar(raiz, tipo, id)).catch((e) => console.error(e));
+};
 // dados.json e, se houver, as partes de outros prêmios (dados-<prêmio>.json, CA-26.14), carregadas em paralelo.
 export async function carregarDados(base = "") {
   const ler = (arq) => fetch(`${base}${arq}`).then((r) => { if (!r.ok) throw new Error(`${arq}: HTTP ${r.status}`); return r.json(); });
@@ -257,7 +263,7 @@ export const ICONE_DO_ROTULO = {
   "Pessoas": "pessoas", "Pessoas-autoras": "pessoas", "Cobertura de raça": "barras", "Estados de nascimento": "mapa", "Nascidas no Sudeste": "mapa",
   "Indicações": "lista", "Premiadas": "trofeu", "Por milhão de hab.": "barras", "Tipo de fonte": "documento",
   "Módulos e princípios": "grade", "Como contribuir": "lapis", "Prêmios: fontes e definições": "trofeu", "Raça, gênero e fotos": "fala", "Cobertura e referências": "lista",
-  "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario", "Acervo da UFSC": "pessoas",
+  "Leitura": "livro", "Cenário de Florianópolis": "local", "Eventos": "calendario", "Acervo da UFSC": "pessoas", "Autores do Wikidata": "pessoas",
   "Concursos literários": "lapis", "Concursos": "lapis", "Inscrições abertas": "relogio", "Gratuitos": "etiqueta", "Com prêmio em dinheiro": "trofeu", "Maior prêmio, valor mediano": "barras",
   "Obras": "livro", "De grupo editorial": "camadas", "Ano de publicação conferido": "relogio",
 };

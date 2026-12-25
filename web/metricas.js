@@ -852,8 +852,8 @@ export function perfilEditora(linhas, nome) {
     porPremio, porAno,
     obras: ind.map((l) => ({ premio: l.premio, premio_nome: l.premio_nome, ano: l.ano, categoria: l.categoria, nome_original: l.nome_original, obra_id: l.obra_id,
       titulo: l.titulo, colocacao: l.colocacao ?? null, lista_curta: l.lista_curta ?? 0, premiada: !!l.premiada, autores: pessoasDe(`${l.premio}|${l.ano}|${l.nome_original}|${l.obra_id}`) })),
-    maisPublicados: [...autoresPorPessoa].map(([id, n]) => ({ id, nome: nomes.get(id), indicacoes: n }))
-      .sort((a, b) => b.indicacoes - a.indicacoes || a.nome.localeCompare(b.nome, "pt-BR")).slice(0, 12),
+    autores: [...autoresPorPessoa].map(([id, n]) => ({ id, nome: nomes.get(id), indicacoes: n }))
+      .sort((a, b) => b.indicacoes - a.indicacoes || a.nome.localeCompare(b.nome, "pt-BR")),
   };
 }
 
@@ -1191,7 +1191,7 @@ export function expandirObras(J) {
 }
 // Fonte do ano coletado (DB-16): [nome, página].
 export const fonteAno = (af) => (!af ? null : af.startsWith("ol:") ? ["Open Library", `https://openlibrary.org/works/${af.slice(3)}`]
-  : af.startsWith("gb:") ? ["Google Books", `https://books.google.com/books?id=${af.slice(3)}`] : ["fonte", af]);
+  : af.startsWith("gb:") ? ["Google Books", `https://books.google.com/books?id=${af.slice(3)}`] : af.startsWith("bau:") ? ["BAU", `https://bau.kafka.com.br/livros/${af.slice(4)}`] : ["fonte", af]);
 export const VAZIO_OBRAS = { q: "", ano: "", ed: "", uf: "", pr: "", cat: "" };
 export function filtrarObras(J, obras, f = {}) {
   const q = normalizar(f.q), ano = f.ano ? +f.ano : null, uf = (o) => J.editoras[o.ed]?.[2];
@@ -1232,11 +1232,27 @@ export function obrasParaTexto(f) {
 
 // ---------- perfil de município em qualquer página (RF-41, D53) ----------
 // Código IBGE de um endereço de perfil (#/municipio/<código> ou o antigo #/cidade/<código>); null se não for um.
-// Endereço de um perfil dos prêmios ou do mapeamento → { pagina, mapa, tipo, chave }, ou null (RF-44). O site no ar tira o ".html".
+// Endereço de um perfil → { pagina, mapa, tipo, chave }, ou null (RF-44). O site no ar tira o ".html"; a página estática de um
+// registro (/pessoas/<id>/) vale como o perfil dele no painel.
+const MAPA_PADRAO = "4205407";
+const TIPOS_PERFIL = { premios: "pessoa|obra|editora|uf|regiao|edicao", mapeamento: "pessoa|obra|editora|livraria|clube", leitura: "uf", eventos: "evento", concursos: "concurso",
+  clubes: "clube", livrarias: "livraria", editoras: "editora" };
+const ESTATICAS = [[/^\/pessoas\/([^/]+)\/$/, "premios", "pessoa"], [/^\/editoras\/([^/]+)\/$/, "premios", "editora"], [/^\/estados\/([A-Z]{2})\/$/, "premios", "uf"],
+  [/^\/premios\/([^/]+\/\d{4})\/$/, "premios", "edicao"], [/^\/eventos\/([^/]+)\/$/, "eventos", "evento"], [/^\/concursos\/([^/]+)\/$/, "concursos", "concurso"],
+  [/^\/clubes\/([^/]+)\/$/, "clubes", "clube"], [/^\/livrarias\/[^/]+\/[^/]+\/([^/]+)\/$/, "livrarias", "livraria"],
+  ...["pessoa", "livraria", "clube"].map((t) => [new RegExp(`^/mapeamento/[^/]+/${t}s/([^/]+)/$`), "mapeamento", t])];
 export function rotaDePerfil(url) {
-  const p = /^\/(premios|mapeamento)(?:\.html)?$/.exec(url.pathname)?.[1], h = /^#\/(pessoa|obra|editora|uf|regiao|edicao)\/(.+)$/.exec(url.hash);
-  return p && h ? { pagina: p, mapa: url.searchParams.get("m") || "4205407", tipo: h[1], chave: decodeURIComponent(h[2]) } : null;
+  const mapa = url.searchParams.get("m") || MAPA_PADRAO, p = /^\/(\w+)(?:\.html)?$/.exec(url.pathname)?.[1];
+  const h = Object.hasOwn(TIPOS_PERFIL, p ?? "") && new RegExp(`^#/(${TIPOS_PERFIL[p]})/(.+)$`).exec(url.hash);
+  if (h) return { pagina: p, mapa, tipo: h[1], chave: decodeURIComponent(h[2]) };
+  for (const [rx, pagina, tipo] of ESTATICAS) { const m = rx.exec(url.pathname); if (m) return { pagina, mapa, tipo, chave: decodeURIComponent(m[1]) }; }
+  return null;
 }
+export const mesmoPerfil = (a, b) => !!a && !!b && a.pagina === b.pagina && a.tipo === b.tipo && a.chave === b.chave;
+export const enderecoDePerfil = ({ pagina, mapa = MAPA_PADRAO, tipo, chave }) =>
+  `/${pagina}.html${mapa === MAPA_PADRAO ? "" : `?m=${mapa}`}#/${tipo}/${encodeURIComponent(chave).replaceAll("%2F", "/")}`;
+// Onde está o perfil de uma linha de editoras.json: nos prêmios, no mapeamento ou só no cadastro (sem `id`, vale o item do Wikidata).
+export const enderecoDeEditora = (e) => enderecoDePerfil({ pagina: e.ind ? "premios" : e.mapa ? "mapeamento" : "editoras", tipo: "editora", chave: e.id ?? e.wd });
 export const codigoMunicipio = (href) => /#\/(?:municipio|cidade)\/(\d{7})$/.exec(href ?? "")?.[1] ?? null;
 // Os dois primeiros dígitos do código do IBGE são a UF.
 const UF_IBGE = { 11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17: "TO", 21: "MA", 22: "PI", 23: "CE", 24: "RN", 25: "PB", 26: "PE", 27: "AL", 28: "SE", 29: "BA",

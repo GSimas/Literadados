@@ -1,6 +1,7 @@
 // Diadorim, a IA do Literadados (spec RF-12, design D20): chat flutuante no navegador, com login OpenRouter (PKCE)
 // e o modelo openrouter/free. SQL num DuckDB que roda no navegador (banco.js, D26); skills, gráficos e diagramas na D57.
 import { $, esc, fecharAnimado, BOTAO_TABELA } from "./ui.js";
+import { fonteDoAutor } from "./metricas.js";
 import { porAcoes, textoDe, copiar, ouvir, pararVoz, avaliar } from "./diadorim-acoes.js";
 // banco.js (DuckDB) só na primeira pergunta, fora da abertura da página (CA-RNF-10.6).
 const banco = () => import("./banco.js");
@@ -69,6 +70,7 @@ export const SUGESTOES_ACERVO = [
   "Quem do acervo da UFSC nasceu em Florianópolis no século XIX?",
   "Quantas pessoas do acervo da UFSC nasceram em cada estado?",
   "Quem do acervo da UFSC tem mais obras registradas?",
+  "Que cordelistas do Wikidata nasceram no Ceará?",
 ];
 export const SUGESTOES_GRAFICOS = [
   "Faça um mapa das pessoas premiadas por estado de nascimento",
@@ -203,7 +205,7 @@ export const SKILLS = {
   livrarias: { nome: "Livrarias", desc: "livrarias e sebos conferidos por cidade, e aberturas, baixas e CNPJ ativos do país", regras: REGRAS_LINK_LIVRARIAS, sugestoes: SUGESTOES_LIVRARIAS },
   clubes: { nome: "Clubes do livro", desc: "clubes de leitura do Brasil, por cidade ou on-line: formato, o que leem, custo, onde se reúnem e como entrar", regras: REGRAS_LINK_CLUBES, sugestoes: SUGESTOES_CLUBES },
   mapeamento: { nome: "Cenário de Florianópolis", desc: "cena literária de Florianópolis: livrarias e sebos, clubes do livro, editoras, autoras, autores e obras", regras: REGRAS_LINK_MAPEAMENTO, sugestoes: SUGESTOES_MAPEAMENTO },
-  acervo: { nome: "Acervo da UFSC", desc: "autoras e autores nascidos no Brasil com obra na Biblioteca Digital de Literatura da UFSC, por cidade e estado, de todas as épocas", regras: REGRAS_LINK_ACERVO, sugestoes: SUGESTOES_ACERVO },
+  acervo: { nome: "Outros autores", desc: "autoras e autores do Brasil além dos prêmios, por cidade, estado e época: acervo da Biblioteca Digital da UFSC (com número de obras) e Wikidata (com gêneros literários)", regras: REGRAS_LINK_ACERVO, sugestoes: SUGESTOES_ACERVO },
 };
 // Formas que não dependem de assunto: só sugestões na tela; as regras vão sempre no prompt.
 const FORMAS = { graficos: { nome: "Gráficos e mapas", sugestoes: SUGESTOES_GRAFICOS }, diagramas: { nome: "Diagramas", sugestoes: SUGESTOES_DIAGRAMAS } };
@@ -229,6 +231,7 @@ const GRAFICO_POR_SQL = [
   [/jurado/i, "#/grafico/juri", "Júri"],
   [/\bpremio\b\s*(?:in|<>|!=)|count\s*\(\s*distinct\s+premio/i, "#/grafico/entre-premios", "Entre prêmios"],
 ];
+const NA_FONTE = { UFSC: "na UFSC", Wikipédia: "na Wikipédia", Wikidata: "no Wikidata" };
 const DOS_PREMIOS = /\b(v_participacao|v_distincao|distincao|indicacao|jurado|categoria_edicao)\b/i;
 const PAGINA_POR_SQL = [ // de onde veio cada consulta (CA-12.19)
   [/\b(v_indicador|indicador_valor)\b/i, "leitura.html", "Leitura no Brasil"],
@@ -255,6 +258,13 @@ export function referencias(texto, consultas = []) {
     add("https://literaturabrasileira.ufsc.br/", "Biblioteca Digital de Literatura de Países Lusófonos (NUPILL/UFSC)");
     add("sobre.html#acervo-ufsc", "Método do acervo da UFSC");
   }
+  // O mesmo para os autores do Wikidata (CA-46.12).
+  const doWikidata = (c) => /\bautor_wikidata\b/i.test(c.sql);
+  if (consultas.some(doWikidata)) {
+    if (!/Wikidata/.test(corpo)) corpo += `\n\n${consultas.some(doAcervo) ? "Parte destes dados é" : "Estes dados são"} do Wikidata, um cadastro à parte dos prêmios.`;
+    add("https://www.wikidata.org/", "Wikidata");
+    add("sobre.html#autores-wikidata", "Método dos autores do Wikidata");
+  }
   for (const c of consultas) {
     const col = (nome) => c.colunas.indexOf(nome);
     const [iP, iN, iU, iR, iO, iT] = [col("pessoa_id"), col("nome"), col("uf_nascimento"), col("regiao_nascimento"), col("obra_id"), col("titulo")];
@@ -263,7 +273,7 @@ export function referencias(texto, consultas = []) {
       if (iO >= 0 && l[iO]) add(`#/obra/${l[iO]}`, iT >= 0 && l[iT] ? String(l[iT]) : String(l[iO]));
       if (iU >= 0 && l[iU] && l[iU] !== "EX") add(`#/uf/${l[iU]}`, String(l[iU]));
       if (iR >= 0 && l[iR] && l[iR] !== "Exterior") add(`#/regiao/${encodeURIComponent(l[iR])}`, String(l[iR]));
-      for (const v of l) if (typeof v === "string" && v.startsWith("https://")) add(v.split(" ; ")[0], doAcervo(c) && iN >= 0 && l[iN] ? `${l[iN]}, na UFSC` : new URL(v.split(" ; ")[0]).hostname.replace(/^www\./, ""));
+      for (const v of l) if (typeof v === "string" && v.startsWith("https://")) add(v.split(" ; ")[0], (doAcervo(c) || doWikidata(c)) && iN >= 0 && l[iN] ? `${l[iN]}, ${NA_FONTE[fonteDoAutor(v)]}` : new URL(v.split(" ; ")[0]).hostname.replace(/^www\./, ""));
     }
     if (DOS_PREMIOS.test(c.sql)) for (const [rx, href, rot] of GRAFICO_POR_SQL) if (rx.test(c.sql)) add(href, rot);
     for (const [rx, href, rot] of PAGINA_POR_SQL) if (rx.test(c.sql) && href !== `${MODULO()}.html`) add(href, rot);

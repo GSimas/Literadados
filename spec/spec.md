@@ -251,7 +251,7 @@ Cada edição (prêmio + ano) tem um perfil, como pessoas, livros e lugares.
 ### RF-29 Perfil de editora
 Cada editora tem perfil próprio, como pessoas e livros. A editora é a da indicação (a edição que concorreu, CA-26.6).
 - **CA-29.4 🧪👁** Todo perfil exibe identidade visual: logotipo oficial quando disponível, preservando suas proporções, com imagem da fonte e crédito com link; nos demais, marca tipográfica com iniciais e indicação explícita de que é uma alternativa. A marca tem alternativa textual; uma falha de carregamento revela a marca tipográfica sem imagem quebrada. O catálogo de logotipos é carregado separadamente dos dados principais.
-- **CA-29.1 🧪👁** `#/editora/<id>` mostra: nome, grupo editorial (ou independente) e sede; indicações, obras premiadas e 1º lugares, por prêmio; posição entre as editoras da base por indicações; período em que aparece; pessoas-autoras publicadas (pessoas distintas, % mulheres com n, piso de pessoas negras); gráfico de indicações por edição (premiadas e não premiadas) com tabela equivalente; as obras em ordem de ano (prêmio, categoria, autoria com link, resultado); quem mais publicou por ela. Números de uma função pura (`metricas.perfilEditora`).
+- **CA-29.1 🧪👁** `#/editora/<id>` mostra: nome, grupo editorial (ou independente) e sede; indicações, obras premiadas e 1º lugares, por prêmio; posição entre as editoras da base por indicações; período em que aparece; pessoas-autoras publicadas (pessoas distintas, % mulheres com n, piso de pessoas negras); gráfico de indicações por edição (premiadas e não premiadas) com tabela equivalente; as obras em ordem de ano (prêmio, categoria, autoria com link, resultado); **todas** as pessoas autoras com livro da editora na base, da mais indicada para a menos, com o número de indicações e as do Cenário no fim (pedido de 2026-12-24). Números de uma função pura (`metricas.perfilEditora`).
 - **CA-29.2 👁** O nome da editora vira link para o perfil no perfil de livro, no perfil de pessoa, no perfil de edição, na linha do tempo e na busca do cabeçalho; as barras do gráfico de editoras abrem o perfil.
 - **CA-29.3 🧪** Página estática `/editoras/<id>/` (RF-27) para cada editora com indicação por autoria (as outras aparecem sem link para página, e o perfil no painel diz que não há indicação), e a lista `/editoras/`, com os mesmos números (paridade testada) e JSON-LD (`Organization`).
 
@@ -270,8 +270,8 @@ Chat flutuante chamado **Diadorim**, em referência à personagem de *Grande Ser
 - **CA-12.11 👁** Configuração do modelo: a lista de **todos os modelos do OpenRouter** vem ao vivo de `GET /api/v1/models`, com busca por nome, filtros "só gratuitos" e "só com ferramentas" (ligado por padrão), preço por milhão de tokens e tamanho do contexto. O padrão é `openrouter/free`. A escolha fica salva no navegador e aparece no cabeçalho do chat.
 - **CA-12.12 🧪** Nunca resposta seca: pergunta sobre os dados respondida só com o número (menos de 25 palavras fora das fontes, com consulta feita) leva a Diadorim a insistir uma vez com o modelo, pedindo as linhas por trás do número e o contexto. Se a resposta continuar seca, o Literadados detalha sozinho a contagem (`consultaDeDetalhe`) e mostra o bloco "Quem são" (nome com link, UF, ano, categoria, obra e colocação, e a contagem por estado), marcado como contexto montado pelo Literadados. Vale para qualquer modelo.
 - **CA-12.13 🧪** Chamada de ferramenta escrita como texto (`<invoke name=…>`, `<tool_call>{…}</tool_call>`, comum em modelos gratuitos) é executada como chamada normal e nunca aparece na resposta. Na última rodada, o modelo é avisado de que não há mais consultas; se ainda assim só devolver marcação de ferramenta, a Diadorim diz que não fechou a resposta em vez de mostrar código. O campo de pergunta diz o assunto do módulo da página (não "prêmios" em Leitura, Mapeamento ou Eventos).
-- **CA-12.14 🧪👁** Skills (dez/2026): Prêmios, Leitura e livros, Eventos, Editoras, Livrarias, Cenário de Florianópolis e Acervo da UFSC. Cada skill tem nome, descrição, regras, esquema e perguntas de exemplo. A Diadorim começa com a skill da página aberta, conhece a lista das outras e abre as que a pergunta pedir (`abrir_skill`), em **qualquer página**. Skill aberta continua valendo na conversa até "Nova conversa". Ela nunca responde "isso está em outra página" sobre um dado que está no banco.
-- **CA-12.15 🧪** Todos os dados: toda tabela e view de `schema.sql` pertence a pelo menos uma skill e vai descrita nela, e toda tabela carregada por uma skill está descrita. O navegador baixa só as tabelas que a consulta cita, na hora em que cita; as travas de CA-12.4 continuam (um só `SELECT`/`WITH`, sem acesso externo, configuração travada). O acervo da UFSC segue à parte dos prêmios (CA-42.14).
+- **CA-12.14 🧪👁** Skills (dez/2026): Prêmios, Leitura e livros, Eventos, Editoras, Livrarias, Cenário de Florianópolis e Outros autores (acervo da UFSC e Wikidata). Cada skill tem nome, descrição, regras, esquema e perguntas de exemplo. A Diadorim começa com a skill da página aberta, conhece a lista das outras e abre as que a pergunta pedir (`abrir_skill`), em **qualquer página**. Skill aberta continua valendo na conversa até "Nova conversa". Ela nunca responde "isso está em outra página" sobre um dado que está no banco.
+- **CA-12.15 🧪** Todos os dados: toda tabela e view de `schema.sql` pertence a pelo menos uma skill e vai descrita nela, e toda tabela carregada por uma skill está descrita. O navegador baixa só as tabelas que a consulta cita, na hora em que cita; as travas de CA-12.4 continuam (um só `SELECT`/`WITH`, sem acesso externo, configuração travada). O acervo da UFSC e os autores do Wikidata seguem à parte dos prêmios (CA-42.14, CA-46.12).
 - **CA-12.16 🧪👁** Gráficos no chat (`criar_grafico`): barras, barras empilhadas, linha, área, dispersão, cartões de número e mapa por UF. A IA escolhe a forma e escreve a consulta; **os números vêm sempre do banco**, nunca do texto dela. Cada gráfico tem título, dica no hover, tabela equivalente, legenda com 2 ou mais séries, exportação de imagem (CA-14.2) e as cores do painel (a mesma cor por grupo). Pedido inválido (coluna que não existe, sem número, séries demais) volta como erro para a IA corrigir. Se a biblioteca não carregar, fica a tabela. Marcador do gráfico escrito entre crases, repetido ou inventado pela IA não estraga o resto da resposta.
 - **CA-12.17 🧪👁** Diagramas em Mermaid: bloco ```` ```mermaid ```` na resposta vira diagrama (fluxo, linha do tempo, mapa mental etc.) nas cores do tema, com botão de exportar imagem. Rótulo de fluxo sem aspas (parêntese solto) é consertado antes de desistir, e cor fixa escrita pela IA é ignorada; diagrama que siga inválido mostra o código, sem quebrar a resposta. Texto do diagrama não vira HTML, link nem imagem externa.
 - **CA-12.18 🧪👁** Tabelas em Markdown: com ou sem barras nas pontas, `|` escapado e alinhamento de coluna (`---:`), com rolagem lateral e exportação.
@@ -458,7 +458,7 @@ Cadastro das editoras do Brasil com indicadores, mapa, gráficos e tabelas. É c
 - **CA-38.3 🧪👁** Uma linha de filtros (busca por nome, UF, cidade, grupo, origem) vale para todos os números, gráficos e a tabela, e fica na URL.
 - **CA-38.4 👁** Indicadores: editoras no filtro, com obra indicada a prêmio, cidades e UFs com sede, concentração em São Paulo e Rio de Janeiro e ano mediano de fundação, cada um com o n; e, como contexto, os estabelecimentos editoriais com CNPJ ativo (indicador da Receita, RF-33).
 - **CA-38.5 👁** Gráficos, cada um com tabela equivalente e n: mapa por UF (editoras do cadastro, CNPJ ativos ou CNPJ por 100 mil habitantes), cidades com mais editoras, fundação por década, editoras com mais indicações (premiadas e não premiadas) e grupos editoriais.
-- **CA-38.6 👁** Tabela de todas as editoras do filtro, ordenável por nome, indicações ou fundação e exportável, com link para o perfil nos prêmios, o site e a fonte.
+- **CA-38.6 👁** Tabela de todas as editoras do filtro, ordenável por nome, indicações ou fundação e exportável, com link para o perfil (RF-44), o site e a fonte.
 
 **Plataforma**
 - **CA-38.7 🧪** Cabeçalho, portal, busca (inclusive editoras fora dos prêmios), `sitemap.xml`, dados abertos e Diadorim (`contexto-editoras.json`) incluem o módulo.
@@ -583,7 +583,7 @@ separado dos prêmios. O NUPILL autorizou o uso, com citação da fonte (dezembr
 
 **Separação dos prêmios**
 - **CA-42.6 🧪** Com ou sem `autor_ufsc`, os números de Prêmios, de Mapeamento e dos perfis existentes são idênticos.
-  Nenhum total soma as duas bases.
+  Nenhum total soma as duas bases, a não ser o número de nomes da lista de autores (RF-47).
 - **CA-42.7 🧪** Nada da UFSC preenche ou corrige `pessoa` automaticamente (DB-24).
 
 **Telas**
@@ -654,10 +654,12 @@ Cadastro curado de concursos que recebem texto inscrito por quem escreve, com o 
 - **DB-30 Período:** piloto com os concursos abertos agora e os de 2026. Depois, o histórico das séries que se repetem, até onde houver fonte de quem organiza.
 - **DB-31 Blog Concursos Literários:** é usado como índice de pistas e creditado no Sobre. Antes da rotina semanal, o mantenedor escreve à equipe do blog para avisar e pedir o acordo dela. O site Seleções Literárias tem o mesmo papel desde 23/12/2026 (o aviso legal dele proíbe copiar o conteúdo): só pista, com crédito no Sobre, sem rotina automática enquanto não houver acordo.
 
-### RF-44 Perfil da busca na mesma página
+### RF-44 Todo perfil na mesma página
 Pedido do mantenedor em 2026-12-23: quem está em Sobre e busca uma pessoa autora vê o perfil sem ir para Prêmios.
 - **CA-44.1 🧪👁** Resultado de pessoa, livro, editora, estado, região ou edição na busca do cabeçalho abre o perfil numa janela por cima da página atual, em qualquer página. Vale também para quem só está no Cenário de Florianópolis.
 - **CA-44.2 👁** Endereço, filtros e rolagem não mudam, e fechar devolve a pessoa ao mesmo ponto. Link de perfil dentro da janela, ou na de município, troca o conteúdo na mesma página; os outros links seguem para a página deles.
+- **CA-44.4 🧪👁** Em qualquer página, inclusive nas estáticas, todo link para um perfil (pessoa, livro, editora, edição, estado, região, evento, concurso, clube, livraria, município) abre a janela sobre a página atual, sem trocar de página. Seguem como link: o clique com tecla (Ctrl, Cmd, Shift, Alt) ou botão do meio, que abre nova aba, e o que leva a outra página do mesmo perfil ("Página permanente", "Abrir no painel"). Pedido de 2026-12-24.
+- **CA-44.5 👁** Editora que não está nos prêmios também tem janela: sede, grupo, fundação, site e Wikidata, com o aviso de que não há livro dela na base de prêmios.
 - **CA-44.3 👁** "Link deste perfil" copia o endereço permanente (`premios.html#/pessoa/<id>`), que segue funcionando. Em Prêmios e no mapeamento, o perfil continua com rota própria. Sem conexão, a janela diz que não carregou e como tentar de novo.
 
 ### RF-45 Módulo Clubes do livro (Brasil)
@@ -701,7 +703,7 @@ Cadastro curado de clubes de leitura em atividade no Brasil, para a pessoa achar
 - **DB-38 Instagram:** não é lido por robô. O perfil público pode ser o link do clube, mas a prova vem de outra fonte ou do próprio clube pelo formulário.
 
 ### RF-46 Autores brasileiros do Wikidata
-> Proposta e medições em `spec/proposta-autores-wikidata.md`, aprovada pelo mantenedor em 2026-12-24 (DB-39 a DB-43). Desenho: D62. **Fase atual:** piloto em Pernambuco, sem publicar.
+> Proposta e medições em `spec/proposta-autores-wikidata.md`, aprovada pelo mantenedor em 2026-12-24 (DB-39 a DB-43). Desenho: D62. **Fase atual:** país inteiro coletado e telas, dados abertos e Diadorim prontos; falta publicar.
 
 Autores literários brasileiros que ainda não estão no site, em cadastro separado dos prêmios.
 
@@ -723,7 +725,7 @@ Autores literários brasileiros que ainda não estão no site, em cadastro separ
 
 **Separação, uso e direitos**
 - **CA-46.11 🧪** Com ou sem `autor_wikidata`, os números de Prêmios, de Mapeamento e dos perfis existentes são idênticos. Nada dela preenche `pessoa`.
-- **CA-46.12 🧪👁** Sai em Dados abertos como CC0, com crédito ao Wikidata. Entra na página Sobre, em `LICENSE-DADOS.md` e na Diadorim, com a mesma trava do acervo da UFSC.
+- **CA-46.12 🧪👁** Sai em Dados abertos como CC0, com crédito ao Wikidata. Entra na página Sobre, em `LICENSE-DADOS.md` e na Diadorim (Prêmios, Leitura e Outros autores), com a mesma trava do acervo da UFSC: consulta que junte a tabela às dos prêmios é recusada, e a resposta diz que é do Wikidata, com o link da fonte e do método, mesmo que o modelo esqueça. Pode ir na mesma consulta que `autor_ufsc`, porque ninguém está nas duas.
 - **CA-46.13 🧪** Pedido de remoção é atendido: o código vai para `excluidos.csv`, sem motivo, e a coleta seguinte não o traz de volta.
 
 **Fora deste requisito:** obras, fotos, biografias, API e MCP.
@@ -734,6 +736,25 @@ Autores literários brasileiros que ainda não estão no site, em cadastro separ
 - **DB-41 Uma lista só:** UFSC e Wikidata no mesmo bloco, com a fonte por nome.
 - **DB-42 Pessoas vivas:** nome, ano e cidade de nascimento são publicados, com remoção a pedido.
 - **DB-43 Piloto:** Pernambuco.
+
+### RF-47 Todos os autores numa lista só
+> Pedido do mantenedor em 2026-12-24, ao ver que "Autores" só contava quem passou pelos prêmios. Desenho: D63. **Fase atual:** pronto; falta publicar.
+
+- **CA-47.1 🧪👁** "Pessoas de A a Z" (`/pessoas/`) traz todo mundo com dado coletado, uma vez cada: `pessoa`, `autor_ufsc` sem `pessoa_id` e `autor_wikidata`. A ordem alfabética ignora acentos.
+- **CA-47.2 🧪👁** Quem tem perfil abre o perfil daqui: a página dos prêmios ou, para quem só está no Cenário, a do município. Os outros abrem a página da fonte (DB-22, CA-46.10), com anos de vida, estado e o nome da fonte ao lado. Ninguém ganha página nova.
+- **CA-47.3 🧪👁** O cartão Autores do portal mostra o total de nomes e quantos têm perfil. O texto da lista dá o número de cada fonte e diz que não é um censo.
+- **CA-47.4 🧪** Os números de Prêmios, de Mapeamento e dos perfis não mudam (CA-42.6, CA-46.11).
+- **CA-47.5 🧪👁** Cada letra abre e fecha com animação, mostra quantos nomes tem e começa fechada. O link da letra no alto da página abre a letra e leva até ela; esses botões sobem e se iluminam ao passar o ponteiro ou receber foco.
+
+### RF-48 Autores, editoras e livros do BAU
+> Pedido do mantenedor em 2026-12-24. Fonte: BAU, Banco de Acervos Unificado (Kafka), pela API pública. Desenho: D64. **Fase atual:** coleta concluída em 2026-12-25; dados de quem já está na base, só no app local; publicação à espera de decisão (`proposta-bau.md`). Nada do BAU está no site.
+
+- **CA-48.1 🧪** A coleta usa só a API pública, dentro do limite de 500 pedidos por hora, e traz todas as obras de um gênero apesar do corte de 10.000 resultados por busca. No fim de cada gênero, mostra quantas obras leu e o total que o BAU declara.
+- **CA-48.2** Só entram fatos bibliográficos: título, ano, gênero, autoria, editora e selo. Sinopse, capa, foto, preço, CNPJ e contato não são guardados.
+- **CA-48.3** A cópia de trabalho fica fora do repositório público: os termos do BAU toleram a redistribuição, mas não dão licença aberta (compatível com a CC BY 4.0).
+- **CA-48.4** Pessoa sem nacionalidade no BAU vai para conferência: não é publicada nem descartada sozinha.
+- **CA-48.5 🧪** Quem já está na base recebe dados do BAU só se tiver o mesmo nome e pelo menos um livro em comum. Ano e editora só entram onde faltam e só de edição que já existia até um ano depois da primeira indicação; com mais de uma editora no registro, a editora fica vazia.
+- **CA-48.6 🧪👁** Os dados aparecem só no app local (localhost), até o mantenedor decidir publicar: ano e editora no perfil do livro, ano no catálogo de Livros e "outros livros registrados com este nome" no perfil da pessoa, sempre com a fonte e com o aviso de reedição e de homônimo. `web/bau.json` fica fora do git. Nenhum número de Prêmios muda.
 
 ## 5. Requisitos não funcionais
 

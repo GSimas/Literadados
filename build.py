@@ -3,7 +3,7 @@ import json
 import os
 import re
 import sys
-from urllib.parse import unquote, urlencode, urlsplit
+from urllib.parse import unquote, urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -417,7 +417,11 @@ def exportar(con) -> dict:
                               list(j.pessoa_id ORDER BY j.pessoa_id) FILTER (WHERE j.pessoa_id IS NOT NULL) AS juri
                        FROM distincao d LEFT JOIN jurado j USING (premio_id, ano, nome_original)
                        GROUP BY d.premio_id, d.ano, d.nome_original, d.pessoa_id, d.fonte ORDER BY d.premio_id, d.ano, d.pessoa_id""", padrao)],
-        "editoras": _sem_nulos(_linhas(con, "SELECT * FROM editora ORDER BY nome")),
+        # cen: [id, nome] de quem tem livro da editora só no mapeamento de uma cidade, sem indicação por ela (CA-29.1).
+        "editoras": _sem_nulos(_linhas(con, """SELECT e.*, (SELECT list([p.id, p.nome] ORDER BY p.nome) FROM pessoa p WHERE p.id IN (
+                                 SELECT a.pessoa_id FROM mapeamento_autoria a JOIN obra o ON o.id = a.obra_id WHERE a.papel = 'autor' AND o.editora_id = e.id
+                                 EXCEPT SELECT a.pessoa_id FROM autoria a JOIN indicacao i USING (obra_id, premio_id) WHERE a.papel = 'autor' AND i.editora_id = e.id)) AS cen
+                               FROM editora e ORDER BY e.nome""")),
         "ufs": _linhas(con, "SELECT * FROM uf ORDER BY uf"),
         "cobertura": _sem_nulos(_linhas(con, "SELECT NULLIF(premio, ?) AS premio, * EXCLUDE (premio) FROM v_cobertura ORDER BY v_cobertura.premio, ano", padrao)),
         # Só campos preenchidos; o crédito da foto aponta para a página do arquivo no Commons (licença e autoria completas lá).
@@ -479,6 +483,15 @@ REGRAS_UFSC = """- Acervo da UFSC (`autor_ufsc`): quem nasceu no Brasil e tem ob
   só `territorio` e `uf` podem entrar na mesma consulta. É um catálogo histórico, não um censo, e estar nele não quer dizer que concorreu a prêmio.
   `municipio` é o código do IBGE; vazio com `uf` = a fonte só dá o estado; os dois vazios = sem lugar conhecido ou em conferência. Ano vazio = desconhecido ou
   divergente de outra fonte. `genero` é o que a UFSC informa. O acervo não tem raça. Traga `nome` e `url` nas consultas sobre pessoas."""
+# Autores do Wikidata, nas mesmas três skills e com a mesma trava (CA-46.12, D62). Também sem números.
+REGRAS_WIKIDATA = """- Autores do Wikidata (`autor_wikidata`): autoras e autores literários do Brasil que não estão nos prêmios nem no acervo da UFSC.
+  Outro cadastro à parte: use junto com `autor_ufsc` quando a pergunta for sobre autores de um lugar, de uma época ou de um gênero além dos prêmios, ou sobre
+  alguém que não está na base. Diga sempre "no Wikidata", nunca some nem compare com as pessoas dos prêmios, e não junte `autor_wikidata` às tabelas
+  dos prêmios (a consulta é recusada); só `autor_ufsc`, `territorio` e `uf` podem entrar na mesma consulta. Ninguém está em `autor_ufsc` e em `autor_wikidata`
+  ao mesmo tempo: os dois podem ser somados, dizendo quantos vêm de cada um. Não é um censo de autores do Brasil.
+  `generos_literarios` = gêneros em que a pessoa escreve, separados por "|" (use LIKE), nem sempre completos; `autor_ufsc` não tem esse dado.
+  `municipio` é o código do IBGE de nascimento; `uf` vazio = lugar desconhecido ou divergente entre as fontes, e essas pessoas ficam fora de qualquer lista por estado:
+  diga isso ao contar por lugar. Ano vazio = desconhecido ou divergente. `genero` é o do Wikidata. Não tem raça nem obras. Traga `nome` e `url` nas consultas sobre pessoas."""
 
 
 def prompt_leitura(con) -> str:
@@ -515,6 +528,7 @@ Regras:
   (`categoria_edicao.categoria`); não há gênero literário atribuído. Gênero de pessoa com `genero_evidencia = 'atribuicao'` foi atribuído
   pelo primeiro nome, sem fonte: diga isso. `obra_audiolivro` = página do audiolivro conferida (não é o catálogo das plataformas).
 {REGRAS_UFSC}
+{REGRAS_WIKIDATA}
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
@@ -651,11 +665,12 @@ Esquema (DuckDB):
 
 
 def prompt_acervo(con) -> str:
-    """Skill Acervo da UFSC (CA-12.14, CA-42.14): não tem página, abre em qualquer uma."""
-    return f"""Aqui, o acervo da Biblioteca Digital da UFSC: autoras e autores nascidos no Brasil, com datas, lugar de nascimento e número de obras digitalizadas ou registradas.
+    """Skill Outros autores (CA-12.14, CA-42.14, CA-46.12): acervo da UFSC e Wikidata. Não tem página, abre em qualquer uma."""
+    return f"""Aqui, autoras e autores do Brasil que vêm de fora das listas de prêmios, em dois cadastros: o acervo da Biblioteca Digital da UFSC, com datas, lugar de nascimento e número de obras digitalizadas ou registradas; e o Wikidata, com datas, lugar de nascimento e gêneros literários.
 
 Regras:
 {REGRAS_UFSC}
+{REGRAS_WIKIDATA}
 - Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
@@ -748,6 +763,7 @@ Regras de análise:
 - genero_atribuido = true: o gênero foi atribuído pelo primeiro nome, sem fonte (pode estar errado). Em respostas sobre gênero,
   informe quantas pessoas do recorte têm gênero atribuído.
 {REGRAS_UFSC}
+{REGRAS_WIKIDATA}
 Não repita o SQL no texto (ele é mostrado à parte).
 
 Esquema (DuckDB):
@@ -760,16 +776,16 @@ def modulos_banco(con) -> dict:
     views = re.findall(r"CREATE VIEW (\w+)", (RAIZ / "schema.sql").read_text(encoding="utf-8"))
     # Aba Livros (RF-39): o catálogo usa as tabelas de obra do módulo Prêmios, carregadas só quando a Diadorim pergunta.
     leitura = {"tabelas": ["territorio", "indicador", "recorte", "indicador_valor", "uf", "premio", "categoria_edicao", "editora", "pessoa", "obra",
-                           "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria", "autor_ufsc"], "views": ["v_indicador"]}
+                           "obra_ano", "obra_audiolivro", "autoria", "indicacao", "obra_mapeada", "mapeamento_autoria", "autor_ufsc", "autor_wikidata"], "views": ["v_indicador"]}
     mapa = {"tabelas": ["territorio", "municipio_casamento", "pessoa", "editora", "obra", "autoria", "indicacao", "livraria", "clube",
                         "obra_mapeada", "editora_mapeada", "pessoa_atuacao", "mapeamento_autoria"],
             "views": ["v_pessoa_municipio", "v_editora_municipio", "v_vinculo", "v_cenario", "v_pessoa_mapeada"]}
     so_outros = {"indicador", "recorte", "indicador_valor"} | set(leitura["views"]) | {"livraria", "clube", "obra_mapeada", "editora_mapeada", "pessoa_atuacao",
                                                                        "mapeamento_autoria", "v_vinculo", "v_cenario", "v_pessoa_mapeada", "livraria_cidade", "livraria_cnpj_ano", "v_livraria_cidade", "v_clube",
                                                                        "evento", "evento_edicao", "evento_homenageado", "v_evento_edicao", "concurso", "concurso_edicao", "v_concurso_edicao",
-                                                                       "editora_wikidata", "v_editora_brasil", "autor_wikidata"}
+                                                                       "editora_wikidata", "v_editora_brasil"}
     mods = {"premios": {"tabelas": ["uf", *[t for t in TABELAS if t not in so_outros]], "views": [v for v in views if v not in so_outros]}}
-    mods["acervo"] = {"tabelas": ["uf", "territorio", "autor_ufsc"], "views": []}  # skill sem página (D57)
+    mods["acervo"] = {"tabelas": ["uf", "territorio", "autor_ufsc", "autor_wikidata"], "views": []}  # skill sem página (D57)
     if con is None or con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:
         mods["leitura"] = leitura
     if con is None or con.execute("SELECT (SELECT COUNT(*) FROM livraria) + (SELECT COUNT(*) FROM obra_mapeada) + (SELECT COUNT(*) FROM pessoa_atuacao)").fetchone()[0]:
@@ -1147,10 +1163,10 @@ def exportar_busca(con, web: Path, payload: dict):
                                                  JOIN pessoa p ON p.id = a.pessoa_id WHERE a.obra_id = o.id AND a.papel = 'autor')
                                                FROM obra o ORDER BY o.id""").fetchall():
         e.append([9, titulo, autores or "", perfil("obra", oid)])
-    # Editora sem perfil nos prêmios abre o cadastro já filtrado pelo nome (CA-38.7).
-    for nome, mun, uf in con.execute("""SELECT v.nome, t.nome, v.uf FROM v_editora_brasil v LEFT JOIN territorio t ON t.codigo = v.municipio
+    # Editora que só está no Wikidata: perfil do cadastro (CA-38.7).
+    for nome, mun, uf, wd in con.execute("""SELECT v.nome, t.nome, v.uf, v.wikidata FROM v_editora_brasil v LEFT JOIN territorio t ON t.codigo = v.municipio
                                         WHERE v.editora_id IS NULL ORDER BY v.nome, v.wikidata""").fetchall():
-        e.append([1, nome, " · ".join(x for x in (mun, uf) if x), f"/editoras.html?{urlencode({'q': nome})}"])
+        e.append([1, nome, " · ".join(x for x in (mun, uf) if x), f"/editoras.html#/editora/{wd}"])
     for uf, nome, regiao in con.execute("SELECT uf, nome, regiao FROM uf WHERE uf <> 'EX' ORDER BY uf").fetchall():
         e.append([2, nome, f"{uf} · {regiao}", f"/premios.html#/uf/{uf}", uf])
     if con.execute("SELECT COUNT(*) FROM indicador_valor").fetchone()[0]:

@@ -1,7 +1,7 @@
 // Módulo Mapeamento (spec RF-34, design D40): cadastro curado da cena literária de um município (hoje Florianópolis).
 // Dados em mapeamento/<código>.json; contorno do município em malha/<UF>.json; sem mapa de fundo de terceiros (RNF-09).
 import * as M from "./metricas.js";
-import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar, cartaoKpi, linkMunicipio } from "./ui.js";
+import { $, $$, fmt, fmtPct, esc, css, largura, tabela, dica, astGenero, ROT_RACA, melhorarSelect, botaoExportarGrafico, luzNosBlocos, CONTATO, fecharPerfilAoClicarFora, info, enxugar, cartaoKpi, linkMunicipio, ligarBau } from "./ui.js";
 import { montarFundo, montarTema } from "./tema.js";
 import { montarBusca } from "./busca.js";
 import { ligarUfsc } from "./municipio.js";
@@ -189,9 +189,16 @@ function rota() {
   const m = location.hash.match(/^#\/(livraria|clube|pessoa|obra|editora)\/([\w-]+)$/), dlg = $("#perfil");
   if (!m || !MP) { if (dlg.open) dlg.close(); fundo = location.hash; return; }
   const html = perfil(m[1], m[2]);
-  if (!html) { if (m[1] !== "clube") location.replace(`${m[1] === "livraria" ? "livrarias" : "premios"}.html${location.hash}`); return; } // só nos prêmios, ou livraria de outra cidade: abre lá
+  if (!html) { // só nos prêmios, ou livraria de outra cidade: o perfil de lá, na mesma página (RF-44)
+    const la = new URL(`/${m[1] === "livraria" ? "livrarias" : "premios"}.html${location.hash}`, location.origin);
+    history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`);
+    if (dlg.open) dlg.close();
+    if (m[1] !== "clube") import("./perfil.js").then((p) => p.abrirPerfil(la));
+    return;
+  }
   $("#perfil-corpo").innerHTML = html;
   if (m[1] === "pessoa") ligarUfsc($("#perfil-corpo"), m[2]);
+  ligarBau($("#perfil-corpo"), m[1], m[2]);
   if (!dlg.open) dlg.showModal();
 }
 $("#perfil").addEventListener("close", () => { if (/^#\/(livraria|clube|pessoa|obra|editora)\//.test(location.hash)) history.replaceState(null, "", `${location.pathname}${location.search}${fundo}`); });

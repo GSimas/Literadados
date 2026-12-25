@@ -1,14 +1,15 @@
-// Perfil de pessoa, livro, editora, estado, região ou edição em qualquer página (RF-44, D60): uma janela própria, como a de
-// município (D53). O HTML é o mesmo do painel de Prêmios (`htmlDoPerfil`, usado também pela rota de app.js) e do mapeamento.
-// busca.js só importa este módulo quando alguém abre um perfil: as páginas não ficam mais pesadas (RNF-08).
+// Qualquer perfil em qualquer página (RF-44, D60): uma janela própria, como a de município (D53). O HTML é o mesmo do painel de
+// Prêmios (`htmlDoPerfil`, usado também pela rota de app.js), do mapeamento e dos módulos (cadastro-perfil.js).
+// busca.js e municipio.js só importam este módulo quando alguém abre um perfil: as páginas não ficam mais pesadas (RNF-08).
 import * as M from "./metricas.js";
-import { CATEGORIAS, PREMIOS, carregarDados, carregarGraficos, definirDados, fecharPerfilAoClicarFora } from "./ui.js";
+import { CATEGORIAS, PREMIOS, carregarDados, carregarGraficos, definirDados, fecharPerfilAoClicarFora, ligarBau } from "./ui.js";
 import { htmlPerfil, htmlObra, carregarCapas, ligarMunicipios, blocoMapeamento, perfilNoMapeamento } from "./pessoas.js";
 import { htmlEdicao, carregarContextos } from "./edicoes.js";
 import { htmlEditora, carregarLogos } from "./editoras.js";
 import { htmlLugar } from "./lugares.js";
 import { ligarUfsc } from "./municipio.js";
 import { perfisDoMapeamento } from "./mapeamento-perfil.js";
+import { perfilDeCadastro } from "./cadastro-perfil.js";
 import { montarCapas3D } from "./capas-3d.js";
 
 // { html, desenhar? } de um perfil dos prêmios; html nulo se a base de prêmios não tem o registro.
@@ -37,11 +38,12 @@ let dlg = null, vez = 0, base = "";
 const absoluto = (href) => new URL(href, base);
 function montar() {
   dlg = Object.assign(document.createElement("dialog"), { className: "perfil" });
+  dlg.dataset.perfil = "";
   dlg.innerHTML = `<form method="dialog"><button class="fechar" aria-label="Fechar perfil">×</button></form><div></div>`;
   document.body.append(dlg);
   fecharPerfilAoClicarFora(dlg);
   montarCapas3D(dlg.lastElementChild);
-  dlg.addEventListener("close", () => { vez++; dlg.lastElementChild.replaceChildren(); }); // o que ainda chegar não escreve; ids não se repetem na página
+  dlg.addEventListener("close", () => { if (dlg.open) return; /* o aviso chega depois: outro perfil já abriu */ vez++; dlg.lastElementChild.replaceChildren(); }); // o que ainda chegar não escreve; ids não se repetem na página
   dlg.addEventListener("click", async (e) => {
     const pessoa = e.target.closest("[data-pessoa]");
     if (pessoa) return abrirPerfil(new URL(`/premios.html#/pessoa/${pessoa.dataset.pessoa}`, location.origin));
@@ -51,16 +53,16 @@ function montar() {
     const destino = absoluto(href);
     if (a.dataset.copiar != null) {
       try { await navigator.clipboard.writeText(destino.href); a.textContent = "Link copiado"; } catch { a.textContent = destino.href; }
-    } else if (M.rotaDePerfil(destino)) abrirPerfil(destino);
+    } else if (destino.origin === location.origin && M.rotaDePerfil(destino) && !M.mesmoPerfil(M.rotaDePerfil(destino), M.rotaDePerfil(new URL(base)))) abrirPerfil(destino);
     else { dlg.close(); location.assign(destino.href); }
   });
 }
 
-// url: endereço do perfil (premios.html#/pessoa/… ou mapeamento.html#/pessoa/…). O endereço da página não muda.
+// url: endereço de um perfil (M.rotaDePerfil). O endereço da página não muda.
 export async function abrirPerfil(url) {
-  const { pagina, mapa, tipo, chave } = M.rotaDePerfil(url);
-  // Prêmios e mapeamento têm rota própria: na página deles, o perfil abre pelo endereço, como sempre.
-  if (location.pathname.replace(/\.html$/, "") === `/${pagina}`) { dlg?.close(); location.hash = url.hash; return; }
+  const rota = M.rotaDePerfil(url), { pagina, mapa, tipo, chave } = rota, endereco = new URL(M.enderecoDePerfil(rota), location.origin);
+  // Os painéis têm rota própria: na página deles, o perfil abre pelo endereço, como sempre. A de Editoras não tem.
+  if (pagina !== "editoras" && location.pathname.replace(/\.html$/, "") === `/${pagina}`) { dlg?.close(); location.hash = endereco.hash; return; }
   if (!dlg) montar();
   const minha = ++vez, atual = () => minha === vez, corpo = dlg.lastElementChild;
   const aviso = (titulo, texto = "") => { corpo.innerHTML = `<header class="perfil-cab simples"><h2>${titulo}</h2>${texto}</header>`; dlg.setAttribute("aria-label", titulo); };
@@ -68,16 +70,18 @@ export async function abrirPerfil(url) {
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   try {
-    const r = pagina === "premios" ? await htmlDoPerfil(tipo, chave, await lerDados()) : { html: (await lerMapa(mapa))(tipo, chave) };
+    const r = pagina === "premios" ? await htmlDoPerfil(tipo, chave, await lerDados()) : pagina === "mapeamento" ? { html: (await lerMapa(mapa))(tipo, chave) } : await perfilDeCadastro(pagina, chave);
     const la = !r?.html && pagina === "premios" ? await perfilNoMapeamento(tipo, chave) : null; // quem só está no mapeamento
     if (!atual()) return;
     if (la) return abrirPerfil(new URL(la, location.origin));
     if (!r?.html) return aviso("Perfil não encontrado");
-    base = url.href;
+    base = endereco.href;
     corpo.innerHTML = r.html;
     for (const a of corpo.querySelectorAll("a[href]")) a.href = absoluto(a.getAttribute("href")).href; // nova aba e "copiar endereço" levam à página certa
     dlg.setAttribute("aria-label", corpo.querySelector("h2").textContent);
     if (tipo === "pessoa") ligarUfsc(corpo, chave);
+    ligarBau(corpo, tipo, chave);
+    Promise.resolve(r.ligar?.(corpo)).catch((e) => console.error(e));
     if (pagina === "premios") {
       ligarMunicipios(corpo);
       if (["pessoa", "obra", "editora"].includes(tipo)) blocoMapeamento(corpo, tipo, chave);

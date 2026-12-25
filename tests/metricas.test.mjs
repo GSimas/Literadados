@@ -509,7 +509,9 @@ test("perfilEditora: indicações como no gráfico de editoras, posição e pess
   assert.equal(a.pessoas, 3); assert.equal(a.negras, 1); // c, a, d; ilustrador fora
   assert.deepEqual(a.obras.map((o) => o.obra_id), ["o3", "o1", "o4", "o5"]); // ano, depois categoria
   assert.deepEqual(a.porAno.map((d) => [d.ano, d.premiadas, d.outras]), [[2016, 1, 1], [2023, 1, 1]]);
-  assert.equal(a.maisPublicados[0].id, "a");
+  assert.equal(a.autores[0].id, "a");
+  const muitos = M.perfilEditora(Array.from({ length: 30 }, (_, i) => ({ ...ls[0], editora: "Ed A", papel: "autor", pessoa_id: `p${i}`, obra_id: `x${i}` })), "Ed A");
+  assert.deepEqual([muitos.autores.length, muitos.pessoas], [30, 30]); // todas as pessoas, sem corte
   const b = M.perfilEditora(ls, "Ed B");
   assert.equal(b.posicao, 2); assert.equal(b.indicacoes, 1);
 });
@@ -853,11 +855,23 @@ test("autores do Wikidata na busca: fonte, detalhe e link (CA-46.9, CA-46.10)", 
   assert.equal(ix[0].href, "https://pt.wikipedia.org/wiki/Ana_Poeta");
 });
 
+test("rotaDePerfil: módulos e páginas estáticas, com endereço único por perfil (CA-44.4)", () => {
+  const de = (h) => { const r = M.rotaDePerfil(new URL(h, "https://x.org/a/b/")); return r && M.enderecoDePerfil(r); };
+  for (const [a, b] of [["/eventos#/evento/flip", "/eventos.html#/evento/flip"], ["/eventos/flip/", "/eventos.html#/evento/flip"], ["/concursos/c/", "/concursos.html#/concurso/c"], ["/clubes/c/", "/clubes.html#/clube/c"],
+    ["/livrarias/sc/blumenau/l/", "/livrarias.html#/livraria/l"], ["/leitura.html#/uf/SC", "/leitura.html#/uf/SC"], ["/estados/SC/", "/premios.html#/uf/SC"], ["/premios/jabuti/2024/", "/premios.html#/edicao/jabuti/2024"],
+    ["/pessoas/a/", "/premios.html#/pessoa/a"], ["/editoras/e/", "/premios.html#/editora/e"], ["/mapeamento/florianopolis/clubes/c/", "/mapeamento.html#/clube/c"], ["/mapeamento?m=2611606#/obra/a", "/mapeamento.html?m=2611606#/obra/a"],
+    ["/editoras.html#/editora/Q2", "/editoras.html#/editora/Q2"]]) assert.equal(de(a), b, a);
+  assert.deepEqual([{ id: "a", ind: 1, mapa: true }, { id: "a", mapa: true }, { id: "a" }, { wd: "Q2" }].map(M.enderecoDeEditora),
+    ["/premios.html#/editora/a", "/mapeamento.html#/editora/a", "/editoras.html#/editora/a", "/editoras.html#/editora/Q2"]);
+  assert.ok(M.mesmoPerfil(M.rotaDePerfil(new URL("https://x.org/pessoas/a/")), M.rotaDePerfil(new URL("https://x.org/premios#/pessoa/a"))) && !M.mesmoPerfil(null, null));
+});
+
 test("rotaDePerfil: perfis dos prêmios e do mapeamento, com e sem .html (RF-44)", () => {
   const r = (h) => M.rotaDePerfil(new URL(h, "https://x.org/sobre"));
   assert.deepEqual(r("/premios.html#/pessoa/fabio-garcia"), { pagina: "premios", mapa: "4205407", tipo: "pessoa", chave: "fabio-garcia" });
   assert.deepEqual(r("/mapeamento?m=2611606#/obra/a"), { pagina: "mapeamento", mapa: "2611606", tipo: "obra", chave: "a" });
   assert.equal(r("/premios#/regiao/Centro-Oeste").chave, "Centro-Oeste");
   assert.equal(r("/premios.html#/edicao/jabuti/2019").chave, "jabuti/2019");
-  for (const fora of ["#/pessoa/a", "/premios.html#/grafico/funil", "/mapeamento.html#/clube/a", "/eventos.html#/evento/a", "/pessoas/a/"]) assert.equal(r(fora), null, fora);
+  for (const fora of ["#/pessoa/a", "/premios.html#/grafico/funil", "/eventos.html#/clube/a", "/pessoas/", "/premios/jabuti/", "/livrarias/sc/florianopolis/", "/mapeamento/florianopolis/", "/constructor.html#/uf/SC"])
+    assert.equal(r(fora), null, fora);
 });

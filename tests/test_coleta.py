@@ -445,7 +445,7 @@ def test_linhas_ufsc():  # CA-42.2, CA-42.4, CA-42.5, CA-42.13
         a("Eva_Reis", "Eva Reis", nasc="1880"),                              # mesmo nome sem ano nem cidade para conferir: não casa
         a("Futuro", "Zilda", nasc="2999", morte="1950"), a("Velha", "Zoé", nasc="1700", morte="1900"),  # anos impossíveis
         a("D%26%2339%3BE%C3%A7a", "Othon d\\'Eça; Padre Othon", paginas="https://literaturabrasileira.ufsc.br/autores/?id=7"),
-        a("*_*_*", "* * *"), a("F._L.", "F. L."),                             # sem nome de pessoa: fora
+        a("*_*_*", "* * *"), a("F._L.", "F. L."), a("[não_identificado]", "[não identificado]"),                             # sem nome de pessoa: fora
         a("Removida", "Removida")],
         nomes, pessoas, {"luis-delfino": "luis"}, {}, {"removida"}, "2026-12-22")
     L = {l["id"]: l for l in linhas}
@@ -603,3 +603,52 @@ def test_autores_wikidata_para_sem_gravar(monkeypatch, tmp_path, excluidos, anti
     with pytest.raises(SystemExit, match=erro):
         coleta.autores_wikidata()
     assert not gravado
+
+
+def test_bau_le_tudo_apesar_da_janela():
+    """A busca do BAU corta em 10.000. A leitura por ano e por editora tem de trazer todas as obras, com e sem ano."""
+    import urllib.parse as u
+    acervo = [{"id": f"{i:05}", "ano": None if i % 3 == 0 else 2018 + i % 10, "casa": f"c{i % 120:03}"} for i in range(26000)]
+
+    def item(o):
+        return {"id": o["id"], "slug": o["id"], "original_title": o["id"], "original_language": "por", "genre": "novel", "brazilian_basis": [], "source": {"class": "scl_import"},
+                "first_published_year": None, "credits": [{"person": "p", "name": "P", "role": "A01"}], "publishers": [{"id": o["casa"], "name": o["casa"]}], "imprints": []}
+
+    def get(url):
+        q = dict(u.parse_qsl(u.urlsplit(url).query))
+        r = [o for o in acervo if "year_from" not in q or (o["ano"] and int(q["year_from"]) <= o["ano"] <= int(q.get("year_to", 9999)))]
+        if "publisher" in q:
+            r = [o for o in r if o["casa"] in q["publisher"].split(",")]
+        if q.get("sort") == "year":
+            r.sort(key=lambda o: (o["ano"] is None, o["ano"] or 0))
+        elif q.get("sort") == "title_desc":
+            r.reverse()
+        if "stats" in url:
+            return {"total": {"value": len(r)}}
+        i, n = int(q.get("cursor", 0)), int(q["size"])
+        fim = min(i + n, len(r), 10000)
+        url2 = url.replace(f"cursor={i}", f"cursor={fim}") if fim < min(len(r), 10000) else None
+        return {"count": {"kind": "exact" if len(r) < 10000 else "at_least", "n": min(len(r), 10000)}, "next": url2, "results": [item(o) for o in r[i:fim]]}
+
+    obras = coleta.bau_genero(get, "novel", "no")
+    assert set(obras) == {o["id"] for o in acervo}
+    assert obras["00002"]["ano"] == 2020 and obras["00000"]["ano"] is None and obras["00001"]["creditos"] == [["p", "P", "A01"]]
+
+
+def test_bau_casar_so_completa_quem_tem_livro_em_comum():  # CA-48.5
+    w = lambda i, t, ano, eds=("Casa",), nome="Ana Sá": {"id": i, "slug": i, "titulo": t, "ano": ano, "creditos": [["x", nome, "A01"]], "editoras": [["e", n] for n in eds]}
+    pessoas = [{"id": "ana", "nome": "Ana Sá"}, {"id": "bia", "nome": "Bia Lu"}]
+    obras = [{"id": o, "titulo": t, "ano_publicacao": "", "editora_id": ed} for o, t, ed in
+             (("mar", "Mar", ""), ("rio", "Rio: contos", "ed"), ("lago", "Lago - volume 1", ""), ("foz", "Foz", ""), ("cais", "Cais", ""))]
+    autoria = [{"obra_id": o, "pessoa_id": p, "papel": "autor"} for o, p in (("mar", "ana"), ("rio", "ana"), ("lago", "ana"), ("foz", "ana"), ("cais", "bia"))]
+    indicacoes = [{"obra_id": o, "ano": "2010"} for o in ("mar", "rio", "lago", "foz", "cais")]
+    works = [w("mar-novo", "Mar", 2024), w("mar-1", "Mar", 2009), w("rio-1", "Rio", 2011), w("lago-2", "Lago - volume 2", 2010), w("foz-1", "Foz", 2008),
+             w("outro-b", "Outro", None), w("outro-a", "Outro", 2015), w("homonima", "Nada a ver", 2010, nome="Bia Lu")]
+    r = coleta.bau_casar(pessoas, obras, autoria, indicacoes, {"foz"}, works)
+    assert r["obras"] == {"foz": [None, "Casa", "foz-1"], "mar": [2009, "Casa", "mar-1"], "rio": [2011, "", "rio-1"]}  # reedição de 2024 e ano já conferido não entram
+    assert r["pessoas"] == {"ana": [["Outro", 2015, "Casa", "outro-a"], ["Lago - volume 2", 2010, "Casa", "lago-2"]]}  # só o nome igual não basta
+
+
+def test_bau_lista_segue_as_paginas_sem_dado_de_contato():
+    paginas = {"/v1/x?size=200": {"results": [{"id": 1, "identifiers": [{"value": "cnpj"}], "imprints": [{"id": 9, "image": {}}]}], "next": "/p2"}, "/p2": {"results": [{"id": 2, "social": []}], "next": None}}
+    assert coleta.bau_lista(paginas.get, "x") == [{"id": 1, "imprints": [{"id": 9}]}, {"id": 2}]

@@ -524,4 +524,19 @@
 - [x] T65.3 Bloco único e busca, só com Pernambuco (CA-46.8 a 46.10) 🧪👁
 - [x] Parada: o mantenedor avaliou o piloto e mandou seguir com o ajuste (ler também quem é só "escritor")
 - [x] T65.4 Brasil: entradas diretas, depois a conferência em lotes (CA-46.1 a 46.7); 919 autores, resultado no §11 da proposta
-- [ ] T65.5 Dados abertos, licença, Sobre e Diadorim (CA-46.12) 🧪👁
+- [x] T65.5 Dados abertos, licença, Sobre e Diadorim (CA-46.12) 🧪👁
+
+## T66 Todos os autores numa lista só (dez/2026, RF-47, D63)
+- [x] T66.1 Lista única em `/pessoas/` e número no portal (CA-47.1 a 47.4) 🧪👁
+- [x] T66.2 Letras que abrem e fecham (CA-47.5) 🧪👁
+- [x] T66.3 Letras com animação e botões que se iluminam (CA-47.5) 👁
+
+## T67 Todo perfil na mesma página (dez/2026, RF-44, D60)
+- [x] T67.1 Links de perfil abrem a janela em qualquer página, inclusive nas estáticas (CA-44.4, CA-44.5) 🧪👁
+- [x] T67.2 Perfil da editora com todas as pessoas autoras (CA-29.1) 🧪👁
+
+## T68 Autores, editoras e livros do BAU (dez/2026, RF-48, D64)
+- [x] T68.1 Coleta pela API pública, retomável e dentro do limite (CA-48.1 a 48.3) 🧪
+- [x] T68.2 Cruzar com pessoas, editoras, UFSC e Wikidata; medir repetidos e quem falta conferir (CA-48.4)
+- [x] T68.4 Completar quem já está na base, só no app local (CA-48.5, CA-48.6) 🧪👁
+- [ ] T68.3 Decidir o recorte e a forma de publicar, com o mantenedor (`proposta-bau.md`)

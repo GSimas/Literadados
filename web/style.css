@@ -1075,9 +1075,23 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
 .foto-estatica img { display: block; width: 100%; height: auto; border-radius: var(--raio); box-shadow: var(--sombra); }
 @media (max-width: 640px) { .foto-estatica { float: none; margin: 0 0 1rem; width: min(240px, 100%); } }
 .letras { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .8rem; }
-.letras a { min-width: 2.2rem; min-height: 2.2rem; display: grid; place-items: center; border-radius: 6px; background: var(--grade); text-decoration: none; font-weight: 600; }
+.letras a { min-width: 2.2rem; min-height: 2.2rem; display: grid; place-items: center; border-radius: 6px; background: var(--grade); text-decoration: none; font-weight: 600;
+  border: 1px solid transparent; transition: transform var(--dur-2) var(--curva-mola), background-color var(--dur-2), border-color var(--dur-2), box-shadow var(--dur-2), color var(--dur-2); }
+.letras a:is(:hover, :focus-visible) { background: var(--marca-suave); border-color: color-mix(in srgb, var(--marca) 60%, transparent); transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 0 1.1rem color-mix(in srgb, var(--marca) 45%, transparent); }
+.letras a:hover + a, .letras a:has(+ a:hover) { transform: translateY(-1px); box-shadow: 0 0 .7rem color-mix(in srgb, var(--marca) 18%, transparent); } /* a luz alcança as vizinhas */
+.letras a:active { transform: scale(.96); transition-duration: var(--dur-1); }
 .colunas-lista { columns: 3 16rem; column-gap: 2rem; padding-left: 1rem; }
 .colunas-lista li { break-inside: avoid; margin-bottom: .25rem; }
+.colunas-lista small { font-size: .82rem; color: var(--tinta-2); }
+.letra { margin: 0; font-size: inherit; border-bottom: 1px solid var(--grade); }
+.letra > summary { display: flex; align-items: center; gap: .6rem; min-height: 3rem; cursor: pointer; }
+.letra h2 { margin: 0; min-width: 1.6em; }
+.letra > ul { scroll-margin-top: 3.5rem; }
+/* Clique no título: abre e fecha animado, como todo recolhível. Vindo do link #letra-M, abre com a altura pronta, senão a página não
+   rola até a letra, e quem se anima é a lista. Fechar é animado nos dois casos. */
+.letra[open]:has(> ul:target)::details-content { transition: none; }
+.letra[open] > ul:target { animation: desdobra var(--dur-3) var(--curva); }
 .anos-lista { display: flex; flex-wrap: wrap; gap: .3rem .6rem; font-variant-numeric: tabular-nums; }
 .pergunta h2 { font-size: 1.15rem; margin-bottom: .3rem; }
 .pergunta p { max-width: 75ch; line-height: 1.6; }

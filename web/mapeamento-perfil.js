@@ -14,6 +14,9 @@ const osm = (x) => (x.lat != null ? ` <a href="https://www.openstreetmap.org/?ml
 
 // MP: mapeamento/<código>.json; MUN: o código. Devolve (tipo, id) → HTML do perfil, ou null.
 export function perfisDoMapeamento(MP, MUN) {
+  // Todas as pessoas autoras dos livros da editora, uma vez cada (CA-29.1).
+  const autoresDe = (obras) => { const a = [...new Map(obras.flatMap((o) => (o.autoria ?? []).filter((x) => x[2] === "autor").map((x) => [x[0], x[1]])))].sort((x, y) => x[1].localeCompare(y[1], "pt-BR"));
+    return a.length ? `<h3>Autoras e autores publicados (${a.length})</h3><p class="chips">${a.map(([i, n]) => `<a class="chip-link" href="#/pessoa/${esc(i)}">${esc(n)}</a>`).join("")}</p>` : ""; };
   const LIV = porId(MP?.livrarias), CLU = porId(MP?.clubes), PES = porId(MP?.pessoas), OBR = porId(MP?.obras), EDI = porId(MP?.editoras);
   const rodapeRegistro = (x) => `<p class="muted pequeno">Fonte: ${fonte(x.fonte, "página consultada")} · conferido em ${data(x.verificado_em)}${selo(x, MP.gerado_em)}</p>`;
   return (tipo, id) => {
@@ -47,14 +50,14 @@ export function perfisDoMapeamento(MP, MUN) {
       const obras = MP.obras.filter((o) => o.editora === e.nome);
       return `<header class="perfil-cab simples"><p class="sobretitulo">Editora · ${esc(TIPO_ED[e.tipo])}</p><h2 id="perfil-nome">${esc(e.nome)}</h2>
         <p>${esc(SIT[e.situacao])}${e.ano_encerramento ? ` · encerrada em ${e.ano_encerramento}` : ""}${e.site ? ` · ${fonte(e.site, "site")}` : ""}</p></header>
-        <div class="perfil-lugar"><h3>Obras no cadastro</h3><ul>${obras.map((o) => `<li><a href="#/obra/${o.id}">${esc(o.titulo)}</a></li>`).join("") || "<li class='muted'>Nenhuma ainda.</li>"}</ul>
+        <div class="perfil-lugar">${autoresDe(obras)}<h3>Obras no cadastro</h3><ul>${obras.map((o) => `<li><a href="#/obra/${o.id}">${esc(o.titulo)}</a></li>`).join("") || "<li class='muted'>Nenhuma ainda.</li>"}</ul>
         ${e.nos_premios ? `<p><a class="botao" href="premios.html#/editora/${esc(id)}">Nos prêmios →</a></p>` : ""}${rodapeRegistro(e)}</div>`; }
     // Pessoa ou editora de fora da cidade que está na base por um livro ligado a ela: nome e livros.
     const deles = tipo === "pessoa" ? MP.obras.filter((o) => (o.autoria ?? []).some((a) => a[0] === id)) : tipo === "editora" ? MP.obras.filter((o) => o.editora_id === id) : [];
     if (deles.length) {
       return `<header class="perfil-cab simples"><p class="sobretitulo">${tipo === "pessoa" ? "Autora ou autor" : "Editora"} de livro ligado a ${linkMunicipio(MUN, MP.nome)}</p>
         <h2 id="perfil-nome">${esc(tipo === "pessoa" ? deles[0].autoria.find((a) => a[0] === id)[1] : deles[0].editora)}</h2></header>
-        <div class="perfil-lugar"><h3>Obras no cadastro</h3><ul>${deles.map((o) => `<li><a href="#/obra/${o.id}">${esc(o.titulo)}</a>${o.ano_publicacao ? ` (${o.ano_publicacao})` : ""}</li>`).join("")}</ul></div>`; }
+        <div class="perfil-lugar">${tipo === "editora" ? autoresDe(deles) : ""}<h3>Obras no cadastro</h3><ul>${deles.map((o) => `<li><a href="#/obra/${o.id}">${esc(o.titulo)}</a>${o.ano_publicacao ? ` (${o.ano_publicacao})` : ""}</li>`).join("")}</ul></div>`; }
     return null;
   };
 }

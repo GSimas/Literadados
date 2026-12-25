@@ -246,7 +246,7 @@ async function preencher(corpo, cod, atual) {
         <p><a class="botao" href="/mapeamento.html">Abrir o mapeamento →</a></p>`) : ""}
       ${pessoas.length ? cartao("Prêmios", `Pessoas-autoras nascidas aqui: ${fmt(pessoas.length)}`, lista(pessoas, ([id, n]) => `<a href="${rota("premios", `#/pessoa/${esc(id)}`)}">${esc(n)}</a>`)) : ""}
       ${!U?.municipios[cod] ? "" : temWikidata(U.municipios[cod]) ? blocoOutros(outros(U.municipios[cod], pessoas), U.consultado_em) : blocoUfsc(U.municipios[cod], U.consultado_em)}
-      ${r.editoras.length ? cartao("Editoras", `Editoras com sede aqui: ${fmt(r.editoras.length)}`, `${lista(r.editoras, (x) => `<a href="${x.ind ? rota("premios", `#/editora/${encodeURIComponent(x.id)}`) : `/editoras.html?q=${encodeURIComponent(x.nome)}`}">${esc(x.nome)}</a>${x.ind ? ` <span class="muted">${plural(x.ind, "indicação", "indicações")} a prêmios</span>` : ""}`)}
+      ${r.editoras.length ? cartao("Editoras", `Editoras com sede aqui: ${fmt(r.editoras.length)}`, `${lista(r.editoras, (x) => `<a href="${M.enderecoDeEditora(x)}">${esc(x.nome)}</a>${x.ind ? ` <span class="muted">${plural(x.ind, "indicação", "indicações")} a prêmios</span>` : ""}`)}
         <p class="muted pequeno">Mapeadas até agora; não é censo.</p>`) : ""}
       ${r.eventos.length ? cartao("Eventos", `Eventos literários: ${fmt(r.eventos.length)}`, lista(r.eventos, (x) => `<a href="${rota("eventos", `#/evento/${esc(x.id)}`)}">${esc(x.nome)}</a> <span class="muted">${esc(M.TIPOS_EVENTO[x.tipo])}</span>`)) : ""}
       ${r.concursos.length ? cartao("Concursos", `Concursos literários: ${fmt(r.concursos.length)}`, lista(r.concursos, (x) => `<a href="${rota("concursos", `#/concurso/${esc(x.id)}`)}">${esc(x.nome)}</a>`)) : ""}
@@ -280,16 +280,11 @@ function montar() {
   dlg.innerHTML = `<form method="dialog"><button class="fechar" aria-label="Fechar perfil do município">×</button></form><div class="mun-corpo"></div>`;
   document.body.append(dlg);
   fecharPerfilAoClicarFora(dlg);
-  dlg.addEventListener("close", () => { vez++; }); // o que ainda estiver chegando não escreve mais
+  dlg.addEventListener("close", () => { if (!dlg.open) vez++; }); // o que ainda estiver chegando não escreve mais
   // Link de dentro leva a outro perfil ou página: a janela sai da frente. (Outro município troca o conteúdo; ver o clique, abaixo.)
   dlg.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
-    if (!a || !/^[/#]/.test(a.getAttribute("href")) || comTecla(e)) return;
-    dlg.close();
-    const destino = new URL(a.href);
-    if (!M.rotaDePerfil(destino)) return;
-    e.preventDefault(); // pessoa, editora ou estado: perfil na mesma página (RF-44)
-    import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
+    if (a && /^[/#]/.test(a.getAttribute("href")) && !comTecla(e)) dlg.close();
   });
 }
 export async function abrirMunicipio(cod) {
@@ -309,12 +304,24 @@ const comTecla = (e) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.bu
 document.addEventListener("click", (e) => {
   const el = e.target.closest?.("a, [data-municipio]");
   if (!el || comTecla(e)) return;
-  const cod = el.dataset?.municipio ?? M.codigoMunicipio(el.getAttribute("href") ?? el.getAttributeNS("http://www.w3.org/1999/xlink", "href")); // o Plot faz <a xlink:href> no SVG
-  if (!cod) return;
+  const href = el.getAttribute("href") ?? el.getAttributeNS("http://www.w3.org/1999/xlink", "href"); // o Plot faz <a xlink:href> no SVG
+  const cod = el.dataset?.municipio ?? M.codigoMunicipio(href);
+  if (!cod) return abrirAqui(e, el, href);
   e.preventDefault();
   e.stopPropagation(); // o cartão ou a linha em volta não abre junto
   abrirMunicipio(cod);
 }, true);
+// Link de qualquer outro perfil: janela por cima da página atual (RF-44). Seguem como link: "#/…" (rota da própria página), o perfil
+// em que a pessoa já está ("Abrir no painel", "Página permanente") e os links de dentro da janela de perfil.js, que ela mesma trata.
+function abrirAqui(e, el, href) {
+  if (!href || href.startsWith("#") || el.closest("dialog[data-perfil]")) return;
+  const destino = new URL(href, location.href), r = destino.origin === location.origin && M.rotaDePerfil(destino);
+  if (!r || M.mesmoPerfil(r, M.rotaDePerfil(new URL(location.href)))) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (dlg?.open) dlg.close();
+  import("./perfil.js").then((m) => m.abrirPerfil(destino)).catch(() => location.assign(destino.href));
+}
 // Endereço com #/municipio/…: abre a janela e devolve o endereço anterior antes que a rota da página o veja.
 addEventListener("hashchange", (e) => {
   const cod = M.codigoMunicipio(location.hash);
