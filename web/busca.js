@@ -49,6 +49,17 @@ export function montarBusca(D, prefixo = "") {
   let acervo = null, pedido = null;
   const carregarAcervo = () => (pedido ??= fetch("/autores-ufsc/busca.json").then((r) => r.ok ? r.json() : { l: [], e: [] }).catch(() => ({ l: [], e: [] }))
     .then((J) => { acervo = M.entradasUfsc(J); if (!lista.hidden && campo.value.trim()) mostrar(true); }));
+  // Piloto dos autores do BAU (CA-48.8): só no app local, até haver decisão sobre publicar.
+  let bau = [], pedidoBau = null;
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  if (local && location.pathname === "/pessoas/") import("./bau-autores.js").then(async (m) => {
+    await m.completarLista();
+    const aqui = new URL(location.href);
+    if (!M.rotaDePerfil(aqui)) return;
+    history.replaceState(null, "", location.pathname); // senão, o mesmo nome não abre de novo pela lista
+    (await import("./perfil.js")).abrirPerfil(aqui);
+  }).catch((e) => console.error(e));
+  const carregarBau = () => (pedidoBau ??= import("./bau-autores.js").then((m) => m.entradas()).then((e) => { bau = e; if (!lista.hidden && campo.value.trim()) mostrar(true); }).catch((e) => console.error(e)));
   let itens = [], ativo = -1;
 
   const ir = (e) => {
@@ -86,7 +97,8 @@ export function montarBusca(D, prefixo = "") {
     const termo = campo.value.trim(), noAcervo = termo.length > 2, antes = manter === true ? itens[ativo] : null; // o acervo chegou depois: a linha marcada continua
     if (!termo) return fechar();
     if (noAcervo) carregarAcervo();
-    itens = [...M.buscar(indice, termo, 12), ...(noAcervo && acervo ? M.buscar(acervo, termo, 6) : [])];
+    if (noAcervo && local) carregarBau();
+    itens = [...M.buscar(indice, termo, 12), ...(noAcervo && acervo ? M.buscar(acervo, termo, 6) : []), ...(noAcervo ? M.buscar(bau, termo, 6) : [])];
     lista.innerHTML = itens.length
       ? itens.map((e, i) => `<li id="busca-op-${i}" role="option" aria-selected="false" data-i="${i}">
           <span class="busca-tipo">${esc(e.tipo)}${/^https:/.test(e.href) ? "\u00a0↗" : ""}</span><span class="busca-txt"><b>${destacar(e.rotulo, campo.value)}</b><small>${esc(e.sub)}</small></span></li>`).join("")

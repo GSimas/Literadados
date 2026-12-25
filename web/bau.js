@@ -8,9 +8,9 @@ const ler = (nome) => (partes[nome] ??= fetch(`/bau/${nome}.json`).then((r) => (
 const link = (slug, html) => `<a href="${esc(FICHA + encodeURIComponent(slug))}" target="_blank" rel="noopener noreferrer">${html}</a>`;
 const item = ([titulo, ano, editora, slug]) => `<li>${link(slug, `<i>${esc(titulo)}</i>`)} <span class="muted pequeno">${[ano ?? "sem ano", editora].filter(Boolean).map(esc).join(" · ")}</span></li>`;
 
-export function htmlLivros(livros, consulta) {
+export function htmlLivros(livros, consulta, titulo) {
   const lista = (ls) => `<ul class="obras-lista">${ls.map(item).join("")}</ul>`, n = livros.length;
-  return `<section class="cartao bloco-bau"><h3>${n === 1 ? "Outro livro registrado" : `Outros ${fmt(n)} livros registrados`} com este nome</h3>
+  return `<section class="cartao bloco-bau"><h3>${titulo ? esc(titulo) : `${n === 1 ? "Outro livro registrado" : `Outros ${fmt(n)} livros registrados`} com este nome`}</h3>
     ${lista(livros.slice(0, 12))}${n > 12 ? `<details><summary>Ver mais ${fmt(n - 12)}</summary>${lista(livros.slice(12))}</details>` : ""}
     <p class="muted pequeno">O ano é o da edição registrada e pode ser o de uma reedição. Pode haver livro de outra pessoa com o mesmo nome: para corrigir, use o ${CONTATO}. Fonte: BAU, Banco de Acervos Unificado (<a href="https://bau.kafka.com.br/" target="_blank" rel="noopener noreferrer">bau.kafka.com.br</a>), consulta em ${esc(consulta.split("-").reverse().join("/"))}. <a href="/sobre.html#bau">Como estes dados entram</a>.</p></section>`;
 }

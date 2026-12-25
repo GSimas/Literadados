@@ -671,6 +671,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   - **Rota.** `/v1/works`, 200 obras por pedido. `/v1/works/editions` traz ISBN e páginas, mas só 50 por pedido.
   - **Corte de 10.000.** A leitura vai pelas duas pontas do alfabeto, por ano de edição e, para obra sem ano, por editora: na ordem do ano, os sem ano ficam no fim. O filtro `author` procura trecho do nome e é lento; não use.
   - **Nacionalidade.** `bb_author` ausente não quer dizer estrangeiro. Nos contos, 97 de 497 autores estavam sem ela: Saramago e Tchekhov, mas também Samuel Rawet e Kledir Ramil. Obra traduzida às vezes vem com português como idioma original.
+  - **Piloto (CA-48.8).** `coleta.py bau_autores` grava `web/bau-autores/` (fora do git): `lista.json` e um arquivo por duas letras iniciais. `busca.js` importa `bau-autores.js` só em localhost. Endereço do perfil: `/pessoas/#/bau/<nome>`. Para publicar: tirar a condição `local`, levar a lista para `seo.py` e versionar a pasta.
   - **Nome repetido.** A mesma pessoa aparece com grafias e ids diferentes (João Anzanello Carrascoza tem três).
   - **Quem já está na base.** `coleta.py bau_perfis` gera `web/bau/` a partir da cópia de trabalho: `obras.json` e um arquivo por letra inicial do id da pessoa (um só daria 200 KB por perfil aberto). O build não gera nem confere esses arquivos.
   - **Homônimos.** O BAU junta pessoas de mesmo nome num cadastro só ("José Santos" trazia autopublicados de outras). Por isso o livro só autopublicado sai (158 de 6.883).
