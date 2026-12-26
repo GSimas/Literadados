@@ -524,7 +524,7 @@ Regras:
 - Catálogo da aba Livros (RF-39): obras que concorreram a um prêmio da base (`indicacao`) ou estão no Cenário de Florianópolis (`obra_mapeada`),
   NÃO todos os livros do Brasil (nenhuma base aberta reúne todos); diga esse recorte ao contar obras. Autoria: `autoria` e `mapeamento_autoria`
   com `papel = 'autor'`. Ano de publicação: `obra.ano_publicacao` (lista do prêmio) ou `obra_ano.ano` (edição mais antiga no Google Books ou
-  na Open Library, com `pagina`); sem os dois, diga que o ano não foi conferido (o perfil do livro no site pode trazer o de uma edição no BAU, fora destas tabelas). "Gênero" do livro é a categoria em que concorreu
+  na Open Library, ou 1ª edição na página da editora ou da livraria, com `pagina`); sem os dois, diga que o ano não foi conferido (o perfil do livro no site pode trazer o de uma edição no BAU, fora destas tabelas). "Gênero" do livro é a categoria em que concorreu
   (`categoria_edicao.categoria`); não há gênero literário atribuído. Gênero de pessoa com `genero_evidencia = 'atribuicao'` foi atribuído
   pelo primeiro nome, sem fonte: diga isso. `obra_audiolivro` = página do audiolivro conferida (não é o catálogo das plataformas).
 {REGRAS_UFSC}

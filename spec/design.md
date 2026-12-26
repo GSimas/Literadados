@@ -516,7 +516,10 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   `obra_ano`, em vez de copiar para `obra`: o `normalizar` reescreve `obra.csv`, e o ano coletado não se perde nem se confunde com o da lista.
   O `CHECK` da tabela barra ano antes de 1500 e ano sem fonte ou página https; o `checar` do build barra ano no futuro. Retoma de onde parou;
   obra que as duas fontes responderam sem ano vai para `dados/coleta/anos_sem_resultado.txt`. Sem a cota do Google Books (429), segue só
-  com a Open Library e não marca nada como "sem ano".
+  com a Open Library e não marca nada como "sem ano". Com `GOOGLE_BOOKS_KEY` no ambiente, a consulta usa a cota da chave; ela nunca vai para arquivo.
+  **Páginas dos livros (2026-12-26).** `dados/coleta/anos/paginas.csv` guarda o que a página do livro na editora ou na livraria diz (edição, ano,
+  título e autoria como estão lá); `coleta.py anos paginas` só aceita a 1ª edição e passa pelas mesmas `casa_ano` e `escolher_ano`. `anos conferir`
+  refaz só o que veio do Google Books e da Open Library. `obra_ano.fonte` passa a aceitar o nome do site, como `obra_capa`.
 
   **Painel.** Funções puras em `metricas.js` (`filtrarObras`, `resumoObras`, `obrasDeTexto`/`obrasParaTexto` para a URL), testadas no Node. Reuso:
   `tabela()`, `cartaoKpi()`, `melhorarSelect()`, exportação e o perfil `premios.html#/obra/<id>`. Cores: as do perfil de editora e do módulo Prêmios
@@ -529,7 +532,8 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
 
   **Audiolivros (bloco da aba Livros).** `dados/obra_audiolivro.csv` (`obra_id, plataforma, url, conferido_em`) pela coleta de agentes, com protocolo em
   `dados/coleta/audiolivros/PROTOCOLO.md`; tabela no `schema.sql` com `CHECK (url LIKE 'https://%')`. Mercado: novos indicadores em `indicador`
-  só quando a fonte separar o audiolivro (CA-39.7).
+  só quando a fonte separar o audiolivro (CA-39.7). Desde 2026-12-26: `audiolivro_alacarte` e `audiolivro_assinatura`, da série histórica do Conteúdo
+  Digital (CBL, SNEL e Nielsen BookData), pela mesma coleta do mercado (`dados/coleta/leitura/mercado*.csv`), desenhados com os outros cartões.
 
 - **D52** Módulo Livrarias (RF-40, DB-17 a DB-20). Aprovado em 2026-12-21.
 

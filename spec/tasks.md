@@ -233,7 +233,7 @@
 - [x] T29.1 Spec, design e esquema (`pessoa_foto`, `obra_capa.fonte` livre com página obrigatória) 🧪
 - [x] T29.2 Coleta por agentes (`dados/coleta/imagens/PROTOCOLO.md`): capas em lojas/editoras, fotos em Wikipédias (inclusive não livres), sites de prêmios, editoras e perfis
 - [x] T29.3 `coleta.py imagens` junta as coletas; build exporta; crédito em perfil, galeria e páginas estáticas 🧪👁
-- [ ] T29.4 Segunda passada de imagens: +56 fotos e +19 capas em 21/10/2026; filas recalculadas (vencedores primeiro, até 3 livros distintos por pessoa). Restam 842 pessoas-autoras sem foto e 392 obras sem capa. Goodreads interrompido ao primeiro WAF (202); dez capas da Patuá recusadas por MIME incorreto. Nova coleta necessária para esgotar as filas.
+- [ ] T29.4 Segunda passada de imagens: +56 fotos e +19 capas em 21/10/2026; filas recalculadas (vencedores primeiro, até 3 livros distintos por pessoa). Restam 842 pessoas-autoras sem foto e 392 obras sem capa. Goodreads interrompido ao primeiro WAF (202); dez capas da Patuá recusadas por MIME incorreto. 3ª passada em 26/12/2026: +109 fotos livres do Commons, 12 de sites literários e 7 capas de editoras, todas conferidas visualmente. Restam 732 pessoas-autoras de obras indicadas sem foto e 130 obras indicadas sem capa, na maioria livros antigos ou de editoras pequenas.
 
 ## T30 Edição 2026 do Jabuti (nov/2026, CA-25.1)
 - [x] T30.1 Listas 2026 (61 semifinalistas, 30 finalistas, 6 vencedores e o Livro do Ano) do site oficial, conferidas título a título contra o PublishNews; júri das seis categorias (página `jurados-2026`). Romance Literário com 11 semifinalistas nas duas fontes (provável empate). Regime renomeado para "2019–2026 vencedor único" 🧪
@@ -392,8 +392,8 @@
 - [x] T46.3 Mercado do livro sai de Leitura no Brasil e vai para a aba Livros; indicador do mercado na URL abre Livros (CA-39.2) 🧪👁
 - [x] T46.4 `livros.json`, funções puras e testes (CA-39.3, CA-39.4) 🧪
 - [x] T46.5 Painel Livros: filtros, indicadores, gráficos, tabela e texto do recorte (CA-39.3 a 39.6) 👁
-- [~] T46.6 `coleta.py anos`: ano de publicação pelo Google Books e Open Library, com fonte por obra e conferência de título e sobrenome (CA-39.4, DB-16) 🧪 — código e testes prontos; 1ª rodada em 18/12/2026 só com a Open Library (o Google Books respondeu 429); rodar de novo para completar pelo Google
-- [~] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos; falta a coleta pelos agentes e série de mercado que separe o audiolivro
+- [x] T46.6 `coleta.py anos`: ano de publicação pelo Google Books e Open Library, com fonte por obra e conferência de título e sobrenome (CA-39.4, DB-16) 🧪 — código e testes prontos; 1ª rodada em 18/12/2026 só com a Open Library (o Google Books respondeu 429); 2ª em 26/12/2026 pela página do livro na editora e na livraria (`anos paginas`, `dados/coleta/anos/LEIA.md`): 2.327 de 3.142 obras com ano. Com `GOOGLE_BOOKS_KEY` no ambiente dá para tentar as 815 que faltam
+- [x] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos. Coleta de 26/12/2026: 243 páginas de 171 obras no Ubook, Audible e Storytel (no Audible, só as 1.005 obras premiadas foram procuradas); séries da CBL de 2019 a 2025 com a parte do audiolivro nas vendas digitais
 - [x] T46.8 Busca, dados abertos, Diadorim e sitemap (CA-39.9) 🧪
 
 ## T47 Estética Guma (dez/2026, CA-19.14, D51)
@@ -492,9 +492,10 @@
 - [x] T60.2 Piloto: concursos abertos agora e de 2026, conferidos no edital; tabelas, validações e testes (CA-43.1 a 43.4) 🧪 · 79 concursos, 8 com prazo aberto em 23/12/2026; 27 pistas pendentes em `dados/coleta/concursos/pistas.csv`
 - [x] T60.3 Painel, filtros, perfil e lembrete (CA-43.5 a 43.9, 43.12) 🧪👁
 - [x] T60.4 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-43.10) 🧪👁
+- [x] T60.8 Revisão de 26/12/2026: concursos abertos reconferidos e pistas revistas; 12 concursos novos (95 no total), 16 edições com inscrição aberta e 23 pistas pendentes 🧪
 - [x] T60.7 Pistas do Seleções Literárias: sete concursos conferidos no edital, quatro cadastrados (83 no total) e três pendentes 🧪
 - [ ] T60.5 Aviso semanal de pistas, depois do acordo com o blog (CA-43.11) 🧪
-- [ ] T60.6 Histórico das séries que se repetem (DB-30)
+- [~] T60.6 Histórico das séries que se repetem (DB-30): 128 edições anteriores, de 2012 a 2026, em 27 séries; faltam 50 séries sem busca e 44 edições sem prazo ou com ressalva, em `dados/coleta/concursos/historico_pendencias.csv` 🧪
 
 ## T61 Perfil da busca na mesma página (dez/2026, RF-44, D60)
 - [x] T61.1 Janela de perfil em qualquer página, a partir da busca e da janela de município (CA-44.1, CA-44.2) 🧪👁
@@ -507,12 +508,13 @@
 - [x] T62.2 Desenho (D61): colunas novas de `clube`, portal com nove cartões, endereços
 - [x] T62.3 Piloto: capitais e cidades do Leia Mulheres; validações e testes (CA-45.1 a 45.4) 🧪 · 106 clubes ativos em 44 cidades em 23/12/2026; 194 pistas em `dados/coleta/clubes/pistas.csv`
 - [x] T62.4 Painel, filtros e perfil (CA-45.5 a 45.9, 45.12) 🧪👁
+- [x] T62.6 Revisão das 194 pistas em 26/12/2026: 41 clubes novos (147 ativos no painel, em 55 cidades) e 197 pistas, com o motivo atualizado; o site do Leia Mulheres respondeu 500 e 61 pistas da rede dependem dele 🧪
 - [x] T62.5 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-45.10, 45.11) 🧪👁
 
 ## T63 Domínio principal literadados.guma.digital (dez/2026, RNF-07)
 - [x] T63.1 Domínio próprio no Worker (zona guma.digital) e regra de redirecionamento 308 na zona gustavosimas.com, com caminho e busca 👁
 - [x] T63.2 Endereço canônico, sitemap, dados abertos, API, MCP e documentação no domínio novo 🧪
-- [ ] T63.3 Depois de publicar: conferir canônico e sitemap no ar e avisar a mudança no Google Search Console (mantenedor) 👁
+- [ ] T63.3 Depois de publicar: conferir canônico e sitemap no ar (feito em 26/12/2026) e avisar a mudança no Google Search Console (mantenedor) 👁
 - [x] T63.4 Endereço oficial sem `.html` nas páginas escritas à mão, no sitemap e no `llms.txt` (CA-27.2) 🧪
 
 ## T64 Busca nos menus de escolha (dez/2026, CA-19.2, D17)

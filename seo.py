@@ -1092,7 +1092,7 @@ TABELAS_DOC = {
     "pessoa_foto": "fotos com direitos reservados, exibidas da fonte (site e página do crédito)",
     "editora_logo": "logotipos oficiais das editoras, exibidos da fonte com crédito e alternativa tipográfica",
     "obra_capa": "capas (Open Library, Google Books, lojas e editoras), com a página de origem",
-    "obra_ano": "ano de publicação coletado (edição mais antiga no Google Books ou na Open Library, título e sobrenome conferidos), com a página",
+    "obra_ano": "ano de publicação coletado (edição mais antiga no Google Books ou na Open Library, ou 1ª edição na página do livro na editora ou na livraria; título e autoria conferidos), com a página",
     "obra_audiolivro": "livros da base com edição em audiolivro: plataforma, página do título e data da conferência", "uf": "unidades da federação, região e população (Censo 2022)",
     "territorio": "Brasil, regiões, UFs e municípios com os códigos do IBGE e a população do Censo 2022",
     "indicador": "indicadores de leitura: definição, unidade, tipo de fonte, nível territorial, limitações",
@@ -1117,7 +1117,7 @@ TABELAS_DOC = {
 # Tabelas que não são (ou não são só) CC BY 4.0 (CA-36.9, D55); as outras são. O detalhe está em LICENSE-DADOS.md.
 LICENCA_TABELA = {
     "indicador_valor": "termos da fonte de cada indicador", "territorio": "IBGE, com crédito", "uf": "IBGE, com crédito",
-    "livraria_cnpj_ano": "Receita Federal, com crédito", "editora_wikidata": "CC0 (Wikidata)", "autor_ufsc": "NUPILL/UFSC, com crédito", "autor_wikidata": "CC0 (Wikidata)", "obra_ano": "Open Library",
+    "livraria_cnpj_ano": "Receita Federal, com crédito", "editora_wikidata": "CC0 (Wikidata)", "autor_ufsc": "NUPILL/UFSC, com crédito", "autor_wikidata": "CC0 (Wikidata)", "obra_ano": "Open Library, editoras e livrarias, com a página de origem",
     "pessoa": f"{LICENCA}, menos os trechos citados", "pessoa_midia": f"{LICENCA}; cada foto tem a sua licença",
     "pessoa_foto": f"{LICENCA}; as fotos, não", "obra_capa": f"{LICENCA}; as capas, não", "editora_logo": f"{LICENCA}; os logotipos, não",
 }
