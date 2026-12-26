@@ -377,6 +377,14 @@ def test_escolher_ano_fica_a_edicao_mais_antiga_antes_da_indicacao():  # CA-39.4
     assert coleta.casa_ano("Ó", ["Nuno Ramos"], "Ó", ["Nuno Ramos"]) and not coleta.casa_ano("Ó", ["Nuno Ramos"], "Ó", ["Graciliano Ramos"])
 
 
+def test_ano_da_pagina_so_da_primeira_edicao_com_titulo_e_autoria():  # CA-39.4, DB-16
+    l = {"obra_id": "x", "ano": "2017", "edicao": "1", "titulo_fonte": "CIDADE, A", "autores_fonte": "FURTADO, MAILSON", "fonte": "Martins Fontes", "pagina": "https://loja/a-cidade/p"}
+    assert coleta.ano_da_pagina(l, "À Cidade", ["Mailson Furtado"]) == {"ano": 2017, "fonte": "Martins Fontes", "pagina": "https://loja/a-cidade/p"}
+    assert coleta.ano_da_pagina({**l, "edicao": "2"}, "À Cidade", ["Mailson Furtado"]) is None       # reedição
+    assert coleta.ano_da_pagina(l, "À Cidade", ["Mário Furtado"]) is None                            # homônimo de sobrenome
+    assert coleta.ano_da_pagina({**l, "titulo_fonte": "Amazona", "autores_fonte": "Sérgio Sant’Anna"}, "Amazona", ["Sérgio Sant'Anna"])  # apóstrofo curvo
+
+
 # ---------- RF-40 Livrarias do Brasil (D52) ----------
 def _estab(cnae="4761001", uf="SC", abertura="20050310", situacao="02", data="20050310"):
     r = [""] * 21

@@ -128,12 +128,12 @@ CREATE TABLE obra_capa (
   pagina    TEXT CHECK (pagina IS NULL OR pagina LIKE 'http%'),
   CHECK (fonte IN ('google_books', 'open_library') OR pagina IS NOT NULL)  -- crédito com link sempre
 );
--- Ano de publicação coletado (RF-39, DB-16): edição mais antiga no Google Books ou na Open Library, com título e sobrenome
--- conferidos; vale só para obra sem ano na lista do prêmio. Ano no futuro derruba o build (checar).
+-- Ano de publicação coletado (RF-39, DB-16): edição mais antiga no Google Books ou na Open Library, ou 1ª edição na página do livro
+-- na editora ou na livraria (dados/coleta/anos/), com título, primeiro nome e sobrenome conferidos; vale só para obra sem ano na lista do prêmio. Ano no futuro derruba o build (checar).
 CREATE TABLE obra_ano (
   obra_id  TEXT PRIMARY KEY REFERENCES obra(id),
   ano      INTEGER NOT NULL CHECK (ano >= 1500),
-  fonte    TEXT NOT NULL CHECK (fonte IN ('google_books', 'open_library')),
+  fonte    TEXT NOT NULL CHECK (trim(fonte) <> ''),   -- 'google_books', 'open_library' ou o nome legível do site, como em obra_capa
   pagina   TEXT NOT NULL CHECK (pagina LIKE 'https://%')
 );
 -- Livro da base com edição em audiolivro (RF-39, CA-39.8): página do título na plataforma, conferida por agente

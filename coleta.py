@@ -5,6 +5,7 @@
   python coleta.py verificar    # confere se cada raca_trecho aparece na página de raca_fonte
   python coleta.py midia        # foto (Commons, licença livre) e verbete da pt.wikipedia das pessoas com QID → dados/pessoa_midia.csv
   python coleta.py anos         # ano de publicação das obras sem ano: Google Books e Open Library, com fonte (RF-39, DB-16) → dados/obra_ano.csv
+                                # com GOOGLE_BOOKS_KEY no ambiente usa a cota da sua chave; `anos paginas` junta dados/coleta/anos/paginas.csv
   python coleta.py imagens      # fotos e capas com direitos reservados (dados/coleta/imagens/*, D34) → dados/pessoa_foto.csv, dados/obra_capa.csv
   python coleta.py editoras_novas  # editoras que apareceram no SNEL e no Wikidata → dados/coleta/editoras/novas.csv (RF-37)
   python coleta.py ufsc [--forcar]  # autores do acervo da UFSC nascidos no Brasil → dados/autor_ufsc.csv (RF-42; uns 50 min, por causa do limite da Wikipédia)
@@ -26,6 +27,7 @@ import hashlib
 import html
 import itertools
 import json
+import os
 import re
 import subprocess
 import sys
@@ -589,7 +591,8 @@ def verificar():
 # ---------- mídia e malha (interface narrativa, design D15) ----------
 
 LICENCA_LIVRE = re.compile(r"^(cc[ -]by|cc0|public domain|pd\b|attribution$)", re.I)
-NAO_RETRATO = re.compile(r"est[aá]tua|statue|busto|\bbust\b|assinatura|signature|t[uú]mulo|\bgrave\b", re.I)  # P18 que não é retrato
+NAO_RETRATO = re.compile(r"est[aá]tua|statue|busto|\bbust\b|assinatura|signature|t[uú]mulo|\bgrave\b|street art|\bmural\b"
+                         r"|^Drummond e Quintana|^Vergílio Ferreira, Gouveia", re.I)  # P18 que não é retrato (os dois últimos são esculturas)
 
 
 def _json(url: str) -> dict:
@@ -741,9 +744,15 @@ def casa_capa(titulo: str, sobrenomes: list[str], cand_titulo: str, cand_autores
     return any(f" {s} " in autores for s in sobrenomes if s)
 
 
+def _chave_google() -> str:
+    """Sem chave, a cota diária é dividida com o mundo todo e costuma estar esgotada (429). A chave fica só no ambiente."""
+    chave = os.environ.get("GOOGLE_BOOKS_KEY", "").strip()
+    return "&key=" + urllib.parse.quote(chave) if chave else ""
+
+
 def _capa_google(titulo: str, sobrenomes: list[str]):
     q = urllib.parse.quote(f'intitle:"{titulo}"' + (f" inauthor:{sobrenomes[0]}" if sobrenomes else ""))
-    r = _json(f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=10&printType=books&langRestrict=pt")
+    r = _json(f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=10&printType=books&langRestrict=pt{_chave_google()}")
     for it in r.get("items", []):
         v = it.get("volumeInfo", {})
         img = (v.get("imageLinks") or {}).get("thumbnail")
@@ -828,9 +837,20 @@ def escolher_ano(cands: list[dict], limite: int | None, hoje: int) -> dict | Non
     return min(ok, key=lambda c: c["ano"]) if ok else None
 
 
+def ano_da_pagina(l: dict, titulo: str, nomes: list[str]) -> dict | None:
+    """Linha de dados/coleta/anos/paginas.csv (página do livro na editora ou na livraria) → candidato a ano. Só a 1ª edição vale: o ano
+    de uma reedição engana. "CIDADE, A" vira "A CIDADE" e o apóstrofo curvo vira reto antes de comparar título e autoria."""
+    reta = lambda s: re.sub(r"^(.*), (AS?|OS?|UMA?)$", r"\2 \1", s.strip(), flags=re.I).replace("’", "'")
+    if l["edicao"] != "1" or not l["pagina"].startswith("https://"):
+        return None
+    if not casa_ano(reta(titulo), [reta(n) for n in nomes], reta(l["titulo_fonte"]), [reta(l["autores_fonte"])]):
+        return None
+    return {"ano": int(l["ano"]), "fonte": l["fonte"], "pagina": l["pagina"]}
+
+
 def _anos_google(titulo: str, nomes: list[str]) -> list[dict]:
     q = urllib.parse.quote(f'intitle:"{titulo}"' + (f" inauthor:{sobrenome(nomes[0])}" if nomes else ""))
-    r = _json(f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=20&printType=books&langRestrict=pt")
+    r = _json(f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=20&printType=books&langRestrict=pt{_chave_google()}")
     out = []
     for it in r.get("items", []):
         v = it.get("volumeInfo", {})
@@ -851,6 +871,7 @@ def _anos_openlibrary(titulo: str, nomes: list[str]) -> list[dict]:
 def anos():
     """Ano de publicação das obras sem ano (DB-16): Google Books e Open Library, só quando título e sobrenome batem (como as
     capas, e com o primeiro nome: casa_ano); fica a edição mais antiga, e ano depois da 1ª indicação de livro publicado é descartado.
+    `coleta.py anos paginas` junta o que foi lido na página do livro na editora ou na livraria (dados/coleta/anos/LEIA.md).
     Retoma de onde parou. `coleta.py anos conferir` refaz a busca das obras que já têm ano e tira o que não passa mais na regra."""
     pessoa = {p["id"]: p["nome"] for p in ler("pessoa")}
     autores: dict[str, list[str]] = {}
@@ -866,8 +887,18 @@ def anos():
     obras = {o["id"]: o for o in ler("obra")}
     feitas = {a["obra_id"]: a for a in ler("obra_ano")}
     sem = set(SEM_ANO.read_text(encoding="utf-8").split()) if SEM_ANO.exists() else set()
+    if sys.argv[2:3] == ["paginas"]:
+        antes = len(feitas)
+        for l in csv.DictReader((DADOS / "coleta" / "anos" / "paginas.csv").open(encoding="utf-8")):
+            oid = l["obra_id"]
+            if oid in obras and not obras[oid].get("ano_publicacao") and oid not in feitas:
+                achou = escolher_ano(list(filter(None, [ano_da_pagina(l, obras[oid]["titulo"], autores.get(oid, []))])), limite.get(oid), time.localtime().tm_year)
+                if achou:
+                    feitas[oid] = {"obra_id": oid, **achou}
+        gravar("obra_ano", sorted(feitas.values(), key=lambda a: a["obra_id"]))
+        return print(f"{len(feitas) - antes} anos novos das páginas dos livros ({len(feitas)} no total)")
     conferir = sys.argv[2:3] == ["conferir"]
-    fila = sorted(feitas) if conferir else sorted(oid for oid, o in obras.items() if not o.get("ano_publicacao") and oid not in feitas and oid not in sem)
+    fila = sorted(oid for oid, a in feitas.items() if a["fonte"] in ("google_books", "open_library")) if conferir else sorted(oid for oid, o in obras.items() if not o.get("ano_publicacao") and oid not in feitas and oid not in sem)
     hoje, google = time.localtime().tm_year, True
     print(f"{len(fila)} obras a procurar")
     for k, oid in enumerate(fila, 1):

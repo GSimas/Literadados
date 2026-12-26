@@ -20,7 +20,7 @@ Este material é de terceiros. A licença do Literadados não vale para ele:
 | População, territórios e malhas dos estados | `territorio`, `uf`, `web/malha/<UF>.json` | IBGE, com crédito |
 | Aberturas e baixas no CNPJ | `livraria_cnpj_ano` | Receita Federal, com crédito |
 | Editoras no Wikidata | `editora_wikidata` | CC0 |
-| Ano de publicação coletado | `obra_ano` | Open Library |
+| Ano de publicação coletado | `obra_ano` | Open Library, editoras e livrarias, com a página de origem de cada ano |
 | Ano, editora e outros livros vindos do BAU | `web/bau/` | Fonte: BAU, Banco de Acervos Unificado ([bau.kafka.com.br](https://bau.kafka.com.br/)). Uso conforme os [termos do BAU](https://bau.kafka.com.br/termos), que não dão licença aberta: para republicar, consulte a Kafka Tech |
 | Autores do acervo da UFSC | `autor_ufsc`, `web/autores-ufsc/` | [Biblioteca Digital de Literatura de Países Lusófonos](https://literaturabrasileira.ufsc.br/) (NUPILL/UFSC), em domínio público, com citação da fonte |
 | Autores no Wikidata | `autor_wikidata`, `web/autores-ufsc/` | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br), com crédito ao [Wikidata](https://www.wikidata.org/) |
