@@ -181,8 +181,8 @@ async function renderMapa(ind) {
   const legenda = document.createElement("div");
   legenda.className = "mapa-legenda";
   legenda.innerHTML = `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${css("--grade")};vertical-align:-1px"></i> sem valor</span>
-    <span class="escala">${rampa.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
-    <span>${fmt(pos[0], 1)} → ${fmt(pos.at(-1), 1)} ${medida} (quintis)</span>`;
+    ${pos.length ? `<span class="escala">${rampa.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+    <span>${fmt(pos[0], 1)} → ${fmt(pos.at(-1), 1)} ${medida} (quintis)</span>` : `<span>A fonte não publica ${sigla ? "municípios" : "estados"} em ${estado.a}.</span>`}`;
   el.replaceChildren(svg.node(), legenda, botaoExportarGrafico());
   $("#leitura-legenda-fonte").textContent = `${ind.fonte_nome}, ${estado.a}. Malha: IBGE.${ind.unidade === "contagem" ? " Cor por 100 mil habitantes (população do Censo 2022)." : ""} Clique num território para abrir o perfil.`;
   tabelaTerritorios(vs, ind);

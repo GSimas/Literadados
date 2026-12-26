@@ -1555,6 +1555,40 @@ def _leitura_arquivo():
         print("sem valores:", ", ".join(sorted(sem)))
 
 
+SAEB_ARQUIVOS = {  # planilhas oficiais, ligadas em gov.br/inep/.../saeb/resultados/<ano>; onde há duas, UFs e municípios
+    "2011": "educacao_basica/saeb/2011/resultado/resultados_saeb_2011_brasil_estados_municipios.xlsx",
+    "2013": "educacao_basica/saeb/2013/resultado/resultados_saeb_2013_brasil_estados_municipios.xlsx",
+    "2015": ("educacao_basica/saeb/aneb_anresc/resultados/resultados_estaduais_saeb_2015.xlsx", "educacao_basica/saeb/aneb_anresc/resultados/resultados_municipais_saeb_2015.xls"),
+    "2017": "educacao_basica/saeb/2019/resultados/Resultados_Saeb_2017_Brasil_Estados_Municipios.zip",
+    "2019": "educacao_basica/saeb/2019/resultados/Resultados_Saeb_2019_Brasil_Estados_Municipios.xlsx",
+    "2021": "saeb/resultados/saeb_2021_brasil_estados_municipios.xlsx",
+    "2023": "saeb/resultados/planilha_de_resultados_2023.rar",
+    "2025": "saeb/resultados/saeb_2025_brasil_estados_municipios_censitario.xlsx",
+}
+
+
+def _leitura_saeb():
+    """dados/coleta/leitura/saeb.csv (médias transcritas das planilhas do INEP, uma linha por ano, lugar e rede) → três indicadores.
+    Nos municípios o INEP só publica a rede pública: entra como tal, sem total, e o app compara com a pública do estado e do Brasil."""
+    pasta = DADOS / "coleta" / "leitura"
+    _catalogo(list(csv.DictReader((pasta / "saeb_indicadores.csv").open(encoding="utf-8"))))
+    por = {"5ef": [], "9ef": [], "em": []}
+    for l in csv.DictReader((pasta / "saeb.csv").open(encoding="utf-8")):
+        terr, ano, mun = l["territorio"], l["ano"], len(l["territorio"]) == 7
+        arq = SAEB_ARQUIVOS[ano]
+        url = "https://download.inep.gov.br/" + (arq if isinstance(arq, str) else arq[mun])
+        obs = "Rede pública = estadual e municipal: a planilha de 2011 não soma a federal" if ano == "2011" and l["rede"] == "publica" else ""
+        if (terr, ano) == ("BR", "2015"):  # a planilha de 2015 só traz UFs e municípios
+            url = "https://storage.googleapis.com/basedosdados-public/one-click-download/br_inep_saeb/brasil/brasil.csv.gz"
+            obs = "Base dos Dados, br_inep_saeb: a planilha oficial de 2015 não traz o Brasil"
+        for etapa, linhas in por.items():
+            if l[f"lp_{etapa}"]:
+                linhas.append({"indicador_id": f"saeb_lp_{etapa}", "territorio": terr, "ano": ano, "dimensao": "total" if l["rede"] == "total" else "rede",
+                               "categoria": l["rede"], "valor": l[f"lp_{etapa}"], "fonte_url": url, "observacao": obs})
+    for etapa, linhas in por.items():
+        _gravar_valores(f"saeb_lp_{etapa}", linhas)
+
+
 def _leitura_pnad():
     """PNAD Contínua, módulo anual de educação (SIDRA 7113 por sexo e idade; 7125 por cor ou raça): taxa de analfabetismo de 15+,
     Brasil, regiões e UFs. O IBGE publica o coeficiente de variação; a margem de 95% é 1,96 × taxa × CV."""
@@ -1600,9 +1634,9 @@ def _leitura_pnad():
 
 
 def leitura():
-    """coleta.py leitura <fonte>: alfabetizacao · escolas_biblioteca · cnpj · retratos · pnad · arquivo <inaf|saeb|pisa|mercado|bibliotecas>."""
+    """coleta.py leitura <fonte>: alfabetizacao · escolas_biblioteca · cnpj · retratos · pnad · saeb · arquivo <inaf|pisa|mercado|bibliotecas>."""
     {"alfabetizacao": _leitura_alfabetizacao, "escolas_biblioteca": _leitura_escolas_biblioteca,
-     "cnpj": _leitura_cnpj, "retratos": _leitura_retratos, "pnad": _leitura_pnad, "arquivo": _leitura_arquivo}[sys.argv[2]]()
+     "cnpj": _leitura_cnpj, "retratos": _leitura_retratos, "pnad": _leitura_pnad, "saeb": _leitura_saeb, "arquivo": _leitura_arquivo}[sys.argv[2]]()
 
 
 # ---------- novas editoras (RF-37, design D48) ----------

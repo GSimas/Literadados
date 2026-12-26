@@ -922,9 +922,12 @@ export function leituraParaTexto(e, J) {
 }
 // Valores de um indicador num ano e recorte, para os territórios de um nível (UFs do Brasil ou municípios de uma UF).
 export function valoresLeitura(linhas, { indicador, ano, dimensao = "total", categoria = "total", tipo = "uf", uf = null }) {
-  return linhas.filter((l) => l.indicador === indicador && l.ano === ano && l.dimensao === dimensao && l.categoria === categoria
-    && l.territorio_tipo === tipo && (!uf || l.uf === uf));
+  const ls = linhas.filter((l) => l.indicador === indicador && l.ano === ano && l.territorio_tipo === tipo && (!uf || l.uf === uf));
+  const vs = ls.filter((l) => l.dimensao === dimensao && l.categoria === categoria);
+  return !vs.length && dimensao === "total" && tipo === "municipio" ? ls.filter(redePublica) : vs;
 }
+// Saeb: nos municípios a fonte só publica a rede pública, sem total (CA-33.9).
+const redePublica = (l) => l.dimensao === "rede" && l.categoria === "publica";
 export function serieLeitura(linhas, { indicador, territorio, dimensao = "total", categoria = "total" }) {
   return linhas.filter((l) => l.indicador === indicador && l.territorio === territorio && l.dimensao === dimensao && l.categoria === categoria)
     .sort((a, b) => a.ano - b.ano);
@@ -937,7 +940,12 @@ export function quadroLeitura(linhas, J, cod) {
   const ordem = new Map(J.recortes.map((r, k) => [`${r.dimensao}|${r.categoria}`, k]));
   return J.indicadores.flatMap((ind) => {
     const ls = daqui.filter((l) => l.indicador === ind.id), ult = serieLeitura(ls, { indicador: ind.id, territorio: cod }).at(-1);
-    if (!ult) return [];
+    if (!ult) {
+      // Município sem total e com rede pública: compara com a rede pública do estado e do Brasil, e o nome diz isso.
+      const pub = ls.filter(redePublica).map((l) => ({ ...l, dimensao: "total", categoria: "total" })).sort((a, b) => a.ano - b.ano);
+      const ultPub = cod.length === 7 ? pub.filter((l) => l.territorio === cod).at(-1) : null;
+      return ultPub ? [{ ind: { ...ind, nome: `${ind.nome} (rede pública)` }, ult: ultPub, totais: pub, recortes: [] }] : [];
+    }
     const recortes = ls.filter((l) => l.dimensao !== "total" && l.ano === ult.ano)
       .sort((a, b) => ordem.get(`${a.dimensao}|${a.categoria}`) - ordem.get(`${b.dimensao}|${b.categoria}`));
     return [{ ind, ult, totais: ls.filter((l) => l.dimensao === "total").sort((a, b) => a.ano - b.ano), recortes }];
