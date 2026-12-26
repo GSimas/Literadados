@@ -951,6 +951,18 @@ def test_indicadores_tem_tema_e_unidade_valida():  # CA-33.9, CA-33.10
     ids = {i["id"] for i in inds}
     assert {"analfabetismo_pnad", "inaf_proficiente", "saeb_lp_9ef", "pisa_leitura", "livros_exemplares_vendidos", "bibliotecas_publicas_snbp"} <= ids
 
+
+
+def test_saeb_oficial():  # CA-33.9: planilhas do INEP, 2011 a 2025; município só na rede pública
+    import csv as _c
+    for etapa, br_2017, br_2025 in (("5ef", "214.54", "219.34"), ("9ef", "258.35", "262.17"), ("em", "267.61", "279.01")):
+        ls = list(_c.DictReader((RAIZ / "dados" / "indicador_valor" / f"saeb_lp_{etapa}.csv").open(encoding="utf-8")))
+        br = {l["ano"]: l["valor"] for l in ls if l["territorio"] == "BR" and l["dimensao"] == "total"}
+        assert list(br) == ["2011", "2013", "2015", "2017", "2019", "2021", "2023", "2025"] and (br["2017"], br["2025"]) == (br_2017, br_2025)
+        mun = [l for l in ls if len(l["territorio"]) == 7]
+        assert {l["categoria"] for l in mun} == {"publica"} and len({l["territorio"] for l in mun}) > 5000
+        assert all(100 < float(l["valor"]) < 400 for l in ls)
+
 # ---------- RF-34 Mapeamento (D40) ----------
 LIV = {"id": "livraria-a", "nome": "Livraria A", "municipio": "4205407", "tipo": "geral", "foco": "", "rede": "false", "endereco": "Rua X, 1", "bairro": "Centro",
        "lat": "-27.59", "lon": "-48.55", "site": "", "redes": "", "situacao": "ativa", "ano_abertura": "", "ano_encerramento": "", "fonte": "http://f", "verificado_em": "2026-11-20"}

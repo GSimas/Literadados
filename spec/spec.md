@@ -335,7 +335,7 @@ Indicadores agregados sobre leitura, alfabetização e acesso ao livro, por terr
 - **CA-33.9 🧪** Segunda leva (pedido do mantenedor em 2026-11-21), cada fonte com seção no Método e conferida na coleta (a que não tiver o dado prometido sai, com o motivo):
   - **PNAD Contínua (IBGE, SIDRA):** taxa de analfabetismo de 15 anos ou mais, por ano (2016 em diante), Brasil, regiões e UFs, por sexo e cor ou raça quando a tabela publica;
   - **INAF (Ação Educativa / Instituto Paulo Montenegro):** níveis de alfabetismo funcional da população de 15 a 64 anos, Brasil, nas edições publicadas;
-  - **SAEB (INEP):** proficiência média em Língua Portuguesa (5º e 9º anos do fundamental e 3º ano do médio), Brasil e UFs (municípios quando a planilha oficial trouxer), por edição;
+  - **SAEB (INEP):** proficiência média em Língua Portuguesa (5º e 9º anos do fundamental e 3º ano do médio), Brasil, UFs e municípios, pelas planilhas oficiais, de 2011 a 2025. Nos municípios o INEP só publica a rede pública: o mapa mostra essa média, e o perfil da cidade compara com a rede pública do estado e do Brasil (nome com "(rede pública)");
   - **PISA (OCDE/INEP):** pontuação média do Brasil em leitura, por edição;
   - **Mercado do livro (CBL/Nielsen, SNEL):** exemplares produzidos e vendidos e faturamento do setor editorial, Brasil, por ano, nas edições publicadas da pesquisa "Produção e Vendas do Setor Editorial Brasileiro" e do "Painel do Varejo de Livros";
   - **Bibliotecas públicas (Sistema Nacional de Bibliotecas Públicas / MUNIC-IBGE):** municípios com biblioteca pública e número de bibliotecas, por UF e município quando houver cadastro aberto.

@@ -427,7 +427,7 @@ Cada parte (`dados-<prêmio>.json`) tem `{ "premio", "participacao", "pessoas", 
   User-Agent `Literadados (https://literadados.guma.digital)`, nunca e-mail (já é o `UA` de `coleta.py`).
 
   **Fica manual.** Tudo o que pede julgamento ou transcrição: listas de prêmios, raça por autodeclaração, Retratos da Leitura,
-  INAF, SAEB, PISA, mercado do livro, SNBP/MUNIC (`leitura arquivo`), mapeamento e eventos. Também `leitura cnpj` (base do CNPJ
+  INAF, PISA, mercado do livro, SNBP/MUNIC (`leitura arquivo`), SAEB (`leitura saeb`), mapeamento e eventos. Também `leitura cnpj` (base do CNPJ
   da Receita, vários GB, pré-filtrada fora do repositório) e `leitura escolas_biblioteca` (microdados do Censo Escolar, ~10 ZIPs
   anuais de dezenas a centenas de MB), que leem de `CACHE` (`~/Library/Caches/literadados` no macOS, `~/.cache/literadados` no
   Linux) e mudam uma vez por ano; e `malha`/`malha_municipios` (só com malha nova do IBGE).

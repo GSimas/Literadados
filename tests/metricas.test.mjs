@@ -607,6 +607,17 @@ test("quadroLeitura: o lugar, os que o contêm e o Brasil, no ano mais recente d
   assert.deepEqual([M.medidaLeitura(q.ult), M.medidaLeitura(L.find((l) => l.indicador === "alfa"))], [10, 93]);  // contagem vira taxa
 });
 
+test("município só com rede pública compara com a rede pública do estado e do Brasil (Saeb, CA-33.9)", () => {
+  const l = (territorio, territorio_tipo, dimensao, categoria, valor, ano = 2025) => ({ indicador: "s", territorio, territorio_tipo, uf: "SC", ano, dimensao, categoria, valor });
+  const L = [l("4205407", "municipio", "rede", "publica", 218), l("4205407", "municipio", "rede", "publica", 210, 2023), l("42", "uf", "total", "total", 227), l("42", "uf", "rede", "publica", 222), l("BR", "pais", "rede", "publica", 215)];
+  const J = { indicadores: [{ id: "s", nome: "Saeb" }], recortes: [] }, [q] = M.quadroLeitura(L, J, "4205407");
+  assert.deepEqual([q.ind.nome, q.ult.valor, q.recortes.length], ["Saeb (rede pública)", 218, 0]);
+  assert.deepEqual(q.totais.filter((x) => x.ano === 2025).map((x) => x.valor), [218, 222, 215]);
+  assert.deepEqual(M.valoresLeitura(L, { indicador: "s", ano: 2025, tipo: "municipio", uf: "SC" }).map((x) => x.valor), [218]);
+  assert.deepEqual(M.valoresLeitura(L, { indicador: "s", ano: 2025, tipo: "uf" }).map((x) => x.valor), [227]);
+  assert.equal(M.quadroLeitura(L, J, "42")[0].ind.nome, "Saeb");  // no estado, o total continua
+});
+
 test("resumoMapeamento: critério de vínculo, n, piso e a conferir (CA-34.10)", () => {
   const Mp = { gerado_em: "2026-11-20T00:00:00+00:00", verificado_ate: "2026-11-20",
     pessoas: [{ id: "a", genero: "mulher", nasceu: true, atua: true, negra: true }, { id: "b", genero: "homem", nasceu: false, atua: true },

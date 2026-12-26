@@ -284,7 +284,8 @@
 - [x] T39.2 `coleta.py leitura arquivo <fonte>` (protocolo `dados/coleta/leitura/PROTOCOLO.md`) e `coleta.py leitura pnad` (SIDRA 7113 e 7125; margem de 95% pelo CV)
 - [x] T39.3 Transcrições por agentes: INAF 2001–2024, SAEB 2011–2021 por UF e rede, PISA 2000–2025, Produção e Vendas 2006–2025, Painel do Varejo 2014–2025, SNBP 2025–2026 por município, MUNIC (biblioteca pública e livraria) 2001–2021 por UF 🧪
 - [x] T39.4 Panorama por tema em `leitura.html`, seletor de tema, indicador nacional sem mapa, moeda e pontuação na formatação (CA-33.10) 👁
-- [ ] T39.5 SAEB pela planilha oficial do INEP (`download.inep.gov.br` fora do ar na coleta; a série veio do espelho da Base dos Dados), com 2023, 2025, municípios e alunos avaliados; amostras do PISA 2000–2009
+- [x] T39.5 SAEB pelas planilhas oficiais do INEP, 2011 a 2025, com 5.571 municípios (rede pública): `coleta.py leitura saeb` lê `dados/coleta/leitura/saeb.csv` (2026-12-26) 🧪
+- [ ] T39.7 Sobras do T39.5: alunos avaliados no SAEB (só nos microdados, ~700 MB por edição); média do Brasil de 2015 em planilha oficial (hoje da Base dos Dados); amostras do PISA 2000–2009
 - [ ] T39.6 Conferência humana: rótulos de gráfico do INAF 2024 (pp. 25–32); nota de país da OCDE sobre a amostra do PISA 2025; queda de municípios com biblioteca pública na MUNIC (97,1% em 2014 → 87,7% em 2018) e o salto de livrarias em 2001; total de exemplares vendidos de 2016 diferente da soma mercado + governo na fonte
 
 ## T35 Módulo Mapeamento, Florianópolis (nov/2026, RF-34, D40)
@@ -393,7 +394,7 @@
 - [x] T46.4 `livros.json`, funções puras e testes (CA-39.3, CA-39.4) 🧪
 - [x] T46.5 Painel Livros: filtros, indicadores, gráficos, tabela e texto do recorte (CA-39.3 a 39.6) 👁
 - [x] T46.6 `coleta.py anos`: ano de publicação pelo Google Books e Open Library, com fonte por obra e conferência de título e sobrenome (CA-39.4, DB-16) 🧪 — código e testes prontos; 1ª rodada em 18/12/2026 só com a Open Library (o Google Books respondeu 429); 2ª em 26/12/2026 pela página do livro na editora e na livraria (`anos paginas`, `dados/coleta/anos/LEIA.md`): 2.327 de 3.142 obras com ano. Com `GOOGLE_BOOKS_KEY` no ambiente dá para tentar as 815 que faltam
-- [x] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos. Coleta de 26/12/2026: 243 páginas de 171 obras no Ubook, Audible e Storytel (no Audible, só as 1.005 obras premiadas foram procuradas); séries da CBL de 2019 a 2025 com a parte do audiolivro nas vendas digitais
+- [x] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos. Coleta de 26/12/2026: 379 páginas de 235 obras no Ubook, Audible e Storytel (no Audible, as 3.051 obras da fila foram procuradas; 6 páginas marcadas "Resumido" ficaram de fora e 12 já publicadas têm a mesma marca, a decidir); séries da CBL de 2019 a 2025 com a parte do audiolivro nas vendas digitais
 - [x] T46.8 Busca, dados abertos, Diadorim e sitemap (CA-39.9) 🧪
 
 ## T47 Estética Guma (dez/2026, CA-19.14, D51)
@@ -493,9 +494,10 @@
 - [x] T60.3 Painel, filtros, perfil e lembrete (CA-43.5 a 43.9, 43.12) 🧪👁
 - [x] T60.4 Portal, busca, perfis, páginas estáticas, dados abertos, API, Diadorim e Sobre (CA-43.10) 🧪👁
 - [x] T60.8 Revisão de 26/12/2026: concursos abertos reconferidos e pistas revistas; 12 concursos novos (95 no total), 16 edições com inscrição aberta e 23 pistas pendentes 🧪
+- [x] T60.9 Segunda revisão de 26/12/2026: 15 das 16 edições abertas reconferidas sem mudança (a Amazon recusou a página do Kindle Jovem, 31/01); três concursos novos (98 no total, 19 edições abertas) e 29 pistas pendentes; prazos corrigidos em Vozes Negras 2026 (05/06) e Ubatuba 2026 (07/10) 🧪
 - [x] T60.7 Pistas do Seleções Literárias: sete concursos conferidos no edital, quatro cadastrados (83 no total) e três pendentes 🧪
 - [ ] T60.5 Aviso semanal de pistas, depois do acordo com o blog (CA-43.11) 🧪
-- [~] T60.6 Histórico das séries que se repetem (DB-30): 128 edições anteriores, de 2012 a 2026, em 27 séries; faltam 50 séries sem busca e 44 edições sem prazo ou com ressalva, em `dados/coleta/concursos/historico_pendencias.csv` 🧪
+- [x] T60.6 Histórico das séries que se repetem (DB-30), em 26/12/2026: 218 edições anteriores, de 2011 a 2026, em 58 séries, e todas as séries buscadas; 95 lacunas com o motivo (sem prazo na página, edital fechado a robô ou só na imprensa) em `dados/coleta/concursos/historico_pendencias.csv` 🧪
 
 ## T61 Perfil da busca na mesma página (dez/2026, RF-44, D60)
 - [x] T61.1 Janela de perfil em qualquer página, a partir da busca e da janela de município (CA-44.1, CA-44.2) 🧪👁
