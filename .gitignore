@@ -20,7 +20,7 @@ node_modules/
 
 # Cópia de trabalho do BAU (coleta.py bau): sem licença aberta, não vai para o repositório
 dados/coleta/bau/bruto/
-# Rascunhos do blog (RF-49): o repositório é público; o texto só entra depois de revisado
+# Textos de leitores ainda não aceitos (RF-49): o repositório é público. Rascunho da redação vai em blog/, com "rascunho: sim"
 blog/rascunhos/
 # Piloto dos autores novos do BAU (coleta.py bau_autores): só no app local até haver decisão (CA-48.8)
 web/bau-autores/

@@ -7,7 +7,7 @@ Plataforma de dados sobre literatura e leitura no Brasil, em módulos (RF-31, D3
 ## Como trabalhar aqui (SDD)
 1. Mudança de comportamento → primeiro `spec/spec.md` (requisito + critério de aceitação), depois `spec/design.md`, depois `spec/tasks.md`, só então código.
 2. Critério 🧪 precisa de teste em `tests/`; critério 👁 é conferido no navegador.
-3. Texto do blog entra por `blog/<endereço>.md` (RF-49, D65); rascunho, por `blog/rascunhos/`, fora do git, porque o repositório é público. Texto de leitor chega por e-mail e pelo D1, passa por revisão do mantenedor e nunca é publicado sozinho; o e-mail de quem escreveu não vai para o repositório.
+3. Texto do blog entra por `blog/<endereço>.md` (RF-49, D65); o rascunho da redação fica ali mesmo, com `rascunho: sim`, e o build o deixa fora do site. Texto de leitor ainda não aceito fica em `blog/rascunhos/`, fora do git, porque o repositório é público. Texto de leitor chega por e-mail e pelo D1, passa por revisão do mantenedor e nunca é publicado sozinho; o e-mail de quem escreveu não vai para o repositório.
 4. Dado novo entra por `dados/*.csv` (fonte da verdade) e `python build.py`. Nunca editar `literadados.duckdb` ou `web/dados.json` à mão.
 
 ## Comandos
@@ -15,7 +15,7 @@ Plataforma de dados sobre literatura e leitura no Brasil, em módulos (RF-31, D3
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # uma vez
 .venv/bin/python build.py            # CSVs → literadados.duckdb + web/dados.json + páginas estáticas (seo.py); falha se dado inconsistente
 .venv/bin/python server.py           # http://localhost:8000 = portal; painel de prêmios em /premios.html (só estático; a Diadorim usa OpenRouter + DuckDB-WASM no navegador)
-.venv/bin/python server.py rascunhos # o mesmo, com os rascunhos do blog (RF-49): blog/rascunhos/ só aparece aqui, nunca em web/
+.venv/bin/python server.py rascunhos # o mesmo, com os rascunhos do blog (RF-49), que só aparecem aqui, nunca em web/
 git push origin main                 # deploy automático (Workers Builds do Cloudflare e, até a troca de DNS, o Netlify) em literadados.guma.digital; rode build.py e commite antes
 npx --yes wrangler@4 deploy --dry-run --outdir /tmp/wr   # confere o empacotamento do Worker (MCP) sem publicar; o deploy de verdade é do Workers Builds (D47)
 .venv/bin/python -m pytest -q        # testes Python

@@ -175,7 +175,8 @@ def territorios(con) -> dict:
 
 def ler(con, pasta: Path, rascunhos=False) -> list[dict]:
     """Textos publicáveis, do mais novo para o mais antigo. Todo arquivo de blog/ é validado, inclusive o rascunho.
-    blog/rascunhos/ fica fora do git (o repositório é público) e só é lida na prévia."""
+    Rascunho da redação fica em blog/, com `rascunho: sim`. blog/rascunhos/ guarda texto de leitor ainda não aceito,
+    fica fora do git (o repositório é público) e só é lida na prévia."""
     terr, textos = territorios(con), []
     for arq in [*sorted(pasta.glob("*.md")), *(sorted((pasta / "rascunhos").glob("*.md")) if rascunhos else [])]:
         try:

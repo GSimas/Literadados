@@ -63,9 +63,10 @@ def test_pasta_de_rascunhos_so_na_previa_e_fora_do_git(con, tmp_path):  # CA-49.
 
 
 def test_nenhum_rascunho_em_web(con):  # CA-49.2: web/ na main vai ao ar
+    saidas = {a: (RAIZ / "web" / a).read_text(encoding="utf-8") for a in ("blog/index.html", "blog/feed.xml", "sitemap.xml", "llms.txt", "busca.json", "index.html")}
     for t in blog.ler(con, RAIZ / "blog", rascunhos=True):
-        fora = (RAIZ / "web" / "blog" / t["slug"]).exists() or any(t["url"] in (RAIZ / "web" / a).read_text(encoding="utf-8") for a in ("blog/index.html", "blog/feed.xml", "sitemap.xml", "llms.txt", "busca.json", "index.html"))
-        assert fora != t["rascunho"], t["slug"]
+        no_site = [a for a, s in saidas.items() if t["slug"] in s or t["titulo"] in s] + [p for p in ["blog/" + t["slug"]] if (RAIZ / "web" / p).exists()]
+        assert bool(no_site) != t["rascunho"], (t["slug"], no_site)
 
 
 def test_markdown_escapa_e_so_aceita_link_seguro():  # CA-49.3

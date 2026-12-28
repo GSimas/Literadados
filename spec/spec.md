@@ -761,13 +761,13 @@ Autores literários brasileiros que ainda não estão no site, em cadastro separ
 - **CA-48.8 🧪👁** Piloto dos autores novos, só no app local (localhost), com os dados fora do git. Entra quem não está no Literadados e tem dois títulos ou mais por editora, em livro de até três autores, com a maioria das obras marcada como brasileira. Vai para conferência quem não parece uma pessoa, tem grafia ou livro em comum com alguém da lista ou do site, ou divide o nome com quem escreve em outro país (Wikidata). Os nomes entram em Pessoas de A a Z e na busca com a marca “BAU” e abrem uma janela com os livros, sem biografia.
 
 ### RF-49 Blog: análise, opinião e textos de leitores
-> Pedido do mantenedor em 2026-12-28. Desenho: D65. **Fase atual:** em teste, com o primeiro artigo em rascunho; nada publicado. Decisões DB-44 a DB-47 à espera do mantenedor (o código usa a proposta de cada uma).
+> Pedido do mantenedor em 2026-12-28. Desenho: D65. **Fase atual:** em teste, com dois artigos em rascunho na `dev`; nada publicado. Decisões DB-44 a DB-47 à espera do mantenedor (o código usa a proposta de cada uma).
 
 O site passa a ter duas partes: os módulos, que mostram os dados por si (gráficos, tabelas, filtros), e o blog, com a leitura deles: análise, opinião, relatório e resenha. O blog também recebe textos de leitores. O recorte pode ser um município, um estado, uma região ou o país.
 
 **Textos**
 - **CA-49.1 🧪** Cada texto é um arquivo Markdown em `blog/<endereço>.md`, com cabeçalho: título, data, autoria, tipo (`analise`, `opiniao`, `relatorio`, `resenha`), lugares, resumo e origem (`redacao` ou `leitor`). O build falha, dizendo o arquivo e o motivo, quando falta campo obrigatório, o tipo não existe ou o lugar não é um código do IBGE da base.
-- **CA-49.2 🧪** Texto nasce rascunho: só é publicado com `rascunho: nao`. Rascunho nunca entra em `web/` (nem página, nem busca, nem sitemap, nem `llms.txt`), porque o que está em `web/` na `main` vai ao ar. Texto ainda não revisado fica em `blog/rascunhos/`, fora do git, porque o repositório é público. Para ver um rascunho: `python server.py rascunhos`.
+- **CA-49.2 🧪** Texto nasce rascunho: só é publicado com `rascunho: nao`. Rascunho nunca entra em `web/` (nem página, nem busca, nem sitemap, nem `llms.txt`), porque o que está em `web/` na `main` vai ao ar. O rascunho da redação fica em `blog/`, no git, com `rascunho: sim` (pedido do mantenedor em 2026-12-28; no repositório público, qualquer pessoa pode ler). O texto de leitor ainda não aceito fica em `blog/rascunhos/`, fora do git, porque quem escreveu autorizou a publicação depois da revisão, e não antes. Para ver um rascunho: `python server.py rascunhos`.
 - **CA-49.3 🧪** O texto não executa nada: HTML no Markdown aparece como texto, e link só `http(s)`, do próprio site ou âncora. Link em texto de leitor leva `rel="nofollow ugc"`.
 - **CA-49.4 🧪👁** Gráfico de barras dentro do texto (bloco `barras`) é uma tabela com barras: o número está sempre escrito, funciona sem JavaScript e nos dois temas, e a cor nunca é a única informação.
 
