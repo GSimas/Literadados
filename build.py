@@ -10,6 +10,7 @@ from pathlib import Path
 import duckdb
 
 import api
+import blog
 import seo
 
 RAIZ = Path(__file__).parent
@@ -1141,7 +1142,7 @@ def exportar_livros(con, web: Path):
                                                  "regioes": dict(con.execute("SELECT uf, regiao FROM uf ORDER BY uf").fetchall()), "audio": audio}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def exportar_busca(con, web: Path, payload: dict):
+def exportar_busca(con, web: Path, payload: dict, textos=()):
     """Índice de busca para todas as páginas (CA-31.5, D37): o que não depende de dados.json. Hrefs relativos à raiz do site
     (todas as páginas ficam em web/). Compacto: {tipos, e: [[tipo, rótulo, detalhe, href, extra?]]}.
     Pessoa, livro e editora sem perfil no painel de prêmios (não estão no payload) abrem no mapeamento."""
@@ -1149,7 +1150,7 @@ def exportar_busca(con, web: Path, payload: dict):
     nos_premios = {k: {x["id"] for a in (base, *partes.values()) for x in a.get(k + "s", [])} for k in ("pessoa", "obra", "editora")}
     # ponytail: um município mapeado só; com o segundo, o href precisa de ?m=<código>.
     perfil = lambda tipo, i: f"/{'premios' if i in nos_premios[tipo] else 'mapeamento'}.html#/{tipo}/{i}"
-    tipos = ["Pessoa", "Editora", "Estado", "Município", "Indicador", "Livraria", "Clube", "Evento", "Página", "Livro", "Concurso literário"]
+    tipos = ["Pessoa", "Editora", "Estado", "Município", "Indicador", "Livraria", "Clube", "Evento", "Página", "Livro", "Concurso literário", "Texto do blog"]
     e = []
     for pid, nome, uf, ano, pais in con.execute("""SELECT id, nome, uf_nascimento, ano_nascimento, pais_nascimento FROM pessoa ORDER BY id""").fetchall():
         sub = " · ".join(str(x) for x in ((pais if uf == "EX" else uf), ano) if x)
@@ -1190,6 +1191,8 @@ def exportar_busca(con, web: Path, payload: dict):
     for cid, nome, org, mnome, uf in con.execute("""SELECT c.id, c.nome, c.organizador, t.nome, u.sigla FROM concurso c JOIN territorio t ON t.codigo = c.municipio
                                                     JOIN territorio u ON u.codigo = t.pai ORDER BY 1""").fetchall():
         e.append([tipos.index("Concurso literário"), nome, f"{mnome} · {uf}", f"/concursos.html#/concurso/{cid}", org])
+    for t in textos:  # CA-49.8
+        e.append([tipos.index("Texto do blog"), t["titulo"], f"{t['autor']} · {', '.join(t['nomes'])}", t["url"]])
     (web / "busca.json").write_text(json.dumps({"tipos": tipos, "e": e}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
@@ -1242,7 +1245,11 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         ausentes = {f"{p}|{a}": s for p, a, s in con.execute("SELECT premio_id, ano, situacao FROM edicao_ausente ORDER BY ALL").fetchall()}
         logos = {r.pop("editora_id"): r for r in _linhas(con, "SELECT * FROM editora_logo ORDER BY editora_id")}
         exportar_banco(con, saida.parent)
-        exportar_busca(con, saida.parent, payload)
+        try:
+            textos = blog.ler(con, dados.parent / "blog")  # só os publicados; rascunho com erro também para o build (CA-49.1)
+        except ValueError as x:
+            raise BuildError(str(x)) from None
+        exportar_busca(con, saida.parent, payload, textos)
         exportar_leitura(con, saida.parent)
         exportar_mapeamento(con, saida.parent)
         exportar_ufsc(con, saida.parent)
@@ -1254,7 +1261,7 @@ def build(dados: Path = RAIZ / "dados", db: Path = RAIZ / "literadados.duckdb", 
         exportar_livros(con, saida.parent)
         saida.parent.mkdir(exist_ok=True)
         (saida.parent / "edicoes.json").write_text(json.dumps(contextos(con), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        seo.gerar(con, saida.parent)
+        seo.gerar(con, saida.parent, textos)
         api.gerar(con, saida.parent)  # RF-36, D46: depois do seo.gerar, que escreve as páginas a que a API aponta
         payload["mosaico"] = mosaico(con, payload, saida.parent)
     except BaseException:

@@ -546,3 +546,11 @@
 - [x] T68.5 Piloto dos autores novos no app local, com amostra de 100 para leitura (CA-48.8) 🧪👁
 - [x] T68.6 Outros livros na página própria da pessoa e ano coletado no perfil do livro (CA-48.6, CA-48.9) 🧪👁
 - [ ] T68.3 Autores novos: ler a amostra e decidir se e como publicar, com o mantenedor (`proposta-bau.md` §4)
+
+## T69 Blog e textos de leitores (dez/2026, RF-49, D65)
+- [x] T69.1 Leitura de `blog/*.md`, validações e páginas (CA-49.1 a 49.6) 🧪👁
+- [x] T69.2 Cabeçalho, portal, busca, sitemap, `llms.txt` e RSS (CA-49.7, CA-49.8) 🧪👁
+- [x] T69.3 Formulário de envio e `/contribuir` no Worker (CA-49.9 a 49.12) 🧪👁
+- [ ] T69.4 Primeiro artigo, sobre empréstimos em bibliotecas públicas: rascunho para o mantenedor revisar
+- [ ] Parada: decisões DB-44 a DB-47 e o sim do mantenedor para publicar
+- [ ] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail 👁

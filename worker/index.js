@@ -1,5 +1,5 @@
 // Literadados no Cloudflare Workers (RNF-07, D47). Os arquivos de web/ são servidos pelo Cloudflare sem passar por aqui
-// (run_worker_first só em /mcp, /formulario e /feedback); este script recebe o formulário da página Sobre (CA-34.11) e é o servidor MCP (RF-36, D46): Streamable HTTP sem estado, JSON-RPC escrito à mão,
+// (run_worker_first só em /mcp, /formulario, /contribuir e /feedback); este script recebe o formulário da página Sobre (CA-34.11), os textos de leitores do blog (CA-49.10) e é o servidor MCP (RF-36, D46): Streamable HTTP sem estado, JSON-RPC escrito à mão,
 // só leitura. Os dados vêm do próprio site (binding ASSETS) e ficam na memória do isolate; as contas são as do painel (metricas.js).
 import * as M from "../web/metricas.js";
 
@@ -283,8 +283,8 @@ const OBRIGATORIOS = ["pedido", "tipo", "registro", "descricao"];
 const DE = "formulario@aviso.guma.digital", PARA = "contato@guma.digital";
 const TABELA = `CREATE TABLE IF NOT EXISTS pedido (id INTEGER PRIMARY KEY, recebido_em TEXT NOT NULL, pedido TEXT NOT NULL, tipo TEXT NOT NULL, nome TEXT, assunto TEXT NOT NULL,
   mensagem TEXT NOT NULL, fonte TEXT, contato TEXT, robo INTEGER NOT NULL)`;
-const recusa = (motivo, status) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pedido não recebido — Literadados</title>
-<h1>O pedido não foi recebido</h1><p>${motivo} Se não der certo de novo, escreva para <a href="mailto:contato@guma.digital">contato@guma.digital</a>.</p><p><a href="/sobre.html#sugerir">Voltar ao formulário</a></p></html>`,
+const recusa = (motivo, status, oque = "pedido", volta = "/sobre.html#sugerir") => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Envio não recebido — Literadados</title>
+<h1>O ${oque} não foi recebido</h1><p data-motivo>${motivo} Se não der certo de novo, escreva para <a href="mailto:contato@guma.digital">contato@guma.digital</a>.</p><p><a href="${volta}">Voltar ao formulário</a></p></html>`,
   { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" } });
 
 async function avisar(env, p) {
@@ -312,6 +312,60 @@ async function formulario(req, env, ctx) {
   }
   if (!robo) ctx.waitUntil(avisar(env, p));
   return Response.redirect(new URL("/mapeamento-obrigado.html", req.url).href, 303);
+}
+
+// ---------- textos de leitores para o blog (RF-49, CA-49.10 a CA-49.12, D65) ----------
+// Uma linha por texto na tabela `texto` do mesmo D1 e um aviso com o arquivo de blog/ já montado, como rascunho. Nada é publicado daqui.
+const CAMPOS_TEXTO = { tipo: 20, titulo: 160, lugar: 120, texto: 20000, fontes: 2000, assinatura: 120, bio: 200, email: 200, resposta: 120, aceite: 3, "campo-isca": 200 };
+const OBRIGATORIOS_TEXTO = ["titulo", "texto", "assinatura", "email"];
+const TIPOS_TEXTO = ["analise", "opiniao", "relatorio", "resenha"]; // os de blog.TIPOS (conferidos em tests/contribuir.test.mjs)
+const MAX_CORPO_TEXTO = 160 * 1024; // letra acentuada ocupa 6 bytes no formulário codificado
+const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+const TABELA_TEXTO = `CREATE TABLE IF NOT EXISTS texto (id INTEGER PRIMARY KEY, recebido_em TEXT NOT NULL, tipo TEXT NOT NULL, titulo TEXT NOT NULL, lugar TEXT, texto TEXT NOT NULL,
+  fontes TEXT, assinatura TEXT NOT NULL, bio TEXT, email TEXT NOT NULL, resposta TEXT, licenca TEXT NOT NULL, robo INTEGER NOT NULL)`;
+const linha = (s) => s.replace(/\s+/g, " ").trim();
+
+export function arquivoDoTexto(p, dia) {
+  const slug = linha(p.titulo).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70).replace(/-$/, "") || "texto";
+  const cab = [["titulo", p.titulo], ["data", dia], ["autor", p.assinatura], ["bio", p.bio], ["tipo", p.tipo], ["origem", "leitor"], ["lugares", "BR"], ["resumo", ""], ["resposta_a", p.resposta], ["rascunho", "sim"]]
+    .filter(([k, v]) => v || k === "resumo").map(([k, v]) => `${k}: ${linha(v)}`).join("\n");
+  return { slug, md: `---\n${cab}\n---\n${p.texto.replace(/\r\n/g, "\n")}${p.fontes ? `\n\n## Fontes\n\n${p.fontes.replace(/\r\n/g, "\n")}` : ""}\n` };
+}
+
+async function avisarTexto(env, p, agora) {
+  try {
+    const { slug, md } = arquivoDoTexto(p, agora.slice(0, 10));
+    await env.AVISO.send({ from: { email: DE, name: "Literadados" }, to: PARA, replyTo: p.email, subject: linha(`[Literadados] texto para o blog: ${p.titulo}`),
+      text: `Texto de leitor para revisar. Responder a este e-mail escreve para quem enviou.\n\nAssinatura: ${linha(p.assinatura)}\nE-mail (não publicar): ${p.email}\nLugar informado: ${linha(p.lugar) || "–"}\n\nPara revisar: salve o que vem depois da linha em blog/rascunhos/${slug}.md (fora do git), troque "lugares" pelos códigos do IBGE, escreva o resumo e veja com "python server.py rascunhos". Para publicar: mova para blog/, ponha "rascunho: nao" e rode o build.\n\n----------\n${md}` });
+  } catch (e) { console.error("aviso não enviado (o texto está no D1):", e.message); }
+}
+
+async function contribuir(req, env, ctx) {
+  const nao = (motivo, status) => recusa(motivo, status, "texto", "/blog/enviar/");
+  if (req.method !== "POST") return Response.redirect(new URL("/blog/enviar/", req.url).href, 303);
+  if (env.LIMITE_FORM && !(await env.LIMITE_FORM.limit({ key: `texto:${req.headers.get("cf-connecting-ip") ?? "sem-ip"}` })).success) return nao("Foram muitos envios em pouco tempo: tente de novo em 1 minuto.", 429);
+  if (+(req.headers.get("content-length") ?? 0) > MAX_CORPO_TEXTO) return nao("O texto é longo demais.", 413);
+  const corpo = await req.text();
+  if (corpo.length > MAX_CORPO_TEXTO) return nao("O texto é longo demais.", 413);
+  const veio = new URLSearchParams(corpo), p = {};
+  for (const k of Object.keys(CAMPOS_TEXTO)) p[k] = (veio.get(k) ?? "").replace(/\r\n/g, "\n").trim();
+  if (OBRIGATORIOS_TEXTO.some((k) => !p[k]) || !TIPOS_TEXTO.includes(p.tipo)) return nao("Faltou preencher um campo obrigatório.", 400);
+  if (p.aceite !== "sim") return nao("Faltou aceitar a licença do texto.", 400);
+  if (!EMAIL.test(p.email)) return nao("O e-mail parece incompleto.", 400);
+  // Texto cortado seria texto perdido: acima do limite, recusa e diz (no formulário, o navegador já não deixa passar).
+  if (Object.entries(CAMPOS_TEXTO).some(([k, max]) => k !== "campo-isca" && p[k].length > max)) return nao("Um dos campos passou do tamanho máximo.", 413);
+  if (!/^[a-z0-9-]*$/.test(p.resposta)) p.resposta = "";
+  const agora = new Date().toISOString(), robo = p["campo-isca"] ? 1 : 0;
+  try {
+    await env.PEDIDOS.batch([env.PEDIDOS.prepare(TABELA_TEXTO),
+      env.PEDIDOS.prepare("INSERT INTO texto (recebido_em, tipo, titulo, lugar, texto, fontes, assinatura, bio, email, resposta, licenca, robo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(agora, p.tipo, p.titulo, p.lugar, p.texto, p.fontes, p.assinatura, p.bio, p.email, p.resposta, LICENCA, robo)]);
+  } catch (e) {
+    console.error("texto não gravado:", e.message); // sem o texto nem o e-mail
+    return nao("Houve uma falha no envio: tente de novo mais tarde.", 502);
+  }
+  if (!robo) ctx.waitUntil(avisarTexto(env, p, agora));
+  return Response.redirect(new URL("/blog/recebido/", req.url).href, 303);
 }
 
 // ---------- avaliação das respostas da Diadorim (CA-12.22, D58) ----------
@@ -343,6 +397,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/formulario") return formulario(req, env, ctx);
+    if (url.pathname === "/contribuir") return contribuir(req, env, ctx);
     if (url.pathname === "/feedback") return feedback(req, env);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CABECALHOS });

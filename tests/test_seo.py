@@ -10,6 +10,7 @@ from urllib.parse import unquote
 import duckdb
 import pytest
 
+import blog
 import build
 import seo
 from test_app import RAIZ, _build, _csv, mini  # noqa: F401  (mini é fixture)
@@ -95,7 +96,9 @@ def test_paginas_geradas(site):  # CA-27.1
     n_liv, n_cid = con.execute("SELECT COUNT(*), COUNT(DISTINCT municipio) FROM livraria WHERE municipio NOT IN (SELECT municipio FROM v_cenario)").fetchone()
     lojas = [Pagina(t) for p, t in pags.items() if p.startswith("livrarias/") and p.count("/") == 4]
     assert len(lojas) == n_liv and all(x.ld[0]["@type"] == "BookStore" for x in lojas) and "livrarias/sc/florianopolis/index.html" not in pags
-    assert len(pags) == len(pessoas) + len(edicoes) + len(ufs) + len(eds) + len(premios) + 6 + (len(inds) + 1 if inds else 0) + n_mapa + n_ev + n_cl + n_cb + 1 + n_cid + n_liv  # nada além disso
+    assert len([p for p in pags if not p.startswith("blog/")]) == len(pessoas) + len(edicoes) + len(ufs) + len(eds) + len(premios) + 6 + (len(inds) + 1 if inds else 0) + n_mapa + n_ev + n_cl + n_cb + 1 + n_cid + n_liv  # nada além disso
+    textos = [t["slug"] for t in blog.ler(con, RAIZ / "blog")]  # só os publicados (CA-49.2)
+    assert {p for p in pags if p.startswith("blog/")} == {"blog/index.html", "blog/enviar/index.html", "blog/recebido/index.html", *(f"blog/{t}/index.html" for t in textos)}
 
 
 def test_marcas_editoras_e_catalogo_separado(site):  # CA-29.4, RNF-06
@@ -203,14 +206,14 @@ def test_numeros_iguais_ao_painel(site):  # CA-27.4, CA-28.2
 def test_sitemap_estavel_e_textos_para_ias(site):  # CA-27.5
     mapa = (site / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", mapa)
-    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios", f"{seo.SITE}/leitura", *([f"{seo.SITE}/leitura?aba=livros"] if (site / "livros.json").exists() else []), f"{seo.SITE}/mapeamento", f"{seo.SITE}/livrarias", *([f"{seo.SITE}/eventos"] if (site / "eventos.json").exists() else []), *([f"{seo.SITE}/concursos"] if (site / "concursos.json").exists() else []), f"{seo.SITE}/clubes", f"{seo.SITE}/editoras", f"{seo.SITE}/sobre", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site))}
+    assert set(locs) == {f"{seo.SITE}/", f"{seo.SITE}/premios", f"{seo.SITE}/leitura", *([f"{seo.SITE}/leitura?aba=livros"] if (site / "livros.json").exists() else []), f"{seo.SITE}/mapeamento", f"{seo.SITE}/livrarias", *([f"{seo.SITE}/eventos"] if (site / "eventos.json").exists() else []), *([f"{seo.SITE}/concursos"] if (site / "concursos.json").exists() else []), f"{seo.SITE}/clubes", f"{seo.SITE}/editoras", f"{seo.SITE}/sobre", *(f"{seo.SITE}/{r.removesuffix('index.html')}" for r in _paginas(site) if r != "blog/recebido/index.html")}  # CA-49.8
     antes = {p: p.stat().st_mtime_ns for p in site.rglob("*.html")}
     con = duckdb.connect(str(site.parent / "s.duckdb"), read_only=True)
     # Página que não mudou não é regravada e mantém o lastmod; página que mudou ganha a data de hoje.
     (site / "sitemap.xml").write_text(re.sub(r"<lastmod>[^<]+</lastmod>", "<lastmod>2000-01-01</lastmod>", mapa), encoding="utf-8")
     pessoa = next((site / "pessoas").iterdir()) / "index.html"
     pessoa.write_text("mudou", encoding="utf-8")
-    seo.gerar(con, site)
+    seo.gerar(con, site, blog.ler(con, RAIZ / "blog"))
     assert {p: p.stat().st_mtime_ns for p in site.rglob("*.html") if p != pessoa} == {p: t for p, t in antes.items() if p != pessoa}
     novo = (site / "sitemap.xml").read_text(encoding="utf-8")
     url = f"{seo.SITE}/{pessoa.parent.relative_to(site).as_posix()}/"

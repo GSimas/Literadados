@@ -707,7 +707,7 @@ def test_cabecalho_igual_em_todas_as_paginas():  # CA-31.4, D37
         blocos[arq] = tirar(h)
         assert "montarTema()" in txt or "montarTema(" in "".join((web / m).read_text(encoding="utf-8") for m in re.findall(r'<script type="module" src="/?([\w.-]+)"', txt)), arq  # sem isso, os menus não abrem
     assert re.findall(r'aria-controls="nav-\d"><svg class="ic-modulo".*?</svg>([^<]+)<', blocos["index.html"]) == ["Prêmios", "Circuito", "Dados"]
-    assert re.search(r'</div><a href="/sobre.html"[^>]*><svg.*?</svg>Sobre</a></nav>', blocos["index.html"])  # link próprio, fora dos menus
+    assert re.search(r'</div><a href="/blog/"[^>]*><svg.*?</svg>Blog</a><a href="/sobre.html"[^>]*><svg.*?</svg>Sobre</a></nav>', blocos["index.html"])  # links próprios, fora dos menus (CA-49.7)
     assert all((web / c.strip("/")).exists() for c in re.findall(r'<li><a href="([^"]+)"', blocos["index.html"]))
     assert re.search(r'<a class="marca"[^>]*><svg class="logo".*?</svg><span class="marca-texto">', blocos["index.html"])  # CA-19.5: hexágono à esquerda do nome
     assert blocos["index.html"].count('class="lt-celula"') == 7

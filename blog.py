@@ -1,0 +1,350 @@
+"""Blog do Literadados (spec RF-49, design D65): lê blog/*.md, valida e monta as páginas de /blog/.
+
+Texto é escapado antes de virar HTML; só um subconjunto do Markdown é reconhecido. Rascunho não sai no build:
+`python server.py rascunhos` mostra os rascunhos no servidor local.
+"""
+import re
+from datetime import date
+from email.utils import format_datetime
+from datetime import datetime, timezone
+from pathlib import Path
+
+import seo
+
+e = seo.e
+NOME = "Blog"  # DB-44: nome da seção no cabeçalho, nos títulos e no RSS
+TIPOS = {"analise": "Análise", "opiniao": "Opinião", "relatorio": "Relatório", "resenha": "Resenha"}
+ORIGENS = {"redacao", "leitor"}
+OBRIGATORIOS = ["titulo", "data", "autor", "tipo", "lugares", "resumo"]
+CAMPOS = {*OBRIGATORIOS, "subtitulo", "bio", "autor_link", "origem", "rascunho", "resposta_a", "atualizado"}
+MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+LIMITE_TEXTO = 20000  # o mesmo do Worker (CAMPOS_TEXTO.texto) e do maxlength do formulário
+
+ICONE = "M6 3.5h8.5l4 4v13H6zM14.5 3.5v4h4M9 12h6.5M9 16h6.5"
+
+
+# ---------- Markdown (CA-49.3) ----------
+def _inline(t: str, ugc: bool) -> str:
+    guardados = []
+
+    def link(m):
+        rel = ' rel="nofollow ugc noopener"' if ugc else ' rel="noopener"'
+        guardados.append(f'<a href="{m[2]}"{rel if m[2].startswith("http") else ""}>{m[1]}</a>')
+        return f"\0{len(guardados) - 1}\0"
+
+    t = e(t.replace("\0", ""))
+    t = re.sub(r"\[([^\]]+)\]\(((?:https?://|/(?!/)|#)[^\s)]*)\)", link, t)
+    t = re.sub(r"(https?://[^\s<\0]*[^\s<\0.,;:!?)])()", lambda m: link([None, m[1], m[1]]), t)  # endereço solto também vira link
+    t = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", r"<b>\1</b>", t)
+    t = re.sub(r"\*(?=\S)(.+?)(?<=\S)\*", r"<i>\1</i>", t)
+    for _ in guardados:  # um link pode estar dentro do texto de outro trecho já guardado
+        t = re.sub("\0(\\d+)\0", lambda m: guardados[int(m[1])], t)
+    return re.sub(r"(<a [^>]*>)(.*?)</a>", lambda m: m[1] + re.sub(r"\*(?=\S)(.+?)(?<=\S)\*", r"<i>\1</i>", m[2]) + "</a>", t)
+
+
+def _celulas(linha: str) -> list[str]:
+    return [c.strip() for c in linha.strip().strip("|").split("|")]
+
+
+def barras(linhas: list[str], ugc=False) -> str:
+    """Bloco `barras` (CA-49.4): 1ª linha = título | coluna do nome | coluna do número; as outras = nome | número | nota.
+    `*` no começo destaca a linha; a nota diz por quê, para a cor não ser a única informação."""
+    cab = _celulas(linhas[0]) if linhas else []
+    if len(cab) != 3 or len(linhas) < 2:
+        raise ValueError("bloco barras: a 1ª linha é 'título | coluna do nome | coluna do número', e falta ao menos uma linha de dados")
+    dados = []
+    for l in linhas[1:]:
+        c = [*_celulas(l.lstrip("* ")), ""][:3]
+        if len(c) < 2 or not re.fullmatch(r"\d+(\.\d+)?", c[1]):
+            raise ValueError(f"bloco barras: número inválido em '{l.strip()}' (use só dígitos, com ponto decimal)")
+        dados.append((c[0], float(c[1]), c[2], l.lstrip().startswith("*")))
+    maior = max(v for _, v, *_ in dados) or 1
+    num = lambda v: seo.fmt(int(v)) if v == int(v) else f"{v}".replace(".", ",")
+    corpo = "".join(f'<tr{" class=bl-destaque" if d else ""}><th scope="row">{_inline(n, ugc)}{f" <span class=bl-nota>{_inline(nota, ugc)}</span>" if nota else ""}'
+                    f'<span class="bl-barra" aria-hidden="true" style="--v:{100 * v / maior:.1f}%"></span></th><td class="num">{num(v)}</td></tr>' for n, v, nota, d in dados)
+    return (f'<table class="tabela bl-barras"><caption>{_inline(cab[0], ugc)}</caption><thead><tr><th scope="col">{_inline(cab[1], ugc)}</th>'
+            f'<th scope="col" class="num">{_inline(cab[2], ugc)}</th></tr></thead><tbody>{corpo}</tbody></table>')
+
+
+def markdown(txt: str, ugc=False) -> str:
+    """Títulos (## e ###), parágrafo, listas, citação, tabela, `barras`, negrito, itálico e link. O resto fica como texto."""
+    saida, linhas, i = [], txt.replace("\r\n", "\n").split("\n"), 0
+    ini = re.compile(r"-{3,}$|#{1,6} |[-*] |\d+[.)] |>|\||```")
+    while i < len(linhas):
+        l = linhas[i].rstrip()
+        if not l.strip():
+            i += 1
+        elif l.startswith("```"):
+            fim = next((k for k in range(i + 1, len(linhas)) if linhas[k].startswith("```")), None)
+            if fim is None:
+                raise ValueError("bloco ``` sem fechamento")
+            bloco = linhas[i + 1:fim]
+            saida.append(barras([b for b in bloco if b.strip()], ugc) if l[3:].strip() == "barras" else f"<pre>{e(chr(10).join(bloco))}</pre>")
+            i = fim + 1
+        elif re.fullmatch(r"-{3,}", l):
+            saida.append("<hr>")
+            i += 1
+        elif m := re.match(r"(#{1,6}) +(.+)", l):
+            n = 2 if len(m[1]) < 3 else 3  # o h1 é o título da página
+            saida.append(f"<h{n}>{_inline(m[2], ugc)}</h{n}>")
+            i += 1
+        elif re.match(r"[-*] |\d+[.)] ", l):
+            tag, padrao = ("ol", r"\d+[.)] +") if l[0].isdigit() else ("ul", r"[-*] +")
+            itens = []
+            while i < len(linhas) and re.match(padrao, linhas[i]):
+                itens.append(re.sub(padrao, "", linhas[i].rstrip(), count=1))
+                i += 1
+            saida.append(f"<{tag}>" + "".join(f"<li>{_inline(x, ugc)}</li>" for x in itens) + f"</{tag}>")
+        elif l.startswith(">"):
+            cit = []
+            while i < len(linhas) and linhas[i].startswith(">"):
+                cit.append(linhas[i].lstrip("> ").rstrip())
+                i += 1
+            saida.append(f"<blockquote><p>{'<br>'.join(_inline(x, ugc) for x in cit)}</p></blockquote>")
+        elif l.startswith("|") and i + 1 < len(linhas) and re.fullmatch(r"\|[\s:|-]+", linhas[i + 1].strip()):
+            cab, alin = _celulas(l), [c.endswith(":") for c in _celulas(linhas[i + 1])]
+            cls = lambda k: ' class="num"' if k < len(alin) and alin[k] else ""
+            i += 2
+            corpo = []
+            while i < len(linhas) and linhas[i].startswith("|"):
+                corpo.append(_celulas(linhas[i]))
+                i += 1
+            saida.append('<div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table class="tabela"><thead><tr>' + "".join(f'<th scope="col"{cls(k)}>{_inline(c, ugc)}</th>' for k, c in enumerate(cab)) + "</tr></thead><tbody>"
+                         + "".join("<tr>" + "".join(f"<td{cls(k)}>{_inline(c, ugc)}</td>" for k, c in enumerate(r)) + "</tr>" for r in corpo) + "</tbody></table></div>")
+        else:
+            par = [l]
+            i += 1
+            while i < len(linhas) and linhas[i].strip() and not ini.match(linhas[i]):
+                par.append(linhas[i].rstrip())
+                i += 1
+            saida.append(f"<p>{_inline(' '.join(p.strip() for p in par), ugc)}</p>")
+    return "\n".join(saida)
+
+
+# ---------- leitura e validação (CA-49.1, CA-49.2) ----------
+def _data(v: str) -> date:
+    try:
+        return date.fromisoformat(v)
+    except ValueError:
+        raise ValueError(f"data inválida: '{v}' (use AAAA-MM-DD)") from None
+
+
+def ler_texto(arq: Path, terr: dict) -> dict:
+    m = re.match(r"---\n(.*?)\n---\n(.*)", arq.read_text(encoding="utf-8").replace("\r\n", "\n"), re.S)
+    if not m:
+        raise ValueError("falta o cabeçalho entre linhas ---")
+    t = {}
+    for l in m[1].split("\n"):
+        if not l.strip() or l.startswith("#"):
+            continue
+        k, sep, v = l.partition(":")
+        k, v = k.strip(), v.strip()
+        if not sep or k not in CAMPOS:
+            raise ValueError(f"campo desconhecido no cabeçalho: '{k}'")
+        t[k] = v
+    if faltam := [k for k in OBRIGATORIOS if not t.get(k)]:
+        raise ValueError(f"falta no cabeçalho: {', '.join(faltam)}")
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", arq.stem) or arq.stem in ("enviar", "recebido"):
+        raise ValueError("nome do arquivo vira endereço: use letras minúsculas sem acento, números e hífen")
+    if t["tipo"] not in TIPOS:
+        raise ValueError(f"tipo '{t['tipo']}' não existe (use {', '.join(TIPOS)})")
+    t["origem"] = t.get("origem") or "redacao"
+    if t["origem"] not in ORIGENS:
+        raise ValueError(f"origem '{t['origem']}' não existe (use redacao ou leitor)")
+    if t.get("rascunho", "sim") not in ("sim", "nao"):
+        raise ValueError("rascunho: use sim ou nao")
+    if t.get("autor_link") and not re.match(r"https?://", t["autor_link"]):
+        raise ValueError("autor_link: use um endereço http(s)")
+    t["rascunho"] = t.get("rascunho", "sim") == "sim"
+    t["data"] = _data(t["data"])
+    t["atualizado"] = _data(t["atualizado"]) if t.get("atualizado") else None
+    t["lugares"] = [c.strip() for c in t["lugares"].split(",") if c.strip()]
+    if ruins := [c for c in t["lugares"] if c not in terr]:
+        raise ValueError(f"lugar fora da base: {', '.join(ruins)} (use BR ou o código do IBGE da região, UF ou município)")
+    t["slug"], t["url"] = arq.stem, f"/blog/{arq.stem}/"
+    t["html"] = markdown(m[2].strip(), t["origem"] == "leitor")
+    if not t["html"]:
+        raise ValueError("o texto está vazio")
+    t["palavras"] = len(m[2].split())
+    return t
+
+
+def territorios(con) -> dict:
+    return {r["codigo"]: r for r in seo._linhas(con, "SELECT codigo, nome, tipo, pai, sigla FROM territorio")}
+
+
+def ler(con, pasta: Path, rascunhos=False) -> list[dict]:
+    """Textos publicáveis, do mais novo para o mais antigo. Todo arquivo de blog/ é validado, inclusive o rascunho.
+    blog/rascunhos/ fica fora do git (o repositório é público) e só é lida na prévia."""
+    terr, textos = territorios(con), []
+    for arq in [*sorted(pasta.glob("*.md")), *(sorted((pasta / "rascunhos").glob("*.md")) if rascunhos else [])]:
+        try:
+            t = ler_texto(arq, terr)
+        except ValueError as x:
+            raise ValueError(f"{arq.relative_to(pasta.parent).as_posix()}: {x}") from None
+        t["rascunho"] = t["rascunho"] or arq.parent.name == "rascunhos"
+        textos.append(t)
+    slugs = {t["slug"] for t in textos}
+    for t in textos:
+        if t.get("resposta_a") and t["resposta_a"] not in slugs:
+            raise ValueError(f"blog/{t['slug']}.md: resposta_a '{t['resposta_a']}' não existe")
+        t["nomes"] = [nome_lugar(terr, c) for c in t["lugares"]]
+        t["acima"] = sorted({a for c in t["lugares"] for a in ascendentes(terr, c)})
+    return sorted((t for t in textos if rascunhos or not t["rascunho"]), key=lambda t: (-t["data"].toordinal(), t["slug"]))
+
+
+def ascendentes(terr: dict, codigo: str) -> list[str]:
+    """O lugar e os que o contêm, sem o país: texto nacional não aparece no filtro de um estado, nem o contrário."""
+    r = [codigo]
+    while (p := terr[r[-1]]["pai"]) and terr[p]["tipo"] != "pais":
+        r.append(p)
+    return r
+
+
+def nome_lugar(terr: dict, c: str) -> str:
+    t = terr[c]
+    return f"{t['nome']} ({terr[t['pai']]['sigla']})" if t["tipo"] == "municipio" else t["nome"]
+
+
+# ---------- páginas ----------
+def por_extenso(d: date) -> str:
+    return f"{d.day}{'º' if d.day == 1 else ''} de {MESES[d.month - 1]} de {d.year}"
+
+
+def leitura(t) -> str:
+    return f"{max(1, round(t['palavras'] / 200))} min de leitura"
+
+
+def _lugares_html(t) -> str:
+    return ", ".join(seo.lnk_mun(c, n) if len(c) == 7 else e(n) for c, n in zip(t["lugares"], t["nomes"]))
+
+
+def _selos(t) -> str:
+    return f'<span class="bl-selo">{TIPOS[t["tipo"]]}</span>' + ('<span class="bl-selo leitor">Texto de leitor</span>' if t["origem"] == "leitor" else "") + ('<span class="bl-selo rascunho">Rascunho</span>' if t["rascunho"] else "")
+
+
+def _cartao(t) -> str:
+    return (f'<li class="bl-cartao" data-tipo="{t["tipo"]}" data-lugares="{" ".join(t["acima"])}"><p class="bl-meta">{_selos(t)} <span>{e(", ".join(t["nomes"]))}</span></p>'
+            f'<h2><a href="{t["url"]}">{e(t["titulo"])}</a></h2><p>{e(t["resumo"])}</p>'
+            f'<p class="muted pequeno">{e(t["autor"])} · <time datetime="{t["data"]}">{por_extenso(t["data"])}</time> · {leitura(t)}</p></li>')
+
+
+def _opcoes(terr, textos) -> str:
+    grupos = {"pais": "País", "regiao": "Regiões", "uf": "Estados", "municipio": "Municípios"}
+    codigos = {c for t in textos for c in t["acima"]}
+    r = ""
+    for tipo, rot in grupos.items():
+        do_tipo = sorted((nome_lugar(terr, c), c) for c in codigos if terr[c]["tipo"] == tipo)
+        if do_tipo:
+            r += f'<optgroup label="{rot}">' + "".join(f'<option value="{c}">{e(n)}</option>' for n, c in do_tipo) + "</optgroup>"
+    return r
+
+
+def pagina_lista(textos, terr) -> str:
+    tipos = [k for k in TIPOS if any(t["tipo"] == k for t in textos)]
+    filtros = f"""<form class="bl-filtros" id="bl-filtros" hidden>
+<label>Tipo <select id="bl-tipo"><option value="">Todos</option>{"".join(f'<option value="{k}">{TIPOS[k]}</option>' for k in tipos)}</select></label>
+<label>Lugar <select id="bl-lugar"><option value="">Todos</option>{_opcoes(terr, textos)}</select></label>
+<p id="bl-conta" class="muted pequeno" role="status"></p></form>""" if textos else ""
+    lista = f'<ul class="bl-lista" id="bl-lista">{"".join(map(_cartao, textos))}</ul>' if textos else '<p class="cartao">Os primeiros textos estão em revisão. O seu pode ser um deles.</p>'
+    corpo = f"""<section class="secao"><header class="secao-cab"><p class="sobretitulo">{NOME}</p><h1>Os dados, lidos e discutidos</h1>
+<p class="lead">Os módulos do Literadados mostram os números. Aqui eles viram análise, opinião e resenha, do país inteiro ou de uma cidade só, também com textos de quem lê o site.</p>
+<p class="bl-acoes"><a class="botao" href="/blog/enviar/">Enviar um texto</a> <a class="chip-link" href="/blog/feed.xml">RSS</a></p></header>
+{filtros}
+{lista}</section>
+<script type="module" src="/blog.js"></script>"""
+    ld = [{"@context": "https://schema.org", "@type": "Blog", "name": f"{NOME} do Literadados", "url": f"{seo.SITE}/blog/", "inLanguage": "pt-BR", "publisher": seo.AUTOR,
+           "blogPost": [{"@type": "BlogPosting", "headline": t["titulo"], "url": seo.SITE + t["url"], "datePublished": str(t["data"])} for t in textos]}]
+    return seo.pagina("/blog/", f"{NOME}: análise, opinião e resenha sobre literatura e leitura | Literadados",
+                      "Análises, opiniões, relatórios e resenhas sobre literatura e leitura no Brasil, com recorte por cidade, estado ou região, da redação e de leitores.",
+                      corpo, ld, [(NOME, "/blog/")], cabeca=FEED)
+
+
+def pagina_texto(t, terr, por_slug) -> str:
+    url = seo.SITE + t["url"]
+    autor = f'<a href="{e(t["autor_link"])}" rel="noopener{" nofollow ugc" if t["origem"] == "leitor" else ""}">{e(t["autor"])}</a>' if t.get("autor_link") else e(t["autor"])
+    aviso = '<p class="cartao bl-aviso"><b>Rascunho.</b> Ainda não foi publicado nem revisado pelo autor.</p>' if t["rascunho"] else ""
+    resposta = por_slug.get(t.get("resposta_a"))
+    em_resposta = f'<p class="muted">Em resposta a <a href="{resposta["url"]}">{e(resposta["titulo"])}</a>.</p>' if resposta else ""
+    de_leitor = "<p>Texto enviado por leitor e revisado antes de sair. A opinião é de quem assina.</p>" if t["origem"] == "leitor" else ""
+    corpo = f"""<article class="secao bl-texto"><header class="secao-cab"><p class="bl-meta">{_selos(t)} <span>{_lugares_html(t)}</span></p><h1>{e(t["titulo"])}</h1>
+{f'<p class="lead">{e(t["subtitulo"])}</p>' if t.get("subtitulo") else ""}
+<p class="muted">Por {autor} · <time datetime="{t["data"]}">{por_extenso(t["data"])}</time>{f' · atualizado em {por_extenso(t["atualizado"])}' if t["atualizado"] else ""} · {leitura(t)}</p></header>
+{aviso}{em_resposta}
+<div class="bl-corpo">
+{t["html"]}
+</div>
+<aside class="cartao bl-fim" aria-label="Sobre este texto">
+{f'<p><b>{e(t["autor"])}</b>: {e(t["bio"])}</p>' if t.get("bio") else ""}{de_leitor}
+<p><b>Discorda, ou conhece os números da sua cidade?</b> Escreva uma resposta. Ela passa por revisão antes de sair aqui.</p>
+<p class="bl-acoes"><a class="botao" href="/blog/enviar/?resposta={t["slug"]}">Responder com um texto</a> <a class="chip-link" href="/sobre.html#sugerir">Corrigir um dado</a></p>
+<p class="muted pequeno">Texto sob <a href="{seo.LICENCA_URL}deed.pt-br" rel="license noopener">{seo.LICENCA}</a>: republique com crédito e link. Para citar: {e(t["autor"])}. {e(t["titulo"])}. <i>Literadados</i>, {por_extenso(t["data"])}. Disponível em: {url}.</p>
+</aside></article>"""
+    ld = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": t["titulo"], "description": t["resumo"], "url": url, "mainEntityOfPage": url, "inLanguage": "pt-BR",
+           "datePublished": str(t["data"]), "dateModified": str(t["atualizado"] or t["data"]), "author": {"@type": "Person", "name": t["autor"], **({"url": t["autor_link"]} if t.get("autor_link") else {})},
+           "publisher": seo.AUTOR, "license": seo.LICENCA_URL, "articleSection": TIPOS[t["tipo"]], "wordCount": t["palavras"],
+           "contentLocation": [{"@type": "Place", "name": n} for n in t["nomes"]], "isPartOf": {"@type": "Blog", "name": f"{NOME} do Literadados", "url": f"{seo.SITE}/blog/"}}]
+    return seo.pagina(t["url"], f"{t['titulo']} | Literadados", t["resumo"][:300], corpo, ld, [(NOME, "/blog/"), (t["titulo"], t["url"])], og_tipo="article",
+                      cabeca=FEED + ('\n<meta name="robots" content="noindex">' if t["rascunho"] else ""), robots=not t["rascunho"])
+
+
+def pagina_enviar() -> str:
+    campo = lambda rot, dica, controle, id_: f'<label><span>{rot}{f" <span class=muted id={id_}-dica>({dica})</span>" if dica else ""}</span> {controle}</label>'
+    corpo = f"""<section class="secao"><header class="secao-cab"><p class="sobretitulo">{NOME}</p><h1>Envie o seu texto</h1>
+<p class="lead">Resenha, opinião, análise ou relatório sobre literatura e leitura. Pode ser sobre o Brasil todo ou sobre a biblioteca do seu bairro.</p></header>
+<div class="bl-passos"><ol>
+<li><b>Você envia</b> pelo formulário, sem cadastro.</li>
+<li><b>Uma pessoa lê.</b> Se o texto for sair ou pedir algum ajuste, escrevemos para você antes.</li>
+<li><b>O texto sai</b> no {NOME.lower()} com a sua assinatura.</li></ol>
+<p>Usou número? Diga de onde veio. Raça de uma pessoa só entra com autodeclaração pública, como no resto do site.</p></div>
+<!-- O Worker recebe em /contribuir, guarda no D1 (tabela texto) e avisa por e-mail (CA-49.10, D65). Nada é publicado sozinho. -->
+<form class="cartao form-sugerir bl-form" id="bl-form" method="POST" action="/contribuir">
+<p class="sr"><label>Não preencha: <input name="campo-isca" tabindex="-1" autocomplete="off"></label></p>
+<input type="hidden" name="resposta" id="bl-resposta"><p id="bl-resposta-nota" class="muted" hidden></p>
+<label>Tipo <select name="tipo" id="bl-f-tipo" required>{"".join(f'<option value="{k}">{r}</option>' for k, r in sorted(TIPOS.items(), key=lambda x: x[0] != "resenha"))}</select></label>
+{campo("Lugar", "opcional", '<input name="lugar" id="bl-f-lugar" maxlength="120" placeholder="Cidade, estado ou região de que o texto fala" aria-describedby="bl-f-lugar-dica">', "bl-f-lugar")}
+<label class="bl-toda">Título <input name="titulo" id="bl-f-titulo" required maxlength="160"></label>
+<label>Texto <textarea name="texto" id="bl-f-texto" rows="14" maxlength="{LIMITE_TEXTO}" required aria-describedby="bl-conta-texto"></textarea></label>
+<p id="bl-conta-texto" class="muted pequeno">Até {seo.fmt(LIMITE_TEXTO)} caracteres, umas 3.000 palavras.</p>
+{campo("Fontes", "opcional", '<textarea name="fontes" id="bl-f-fontes" rows="3" maxlength="2000" placeholder="Links, livros e documentos que você usou" aria-describedby="bl-f-fontes-dica"></textarea>', "bl-f-fontes")}
+{campo("Assinatura", "publicada", '<input name="assinatura" id="bl-f-assinatura" required maxlength="120" placeholder="Nome, nome literário ou pseudônimo" aria-describedby="bl-f-assinatura-dica">', "bl-f-assinatura")}
+{campo("Uma linha sobre você", "opcional, publicada", '<input name="bio" id="bl-f-bio" maxlength="200" placeholder="Ex.: bibliotecária em Lages" aria-describedby="bl-f-bio-dica">', "bl-f-bio")}
+{campo("E-mail", "não é publicado", '<input name="email" id="bl-f-email" type="email" required maxlength="200" autocomplete="email" aria-describedby="bl-f-email-dica">', "bl-f-email")}
+<p class="bl-aceite"><input type="checkbox" name="aceite" id="bl-f-aceite" value="sim" required><label for="bl-f-aceite">O texto é meu, e aceito que ele saia no Literadados sob a licença <a href="{seo.LICENCA_URL}deed.pt-br" rel="license noopener">{seo.LICENCA}</a>.</label></p>
+<p class="muted pequeno">Com essa licença o texto continua seu, e qualquer pessoa pode republicar com o seu crédito. O e-mail serve só para falarmos sobre este texto. Para retirar o texto ou apagar os seus dados, é só pedir, antes ou depois de publicado, em <a href="mailto:contato@guma.digital">contato@guma.digital</a>.</p>
+<p id="bl-erro" class="bl-erro" role="alert" hidden></p>
+<button type="submit" class="botao">Enviar para revisão</button>
+</form></section>
+<script type="module" src="/blog-enviar.js"></script>"""
+    return seo.pagina("/blog/enviar/", f"Envie o seu texto para o {NOME.lower()} | Literadados",
+                      "Envie resenha, opinião, análise ou relatório sobre literatura e leitura, do Brasil ou da sua cidade. Todo texto passa por revisão antes de sair.",
+                      corpo, [], [(NOME, "/blog/"), ("Enviar um texto", "/blog/enviar/")])
+
+
+def pagina_recebido() -> str:
+    corpo = """<section class="secao"><header class="secao-cab"><p class="sobretitulo">Obrigado</p><h1>Recebemos o seu texto</h1>
+<p class="lead">Uma pessoa vai ler. Se ele for sair ou pedir algum ajuste, escrevemos para o e-mail que você deixou. Nada é publicado sozinho.</p></header>
+<p><a class="botao" href="/blog/">Voltar ao blog</a></p></section>"""
+    return seo.pagina("/blog/recebido/", "Texto recebido | Literadados", "O texto foi recebido e vai para revisão.", corpo, [], [(NOME, "/blog/"), ("Texto recebido", "/blog/recebido/")], robots=False)
+
+
+FEED = f'\n<link rel="alternate" type="application/rss+xml" title="{NOME} do Literadados" href="/blog/feed.xml">'
+
+
+def paginas(textos, terr) -> dict:
+    por_slug = {t["slug"]: t for t in textos}
+    return {"blog/index.html": pagina_lista(textos, terr), "blog/enviar/index.html": pagina_enviar(), "blog/recebido/index.html": pagina_recebido(),
+            **{f"blog/{t['slug']}/index.html": pagina_texto(t, terr, por_slug) for t in textos}}
+
+
+def feed(textos) -> str:
+    quando = lambda d: format_datetime(datetime(d.year, d.month, d.day, 12, tzinfo=timezone.utc))
+    itens = "".join(f"<item><title>{e(t['titulo'])}</title><link>{seo.SITE}{t['url']}</link><guid>{seo.SITE}{t['url']}</guid><pubDate>{quando(t['data'])}</pubDate>"
+                    f"<category>{TIPOS[t['tipo']]}</category><description>{e(t['resumo'])}</description></item>\n" for t in textos[:30])
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{NOME} do Literadados</title><link>{seo.SITE}/blog/</link>'
+            f"<description>Análise, opinião e resenha sobre literatura e leitura no Brasil</description><language>pt-BR</language>\n{itens}</channel></rss>\n")
+
+
+def linha_portal(textos) -> str:
+    """CA-49.7: o texto mais novo, numa linha do portal; sem texto publicado, nada."""
+    return f'<p class="portal-blog"><a href="{textos[0]["url"]}"><b>No {NOME.lower()}:</b> {e(textos[0]["titulo"])}</a></p>' if textos else ""
