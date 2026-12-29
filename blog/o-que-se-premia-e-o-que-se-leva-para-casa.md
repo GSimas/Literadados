@@ -9,7 +9,7 @@ tipo: analise
 origem: redacao
 lugares: 4106902, 4205407, 3550308
 resumo: Levantamento do Literadados cruza os livros mais emprestados em bibliotecas públicas de Curitiba, Florianópolis e São Paulo com oito prêmios literários e com as listas de vestibular. Nenhum vencedor de 2026 aparece entre os mais emprestados do ano em Curitiba.
-rascunho: sim
+rascunho: nao
 ---
 ![Itamar Vieira Junior, sentado a uma mesa preta, autografa um livro para uma leitora de costas, em pé; atrás dele, um painel com a frase "Exposição de livros".](itamar-vieira-junior-autografos.webp)
 Itamar Vieira Junior autografa na Livraria da Travessa, durante o Festival Fronteiras, em maio de 2025. Foto: Luiz Munhoz/Fronteiras do Pensamento, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2025-05-30_Itamar_Vieira_Junior_no_Festival_Fronteiras_2025_%2854558346934%29.jpg).

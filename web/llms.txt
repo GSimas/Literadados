@@ -34,6 +34,8 @@ Licença: dados e textos próprios CC BY 4.0 (https://creativecommons.org/licens
 - [Dados abertos](https://literadados.guma.digital/dados-abertos/): tabelas (Parquet e CSV), regras de uso e como citar
 - [API e MCP](https://literadados.guma.digital/api/): JSON estático em https://literadados.guma.digital/api/v1/index.json e servidor MCP em https://literadados.guma.digital/mcp (só leitura, sem chave)
 - [Blog](https://literadados.guma.digital/blog/): análises, opiniões, relatórios e resenhas sobre literatura e leitura, da redação e de leitores (texto assinado, não dado da base)
+  - [O aviso estava no Instagram](https://literadados.guma.digital/blog/o-bilhete-na-porta-de-dentro/) (2026-12-28, Brasil, Florianópolis (SC)): Das 400 livrarias independentes em atividade nas capitais e cadastradas no Literadados, 140 têm só uma rede social registrada. Avisos publicados em stories ficam fora do alcance dos buscadores e de parte de quem usa leitor de tela.
+  - [Na biblioteca, o vestibular disputa espaço com os prêmios](https://literadados.guma.digital/blog/o-que-se-premia-e-o-que-se-leva-para-casa/) (2026-12-28, Curitiba (PR), Florianópolis (SC), São Paulo (SP)): Levantamento do Literadados cruza os livros mais emprestados em bibliotecas públicas de Curitiba, Florianópolis e São Paulo com oito prêmios literários e com as listas de vestibular. Nenhum vencedor de 2026 aparece entre os mais emprestados do ano em Curitiba.
 - [Método](https://literadados.guma.digital/sobre): fontes, definições, protocolo de raça, cobertura
 
 ## Prêmios

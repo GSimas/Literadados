@@ -761,7 +761,7 @@ Autores literários brasileiros que ainda não estão no site, em cadastro separ
 - **CA-48.8 🧪👁** Piloto dos autores novos, só no app local (localhost), com os dados fora do git. Entra quem não está no Literadados e tem dois títulos ou mais por editora, em livro de até três autores, com a maioria das obras marcada como brasileira. Vai para conferência quem não parece uma pessoa, tem grafia ou livro em comum com alguém da lista ou do site, ou divide o nome com quem escreve em outro país (Wikidata). Os nomes entram em Pessoas de A a Z e na busca com a marca “BAU” e abrem uma janela com os livros, sem biografia.
 
 ### RF-49 Blog: análise, opinião e textos de leitores
-> Pedido do mantenedor em 2026-12-28. Desenho: D65. **Fase atual:** seção no ar desde o merge na `main` pedido pelo mantenedor em 2026-12-28, ainda sem textos: os dois artigos seguem em rascunho. Decisões DB-44 a DB-47 à espera do mantenedor (o código usa a proposta de cada uma).
+> Pedido do mantenedor em 2026-12-28. Desenho: D65. **Fase atual:** no ar desde 2026-12-28, com os dois primeiros artigos, publicados a pedido do mantenedor. Decisões DB-44 a DB-47 à espera do mantenedor (o código usa a proposta de cada uma).
 
 O site passa a ter duas partes: os módulos, que mostram os dados por si (gráficos, tabelas, filtros), e o blog, com a leitura deles: análise, opinião, relatório e resenha. O blog também recebe textos de leitores. O recorte pode ser um município, um estado, uma região ou o país.
 
