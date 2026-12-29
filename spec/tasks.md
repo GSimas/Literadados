@@ -566,7 +566,9 @@
 - [x] T69.17 Reações nos artigos, ligadas também no Garrul do ar (CA-49.20) 🧪👁
 - [x] T69.18 O texto de leitor vem como anexo: arquivo no R2, descrição e observações no lugar do texto colado (CA-49.9 a CA-49.12)
 - [x] T69.19 Garrul do ar pronto para a entrada com Google: `ADMIN_EMAILS` como segredo, aviso do que fica guardado (CA-49.20) 🧪
-- [ ] T69.20 Credencial do Google e segredos gravados pelo mantenedor; primeira entrada no painel conferida 👁
+- [x] T69.20 Credencial do Google e segredos gravados pelo mantenedor; primeira entrada no painel conferida (2026-12-29) 👁
+- [x] T69.21 Aviso de comentário na fila por e-mail, pelo Email Service (`comentarios/aviso.patch`), ligado no Garrul do ar 🧪
+- [x] T69.22 Primeiro aviso recebido no e-mail do mantenedor (2026-12-29) 👁
 - [ ] Parada: decisões DB-44 a DB-47
 - [ ] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail 👁
 

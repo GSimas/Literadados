@@ -13,7 +13,7 @@ Feito em 2026-12-28, em `Downloads/Garrul`, ao lado deste repositório. Para ref
 git clone --branch v2.55.0 https://github.com/KingPin/Garrul.git && cd Garrul
 npm ci
 cp ../Literadados/comentarios/wrangler.toml .
-git apply ../Literadados/comentarios/reacoes.patch
+git apply ../Literadados/comentarios/*.patch
 npx wrangler login
 npm run setup
 ```
@@ -24,7 +24,12 @@ O `setup` cria o banco (`garrul-db`) e três KV, gera os segredos, pede as chave
 
 Abra `https://comentarios.guma.digital/admin` em qualquer aparelho e toque em **Sign in with Google**. A entrada vale 30 dias e se renova com o uso. Reserva, só no Mac: `npm run owner-link`, na pasta do Garrul, imprime um link de uso único. A fila é **Queue → Pending**: nada aparece no site sem **Approve**. O painel é só em inglês.
 
-A fila não avisa sozinha. Para receber aviso: e-mail (`EMAIL_PROVIDER` e `EMAIL_FROM`, com conta no Resend ou no Brevo, e `MODERATOR_EMAIL_ENABLED = "true"`) ou Telegram (`docs/telegram.md` do Garrul).
+Comentário que entra na fila gera um e-mail para quem está em `ADMIN_EMAILS`, em 5 a 20 minutos: o Garrul espera 5 minutos, para juntar os próximos num e-mail só, e a tarefa dele roda a cada 15. O que já foi aprovado ou apagado nesse intervalo não é avisado, nem os comentários de quem modera. O texto do e-mail é em inglês.
+
+- `aviso.patch` faz o envio sair pelo Email Service do Cloudflare (binding `AVISO`, remetente `comentarios@aviso.guma.digital`), sem conta no Resend nem no Brevo.
+- O destino precisa ser um endereço verificado na conta (painel, Email Service, Destination addresses).
+- `EMAIL_FROM` fica vazio de propósito: com valor, o Garrul oferece aos leitores receber respostas por e-mail, que o plano grátis não entrega a endereço de fora.
+- Para desligar: **Settings → Moderation**, no painel.
 
 ## Reações
 
@@ -53,13 +58,13 @@ COMENTARIOS=http://localhost:8799 .venv/bin/python server.py rascunhos
 
 ## Atualizar
 
-O `upgrade` só roda com a pasta sem mudanças no código, e publica a versão nova sem o `reacoes.patch`. Por isso, na pasta do Garrul:
+O `upgrade` só roda com a pasta sem mudanças no código, e publica a versão nova sem os dois `.patch`: até reaplicá-los, não há aviso por e-mail. Por isso, na pasta do Garrul:
 
 ```bash
-git apply -R ../Literadados/comentarios/reacoes.patch
+git apply -R ../Literadados/comentarios/*.patch
 npm run upgrade -- --dry-run   # mostra o plano
 npm run upgrade
-git apply ../Literadados/comentarios/reacoes.patch && npm run deploy
+git apply ../Literadados/comentarios/*.patch && npm run deploy
 ```
 
 Depois, troque a versão neste arquivo.

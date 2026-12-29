@@ -22,7 +22,10 @@ OAUTH_CALLBACK_BASE = "https://comentarios.guma.digital"
 DEFAULT_LOCALE = "pt"
 DEFAULT_SORT = "old"
 # ADMIN_EMAILS (quem entra no painel com Google) é segredo no Cloudflare, para o e-mail não ir ao repositório público.
+# Vazio de propósito: com valor, o Garrul oferece aos leitores receber respostas por e-mail, e o Cloudflare grátis só envia a endereços verificados da conta.
 EMAIL_FROM = ""
+# Aviso de comentário na fila, por e-mail, a quem está em ADMIN_EMAILS (comentarios/aviso.patch).
+MODERATOR_EMAIL_ENABLED = "true"
 EDIT_WINDOW_MINUTES = "15"
 VOTING_ENABLED = "false"
 REACTIONS_ENABLED = "false"
@@ -41,8 +44,18 @@ SPAM_BLOCKLIST = """
 *u*
 """
 
+# Erros guardados por alguns dias (painel do Cloudflare, Observability). Sem o registro de cada visita, que levaria o IP.
+[observability]
+enabled = true
+[observability.logs]
+invocation_logs = false
+
 [triggers]
 crons = ["*/15 * * * *"]
+
+[[send_email]]
+name = "AVISO"
+allowed_sender_addresses = ["comentarios@aviso.guma.digital"]
 
 [[d1_databases]]
 binding = "DB"
