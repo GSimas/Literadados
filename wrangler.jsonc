@@ -1,4 +1,4 @@
-// Literadados no Cloudflare Workers (RNF-07, D47). web/ vai como arquivos estáticos; o script (worker/index.js) só atende /mcp (RF-36, D46), /formulario (CA-34.11), /contribuir (CA-49.10) e /feedback (CA-12.22).
+// Literadados no Cloudflare Workers (RNF-07, D47). web/ vai como arquivos estáticos; o script (worker/index.js) só atende /mcp (RF-36, D46), /formulario (CA-34.11), /contribuir (CA-49.10), /feedback (CA-12.22) e o áudio dos textos do blog (CA-49.21).
 // Cabeçalhos das páginas: web/_headers (gravado pelo build.py). Deploy: Workers Builds ligado ao repositório, comando `npx wrangler deploy`.
 {
   "name": "literadados",
@@ -9,7 +9,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/mcp", "/formulario", "/contribuir", "/feedback"]
+    "run_worker_first": ["/mcp", "/formulario", "/contribuir", "/feedback", "/blog/*/audio.mp3"]
   },
   // 60 chamadas por minuto por IP no MCP (CA-36.7). namespace_id: inteiro único na conta.
   // 5 envios por minuto por IP no formulário (CA-34.11) e, contados à parte, nos textos do blog (CA-49.10) e na avaliação da Diadorim (CA-12.22).

@@ -69,5 +69,47 @@ if (garrul) {
   tema();
 }
 
+// Versão em áudio (CA-49.21): o player do site sobre o <audio> da página, que continua fazendo o trabalho.
+const som = $("#bl-som");
+if (som) {
+  const a = $("audio", som), tocar = $(".bl-som-tocar", som), barra = $("input", som), ritmo = $(".bl-som-ritmo", som), [agora, total] = som.querySelectorAll(".bl-som-tempo span");
+  const relogio = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`, RITMOS = [1, 1.25, 1.5, 1.75, 2, 0.75];
+  const mostrar = (s) => {
+    barra.value = s;
+    barra.style.setProperty("--v", `${100 * s / barra.max}%`);
+    barra.setAttribute("aria-valuetext", `${relogio(s)} de ${relogio(barra.max)}`);
+    agora.textContent = relogio(s);
+  };
+  // Antes de carregar, mexer na barra só guarda o ponto de partida (preload="none": quem não ouve não baixa).
+  const ir = (s) => { s = Math.min(Math.max(s, 0), +barra.max); mostrar(s); if (a.readyState) a.currentTime = s; };
+  a.controls = false;
+  $(".bl-som-ui", som).hidden = false;
+  mostrar(0);
+  tocar.addEventListener("click", () => (a.paused ? a.play().catch(() => {}) : a.pause()));
+  barra.addEventListener("input", () => ir(+barra.value));
+  for (const b of som.querySelectorAll("[data-pulo]")) b.addEventListener("click", () => ir(+barra.value + +b.dataset.pulo));
+  ritmo.addEventListener("click", () => {
+    a.defaultPlaybackRate = a.playbackRate = RITMOS[(RITMOS.indexOf(a.playbackRate) + 1) % RITMOS.length];
+    ritmo.textContent = `${String(a.playbackRate).replace(".", ",")}×`;
+    ritmo.setAttribute("aria-label", `Velocidade: ${ritmo.textContent}`);
+  });
+  a.addEventListener("loadedmetadata", () => {
+    const s = +barra.value;
+    barra.max = Math.floor(a.duration);
+    total.textContent = relogio(a.duration);
+    if (s) a.currentTime = s;
+  });
+  a.addEventListener("timeupdate", () => a.seeking || mostrar(a.currentTime));
+  for (const ev of ["play", "pause", "waiting", "playing", "error"]) a.addEventListener(ev, () => {
+    tocar.setAttribute("aria-label", a.paused ? "Ouvir" : "Pausar");
+    som.classList.toggle("tocando", !a.paused);
+    som.classList.toggle("esperando", ev === "waiting" || (ev === "play" && a.readyState < 3));
+    $(".bl-som-erro", som).hidden = ev !== "error";
+  });
+  a.addEventListener("play", () => {
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: $("h1").textContent, artist: "Literadados", artwork: [{ src: $(".bl-figura img")?.src ?? "/og.png" }] });
+  }, { once: true });
+}
+
 montarDiadorim();
 montarExportacao();

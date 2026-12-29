@@ -269,6 +269,9 @@ def ler_texto(arq: Path, terr: dict) -> dict:
     t["imagens"] = [arq.parent / "imagens" / n for n in re.findall(r'<img src="[^"]*/([^"/]+)"', t["html"])]
     if not t["html"]:
         raise ValueError("o texto está vazio")
+    # Versão em áudio (CA-49.21). ponytail: a duração sai do tamanho, porque o arquivo é sempre MP3 de 64 kbps constantes (spec/design.md).
+    audio = arq.parent / "audio" / f"{arq.stem}.mp3"
+    t["audio"] = {"arq": audio, "src": f"{t['url']}audio.mp3", "s": audio.stat().st_size // 8000} if audio.exists() else None
     t["palavras"] = len(m[2].split())
     t["corpo"] = m[2].strip()  # o que a Diadorim lê (CA-49.16)
     return t
@@ -394,6 +397,26 @@ def comentarios(t) -> str:
 </section>"""
 
 
+def player(t) -> str:
+    """Player da versão em áudio (CA-49.21). Sem JavaScript fica o do navegador; web/blog.js troca pelo do Literadados."""
+    if not (a := t["audio"]):
+        return ""
+    tempo = f"{a['s'] // 60}:{a['s'] % 60:02}"
+    icone = lambda d, cls="": f'<svg{cls} viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
+    volta = lambda dir, d, rot: f'<button type="button" class="bl-som-pulo" data-pulo="{dir}15" aria-label="{rot} 15 segundos">{icone(d)}<span aria-hidden="true">15</span></button>'
+    return f"""<section class="bl-som" id="bl-som" aria-labelledby="bl-som-t">
+<audio src="{a["src"]}" controls preload="none"></audio>
+<div class="bl-som-ui" hidden>
+<button type="button" class="bl-som-tocar" aria-label="Ouvir">{icone("M8 5v14l11-7z", ' class="tocar"')}{icone("M7 5h4v14H7zM13 5h4v14h-4z", ' class="pausar"')}</button>
+<input type="range" min="0" max="{a["s"]}" step="1" value="0" aria-label="Posição no áudio">
+<p class="bl-som-tempo" aria-hidden="true"><span>0:00</span> / <span>{tempo}</span></p>
+<p class="bl-som-botoes">{volta("-", "M4 4v5h5M4.6 9A8 8 0 1 1 4 13", "Voltar")}{volta("", "M20 4v5h-5M19.4 9A8 8 0 1 0 20 13", "Avançar")}<button type="button" class="bl-som-ritmo" aria-label="Velocidade: 1×">1×</button></p>
+</div>
+<p class="bl-som-rotulo"><b id="bl-som-t">Ouça este texto</b> <span>Voz sintética, feita com ElevenLabs</span> <a href="{a["src"]}" download="{t["slug"]}.mp3">Baixar o MP3</a></p>
+<p class="bl-som-erro" role="status" hidden>O áudio não carregou. Tente de novo ou baixe o MP3.</p>
+</section>"""
+
+
 def pagina_texto(t, terr, por_slug) -> str:
     url = seo.SITE + t["url"]
     autor = f'<a href="{e(t["autor_link"])}" rel="noopener{" nofollow ugc" if t["origem"] == "leitor" else ""}">{e(t["autor"])}</a>' if t.get("autor_link") else e(t["autor"])
@@ -404,7 +427,7 @@ def pagina_texto(t, terr, por_slug) -> str:
     corpo = f"""<article class="secao bl-texto"><header class="secao-cab"><p class="bl-meta">{_selos(t)} <span>{_lugares_html(t)}</span></p><h1>{e(t["titulo"])}</h1>
 {f'<p class="lead">{e(t["subtitulo"])}</p>' if t.get("subtitulo") else ""}
 <p class="muted">Por {autor} · <time datetime="{t["data"]}">{por_extenso(t["data"])}</time>{f' · atualizado em {por_extenso(t["atualizado"])}' if t["atualizado"] else ""} · {leitura(t)}</p></header>
-{aviso}{em_resposta}
+{aviso}{em_resposta}{player(t)}
 <div class="bl-corpo">
 {t["html"]}
 </div>
@@ -418,6 +441,7 @@ def pagina_texto(t, terr, por_slug) -> str:
     ld = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": t["titulo"], "description": t["resumo"], "url": url, "mainEntityOfPage": url, "inLanguage": "pt-BR",
            "datePublished": str(t["data"]), "dateModified": str(t["atualizado"] or t["data"]), "author": {"@type": "Person", "name": t["autor"], **({"url": t["autor_link"]} if t.get("autor_link") else {})},
            "publisher": seo.AUTOR, "license": seo.LICENCA_URL, "articleSection": TIPOS[t["tipo"]], "wordCount": t["palavras"], **({"image": seo.SITE + t["capa"]["src"]} if t["capa"] else {}),
+           **({"audio": {"@type": "AudioObject", "contentUrl": seo.SITE + t["audio"]["src"], "encodingFormat": "audio/mpeg", "duration": f"PT{t['audio']['s']}S"}} if t["audio"] else {}),
            "contentLocation": [{"@type": "Place", "name": n} for n in t["nomes"]], "isPartOf": {"@type": "Blog", "name": f"{NOME} do Literadados", "url": f"{seo.SITE}/blog/"}}]
     return seo.pagina(t["url"], f"{t['titulo']} | Literadados", t["resumo"][:300], corpo, ld, [(NOME, "/blog/"), (t["titulo"], t["url"])], og_tipo="article", imagem=seo.SITE + t["capa"]["src"] if t["capa"] else None,
                       cabeca=FEED + ('\n<meta name="robots" content="noindex">' if t["rascunho"] else ""), robots=not t["rascunho"], **chat())
@@ -473,11 +497,13 @@ def paginas(textos, terr) -> dict:
             **{f"blog/{t['slug']}/index.html": pagina_texto(t, terr, por_slug) for t in textos}}
 
 
-def copiar_imagens(textos, web: Path):
-    """As fotos vão para a pasta da página: a de um rascunho só sai na prévia (CA-49.2)."""
+def copiar_midia(textos, web: Path):
+    """Fotos e áudio vão para a pasta da página: os de um rascunho só saem na prévia (CA-49.2)."""
     for t in textos:
         for arq in t["imagens"]:
             shutil.copyfile(arq, web / "blog" / t["slug"] / arq.name)
+        if t["audio"]:
+            shutil.copyfile(t["audio"]["arq"], web / "blog" / t["slug"] / "audio.mp3")
 
 
 def feed(textos) -> str:

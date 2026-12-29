@@ -410,12 +410,29 @@ async function feedback(req, env) {
   return dizer(201);
 }
 
+// Áudio dos textos do blog (CA-49.21): os arquivos estáticos do Workers ignoram Range, e sem 206 o Safari não toca e ninguém avança.
+async function audio(req, env) {
+  const r = await env.ASSETS.fetch(req);
+  if (r.status !== 200) return r;
+  const h = new Headers(r.headers);
+  h.set("Accept-Ranges", "bytes");
+  const pedido = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") ?? ""), se = req.headers.get("if-range");
+  if (req.method !== "GET" || !pedido || pedido[0] === "bytes=-" || (se && se !== h.get("etag"))) return new Response(r.body, { headers: h });
+  const bytes = await r.arrayBuffer(), n = bytes.byteLength; // ponytail: lê o arquivo todo a cada trecho (uns 5 MB); R2 se os áudios crescerem
+  const de = pedido[1] ? +pedido[1] : Math.max(0, n - pedido[2]), ate = pedido[1] && pedido[2] ? Math.min(+pedido[2], n - 1) : n - 1;
+  h.delete("Content-Length");
+  if (de > ate) { h.set("Content-Range", `bytes */${n}`); return new Response(null, { status: 416, headers: h }); }
+  h.set("Content-Range", `bytes ${de}-${ate}/${n}`);
+  return new Response(bytes.slice(de, ate + 1), { status: 206, headers: h });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/formulario") return formulario(req, env, ctx);
     if (url.pathname === "/contribuir") return contribuir(req, env, ctx);
     if (url.pathname === "/feedback") return feedback(req, env);
+    if (url.pathname.endsWith("/audio.mp3")) return audio(req, env);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CABECALHOS });
     if (req.method !== "POST") return new Response("MCP do Literadados: use POST com JSON-RPC (Streamable HTTP, sem estado). Documentação: " + SITE + "/api/",

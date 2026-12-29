@@ -96,7 +96,7 @@ def test_foto_com_descricao_credito_e_medida(con, tmp_path):  # CA-49.13
     ts = blog.ler(con, p)
     assert '<figure class="bl-figura"><img src="/blog/um-texto/casa.webp" alt="Fachada &quot;azul&quot;" width="1280" height="720"' in ts[0]["html"] and 'A casa. Foto: Fulana, <a href="https://a.b"' in ts[0]["html"]
     (tmp_path / "web/blog/um-texto").mkdir(parents=True)
-    blog.copiar_imagens(ts, tmp_path / "web")
+    blog.copiar_midia(ts, tmp_path / "web")
     assert (tmp_path / "web/blog/um-texto/casa.webp").exists()
     for ruim in (corpo.split("\n")[0], corpo.replace('Fachada "azul"', " ")):
         with pytest.raises(ValueError, match="falta a descrição"):
@@ -258,3 +258,22 @@ def test_links_para_o_que_existe_no_site(con, tmp_path):  # CA-49.15
             assert (RAIZ / "web" / pag.split("?")[0].strip("/")).exists(), (t["slug"], u)
             if rota and (tipo := rota.split("/")[0]) in ids:
                 assert rota.split("/")[1] in ids[tipo], (t["slug"], u)
+
+
+def test_audio(con, tmp_path):  # CA-49.21
+    p = escrever(tmp_path / "blog", "com-audio")
+    escrever(p, "sem-audio")
+    (p / "audio").mkdir()
+    (p / "audio" / "com-audio.mp3").write_bytes(bytes(8000 * 65))
+    ts = blog.ler(con, p)
+    pags = blog.paginas(ts, blog.territorios(con))
+    com, sem = pags["blog/com-audio/index.html"], pags["blog/sem-audio/index.html"]
+    assert '<audio src="/blog/com-audio/audio.mp3" controls preload="none">' in com and "<span>1:05</span>" in com and '"PT65S"' in com
+    assert com.index("<audio") < com.index('class="bl-corpo"') and "Voz sintética" in com
+    assert "<audio" not in sem
+    for t in ts:
+        (tmp_path / "web" / "blog" / t["slug"]).mkdir(parents=True)
+    blog.copiar_midia(ts, tmp_path / "web")
+    assert [a.parent.name for a in (tmp_path / "web").rglob("audio.mp3")] == ["com-audio"]
+    for t in blog.ler(con, RAIZ / "blog"):  # artigo da redação sai com roteiro e áudio
+        assert t["origem"] == "leitor" or t["audio"] and (RAIZ / "blog" / "audio" / f"{t['slug']}.txt").exists(), t["slug"]

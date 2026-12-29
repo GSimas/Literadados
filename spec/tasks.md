@@ -572,6 +572,10 @@
 - [x] T69.23 PDF com sobra antes do cabeçalho aceito, e botão "Escolher arquivo" do site no lugar do botão do navegador (CA-49.10) 🧪👁
 - [x] T69.24 Visto do aceite da licença visível nos dois temas (CA-19.2) 🧪👁
 - [x] T69.25 Anexo de até 10 MB e animação durante o envio (CA-49.9, CA-49.12) 🧪👁
+- [x] T69.26 Player de áudio no início dos artigos, com avanço no Safari pelo Worker (CA-49.21) 🧪👁
+- [x] T69.27 Áudio dos dois artigos (7:15 e 8:20), conferido por transcrição independente (menos a parte 3 do vestibular, só medida e ouvida pelo mantenedor); todo artigo da redação passa a exigir roteiro e MP3 (CA-49.21) 🧪
+- [x] T69.28 Mantenedor ouviu os dois áudios e aprovou a publicação em 2026-12-29 (CA-49.21) 👁
+- [x] T69.29 `server.py` entrega o áudio em trechos: mover a barra no servidor local voltava ao início (CA-49.21) 🧪👁
 - [ ] Parada: decisões DB-44 a DB-47
 - [x] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail (2026-12-29) 👁
 

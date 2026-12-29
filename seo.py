@@ -1809,7 +1809,7 @@ def gerar(con, web: Path, textos=()) -> dict:
         arq.parent.mkdir(parents=True, exist_ok=True)
         arq.write_text(conteudo, encoding="utf-8")
         mudou.add(rel)
-    blog.copiar_imagens(textos, web)
+    blog.copiar_midia(textos, web)
     # O que saiu da base sai do site (pessoa unificada, edição removida).
     for pasta in PASTAS:
         for arq in sorted((web / pasta).rglob("*"), reverse=True) if (web / pasta).exists() else []:
