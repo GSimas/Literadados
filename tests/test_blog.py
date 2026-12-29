@@ -1,6 +1,8 @@
 """Blog (spec RF-49, design D65): leitura, validação, páginas, e o que o build publica."""
 import csv
+import json
 import re
+import tomllib
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -8,6 +10,7 @@ import duckdb
 import pytest
 
 import blog
+import build
 import seo
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -63,7 +66,7 @@ def test_pasta_de_rascunhos_so_na_previa_e_fora_do_git(con, tmp_path):  # CA-49.
 
 
 def test_nenhum_rascunho_em_web(con):  # CA-49.2: web/ na main vai ao ar
-    saidas = {a: (RAIZ / "web" / a).read_text(encoding="utf-8") for a in ("blog/index.html", "blog/feed.xml", "sitemap.xml", "llms.txt", "busca.json", "index.html")}
+    saidas = {a: (RAIZ / "web" / a).read_text(encoding="utf-8") for a in ("blog/index.html", "blog/feed.xml", "sitemap.xml", "llms.txt", "busca.json", "index.html", "contexto-blog.json")}
     for t in blog.ler(con, RAIZ / "blog", rascunhos=True):
         no_site = [a for a, s in saidas.items() if t["slug"] in s or t["titulo"] in s] + [p for p in ["blog/" + t["slug"]] if (RAIZ / "web" / p).exists()]
         assert bool(no_site) != t["rascunho"], (t["slug"], no_site)
@@ -81,6 +84,24 @@ def test_markdown_blocos():
     h = blog.markdown("# Um\n### Dois\n- a\n- b\n\n1. c\n\n> d\n> e\n\n---\n\n| X | N |\n|---|---:|\n| *y* | 2 |\n\n[*Tí*](https://a.b)")
     for x in ("<h2>Um</h2>", "<h3>Dois</h3>", "<ul><li>a</li><li>b</li></ul>", "<ol><li>c</li></ol>", "<blockquote><p>d<br>e</p></blockquote>", "<hr>", '<td><i>y</i></td><td class="num">2</td>', "><i>Tí</i></a>"):
         assert x in h, x
+
+
+def test_foto_com_descricao_credito_e_medida(con, tmp_path):  # CA-49.13
+    corpo = "![Fachada \"azul\"](casa.webp)\nA casa. Foto: Fulana, [CC BY 4.0](https://a.b)."
+    p = escrever(tmp_path / "blog", corpo=corpo, origem="redacao")
+    with pytest.raises(ValueError, match="blog/um-texto.md: imagem 'casa.webp'"):
+        blog.ler(con, p)
+    (p / "imagens").mkdir()
+    (p / "imagens" / "casa.webp").write_bytes(b"RIFF\0\0\0\0WEBPVP8 " + bytes(10) + (1280).to_bytes(2, "little") + (720).to_bytes(2, "little"))
+    ts = blog.ler(con, p)
+    assert '<figure class="bl-figura"><img src="/blog/um-texto/casa.webp" alt="Fachada &quot;azul&quot;" width="1280" height="720"' in ts[0]["html"] and 'A casa. Foto: Fulana, <a href="https://a.b"' in ts[0]["html"]
+    (tmp_path / "web/blog/um-texto").mkdir(parents=True)
+    blog.copiar_imagens(ts, tmp_path / "web")
+    assert (tmp_path / "web/blog/um-texto/casa.webp").exists()
+    for ruim in (corpo.split("\n")[0], corpo.replace('Fachada "azul"', " ")):
+        with pytest.raises(ValueError, match="falta a descrição"):
+            blog.ler(con, escrever(p, corpo=ruim, origem="redacao"))
+    assert "<img" not in blog.ler(con, escrever(p, corpo=corpo, origem="leitor"))[0]["html"]  # foto de leitor pediria licença
 
 
 def test_barras_e_tabela_com_o_numero_escrito():  # CA-49.4
@@ -147,6 +168,59 @@ def test_previa_nao_toca_em_web():  # CA-49.2
     pasta = Path(server.gerar_rascunhos())
     todos = [a.stem for a in (RAIZ / "blog").rglob("*.md")]
     assert pasta != RAIZ / "web" and all((pasta / "blog" / s / "index.html").exists() for s in todos)
+    ctx = json.loads((pasta / "contexto-blog.json").read_text(encoding="utf-8"))  # CA-49.16: na prévia, a Diadorim lê os rascunhos
+    assert {t["slug"] for t in ctx["textos"]} == set(todos)
+
+
+def test_contexto_da_diadorim(con, tmp_path):  # CA-49.16
+    p = escrever(tmp_path / "blog", "da-casa", corpo="Primeiro.\n\nÚltimo parágrafo.")
+    escrever(p, "de-leitor", origem="leitor", titulo="Opinião de fora", autor="Beltrano")
+    escrever(p, "guardado", titulo="Ainda não", rascunho="sim")
+    ctx = build.contexto_blog(blog.ler(con, p))
+    assert [t["slug"] for t in ctx["textos"]] == ["da-casa", "de-leitor"] and ctx["textos"][0]["texto"] == "Primeiro.\n\nÚltimo parágrafo."
+    s = ctx["sistema"]
+    assert '- da-casa: "Um título & tal"' in s and "por Beltrano, 28/12/2026, texto de leitor" in s and "Florianópolis (SC)" in s and "guardado" not in s and "Último" not in s
+    assert "Nenhum texto publicado ainda" in build.contexto_blog([])["sistema"]
+
+
+def test_chat_nas_paginas_do_blog(con, tmp_path):  # CA-49.19: o mesmo painel dos módulos, sem script embutido novo
+    pags = blog.paginas(blog.ler(con, escrever(tmp_path / "blog")), blog.territorios(con))
+    for nome, tem in (("blog/index.html", 1), ("blog/um-texto/index.html", 1), ("blog/enviar/index.html", 0), ("blog/recebido/index.html", 0)):
+        p = pags[nome]
+        assert [p.count(x) for x in ('id="diadorim"', 'id="diadorim-form"', '<dialog id="exportar"', 'src="/blog.js"', '<body class="estatica" data-modulo="blog">')] == [tem] * 5, nome
+        assert p.index("</main>") < p.find('id="diadorim"') or not tem
+
+
+def test_comentarios(con, tmp_path):  # CA-49.20: só no texto, liberado no CSP e com tudo retido até a aprovação
+    pags = blog.paginas(blog.ler(con, escrever(tmp_path / "blog")), blog.territorios(con))
+    assert [n for n, p in pags.items() if 'id="garrul"' in p] == ["blog/um-texto/index.html"]
+    assert f'data-slug="um-texto" data-api="{seo.COMENTARIOS}"' in pags["blog/um-texto/index.html"]
+    csp = dict(seo.ler_headers(RAIZ / "web" / "_headers"))["/*"]["Content-Security-Policy"]
+    assert [d.split()[0] for d in csp.split("; ") if seo.COMENTARIOS in d.split()] == ["script-src", "connect-src", "frame-src"]
+    cfg = tomllib.loads((RAIZ / "comentarios" / "wrangler.toml").read_text(encoding="utf-8"))
+    assert cfg["vars"]["ALLOWED_ORIGINS"] == seo.SITE and cfg["vars"]["PUBLIC_BASE_URL"] == seo.COMENTARIOS == "https://" + cfg["routes"][0]["pattern"]
+    assert set(cfg["vars"]["SPAM_BLOCKLIST"].split()) == {f"*{v}*" for v in "aeiou"} and cfg["vars"]["SPAM_FIRST_COMMENT_MODERATE"] == "true"
+    assert cfg["vars"]["PAGE_REACTIONS_ENABLED"] == "true" and cfg["vars"]["REACTIONS_ENABLED"] == "false"  # reação ao artigo, não a cada comentário
+
+
+def test_diadorim_funciona_fora_da_raiz():  # CA-49.19: caminho relativo quebraria em /blog/<texto>/
+    for arq in ("diadorim.js", "diadorim-graficos.js", "diadorim-acoes.js", "banco.js"):
+        js = (Path(blog.__file__).parent / "web" / arq).read_text(encoding="utf-8")
+        assert not re.search(r"""\b(fetch|ler)\(["'`](?!/|https:|\$\{OPENROUTER)""", js), arq
+
+
+def test_capa(con, tmp_path):  # CA-49.17
+    p = escrever(tmp_path / "blog", "com-foto", corpo="![Fachada](casa.webp)\nA casa. Foto: Fulana, CC0.\n\nOlá.")
+    escrever(p, "sem-foto")
+    (p / "imagens").mkdir()
+    (p / "imagens" / "casa.webp").write_bytes(b"RIFF\0\0\0\0WEBPVP8 " + bytes(10) + (1280).to_bytes(2, "little") + (720).to_bytes(2, "little"))
+    pags = blog.paginas(blog.ler(con, p), blog.territorios(con))
+    lista, com, sem = pags["blog/index.html"], pags["blog/com-foto/index.html"], pags["blog/sem-foto/index.html"]
+    assert lista.count('<img class="bl-capa" src="/blog/com-foto/casa.webp"') == 1 and lista.count("bl-capa-padrao") == 1
+    assert f'og:image" content="{seo.SITE}/blog/com-foto/casa.webp"' in com and f'"image": "{seo.SITE}/blog/com-foto/casa.webp"' in com.replace('":"', '": "') and 'fetchpriority="high"' in com
+    assert f'og:image" content="{seo.SITE}/og.png"' in sem
+    for t in blog.ler(con, RAIZ / "blog", rascunhos=True):  # artigo da redação abre com foto
+        assert t["capa"] or t["origem"] == "leitor", t["slug"]
 
 
 def test_numeros_do_artigo_de_emprestimos():
@@ -157,3 +231,22 @@ def test_numeros_do_artigo_de_emprestimos():
     linhas = [(r["titulo"], r["emprestimos"]) for r in csv.DictReader((RAIZ / "dados/coleta/blog/emprestimos_bibliotecas.csv").open(encoding="utf-8")) if r["periodo"].startswith("2026")]
     bloco = re.search(r"```barras\n.*?\n(.*?)```", arq.read_text(encoding="utf-8"), re.S).group(1)
     assert [tuple(c.strip(" *") for c in l.split("|")[:2]) for l in bloco.strip().split("\n")] == linhas
+
+
+def test_links_para_o_que_existe_no_site(con, tmp_path):  # CA-49.15
+    corpo = ("*Torto arado*, de Itamar Vieira Junior, em Curitiba. A central, a rede e *Dois* não são itens. Torto arado sem itálico também não.\n\n"
+             "*Singradura* fica sem link sem o autor. [Itamar Vieira Junior](https://a.b) já tem link, e Palmas não está em lugares.\n\n"
+             "```barras\nT | Livro | N\nOlhos d'água | 2 | nota\nOutro | 1\n```")
+    h = blog.ler(con, escrever(tmp_path / "blog", corpo=corpo, lugares="4106902", rascunho="nao"))[0]["html"]
+    assert '<i><a href="/premios.html#/obra/torto-arado">Torto arado</a></i>, de <a href="/pessoas/itamar-vieira-junior/">Itamar Vieira Junior</a>' in h
+    assert "/obra/olhos-d-agua" in h and "/municipio/4106902" in h
+    assert h.count("<a ") == 5  # os quatro acima e o escrito à mão
+    # Nos artigos do repositório, todo link interno leva a algo que existe.
+    ids = {k: {str(i) for (i,) in con.execute(q).fetchall()} for k, q in {"pessoa": "SELECT id FROM pessoa", "obra": "SELECT id FROM obra", "editora": "SELECT id FROM editora",
+           "municipio": "SELECT codigo FROM territorio", "uf": "SELECT uf FROM uf"}.items()}
+    for t in blog.ler(con, RAIZ / "blog", rascunhos=True):
+        for u in re.findall(r'href="(/[^"]*)"', t["html"]):
+            pag, _, rota = u.partition("#/")
+            assert (RAIZ / "web" / pag.split("?")[0].strip("/")).exists(), (t["slug"], u)
+            if rota and (tipo := rota.split("/")[0]) in ids:
+                assert rota.split("/")[1] in ids[tipo], (t["slug"], u)

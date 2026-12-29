@@ -7,7 +7,7 @@ Plataforma de dados sobre literatura e leitura no Brasil, em módulos (RF-31, D3
 ## Como trabalhar aqui (SDD)
 1. Mudança de comportamento → primeiro `spec/spec.md` (requisito + critério de aceitação), depois `spec/design.md`, depois `spec/tasks.md`, só então código.
 2. Critério 🧪 precisa de teste em `tests/`; critério 👁 é conferido no navegador.
-3. Texto do blog entra por `blog/<endereço>.md` (RF-49, D65); o rascunho da redação fica ali mesmo, com `rascunho: sim`, e o build o deixa fora do site. Texto de leitor ainda não aceito fica em `blog/rascunhos/`, fora do git, porque o repositório é público. Texto de leitor chega por e-mail e pelo D1, passa por revisão do mantenedor e nunca é publicado sozinho; o e-mail de quem escreveu não vai para o repositório.
+3. Texto do blog entra por `blog/<endereço>.md` (RF-49, D65); o rascunho da redação fica ali mesmo, com `rascunho: sim`, e o build o deixa fora do site. Artigo da redação se escreve como reportagem de dados, em terceira pessoa, com fontes e limites (CA-49.14), e abre com uma foto, que é a capa (CA-49.17). Livros, pessoas, prêmios e lugares citados levam ao perfil no site: o build liga os nomes completos, e o que ele não reconhece se liga à mão (CA-49.15). Texto de leitor ainda não aceito fica em `blog/rascunhos/`, fora do git, porque o repositório é público. Texto de leitor chega por e-mail e pelo D1, passa por revisão do mantenedor e nunca é publicado sozinho; o e-mail de quem escreveu não vai para o repositório.
 4. Dado novo entra por `dados/*.csv` (fonte da verdade) e `python build.py`. Nunca editar `literadados.duckdb` ou `web/dados.json` à mão.
 
 ## Comandos

@@ -97,7 +97,7 @@ function plotar(el, g) {
 
 let malha = null;
 async function mapa(el, g) {
-  malha ??= await fetch("br-uf.json").then((r) => { if (!r.ok) throw new Error(`br-uf.json: ${r.status}`); return r.json(); });
+  malha ??= await fetch("/br-uf.json").then((r) => { if (!r.ok) throw new Error(`br-uf.json: ${r.status}`); return r.json(); });
   const w = Math.min(largura(el), 520), h = Math.round(w * .98), porUF = new Map(g.dados.map((d) => [d.x, d.y])), casas = casasDe(g.dados);
   const caminho = d3.geoPath(d3.geoIdentity().reflectY(true).fitExtent([[6, 6], [w - 6, h - 6]], malha));
   const valores = [...new Set(g.dados.map((d) => d.y).filter((v) => v > 0))].sort(d3.ascending), n = Math.min(5, valores.length);

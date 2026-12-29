@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 SITE = "https://literadados.guma.digital"
+COMENTARIOS = "https://comentarios.guma.digital"  # Garrul, em Worker próprio (CA-49.20, comentarios/README.md); mudou, rode o build (CSP)
 AUTOR = {"@type": "Person", "name": "Gustavo Simas", "url": "https://gustavosimas.com"}
 REPO = "https://github.com/GSimas/Literadados"
 LICENCA, LICENCA_URL = "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"  # dados e textos próprios (CA-36.9, D55)
@@ -136,9 +137,9 @@ COD_UF_IBGE = {"RO": "11", "AC": "12", "AM": "13", "RR": "14", "PA": "15", "AP":
                "RS": "43", "MS": "50", "MT": "51", "GO": "52", "DF": "53"}
 # Módulos (D37): os mesmos links, na mesma ordem, no cabeçalho de toda página (test_cabecalho_igual_em_todas_as_paginas).
 # Agrupados em três menus (CA-31.4): módulo novo entra num grupo, não vira botão. "Sobre" é link direto, fora dos menus.
-MENUS = [("Prêmios", [("/premios.html", "Prêmios literários"), ("/concursos.html", "Concursos literários"), ("/pessoas/", "Autores")]),
-         ("Circuito", [("/eventos.html", "Eventos"), ("/editoras.html", "Editoras"), ("/livrarias.html", "Livrarias e sebos"), ("/clubes.html", "Clubes do livro"), ("/mapeamento.html", "Cenário de Florianópolis")]),
-         ("Dados", [("/leitura.html", "Leitura")])]
+MENUS = [("Quem", [("/pessoas/", "Autores"), ("/editoras.html", "Editoras"), ("/premios.html", "Prêmios literários")]),
+         ("Quando", [("/concursos.html", "Concursos literários"), ("/eventos.html", "Eventos")]),
+         ("Onde", [("/livrarias.html", "Livrarias e sebos"), ("/clubes.html", "Clubes do livro"), ("/leitura.html", "Leitura"), ("/mapeamento.html", "Cenário de Florianópolis")])]
 NAV = [("/premios/", "Edições"), ("/concursos/", "Concursos literários"), ("/pessoas/", "Pessoas"), ("/editoras/", "Editoras"), ("/estados/", "Estados"), ("/perguntas/", "Perguntas"),
        ("/eventos/", "Eventos"), ("/leitura/", "Leitura"), ("/livrarias/", "Livrarias e sebos"), ("/clubes/", "Clubes do livro"), ("/mapeamento/", "Cenário de Florianópolis")]  # páginas de consulta: no rodapé das páginas estáticas
 # Hexágono do cabeçalho (CA-19.5): o mesmo desenho do ícone da aba; cores e movimento vêm de style.css.
@@ -162,11 +163,8 @@ ICONES_MODULO = {
     "mapeamento.html": "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
     "sobre.html": "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 11v5.5M12 7.8v.1",
     "blog/": "M6 3.5h8.5l4 4v13H6zM14.5 3.5v4h4M9 12h6.5M9 16h6.5",
-    # os dois menus sem módulo próprio: pontos ligados (Circuito) e barras (Dados); Prêmios usa a taça
-    "Circuito": "M5.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8 5.5h7.5a3.25 3.25 0 0 1 0 6.5h-7a3.25 3.25 0 0 0 0 6.5H16",
-    "Dados": "M3.5 20.5h17M7 17v-5M12 17V5M17 17V9",
 }
-ICONES_MODULO["Prêmios"] = ICONES_MODULO["premios.html"]
+ICONES_MODULO |= {"Quem": ICONES_MODULO["pessoas/"], "Quando": ICONES_MODULO["eventos.html"], "Onde": ICONES_MODULO["mapeamento.html"]}  # os três menus
 
 
 def icone_modulo(pag: str) -> str:
@@ -292,14 +290,14 @@ def politica_csp(web: Path) -> str:
     scripts, handlers = hashes_inline(web)
     return "; ".join([
         "default-src 'self'",
-        "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js/ 'wasm-unsafe-eval' 'unsafe-hashes' " + " ".join(scripts + handlers),
+        f"script-src 'self' {COMENTARIOS} https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js/ 'wasm-unsafe-eval' 'unsafe-hashes' " + " ".join(scripts + handlers),
         "worker-src 'self' blob:",
-        "connect-src 'self' https://cdn.jsdelivr.net https://extensions.duckdb.org https://openrouter.ai",
+        f"connect-src 'self' https://cdn.jsdelivr.net https://extensions.duckdb.org https://openrouter.ai {COMENTARIOS}",
         "img-src * data: blob:",
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
         "object-src 'none'",
-        "frame-src 'none'",
+        f"frame-src {COMENTARIOS}",  # a verificação antispam dos comentários (Turnstile) abre num quadro de lá
         "base-uri 'self'",
         "form-action 'self'",
         "frame-ancestors 'none'",
@@ -369,7 +367,7 @@ FOTO_3D = '\n<script type="module">import { montarCapas3D } from "/capas-3d.js";
 BAU_PAGINA = '\n<script type="module">import { ligar } from "/bau.js"; const p = document.querySelector("[data-bau]"); ligar(p, "pessoa", p.dataset.bau);</script>'
 
 
-def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og_tipo="website", imagem=None, cabeca="", robots=True) -> str:
+def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og_tipo="website", imagem=None, cabeca="", robots=True, modulo="", fim="") -> str:
     url = SITE + caminho
     trilha = [("Início", "/"), *migalhas]
     ld = [*ld, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -406,7 +404,7 @@ def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og
 <link rel="stylesheet" href="/style.css">{cabeca}
 {"".join(_ld(x) for x in ld)}
 </head>
-<body class="estatica">
+<body class="estatica"{f' data-modulo="{modulo}"' if modulo else ""}>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 {cabecalho(modulo_do_caminho(caminho))}
 <main id="conteudo" class="pagina-estatica">
@@ -414,7 +412,7 @@ def pagina(caminho, titulo, descricao, corpo, ld=(), migalhas=(), atual=None, og
 {corpo}
 </main>
 {RODAPE}
-<script type="module">import {{ montarTema }} from "/tema.js"; import {{ montarBusca }} from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>{FOTO_3D if 'class="foto-palco"' in corpo else ""}{BAU_PAGINA if "<div data-bau=" in corpo else ""}
+<script type="module">import {{ montarTema }} from "/tema.js"; import {{ montarBusca }} from "/busca.js"; montarTema(); montarBusca(null, "/premios.html");</script>{FOTO_3D if 'class="foto-palco"' in corpo else ""}{BAU_PAGINA if "<div data-bau=" in corpo else ""}{fim}
 </body>
 </html>
 """
@@ -1811,6 +1809,7 @@ def gerar(con, web: Path, textos=()) -> dict:
         arq.parent.mkdir(parents=True, exist_ok=True)
         arq.write_text(conteudo, encoding="utf-8")
         mudou.add(rel)
+    blog.copiar_imagens(textos, web)
     # O que saiu da base sai do site (pessoa unificada, edição removida).
     for pasta in PASTAS:
         for arq in sorted((web / pasta).rglob("*"), reverse=True) if (web / pasta).exists() else []:

@@ -51,14 +51,14 @@ async function abrir(aoPasso) {
   URL.revokeObjectURL(urlWorker);
   const con = await db.connect();
   const ler = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
-  const [tabelas, sqlViews] = await Promise.all([ler("banco/tabelas.json").then((r) => r.json()), ler("banco/views.sql").then((r) => r.text())]);
+  const [tabelas, sqlViews] = await Promise.all([ler("/banco/tabelas.json").then((r) => r.json()), ler("/banco/views.sql").then((r) => r.text())]);
   const views = new Map(sqlViews.split(/;\s*\n/).map((x) => x.trim()).filter(Boolean).map((v) => [v.match(/CREATE VIEW (\w+)/)?.[1], v]));
   const prontos = new Set();
   // Uma carga por vez: duas consultas seguidas não criam a mesma tabela duas vezes.
   let fila = Promise.resolve();
   const garantir = (sql) => (fila = fila.catch(() => {}).then(async () => {
     const faltam = objetosDaConsulta(sql, tabelas, views).filter((n) => !prontos.has(n));
-    const arquivos = await Promise.all(faltam.filter((n) => !views.has(n)).map(async (n) => [n, new Uint8Array(await (await ler(`banco/${n}.parquet`)).arrayBuffer())]));
+    const arquivos = await Promise.all(faltam.filter((n) => !views.has(n)).map(async (n) => [n, new Uint8Array(await (await ler(`/banco/${n}.parquet`)).arrayBuffer())]));
     for (const [n, buf] of arquivos) await db.registerFileBuffer(`${n}.parquet`, buf);
     for (const n of faltam) {
       await con.query(views.get(n) ?? `CREATE TABLE ${n} AS SELECT * FROM read_parquet('${n}.parquet')`);

@@ -1,5 +1,6 @@
 // Envio de texto de leitor (CA-49.12, D65): manda por fetch para não sair da página quando dá erro. Sem JavaScript, o formulário comum funciona.
-const $ = (s) => document.querySelector(s);
+import { $, melhorarSelect } from "./ui.js";
+melhorarSelect($("#bl-f-tipo")); // o menu do site (CA-19.2)
 const form = $("#bl-form"), texto = $("#bl-f-texto"), erro = $("#bl-erro"), botao = form.querySelector("button[type=submit]");
 const PADRAO = "Não deu para enviar agora. O seu texto continua aqui: tente de novo em alguns minutos ou escreva para contato@guma.digital.";
 

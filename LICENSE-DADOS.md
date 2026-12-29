@@ -26,6 +26,7 @@ Este material é de terceiros. A licença do Literadados não vale para ele:
 | Autores no Wikidata | `autor_wikidata`, `web/autores-ufsc/` | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br), com crédito ao [Wikidata](https://www.wikidata.org/) |
 | Mapa de Florianópolis | `web/malha/4205407.json` | © colaboradores do OpenStreetMap, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Fotos do Wikimedia Commons | `web/fotos/`, `web/mosaico.webp` | Licença de cada foto (`imagem_licenca` em `pessoa_midia`); várias são CC BY-SA |
+| Fotos dos textos do blog | `blog/imagens/`, `web/blog/` | Reduzidas do Wikimedia Commons. Licença de cada foto, na legenda; várias são CC BY-SA |
 | Fotos, capas e logotipos de outros sites | `pessoa_foto`, `obra_capa`, `editora_logo` | A base só guarda o endereço. A imagem é de quem a publicou |
 | Trechos citados de autodeclaração de raça | `raca_trecho` em `pessoa` | Citação, com a fonte em `raca_fonte` |
 | Fontes tipográficas Outfit e Unbounded | `web/fontes/` | SIL Open Font License |

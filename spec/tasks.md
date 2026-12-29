@@ -394,7 +394,7 @@
 - [x] T46.4 `livros.json`, funções puras e testes (CA-39.3, CA-39.4) 🧪
 - [x] T46.5 Painel Livros: filtros, indicadores, gráficos, tabela e texto do recorte (CA-39.3 a 39.6) 👁
 - [x] T46.6 `coleta.py anos`: ano de publicação pelo Google Books e Open Library, com fonte por obra e conferência de título e sobrenome (CA-39.4, DB-16) 🧪 — código e testes prontos; 1ª rodada em 18/12/2026 só com a Open Library (o Google Books respondeu 429); 2ª em 26/12/2026 pela página do livro na editora e na livraria (`anos paginas`, `dados/coleta/anos/LEIA.md`): 2.327 de 3.142 obras com ano. Com `GOOGLE_BOOKS_KEY` no ambiente dá para tentar as 815 que faltam
-- [x] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos. Coleta de 26/12/2026: 379 páginas de 235 obras no Ubook, Audible e Storytel (no Audible, as 3.051 obras da fila foram procuradas; 6 páginas marcadas "Resumido" ficaram de fora e 12 já publicadas têm a mesma marca, a decidir); séries da CBL de 2019 a 2025 com a parte do audiolivro nas vendas digitais
+- [x] T46.7 Bloco de audiolivros na aba Livros: indicadores de mercado com fonte e protocolo de `obra_audiolivro` (CA-39.7, CA-39.8) 🧪 — bloco, tabela, conferências do build e protocolo prontos. Coleta de 26/12/2026: 379 páginas de 235 obras no Ubook, Audible e Storytel (no Audible, as 3.051 obras da fila foram procuradas; 6 páginas marcadas "Resumido" ficaram de fora; as 12 já publicadas com a mesma marca ficam, por decisão do mantenedor); séries da CBL de 2019 a 2025 com a parte do audiolivro nas vendas digitais
 - [x] T46.8 Busca, dados abertos, Diadorim e sitemap (CA-39.9) 🧪
 
 ## T47 Estética Guma (dez/2026, CA-19.14, D51)
@@ -553,5 +553,19 @@
 - [x] T69.3 Formulário de envio e `/contribuir` no Worker (CA-49.9 a 49.12) 🧪👁
 - [x] T69.6 Rascunhos da redação no git, em `blog/`, fora do site (CA-49.2) 🧪
 - [ ] T69.4 Primeiros artigos, sobre empréstimos em bibliotecas e sobre livrarias que só têm rede social: rascunhos em `blog/` para o mantenedor revisar
-- [ ] Parada: decisões DB-44 a DB-47 e o sim do mantenedor para publicar
+- [x] T69.7 Fotos nos textos da redação, com crédito e descrição (CA-49.13) 🧪👁
+- [x] T69.8 Os dois artigos reescritos como reportagem de dados, o padrão da redação (CA-49.14) 👁
+- [x] T69.9 Links para livros, pessoas, prêmios e lugares citados nos textos (CA-49.15) 🧪👁
+- [x] T69.10 Skill Blog na Diadorim, com `ler_blog` (CA-49.16) 🧪👁
+- [x] T69.11 Capa padrão nos textos e menus do site no blog (CA-49.17, CA-49.18) 🧪👁
+- [x] T69.12 Chat da Diadorim na lista e nos textos do blog (CA-49.19) 🧪👁
+- [x] T69.13 Comentários nos textos, pelo Garrul, testados com uma instância local (CA-49.20) 🧪👁
+- [x] T69.14 Garrul publicado em `comentarios.guma.digital`, a pedido, em 2026-12-28 (`comentarios/README.md`) 👁
+- [x] T69.15 Chaves do Turnstile gravadas pelo mantenedor e comentário de teste enviado e aprovado no Garrul do ar, pela prévia local (2026-12-28) 👁
+- [x] T69.16 Menu "Ordenar por" dos comentários com a aparência do site (CA-49.18) 👁
+- [x] T69.17 Reações nos artigos, ligadas também no Garrul do ar (CA-49.20) 🧪👁
+- [ ] Parada: decisões DB-44 a DB-47 e o sim do mantenedor para publicar os dois artigos (a seção foi para a `main` a pedido, em 2026-12-28)
 - [ ] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail 👁
+
+## T70 Menus por pergunta (dez/2026, RF-31)
+- [x] T70.1 Quem, Quando e Onde no lugar de Prêmios, Circuito e Dados (CA-31.4) 🧪👁

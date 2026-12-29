@@ -1,5 +1,7 @@
-// Filtros da lista do blog (CA-49.5, D65). A lista já vem pronta do build: aqui só se escondem cartões, e o filtro fica no endereço.
-const $ = (s) => document.querySelector(s);
+// Chat da Diadorim (CA-49.19) e filtros da lista do blog (CA-49.5, D65). A lista já vem pronta do build: aqui só se escondem cartões, e o filtro fica no endereço.
+import { $, melhorarSelect } from "./ui.js";
+import { montarDiadorim } from "./diadorim.js";
+import { montarExportacao } from "./exportar.js";
 const form = $("#bl-filtros"), tipo = $("#bl-tipo"), lugar = $("#bl-lugar");
 const cartoes = [...document.querySelectorAll(".bl-cartao")];
 
@@ -18,8 +20,54 @@ function aplicar(gravar) {
 if (form) {
   const q = new URLSearchParams(location.search);
   for (const [sel, k] of [[tipo, "tipo"], [lugar, "lugar"]]) if ([...sel.options].some((o) => o.value === q.get(k))) sel.value = q.get(k);
+  [tipo, lugar].forEach(melhorarSelect); // o menu do site (CA-19.2)
   form.hidden = false;
   form.addEventListener("submit", (e) => e.preventDefault());
   form.addEventListener("change", () => aplicar(true));
   aplicar(false);
 }
+
+// Comentários (CA-49.20): o Garrul só é buscado quando a seção chega perto da tela, ou se o link já aponta para um comentário.
+const garrul = $("#garrul");
+
+// "Ordenar por" com o menu do site (CA-19.2). O Garrul refaz a seção a cada troca, então o menu é vestido de novo.
+function vestirMenu() {
+  const raiz = garrul.shadowRoot, folha = new CSSStyleSheet();
+  let focar = false;
+  const regras = [...document.styleSheets].filter((f) => f.href?.startsWith(location.origin)).flatMap((f) => [...f.cssRules]).map((r) => r.cssText);
+  folha.replaceSync(regras.filter((r) => /\.sel\b|^@keyframes (entra|sai)-menu/.test(r)).join("\n"));
+  raiz.adoptedStyleSheets = [folha];
+  const vestir = () => {
+    const sel = $("#gr-sort-select:not([data-melhorado])", raiz);
+    if (!sel) return;
+    melhorarSelect(sel);
+    if (focar) $("#gr-sort-select-botao", raiz).focus(); // o Garrul devolveria o foco ao select, agora escondido
+    focar = false;
+    sel.addEventListener("change", () => { focar = true; });
+  };
+  new MutationObserver(vestir).observe(raiz, { childList: true, subtree: true });
+  vestir();
+}
+
+if (garrul) {
+  const carregar = () => {
+    ver.disconnect();
+    if ($("#garrul-js")) return;
+    const s = Object.assign(document.createElement("script"), { id: "garrul-js", src: `${garrul.dataset.api}/embed.js` });
+    s.onload = vestirMenu;
+    s.onerror = () => { garrul.hidden = true; $("#bl-com-erro").hidden = false; };
+    document.body.append(s);
+  };
+  const ver = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && carregar(), { rootMargin: "500px 0px" });
+  const porLink = () => location.hash.startsWith("#garrul-comment-") && carregar();
+  ver.observe(garrul);
+  addEventListener("hashchange", porLink);
+  porLink();
+  // O tema do site pode ser diferente do sistema: o Garrul segue o que estiver em <html data-theme>.
+  const tema = () => { garrul.dataset.theme = document.documentElement.dataset.theme || "auto"; };
+  new MutationObserver(tema).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  tema();
+}
+
+montarDiadorim();
+montarExportacao();

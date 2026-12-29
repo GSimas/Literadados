@@ -3,7 +3,10 @@
 Texto é escapado antes de virar HTML; só um subconjunto do Markdown é reconhecido. Rascunho não sai no build:
 `python server.py rascunhos` mostra os rascunhos no servidor local.
 """
+import html
 import re
+import shutil
+import unicodedata
 from datetime import date
 from email.utils import format_datetime
 from datetime import datetime, timezone
@@ -66,8 +69,29 @@ def barras(linhas: list[str], ugc=False) -> str:
             f'<th scope="col" class="num">{_inline(cab[2], ugc)}</th></tr></thead><tbody>{corpo}</tbody></table>')
 
 
-def markdown(txt: str, ugc=False) -> str:
-    """Títulos (## e ###), parágrafo, listas, citação, tabela, `barras`, negrito, itálico e link. O resto fica como texto."""
+def _medidas(arq: Path) -> tuple[int, int]:
+    """Largura e altura de um WebP com perda (o que o cwebp grava), para a página não pular quando a foto chega."""
+    b = arq.read_bytes()[:30] if arq.exists() else b""
+    if b[8:16] != b"WEBPVP8 ":
+        raise ValueError(f"imagem '{arq.name}': não está em blog/imagens/ ou não é WebP (use cwebp -q 78 -resize 1280 0)")
+    return tuple(int.from_bytes(b[k:k + 2], "little") & 0x3FFF for k in (26, 28))
+
+
+IMAGEM = re.compile(r"!\[(.*)\]\(([a-z0-9-]+\.webp)\)$")
+
+
+def figura(alt: str, nome: str, legenda: str, pasta: Path, base: str) -> str:
+    """Foto (CA-49.13): `![descrição](arquivo.webp)` e, na linha de baixo, a legenda com o crédito."""
+    if not alt.strip() or not legenda:
+        raise ValueError(f"imagem '{nome}': falta a descrição entre colchetes ou a legenda com o crédito na linha de baixo")
+    w, h = _medidas(pasta / nome)
+    return (f'<figure class="bl-figura"><img src="{base}{nome}" alt="{e(alt.strip())}" width="{w}" height="{h}" loading="lazy" decoding="async">'
+            f"<figcaption>{_inline(legenda, False)}</figcaption></figure>")
+
+
+def markdown(txt: str, ugc=False, imagens: Path | None = None, base="") -> str:
+    """Títulos (## e ###), parágrafo, listas, citação, tabela, `barras`, negrito, itálico e link. O resto fica como texto.
+    Foto só com a pasta `imagens`, que o texto de leitor não recebe."""
     saida, linhas, i = [], txt.replace("\r\n", "\n").split("\n"), 0
     ini = re.compile(r"-{3,}$|#{1,6} |[-*] |\d+[.)] |>|\||```")
     while i < len(linhas):
@@ -114,11 +138,84 @@ def markdown(txt: str, ugc=False) -> str:
         else:
             par = [l]
             i += 1
+            foto = imagens and IMAGEM.match(l)
             while i < len(linhas) and linhas[i].strip() and not ini.match(linhas[i]):
                 par.append(linhas[i].rstrip())
                 i += 1
-            saida.append(f"<p>{_inline(' '.join(p.strip() for p in par), ugc)}</p>")
+            if foto:
+                saida.append(figura(foto[1], foto[2], " ".join(p.strip() for p in par[1:]), imagens, base))
+            else:
+                saida.append(f"<p>{_inline(' '.join(p.strip() for p in par), ugc)}</p>")
     return "\n".join(saida)
+
+
+# ---------- links para o que existe no site (CA-49.15) ----------
+def _chave(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s.replace("’", "'").lower()) if unicodedata.category(c) != "Mn").strip()
+
+
+def _unicos(pares) -> dict:
+    """{chave: valor} só do que não se repete: nome de dois donos não diz para onde levar."""
+    vistos = {}
+    for k, v in pares:
+        vistos.setdefault(k, set()).add(v)
+    return {k: next(iter(v)) for k, v in vistos.items() if len(v) == 1}
+
+
+def indice_links(con) -> tuple[dict, dict]:
+    """(nomes, livros): {nome: endereço} e {título sem acento nem caixa: (endereço, autores)}. Os mesmos endereços da busca (build.exportar_busca)."""
+    nomes = _unicos(con.execute("""
+        WITH premiaveis AS (SELECT pessoa_id FROM v_participacao UNION SELECT pessoa_id FROM jurado UNION SELECT pessoa_id FROM distincao),
+             cenario AS (SELECT municipio FROM v_cenario)
+        SELECT nome, CASE WHEN id IN (FROM premiaveis) THEN '/pessoas/' || id || '/' ELSE '/mapeamento.html#/pessoa/' || id END FROM pessoa
+        UNION ALL SELECT nome, url FROM autor_ufsc WHERE pessoa_id IS NULL AND url IS NOT NULL
+        UNION ALL SELECT nome, '/premios.html#/editora/' || id FROM editora WHERE id IN (SELECT editora_id FROM indicacao)
+        UNION ALL SELECT nome, CASE WHEN municipio IN (FROM cenario) THEN '/mapeamento.html#/livraria/' ELSE '/livrarias.html#/livraria/' END || id FROM livraria
+        UNION ALL SELECT nome, CASE WHEN municipio IN (FROM cenario) THEN '/mapeamento.html#/clube/' ELSE '/clubes.html#/clube/' END || id FROM clube
+        UNION ALL SELECT nome, '/eventos.html#/evento/' || id FROM evento
+        UNION ALL SELECT nome, '/concursos.html#/concurso/' || id FROM concurso
+        UNION ALL SELECT nome, '/premios/' || id || '/' FROM premio""").fetchall())
+    # Nome de uma palavra só confunde ("Todavia", "Rede"): esse o texto liga à mão. Jabuti e Oceanos não têm outro sentido no blog.
+    nomes = {n: u for n, u in nomes.items() if " " in n} | {"Jabuti": "/premios/jabuti/", "Oceanos": "/premios/oceanos/"}
+    livros = _unicos((_chave(t), (u, a or "")) for t, u, a in con.execute("""
+        SELECT o.titulo, CASE WHEN o.id IN (SELECT obra_id FROM indicacao) THEN '/premios.html#/obra/' ELSE '/mapeamento.html#/obra/' END || o.id,
+               (SELECT string_agg(DISTINCT p.nome, '|' ORDER BY p.nome) FROM (SELECT obra_id, pessoa_id, papel FROM autoria UNION SELECT obra_id, pessoa_id, papel FROM mapeamento_autoria) a
+                JOIN pessoa p ON p.id = a.pessoa_id WHERE a.obra_id = o.id AND a.papel = 'autor') FROM obra o""").fetchall())
+    return nomes, livros
+
+
+def ligar(corpo: str, nomes: dict, livros: dict, lugares: dict) -> str:
+    """Liga cada menção a algo do site. Livro: só título em itálico ou nome de linha de `barras`; título de uma palavra pede o autor no texto.
+    Pessoa, editora, livraria, clube, evento, concurso e prêmio: nome completo e único na base. Cidade e estado: só os de `lugares`.
+    O link escrito à mão vale mais. ponytail: homônimo de fora da base não é percebido; a prévia mostra os links para conferir."""
+    texto = html.unescape(re.sub(r"<[^>]+>", " ", corpo))
+    alvos = {n: f'<a href="{e(u)}"{" rel=noopener" if u.startswith("http") else ""}>{e(n)}</a>' for n, u in nomes.items() if n in texto} | lugares
+    rx = re.compile(rf"(?<!\w)(?:{'|'.join(re.escape(n) for n in sorted(alvos, key=len, reverse=True))})(?!\w)") if alvos else None
+
+    def trecho(t, tag):
+        limpo = html.unescape(t)
+        if tag in ("<i>", '<th scope="row">') and (livro := livros.get(_chave(limpo))):
+            url, autores = livro
+            if " " in limpo.strip() or any(a in texto for a in autores.split("|") if a):
+                return f'<a href="{e(url)}">{t.strip()}</a>' + (" " if t.endswith(" ") else "")
+        if not rx:
+            return t
+        r, fim = "", 0
+        for m in rx.finditer(limpo):
+            r += e(limpo[fim:m.start()]) + alvos[m[0]]
+            fim = m.end()
+        return r + e(limpo[fim:]) if fim else t
+
+    saida, fora, tag = [], True, ""
+    for p in re.split(r"(<[^>]+>)", corpo):
+        if p.startswith("<"):
+            tag = p
+            if re.match(r"</?(a|pre)\b", p):
+                fora = p[1] == "/"
+        elif fora and p.strip():
+            p = trecho(p, tag)
+        saida.append(p)
+    return "".join(saida)
 
 
 # ---------- leitura e validação (CA-49.1, CA-49.2) ----------
@@ -162,10 +259,18 @@ def ler_texto(arq: Path, terr: dict) -> dict:
     if ruins := [c for c in t["lugares"] if c not in terr]:
         raise ValueError(f"lugar fora da base: {', '.join(ruins)} (use BR ou o código do IBGE da região, UF ou município)")
     t["slug"], t["url"] = arq.stem, f"/blog/{arq.stem}/"
-    t["html"] = markdown(m[2].strip(), t["origem"] == "leitor")
+    da_redacao = t["origem"] == "redacao"
+    t["html"] = markdown(m[2].strip(), not da_redacao, arq.parent / "imagens" if da_redacao else None, t["url"])
+    # Capa (CA-49.17): a foto que abre o texto. Está à vista logo de cara, então não espera a rolagem.
+    capa = re.match(r'<figure class="bl-figura"><img src="([^"]+)" alt="[^"]*" width="(\d+)" height="(\d+)"', t["html"])
+    t["capa"] = {"src": capa[1], "w": int(capa[2]), "h": int(capa[3])} if capa else None
+    if capa:
+        t["html"] = t["html"].replace('loading="lazy" decoding="async"', 'fetchpriority="high"', 1)
+    t["imagens"] = [arq.parent / "imagens" / n for n in re.findall(r'<img src="[^"]*/([^"/]+)"', t["html"])]
     if not t["html"]:
         raise ValueError("o texto está vazio")
     t["palavras"] = len(m[2].split())
+    t["corpo"] = m[2].strip()  # o que a Diadorim lê (CA-49.16)
     return t
 
 
@@ -185,12 +290,14 @@ def ler(con, pasta: Path, rascunhos=False) -> list[dict]:
             raise ValueError(f"{arq.relative_to(pasta.parent).as_posix()}: {x}") from None
         t["rascunho"] = t["rascunho"] or arq.parent.name == "rascunhos"
         textos.append(t)
-    slugs = {t["slug"] for t in textos}
+    slugs, indice = {t["slug"] for t in textos}, indice_links(con) if textos else ()
     for t in textos:
         if t.get("resposta_a") and t["resposta_a"] not in slugs:
             raise ValueError(f"blog/{t['slug']}.md: resposta_a '{t['resposta_a']}' não existe")
         t["nomes"] = [nome_lugar(terr, c) for c in t["lugares"]]
         t["acima"] = sorted({a for c in t["lugares"] for a in ascendentes(terr, c)})
+        t["html"] = ligar(t["html"], *indice, {terr[c]["nome"]: seo.lnk_mun(c, terr[c]["nome"]) if len(c) == 7 else f'<a href="/premios.html#/uf/{terr[c]["sigla"]}">{e(terr[c]["nome"])}</a>'
+                                               for c in t["lugares"] if terr[c]["tipo"] in ("municipio", "uf")})
     return sorted((t for t in textos if rascunhos or not t["rascunho"]), key=lambda t: (-t["data"].toordinal(), t["slug"]))
 
 
@@ -224,10 +331,18 @@ def _selos(t) -> str:
     return f'<span class="bl-selo">{TIPOS[t["tipo"]]}</span>' + ('<span class="bl-selo leitor">Texto de leitor</span>' if t["origem"] == "leitor" else "") + ('<span class="bl-selo rascunho">Rascunho</span>' if t["rascunho"] else "")
 
 
+def _capa(t) -> str:
+    """Capa no cartão (CA-49.17). Descrição e crédito estão no texto, a um clique; aqui a imagem repete o título, então fica muda.
+    ponytail: a mesma foto de 1280 px da página, com loading=lazy; miniatura se a lista ficar pesada."""
+    if not (c := t["capa"]):
+        return f'<span class="bl-capa bl-capa-padrao" aria-hidden="true">{seo.icone_modulo("blog/")}</span>'
+    return f'<img class="bl-capa" src="{c["src"]}" alt="" width="{c["w"]}" height="{c["h"]}" loading="lazy" decoding="async">'
+
+
 def _cartao(t) -> str:
-    return (f'<li class="bl-cartao" data-tipo="{t["tipo"]}" data-lugares="{" ".join(t["acima"])}"><p class="bl-meta">{_selos(t)} <span>{e(", ".join(t["nomes"]))}</span></p>'
+    return (f'<li class="bl-cartao" data-tipo="{t["tipo"]}" data-lugares="{" ".join(t["acima"])}">{_capa(t)}<div><p class="bl-meta">{_selos(t)} <span>{e(", ".join(t["nomes"]))}</span></p>'
             f'<h2><a href="{t["url"]}">{e(t["titulo"])}</a></h2><p>{e(t["resumo"])}</p>'
-            f'<p class="muted pequeno">{e(t["autor"])} · <time datetime="{t["data"]}">{por_extenso(t["data"])}</time> · {leitura(t)}</p></li>')
+            f'<p class="muted pequeno">{e(t["autor"])} · <time datetime="{t["data"]}">{por_extenso(t["data"])}</time> · {leitura(t)}</p></div></li>')
 
 
 def _opcoes(terr, textos) -> str:
@@ -239,6 +354,13 @@ def _opcoes(terr, textos) -> str:
         if do_tipo:
             r += f'<optgroup label="{rot}">' + "".join(f'<option value="{c}">{e(n)}</option>' for n, c in do_tipo) + "</optgroup>"
     return r
+
+
+def chat() -> dict:
+    """O chat da Diadorim (CA-49.19): o painel e a janela de exportar vêm da página de Prêmios, onde são escritos."""
+    s = (Path(__file__).parent / "web" / "premios.html").read_text(encoding="utf-8")
+    painel, janela = (re.search(rx, s, re.S)[0] for rx in (r"<!-- Diadorim.*?</section>", r'<dialog id="exportar".*?</dialog>'))
+    return {"modulo": "blog", "fim": f"""\n{painel}\n{janela}\n<script type="module" src="/blog.js"></script>"""}
 
 
 def pagina_lista(textos, terr) -> str:
@@ -253,12 +375,23 @@ def pagina_lista(textos, terr) -> str:
 <p class="bl-acoes"><a class="botao" href="/blog/enviar/">Enviar um texto</a> <a class="chip-link" href="/blog/feed.xml">RSS</a></p></header>
 {filtros}
 {lista}</section>
-<script type="module" src="/blog.js"></script>"""
+"""
     ld = [{"@context": "https://schema.org", "@type": "Blog", "name": f"{NOME} do Literadados", "url": f"{seo.SITE}/blog/", "inLanguage": "pt-BR", "publisher": seo.AUTOR,
            "blogPost": [{"@type": "BlogPosting", "headline": t["titulo"], "url": seo.SITE + t["url"], "datePublished": str(t["data"])} for t in textos]}]
     return seo.pagina("/blog/", f"{NOME}: análise, opinião e resenha sobre literatura e leitura | Literadados",
                       "Análises, opiniões, relatórios e resenhas sobre literatura e leitura no Brasil, com recorte por cidade, estado ou região, da redação e de leitores.",
-                      corpo, ld, [(NOME, "/blog/")], cabeca=FEED)
+                      corpo, ld, [(NOME, "/blog/")], cabeca=FEED, **chat())
+
+
+def comentarios(t) -> str:
+    """Seção de comentários (CA-49.20): o Garrul se monta em #garrul quando blog.js o carrega. O endereço do texto é a chave da conversa: se mudar, os comentários ficam órfãos."""
+    return f"""<section class="bl-comentarios" id="comentarios" aria-labelledby="bl-com-t"><h2 id="bl-com-t">Reações e comentários</h2>
+<p class="muted">Reaja com um toque ou escreva um comentário. Não precisa de conta: para comentar, assine com seu nome ou um apelido. Todo comentário é lido antes de aparecer aqui.</p>
+<div id="garrul" data-slug="{t["slug"]}" data-api="{seo.COMENTARIOS}" data-title="{e(t["titulo"])}" data-url="{seo.SITE + t["url"]}" data-published="{t["data"]}T12:00:00Z" data-lang="pt" data-remember="off"></div>
+<p id="bl-com-erro" class="muted" role="status" hidden>Os comentários e as reações não carregaram. Tente de novo mais tarde.</p>
+<noscript><p>Os comentários e as reações precisam de JavaScript.</p></noscript>
+<details class="pequeno muted"><summary>O que fica guardado</summary><p>O comentário, o nome que você escrever, a data, o navegador usado e um código feito a partir do seu endereço de internet (IP), que serve para barrar spam. O IP em si não é guardado. O navegador é apagado do comentário depois de 90 dias; o código continua ligado ao nome que você usou. Da reação ficam só qual foi, a data e o mesmo código, para não contar duas vezes: quem usa a mesma internet divide a mesma reação. A verificação antispam é do Cloudflare. Para apagar um comentário seu, use <a href="/sobre.html#sugerir">Corrigir um dado</a>.</p></details>
+</section>"""
 
 
 def pagina_texto(t, terr, por_slug) -> str:
@@ -280,13 +413,14 @@ def pagina_texto(t, terr, por_slug) -> str:
 <p><b>Discorda, ou conhece os números da sua cidade?</b> Escreva uma resposta. Ela passa por revisão antes de sair aqui.</p>
 <p class="bl-acoes"><a class="botao" href="/blog/enviar/?resposta={t["slug"]}">Responder com um texto</a> <a class="chip-link" href="/sobre.html#sugerir">Corrigir um dado</a></p>
 <p class="muted pequeno">Texto sob <a href="{seo.LICENCA_URL}deed.pt-br" rel="license noopener">{seo.LICENCA}</a>: republique com crédito e link. Para citar: {e(t["autor"])}. {e(t["titulo"])}. <i>Literadados</i>, {por_extenso(t["data"])}. Disponível em: {url}.</p>
-</aside></article>"""
+</aside>
+{comentarios(t)}</article>"""
     ld = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": t["titulo"], "description": t["resumo"], "url": url, "mainEntityOfPage": url, "inLanguage": "pt-BR",
            "datePublished": str(t["data"]), "dateModified": str(t["atualizado"] or t["data"]), "author": {"@type": "Person", "name": t["autor"], **({"url": t["autor_link"]} if t.get("autor_link") else {})},
-           "publisher": seo.AUTOR, "license": seo.LICENCA_URL, "articleSection": TIPOS[t["tipo"]], "wordCount": t["palavras"],
+           "publisher": seo.AUTOR, "license": seo.LICENCA_URL, "articleSection": TIPOS[t["tipo"]], "wordCount": t["palavras"], **({"image": seo.SITE + t["capa"]["src"]} if t["capa"] else {}),
            "contentLocation": [{"@type": "Place", "name": n} for n in t["nomes"]], "isPartOf": {"@type": "Blog", "name": f"{NOME} do Literadados", "url": f"{seo.SITE}/blog/"}}]
-    return seo.pagina(t["url"], f"{t['titulo']} | Literadados", t["resumo"][:300], corpo, ld, [(NOME, "/blog/"), (t["titulo"], t["url"])], og_tipo="article",
-                      cabeca=FEED + ('\n<meta name="robots" content="noindex">' if t["rascunho"] else ""), robots=not t["rascunho"])
+    return seo.pagina(t["url"], f"{t['titulo']} | Literadados", t["resumo"][:300], corpo, ld, [(NOME, "/blog/"), (t["titulo"], t["url"])], og_tipo="article", imagem=seo.SITE + t["capa"]["src"] if t["capa"] else None,
+                      cabeca=FEED + ('\n<meta name="robots" content="noindex">' if t["rascunho"] else ""), robots=not t["rascunho"], **chat())
 
 
 def pagina_enviar() -> str:
@@ -336,6 +470,13 @@ def paginas(textos, terr) -> dict:
     por_slug = {t["slug"]: t for t in textos}
     return {"blog/index.html": pagina_lista(textos, terr), "blog/enviar/index.html": pagina_enviar(), "blog/recebido/index.html": pagina_recebido(),
             **{f"blog/{t['slug']}/index.html": pagina_texto(t, terr, por_slug) for t in textos}}
+
+
+def copiar_imagens(textos, web: Path):
+    """As fotos vão para a pasta da página: a de um rascunho só sai na prévia (CA-49.2)."""
+    for t in textos:
+        for arq in t["imagens"]:
+            shutil.copyfile(arq, web / "blog" / t["slug"] / arq.name)
 
 
 def feed(textos) -> str:
