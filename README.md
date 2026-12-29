@@ -73,6 +73,7 @@ O painel é desenhado por JavaScript e os perfis vivem em rotas `#/...`, que bus
 | [`/pessoas/`](https://literadados.guma.digital/pessoas/), `/pessoas/<id>/` | Pessoas de A a Z; perfil com gênero, raça declarada (trecho e fonte), nascimento e trajetória |
 | [`/editoras/`](https://literadados.guma.digital/editoras/), `/editoras/<id>/` | Ranking de editoras; perfil de cada uma |
 | [`/livrarias/`](https://literadados.guma.digital/livrarias/), `/livrarias/<uf>/<cidade>/`, `…/<id>/` | Livrarias conferidas, por estado e cidade; perfil de cada uma (`BookStore`) |
+| [`/blog/`](https://literadados.guma.digital/blog/), `/blog/<texto>/` | Análises, opiniões, relatórios e resenhas, da redação e de leitores, com filtro por tipo e lugar (`BlogPosting`) |
 | [`/estados/`](https://literadados.guma.digital/estados/), `/estados/<UF>/` | Onde nasceram as pessoas-autoras |
 | [`/perguntas/`](https://literadados.guma.digital/perguntas/) | Perguntas frequentes respondidas com números da base e n (`FAQPage`) |
 | [`/dados-abertos/`](https://literadados.guma.digital/dados-abertos/) | Tabelas para baixar (Parquet e CSV), regras de uso dos números e como citar (`Dataset`) |

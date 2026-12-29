@@ -624,7 +624,7 @@ export function facetar(linhas, fn, ordem = [], nomes = {}) {
 }
 
 // ---------- busca determinística (RF-21, D23) ----------
-const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Concurso literário", "Livraria", "Clube", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC", "Wikipédia", "Wikidata"];
+const TIPOS_BUSCA = ["Pessoa", "Livro", "Município", "Estado", "Região", "Editora", "Evento", "Concurso literário", "Livraria", "Clube", "Texto do blog", "Indicador", "Categoria", "Edição", "Gráfico", "Seção", "Acervo da UFSC", "Wikipédia", "Wikidata"];
 // "&" vale "e" (CA-21.1): "livros e livros" acha "Livros & Livros", e vice-versa.
 // Busca dentro de um menu (CA-19.2): todas as palavras digitadas, em qualquer ordem, sem acento nem caixa.
 export const opcaoCombina = (rotulo, q) => normalizar(q).split(" ").every((p) => normalizar(rotulo).includes(p));

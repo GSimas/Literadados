@@ -706,8 +706,8 @@ def test_cabecalho_igual_em_todas_as_paginas():  # CA-31.4, D37
         assert "#historia" not in h and "Edições" not in h, arq  # nada de atalho de seção no cabeçalho
         blocos[arq] = tirar(h)
         assert "montarTema()" in txt or "montarTema(" in "".join((web / m).read_text(encoding="utf-8") for m in re.findall(r'<script type="module" src="/?([\w.-]+)"', txt)), arq  # sem isso, os menus não abrem
-    assert re.findall(r'aria-controls="nav-\d"><svg class="ic-modulo".*?</svg>([^<]+)<', blocos["index.html"]) == ["Prêmios", "Circuito", "Dados"]
-    assert re.search(r'</div><a href="/sobre.html"[^>]*><svg.*?</svg>Sobre</a></nav>', blocos["index.html"])  # link próprio, fora dos menus
+    assert re.findall(r'aria-controls="nav-\d"><svg class="ic-modulo".*?</svg>([^<]+)<', blocos["index.html"]) == ["Quem", "Quando", "Onde"]
+    assert re.search(r'</div><a href="/blog/"[^>]*><svg.*?</svg>Blog</a><a href="/sobre.html"[^>]*><svg.*?</svg>Sobre</a></nav>', blocos["index.html"])  # links próprios, fora dos menus (CA-49.7)
     assert all((web / c.strip("/")).exists() for c in re.findall(r'<li><a href="([^"]+)"', blocos["index.html"]))
     assert re.search(r'<a class="marca"[^>]*><svg class="logo".*?</svg><span class="marca-texto">', blocos["index.html"])  # CA-19.5: hexágono à esquerda do nome
     assert blocos["index.html"].count('class="lt-celula"') == 7
@@ -1444,7 +1444,7 @@ def test_nome_de_municipio_abre_o_perfil_nas_paginas_estaticas():
 def test_diadorim_conhece_a_tabela_de_municipios():
     """CA-41.3: a regra do link de município pede o código à tabela territorio; todo módulo tem de carregá-la e mostrar as colunas."""
     arqs = sorted((RAIZ / "web").glob("contexto-*.json"))
-    assert len(arqs) == 9
+    assert len(arqs) == 10
     for arq in arqs:
         J = json.loads(arq.read_text(encoding="utf-8"))
         assert "territorio" in J["tabelas"] and "CREATE TABLE territorio (" in J["sistema"], arq.name

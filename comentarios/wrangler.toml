@@ -1,0 +1,62 @@
+# Comentários do blog do Literadados (CA-49.20, D65): configuração do Garrul v2.55.0, num Worker próprio.
+# Cópia do wrangler.toml em uso na pasta do Garrul (comentarios/README.md). Mudou lá, copie para cá, sem a linha account_id. Ids não são segredo; segredos ficam no Cloudflare.
+name = "garrul"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+minify = true
+routes = [
+  { pattern = "comentarios.guma.digital", custom_domain = true }
+]
+
+[assets]
+directory = "./public"
+
+[vars]
+ENV = "production"
+ALLOWED_ORIGINS = "https://literadados.guma.digital"
+PUBLIC_BASE_URL = "https://comentarios.guma.digital"
+OAUTH_CALLBACK_BASE = "https://comentarios.guma.digital"
+DEFAULT_LOCALE = "pt"
+DEFAULT_SORT = "old"
+ADMIN_EMAILS = ""
+EMAIL_FROM = ""
+EDIT_WINDOW_MINUTES = "15"
+VOTING_ENABLED = "false"
+REACTIONS_ENABLED = "false"
+# Reações ao artigo, não a cada comentário. Quais aparecem fica no banco (comentarios/README.md).
+PAGE_REACTIONS_ENABLED = "true"
+IP_HASH_RETENTION_DAYS = "90"
+# Nada aparece sem revisão. O Garrul não tem um "segurar tudo": ele prende o primeiro comentário de cada autor, todo link
+# e o que casar com esta lista. Com as vogais, a lista prende qualquer comentário escrito em português.
+SPAM_FIRST_COMMENT_MODERATE = "true"
+SPAM_LINK_THRESHOLD = "0"
+SPAM_BLOCKLIST = """
+*a*
+*e*
+*i*
+*o*
+*u*
+"""
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "garrul-db"
+database_id = "c8ca9fce-2648-4015-98ad-608f3c07f14f"
+
+[[kv_namespaces]]
+binding = "OAUTH_STATE"
+id = "3893cf6677a54d34b88483887bf7891c"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "f328c7f2fe4a476db6f9a2ce84b8fc33"
+
+[[kv_namespaces]]
+binding = "TREE_CACHE"
+id = "035312afb64c45d6a9298d5644137bd3"

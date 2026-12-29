@@ -1,0 +1,60 @@
+# Comentários do blog (CA-49.20)
+
+Os comentários rodam no [Garrul](https://github.com/KingPin/Garrul) (Apache 2.0), versão **v2.55.0**, num Worker separado do Literadados, em `comentarios.guma.digital`. O código dele não fica neste repositório: aqui estão só a configuração (`wrangler.toml`) e o passo a passo.
+
+## Instalar (uma vez)
+
+Feito em 2026-12-28, em `Downloads/Garrul`, ao lado deste repositório. Para refazer do zero em outra conta:
+
+1. No painel do Cloudflare, em Turnstile, crie um widget (modo Managed) para o domínio `comentarios.guma.digital`, não o do site: a verificação roda num quadro servido de lá.
+2. Numa pasta fora deste repositório:
+
+```bash
+git clone --branch v2.55.0 https://github.com/KingPin/Garrul.git && cd Garrul
+npm ci
+cp ../Literadados/comentarios/wrangler.toml .
+git apply ../Literadados/comentarios/reacoes.patch
+npx wrangler login
+npm run setup
+```
+
+O `setup` cria o banco (`garrul-db`) e três KV, gera os segredos, pede as chaves do Turnstile, publica o Worker e imprime um link de entrada no painel. Copie o `wrangler.toml` com os ids de volta para cá, sem a linha `account_id`: os ids dos recursos não são segredo, e segredos não ficam nesse arquivo.
+
+## Moderar
+
+`npm run owner-link`, na pasta do Garrul, imprime um link de uso único para `https://comentarios.guma.digital/admin`. A fila é **Queue → Pending**: nada aparece no site sem **Approve**. O painel é só em inglês.
+
+A fila não avisa sozinha. Para receber aviso: e-mail (`EMAIL_PROVIDER` e `EMAIL_FROM`, com conta no Resend ou no Brevo, e `MODERATOR_EMAIL_ENABLED = "true"`) ou Telegram (`docs/telegram.md` do Garrul).
+
+## Reações
+
+`PAGE_REACTIONS_ENABLED` liga as reações ao artigo. Quais aparecem, e em que ordem, só se escolhe no painel (**Settings → Features**) ou no banco, na linha `page_reaction_kinds`; o texto e o emoji de cada uma são do Garrul. Hoje: `thumbsup,love,hmm,wow,cry`. Reação sem conta vale uma por conexão de internet, não por pessoa. O limite é fixo no código dele (1 a cada 10 segundos e 5 a cada 10 minutos por conexão), apertado demais para quem toca em dois emojis: `reacoes.patch` muda para 5 a cada 10 segundos e 30 a cada 10 minutos. Votos e comentários seguem com o limite original.
+
+## Entrar com conta
+
+Sem configuração, só há comentário sem conta. Para o Google: crie a credencial OAuth com o retorno `https://comentarios.guma.digital/api/v1/auth/google/callback` e grave `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` com `npx wrangler secret put`. O botão aparece sozinho.
+
+## Testar no Mac
+
+Na pasta do Garrul, com a linha `routes` do `wrangler.toml` retirada: `cp .dev.vars.example .dev.vars`, `npm run migrate` e `npm run dev -- --port 8799`. Neste repositório:
+
+```bash
+COMENTARIOS=http://localhost:8799 .venv/bin/python server.py rascunhos
+```
+
+## Atualizar
+
+O `upgrade` só roda com a pasta sem mudanças no código, e publica a versão nova sem o `reacoes.patch`. Por isso, na pasta do Garrul:
+
+```bash
+git apply -R ../Literadados/comentarios/reacoes.patch
+npm run upgrade -- --dry-run   # mostra o plano
+npm run upgrade
+git apply ../Literadados/comentarios/reacoes.patch && npm run deploy
+```
+
+Depois, troque a versão neste arquivo.
+
+## Testar um artigo com o Garrul do ar
+
+O Garrul só responde a quem está em `ALLOWED_ORIGINS`. Para testar pela prévia local (`server.py rascunhos`), acrescente `,http://localhost:8000` na pasta do Garrul, rode `npm run deploy` e **desfaça depois do teste**. A página `/embed/?slug=…` do próprio Garrul não serve para isso: aberta sozinha, o navegador não manda a origem e a resposta é 403.

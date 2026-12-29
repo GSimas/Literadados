@@ -387,7 +387,7 @@ export function melhorarSelect(sel) {
     else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); }
     else if (e.key === "Tab") fechar(false);
   });
-  document.addEventListener("pointerdown", (e) => { if (!raiz.contains(e.target)) fechar(false); });
+  document.addEventListener("pointerdown", (e) => { if (!e.composedPath().includes(raiz)) fechar(false); }); // composedPath: vale também em Shadow DOM (comentários)
 }
 
 // ---------- destaque no hover e fade das dicas do Plot (CA-19.8, CA-19.9, D19) ----------

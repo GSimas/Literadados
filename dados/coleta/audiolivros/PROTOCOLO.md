@@ -25,6 +25,7 @@ Uma linha por obra e plataforma. Quem ficou sem audiolivro não entra.
   **sobrenome** de quem escreveu batendo com a base.
 - Tem de ser audiolivro em português do livro, não resumo, podcast, aula ou "livro comentado".
 - Na dúvida, fica de fora.
+- O Audible marca algumas páginas como "Resumido". As 12 publicadas até 26/12/2026 com essa marca ficam, por decisão do mantenedor.
 
 ## Conferência
 

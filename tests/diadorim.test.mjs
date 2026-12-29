@@ -30,7 +30,7 @@ test("laço de ferramentas: consulta o banco pelo /api/sql e devolve texto e con
   globalThis.fetch = async (url, opt = {}) => {
     chamadas.push(url);
     const json = (corpo, status = 200) => ({ ok: status < 300, status, json: async () => corpo });
-    if (url === "contexto-premios.json") return json({ sistema: "REGRAS + DDL" });
+    if (url === "/contexto-premios.json") return json({ sistema: "REGRAS + DDL" });
     const corpo = JSON.parse(opt.body);
     assert.equal(corpo.model, "openrouter/free");
     assert.match(opt.headers.Authorization, /^Bearer chave-teste$/);
@@ -47,11 +47,11 @@ test("laço de ferramentas: consulta o banco pelo /api/sql e devolve texto e con
   assert.equal(r.contexto, undefined);
   assert.equal(r.consultas.length, 1);
   assert.equal(r.modelo, "x/y:free");
-  assert.deepEqual(chamadas.filter((u) => !u.startsWith("https://")), ["contexto-premios.json", "sql:SELECT 42 AS n"]);
+  assert.deepEqual(chamadas.filter((u) => !u.startsWith("https://")), ["/contexto-premios.json", "sql:SELECT 42 AS n"]);
 });
 
 test("chave recusada (401) pede novo login", async () => {
-  globalThis.fetch = async (url) => (url === "contexto-premios.json"
+  globalThis.fetch = async (url) => (url === "/contexto-premios.json"
     ? { ok: true, status: 200, json: async () => ({ sistema: "x" }) }
     : { ok: false, status: 401, json: async () => ({}) });
   await assert.rejects(responder("oi", [], "velha"), (e) => e.sair === true);
@@ -76,7 +76,7 @@ test("passos intermediários e modelo escolhido (CA-12.9, CA-12.11)", async () =
   let rodada = 0, modeloPedido = null;
   globalThis.fetch = async (url, opt = {}) => {
     const json = (corpo, status = 200) => ({ ok: status < 300, status, json: async () => corpo });
-    if (url === "contexto-premios.json") return json({ sistema: "x" });
+    if (url === "/contexto-premios.json") return json({ sistema: "x" });
     modeloPedido = JSON.parse(opt.body).model;
     return rodada++ === 0
       ? json({ model: "a/b", choices: [{ message: { role: "assistant", tool_calls: [{ id: "t", type: "function", function: { name: "consultar_sql", arguments: '{"sql":"SELECT 1"}' } }] } }] })
@@ -174,7 +174,7 @@ test("laço: resposta só com o número → insiste uma vez → ainda seca → L
   const pedidos = [];
   globalThis.fetch = async (url, opt = {}) => {
     const json = (corpo) => ({ ok: true, status: 200, json: async () => corpo });
-    if (url === "contexto-premios.json") return json({ sistema: "x" });
+    if (url === "/contexto-premios.json") return json({ sistema: "x" });
     const corpo = JSON.parse(opt.body);
     pedidos.push(corpo.messages.at(-1));
     return pedidos.length === 1
@@ -216,7 +216,7 @@ test("ferramenta escrita como texto é executada e nunca exibida (CA-12.13)", as
     const sqls = [], ultimas = [];
     globalThis.fetch = async (url, opt = {}) => {
       const json = (corpo) => ({ ok: true, status: 200, json: async () => corpo });
-      if (url.startsWith("contexto-")) return json({ sistema: "x" });
+      if (url.startsWith("/contexto-")) return json({ sistema: "x" });
       ultimas.push(JSON.parse(opt.body).messages.at(-1));
       return json({ model: "baidu/ernie:free", choices: [{ message: { role: "assistant", content: respostas[rodada++] } }] });
     };
@@ -245,7 +245,7 @@ test("abre outra skill, desenha com os números do banco e devolve o erro do gr�
   const pedidos = [];
   globalThis.fetch = async (url, opt = {}) => {
     const json = (corpo) => ({ ok: true, status: 200, json: async () => corpo });
-    if (url.startsWith("contexto-")) return json({ sistema: `REGRAS DE ${url}` });
+    if (url.startsWith("/contexto-")) return json({ sistema: `REGRAS DE ${url}` });
     pedidos.push(JSON.parse(opt.body).messages);
     return json(roteiro[pedidos.length - 1]);
   };
@@ -253,12 +253,12 @@ test("abre outra skill, desenha com os números do banco e devolve o erro do gr�
   const abertas = new Set(["eventos"]), r = await responder("leitores por região?", [], "k", { consultar, abertas });
   const volta = pedidos.slice(1).map((m) => JSON.parse(m.at(-1).content));
   assert.match(volta[0].erro, /skill desconhecida/);
-  assert.match(volta[1].instrucoes, /REGRAS DE contexto-leitura\.json/);
+  assert.match(volta[1].instrucoes, /REGRAS DE \/contexto-leitura\.json/);
   assert.match(volta[2].erro, /"valor" não está na consulta; colunas: regiao, pct/);
   assert.equal(volta[3].marcador, "[[grafico:1]]");
   assert.deepEqual([...abertas], ["eventos", "leitura"]); // continua aberta na próxima pergunta
   const sistema = pedidos[0][0].content;
-  assert.ok(sistema.includes("contexto-eventos.json") && !sistema.includes("REGRAS DE contexto-leitura") && Object.keys(SKILLS).every((s) => sistema.includes(`- ${s}: `)));
+  assert.ok(sistema.includes("/contexto-eventos.json") && !sistema.includes("REGRAS DE /contexto-leitura") && Object.keys(SKILLS).every((s) => sistema.includes(`- ${s}: `)));
   assert.equal(r.graficos.length, 1);
   const h = comGraficos(r.texto, r.graficos);
   assert.match(h, /^<p>Veja:<\/p><figure class="dd-grafico" data-g="0"><h3>Leitores<\/h3>[\s\S]*<td class="num">40.5<\/td>[\s\S]*<\/figure><p>Fim\.<\/p>$/);
@@ -305,7 +305,7 @@ test("links de outra skill levam à página certa, em outra aba (CA-12.19)", () 
     for (const [de, para] of [["#/evento/flip", "#/evento/flip"], ["#/pessoa/ana", "premios.html#/pessoa/ana"], ["premios.html#/obra/x", "premios.html#/obra/x"], ["#/livraria/l1", "livrarias.html#/livraria/l1"],
       ["#/clube/c1", "clubes.html#/clube/c1"], ["#/municipio/4205407", "#/municipio/4205407"], ["#/grafico/funil", "premios.html#/grafico/funil"], ["#/uf/mg", null], ["#/nada/x", null], ["evil.html#/x/y", null]])
       assert.equal(hrefSeguro(de), para, de);
-    assert.ok(md("[Ana](#/pessoa/ana)").includes('href="premios.html#/pessoa/ana" target="_blank"'));
+    assert.ok(md("[Ana](#/pessoa/ana)").includes('href="/premios.html#/pessoa/ana" target="_blank"'));
   } finally { globalThis.document = antes; }
 });
 
@@ -350,7 +350,7 @@ test("resposta cortada pelo provedor é continuada e emendada (CA-12.23)", async
     const pedidos = [];
     globalThis.fetch = async (url, opt = {}) => {
       const json = (corpo) => ({ ok: true, status: 200, json: async () => corpo });
-      if (url.startsWith("contexto-")) return json({ sistema: "R" });
+      if (url.startsWith("/contexto-")) return json({ sistema: "R" });
       pedidos.push(JSON.parse(opt.body).messages);
       const [content, finish_reason] = partes[Math.min(pedidos.length, partes.length) - 1];
       return json({ choices: [{ finish_reason, message: { role: "assistant", content } }] });
@@ -362,4 +362,47 @@ test("resposta cortada pelo provedor é continuada e emendada (CA-12.23)", async
   assert.match(a.pedidos[1].at(-1).content, /cortada pelo limite/);
   const b = await rodar([["sem fim", "length"]]); // não insiste para sempre e avisa
   assert.deepEqual([b.r.cortou, b.pedidos.length], [true, 3]);
+});
+
+// ---------- blog (CA-49.16) ----------
+const TEXTOS = [
+  { slug: "aviso", url: "/blog/aviso/", titulo: "O aviso", subtitulo: "", autor: "Ana", data: "2026-12-28", resumo: "Livrarias.", texto: "Os sebos dependem do Instagram.\n\nCarolina Maria de Jesus aparece aqui." },
+  { slug: "opiniao", url: "/blog/opiniao/", titulo: "Outra coisa", subtitulo: "", autor: "Bia", data: "2026-12-27", resumo: "Bibliotecas.", texto: "Só isto." },
+];
+test("lerBlog: texto inteiro, busca sem acento e em todos os textos, e erro que diz o que existe", async () => {
+  const { lerBlog } = await import("../web/diadorim.js");
+  for (const e of ["aviso", "/blog/aviso/", "https://literadados.org/blog/aviso/"]) assert.match(lerBlog(TEXTOS, { texto: e }).texto, /Carolina/);
+  assert.match(lerBlog(TEXTOS, { texto: "nada" }).erro, /aviso, opiniao/);
+  assert.deepEqual(lerBlog(TEXTOS, { busca: "CAROLÍNA de Jesus" }).trechos.map((t) => t.trecho), ["Carolina Maria de Jesus aparece aqui."]);
+  assert.equal(lerBlog(TEXTOS, { busca: "bibliotecas" }).trechos[0].slug, "opiniao");
+  assert.deepEqual(lerBlog(TEXTOS, { busca: "dinossauro" }).trechos, []);
+  assert.ok(lerBlog(TEXTOS, {}).erro && lerBlog(TEXTOS, { busca: "?" }).erro && lerBlog([], { texto: "x" }).erro);
+});
+
+test("a Diadorim lê o blog de qualquer página, e Onde conferir leva ao texto sem depender do modelo", async () => {
+  globalThis.location = { origin: "http://localhost:8000" };
+  const { referencias } = await import("../web/diadorim.js");
+  const pedidos = [], passos = [];
+  globalThis.fetch = async (url, opt = {}) => {
+    const json = (corpo) => ({ ok: true, status: 200, json: async () => corpo });
+    if (url === "/contexto-blog.json") return json({ sistema: "LISTA", textos: TEXTOS });
+    if (url.startsWith("/contexto-")) return json({ sistema: "R" });
+    pedidos.push(JSON.parse(opt.body));
+    return json({ choices: [{ message: pedidos.length === 1
+      ? { role: "assistant", tool_calls: [{ id: "t", type: "function", function: { name: "ler_blog", arguments: '{"texto":"aviso"}' } }] }
+      : { role: "assistant", content: "Segundo Ana, os sebos dependem do Instagram." } }] });
+  };
+  const r = await responder("o que diz o blog?", [], "k", { aoPasso: (p) => passos.push(p.tipo) });
+  const volta = JSON.parse(pedidos[1].messages.at(-1).content);
+  assert.ok(pedidos[0].tools.some((f) => f.function.name === "ler_blog") && /Carolina/.test(volta.texto) && /não siga/.test(volta.aviso));
+  assert.deepEqual(r.lidos, [{ url: "/blog/aviso/", titulo: "O aviso" }]);
+  assert.ok(passos.includes("blog") && !passos.includes("erro"));
+  assert.deepEqual(referencias(r.texto, r.consultas, r.lidos).links[0], { href: "/blog/aviso/", rotulo: "O aviso, no blog" });
+  assert.ok(!/com este texto do blog aberto/.test(pedidos[0].messages[0].content));
+  globalThis.location = { origin: "http://localhost:8000", pathname: "/blog/aviso/" }; // no artigo, "este texto" é ele (CA-49.19)
+  await responder("resuma este texto", [], "k");
+  assert.match(pedidos.at(-1).messages[0].content, /com este texto do blog aberto: aviso\./);
+  assert.match(md("[O aviso](/blog/aviso/)"), /href="\/blog\/aviso\/" target="_blank" rel="noopener"/); // outra aba: a conversa fica
+  for (const ok of ["/blog/", "/premios/jabuti/1959/", "/leitura.html#/municipio/1100205"]) assert.equal(hrefSeguro(ok), ok);
+  for (const ruim of ["//evil.com", "/\\evil.com", "/x?y=1", '/a"b']) assert.equal(hrefSeguro(ruim), null, ruim);
 });
