@@ -19,6 +19,8 @@
   ],
   // Pedidos do formulário (CA-34.11, D54). D1 sem id: o primeiro deploy cria o banco e o mantém ligado. Ler: painel, Storage & Databases, D1, tabelas `pedido`, `texto` e `feedback`.
   "d1_databases": [{ "binding": "PEDIDOS" }],
+  // Arquivos dos textos de leitores (CA-49.10, D65). Bucket privado, também criado pelo primeiro deploy. Ler: painel, R2; a coluna `arquivo` da tabela `texto` diz qual é.
+  "r2_buckets": [{ "binding": "TEXTOS" }],
   // Aviso de cada pedido: sai de aviso.guma.digital para contato@guma.digital (domínio de envio e destino verificados no Email Service).
   "send_email": [{ "name": "AVISO" }],
   "observability": { "enabled": true },

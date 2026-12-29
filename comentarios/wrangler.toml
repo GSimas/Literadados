@@ -21,7 +21,7 @@ PUBLIC_BASE_URL = "https://comentarios.guma.digital"
 OAUTH_CALLBACK_BASE = "https://comentarios.guma.digital"
 DEFAULT_LOCALE = "pt"
 DEFAULT_SORT = "old"
-ADMIN_EMAILS = ""
+# ADMIN_EMAILS (quem entra no painel com Google) é segredo no Cloudflare, para o e-mail não ir ao repositório público.
 EMAIL_FROM = ""
 EDIT_WINDOW_MINUTES = "15"
 VOTING_ENABLED = "false"

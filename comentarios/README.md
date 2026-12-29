@@ -22,7 +22,7 @@ O `setup` cria o banco (`garrul-db`) e três KV, gera os segredos, pede as chave
 
 ## Moderar
 
-`npm run owner-link`, na pasta do Garrul, imprime um link de uso único para `https://comentarios.guma.digital/admin`. A fila é **Queue → Pending**: nada aparece no site sem **Approve**. O painel é só em inglês.
+Abra `https://comentarios.guma.digital/admin` em qualquer aparelho e toque em **Sign in with Google**. A entrada vale 30 dias e se renova com o uso. Reserva, só no Mac: `npm run owner-link`, na pasta do Garrul, imprime um link de uso único. A fila é **Queue → Pending**: nada aparece no site sem **Approve**. O painel é só em inglês.
 
 A fila não avisa sozinha. Para receber aviso: e-mail (`EMAIL_PROVIDER` e `EMAIL_FROM`, com conta no Resend ou no Brevo, e `MODERATOR_EMAIL_ENABLED = "true"`) ou Telegram (`docs/telegram.md` do Garrul).
 
@@ -32,7 +32,16 @@ A fila não avisa sozinha. Para receber aviso: e-mail (`EMAIL_PROVIDER` e `EMAIL
 
 ## Entrar com conta
 
-Sem configuração, só há comentário sem conta. Para o Google: crie a credencial OAuth com o retorno `https://comentarios.guma.digital/api/v1/auth/google/callback` e grave `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` com `npx wrangler secret put`. O botão aparece sozinho.
+Sem configuração, só há comentário sem conta. Para o Google, crie um cliente OAuth do tipo "Web application" em <https://console.cloud.google.com/auth/clients>, com o retorno `https://comentarios.guma.digital/api/v1/auth/google/callback`, e grave três segredos na pasta do Garrul, **nesta ordem**:
+
+```bash
+npx wrangler secret put ADMIN_EMAILS
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+```
+
+- `ADMIN_EMAILS` é o e-mail da conta Google que modera. Só vale na **primeira** entrada dessa conta: se ela entrou antes, promova-a em **Users**, no painel, pelo `owner-link`. É segredo, e não variável do `wrangler.toml`, porque este repositório é público; o Cloudflare não aceita os dois com o mesmo nome.
+- O botão do Google aparece sozinho, no painel e para os leitores nos artigos. Comentário de leitor com conta também espera aprovação; o de quem modera sai na hora.
 
 ## Testar no Mac
 
