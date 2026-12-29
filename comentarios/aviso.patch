@@ -1,0 +1,145 @@
+diff --git a/src/index.ts b/src/index.ts
+index 2038914..199c1c9 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -157,6 +157,8 @@ export type Bindings = {
+ 	//                              (a shared alias) than the admin accounts.
+ 	MODERATOR_EMAIL_ENABLED?: string;
+ 	MODERATOR_NOTIFY_EMAILS?: string;
++	// Literadados: comentarios/aviso.patch. Moderator mail through Cloudflare Email Service, without a provider key.
++	AVISO?: SendEmail;
+ 	// Set to "1" or "true" to suppress the "Comments by Garrul" attribution
+ 	// rendered under the comment list. Unset = attribution shown.
+ 	BRANDING_HIDDEN?: string;
+diff --git a/src/lib/moderator-digest.ts b/src/lib/moderator-digest.ts
+index c113ad1..b431f37 100644
+--- a/src/lib/moderator-digest.ts
++++ b/src/lib/moderator-digest.ts
+@@ -155,6 +155,25 @@ const renderHtml = (params: {
+ </body></html>`;
+ };
+ 
++const AVISO_DE = "comentarios@aviso.guma.digital"; // the sender the [[send_email]] binding allows
++
++/** Literadados: comentarios/aviso.patch. Logs the error code only: the message can carry the address. */
++const sendAviso = async (
++	aviso: SendEmail,
++	mail: { to: string; from: string; subject: string; html: string },
++): Promise<boolean> => {
++	try {
++		await aviso.send({ ...mail, from: { email: mail.from, name: "Comentários do Literadados" } });
++		return true;
++	} catch (err) {
++		log.warn("email.send_failed", {
++			provider: "cloudflare",
++			code: String((err as { code?: unknown } | null)?.code ?? "unknown"),
++		});
++		return false;
++	}
++};
++
+ /**
+  * Send one moderation digest per cron tick.
+  *
+@@ -168,8 +187,10 @@ export const runModeratorDigest = async (
+ 	now: number = Date.now(),
+ 	budget: CronBudget = new CronBudget(),
+ ): Promise<void> => {
+-	if (!emailConfigured(env)) return;
+-	const from = env.EMAIL_FROM;
++	// Literadados: comentarios/aviso.patch. EMAIL_FROM stays empty on purpose: setting it offers subscriptions to readers.
++	const aviso = env.AVISO;
++	if (!aviso && !emailConfigured(env)) return;
++	const from = aviso ? AVISO_DE : env.EMAIL_FROM;
+ 	const publicBase = publicBaseUrl(env);
+ 	if (!from || !publicBase) return;
+ 
+@@ -248,7 +269,8 @@ export const runModeratorDigest = async (
+ 	let anySent = false;
+ 	let undelivered = 0;
+ 	for (const to of effectiveRecipients) {
+-		if (await sendEmail(env, { to, from, subject, html })) anySent = true;
++		const mail = { to, from, subject, html };
++		if (aviso ? await sendAviso(aviso, mail) : await sendEmail(env, mail)) anySent = true;
+ 		else undelivered++;
+ 	}
+ 
+diff --git a/tests/aviso.test.ts b/tests/aviso.test.ts
+new file mode 100644
+index 0000000..e4a5c91
+--- /dev/null
++++ b/tests/aviso.test.ts
+@@ -0,0 +1,73 @@
++/** Literadados: comentarios/aviso.patch. Moderator mail through the Cloudflare binding, with no provider and no EMAIL_FROM. */
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import { readFileSync, readdirSync } from "node:fs";
++import { join } from "node:path";
++import { DatabaseSync } from "node:sqlite";
++import { enqueueModeratorNotification } from "../src/db/queries";
++import { runModeratorDigest } from "../src/lib/moderator-digest";
++import { makeKv } from "./helpers/kv";
++import type { Bindings } from "../src/index";
++
++const DIR = join(__dirname, "../src/db/migrations");
++const DEPOIS = Date.now() + 6 * 60 * 1000;
++const makeD1 = (db: DatabaseSync): any => ({
++	prepare(sql: string) {
++		const stmt = db.prepare(sql);
++		let b: never[] = [];
++		return {
++			bind(...a: never[]) { b = a; return this; },
++			async run() { return { success: true, meta: { changes: stmt.run(...b).changes } }; },
++			async first() { return stmt.get(...b) ?? null; },
++			async all() { return { results: stmt.all(...b) }; },
++		};
++	},
++});
++
++let db: DatabaseSync;
++let env: Bindings;
++let enviados: any[];
++let falha: Error | null;
++let linhas: string[];
++const naFila = () => (db.prepare("SELECT count(*) n FROM moderator_notifications WHERE sent_at IS NULL").get() as { n: number }).n;
++
++beforeEach(async () => {
++	enviados = [];
++	linhas = [];
++	falha = null;
++	vi.spyOn(console, "log").mockImplementation((s: unknown) => void linhas.push(String(s)));
++	vi.stubGlobal("fetch", async () => { throw new Error("no provider should be called"); });
++	db = new DatabaseSync(":memory:");
++	for (const f of readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort()) db.exec(readFileSync(join(DIR, f), "utf8"));
++	db.exec(`INSERT INTO posts (slug, title, created_at) VALUES ('p', 'P', 1);
++		INSERT INTO users (id, provider, provider_id, name, created_at) VALUES ('u', 'anon', 'h', 'Jamie', 1);
++		INSERT INTO comments (id, post_slug, user_id, body_md, body_html, status, created_at) VALUES ('c', 'p', 'u', 'oi', '<p>oi</p>', 'pending', 1);`);
++	env = {
++		DB: makeD1(db), TREE_CACHE: makeKv(), EMAIL_FROM: "", PUBLIC_BASE_URL: "https://c.example", ADMIN_EMAILS: "dono@example.com",
++		MODERATOR_EMAIL_ENABLED: "true",
++		AVISO: { send: async (m: unknown) => { if (falha) throw falha; enviados.push(m); return { messageId: "1" }; } },
++	} as unknown as Bindings;
++	await enqueueModeratorNotification(env.DB, "c", "pending");
++});
++afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
++
++it("sends to ADMIN_EMAILS and clears the queue", async () => {
++	await runModeratorDigest(env, DEPOIS);
++	expect(enviados).toHaveLength(1);
++	expect(enviados[0]).toMatchObject({ to: "dono@example.com", from: { email: "comentarios@aviso.guma.digital" } });
++	expect(enviados[0].html).toContain("https://c.example/admin/comments/c");
++	expect(naFila()).toBe(0);
++});
++
++it("keeps the comment queued on failure, and logs the code without the address", async () => {
++	falha = Object.assign(new Error("dono@example.com not allowed"), { code: "E_RECIPIENT_NOT_ALLOWED" });
++	await runModeratorDigest(env, DEPOIS);
++	expect(naFila()).toBe(1);
++	expect(linhas.join()).toContain("E_RECIPIENT_NOT_ALLOWED");
++	expect(linhas.join()).not.toContain("dono@example.com");
++});
++
++it("stays silent without the binding", async () => {
++	delete env.AVISO;
++	await runModeratorDigest(env, DEPOIS);
++	expect([enviados.length, naFila()]).toEqual([0, 1]);
++});

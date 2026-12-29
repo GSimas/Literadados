@@ -795,6 +795,7 @@ O site passa a ter duas partes: os módulos, que mostram os dados por si (gráfi
 - **CA-49.20 🧪👁** Cada texto tem comentários no fim (pedido do mantenedor em 2026-12-28), pelo Garrul:
   - Comenta-se sem conta, com nome ou apelido. A entrada com conta (Google) aparece quando a credencial existir, e a seção diz o que fica guardado de quem entra assim.
   - O mantenedor entra no painel de moderação com o Google, de qualquer aparelho (pedido de 2026-12-29). O e-mail autorizado não fica no repositório. O link pelo Mac (`owner-link`) continua como reserva.
+  - Comentário novo à espera de aprovação avisa o mantenedor por e-mail (pedido de 2026-12-29), em até 20 minutos, com vários comentários próximos num só aviso.
   - Nenhum comentário aparece antes de aprovado, nem o segundo de quem já teve um aprovado, nem o editado.
   - Em português, nas cores e no tema do site. Só é carregado quando a seção chega perto da tela; se falhar, a página diz isso, e o texto não depende dele.
   - A seção diz o que fica guardado. Sem votos, contagem de comentários nem cookie de rastreio.

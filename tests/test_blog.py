@@ -203,6 +203,7 @@ def test_comentarios(con, tmp_path):  # CA-49.20: só no texto, liberado no CSP 
     cfg = tomllib.loads((RAIZ / "comentarios" / "wrangler.toml").read_text(encoding="utf-8"))
     assert cfg["vars"]["ALLOWED_ORIGINS"] == seo.SITE and cfg["vars"]["PUBLIC_BASE_URL"] == seo.COMENTARIOS == "https://" + cfg["routes"][0]["pattern"]
     assert set(cfg["vars"]["SPAM_BLOCKLIST"].split()) == {f"*{v}*" for v in "aeiou"} and cfg["vars"]["SPAM_FIRST_COMMENT_MODERATE"] == "true"
+    assert cfg["vars"]["MODERATOR_EMAIL_ENABLED"] == "true" and cfg["vars"]["EMAIL_FROM"] == ""  # avisa quem modera, sem oferecer inscrição por e-mail aos leitores
     assert "ADMIN_EMAILS" not in cfg["vars"] and "Se você entrar com a conta do Google" in pags["blog/um-texto/index.html"]  # e-mail do dono é segredo; o repositório é público
     assert cfg["vars"]["PAGE_REACTIONS_ENABLED"] == "true" and cfg["vars"]["REACTIONS_ENABLED"] == "false"  # reação ao artigo, não a cada comentário
 
