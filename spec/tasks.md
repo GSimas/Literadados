@@ -569,6 +569,8 @@
 - [x] T69.20 Credencial do Google e segredos gravados pelo mantenedor; primeira entrada no painel conferida (2026-12-29) 👁
 - [x] T69.21 Aviso de comentário na fila por e-mail, pelo Email Service (`comentarios/aviso.patch`), ligado no Garrul do ar 🧪
 - [x] T69.22 Primeiro aviso recebido no e-mail do mantenedor (2026-12-29) 👁
+- [x] T69.23 PDF com sobra antes do cabeçalho aceito, e botão "Escolher arquivo" do site no lugar do botão do navegador (CA-49.10) 🧪👁
+- [x] T69.24 Visto do aceite da licença visível nos dois temas (CA-19.2) 🧪👁
 - [ ] Parada: decisões DB-44 a DB-47
 - [ ] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail 👁
 

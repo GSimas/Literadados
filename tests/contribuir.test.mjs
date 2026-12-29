@@ -55,8 +55,8 @@ test("quebra de linha num campo não cria campo no cabeçalho nem no assunto", a
 
 test("arquivo de 5 MB passa; maior, vazio, ausente ou de outro tipo é recusado e não fica guardado", async () => {
   const MB5 = 5 * 1024 * 1024, de = (corpo, nome) => new File([corpo], nome);
-  for (const a of [de("a".repeat(MB5), "t.txt"), de("%PDF-1.7", "T.PDF"), de("PK\x03\x04", "t.odt"), de("# oi", "t.md")]) assert.equal((await enviar(OK, { arquivo: a })).r.status, 303, a.name);
-  for (const [a, status] of [[de("a".repeat(MB5 + 1), "t.txt"), 413], [de("", "t.txt"), 400], [null, 400], [de("MZ", "t.exe"), 415], [de("MZ", "t.docx"), 415], [de("x", "constructor"), 415], [de("PK\x03\x04", "t.docm"), 415]]) {
+  for (const a of [de("a".repeat(MB5), "t.txt"), de("%PDF-1.7", "T.PDF"), de("-----ZENDHTTPCLIENT\r\n\r\n%PDF-1.7", "tese.pdf"), de("PK\x03\x04", "t.odt"), de("# oi", "t.md")]) assert.equal((await enviar(OK, { arquivo: a })).r.status, 303, a.name);
+  for (const [a, status] of [[de("a".repeat(MB5 + 1), "t.txt"), 413], [de("", "t.txt"), 400], [null, 400], [de("MZ", "t.exe"), 415], [de("MZ", "t.docx"), 415], [de("x" + "PK\x03\x04", "t.docx"), 415], [de("a".repeat(1024) + "%PDF-1.7", "t.pdf"), 415], [de("x", "constructor"), 415], [de("PK\x03\x04", "t.docm"), 415]]) {
     const { r, avisos, PEDIDOS, TEXTOS } = await enviar(OK, { arquivo: a });
     assert.equal(r.status, status, a?.name);
     assert.equal(avisos.length + PEDIDOS.linhas().length + TEXTOS.objetos.size, 0);
