@@ -800,6 +800,10 @@ O site passa a ter duas partes: os módulos, que mostram os dados por si (gráfi
   - Em português, nas cores e no tema do site. Só é carregado quando a seção chega perto da tela; se falhar, a página diz isso, e o texto não depende dele.
   - A seção diz o que fica guardado. Sem votos, contagem de comentários nem cookie de rastreio.
   - Reações ao artigo (pedido do mantenedor em 2026-12-28), acima dos comentários: Concordo 👍, Adorei ❤️, Hmm 🤔, Uau 😮 e Triste 😢, com um toque, sem conta e sem fila de aprovação. Tocar de novo desfaz. Sem conta, a contagem é por conexão de internet, e a seção diz isso. Comentários não têm reações.
+- **CA-49.21 🧪👁** Todo artigo tem versão em áudio, com um player no início (pedido do mantenedor em 2026-12-29):
+  - A voz é sintética, feita com ElevenLabs, e a página diz isso. A leitura segue o texto publicado; tabela, método e referências ficam na versão escrita, e o áudio avisa. Texto corrigido pede áudio refeito.
+  - O player tem a estética do site nos dois temas: tocar e pausar, barra de avanço, voltar e avançar 15 segundos, velocidade e baixar o MP3. Funciona por teclado, e nada é baixado antes do toque.
+  - Sem JavaScript aparece o player do navegador. Texto ainda sem áudio sai sem player.
 
 **Páginas**
 - **CA-49.5 🧪👁** `/blog/` lista os textos do mais novo para o mais antigo, com tipo, lugar, autoria, data e resumo, e filtra por tipo e por lugar. O filtro fica no endereço, e sem JavaScript a lista inteira aparece. Filtrar por estado traz também os textos sobre municípios dele. Sem nenhum texto publicado, a página diz isso e convida a enviar.

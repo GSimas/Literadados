@@ -1,0 +1,63 @@
+O aviso estava no Instagram. [short pause] Nas capitais, 35% das livrarias independentes cadastradas no Literadados só têm rede social registrada. Entre as lojas de rede, são 10%.
+
+Análise de Gustavo Simas, publicada em 28 de dezembro de 2026. [pause]
+
+O Café do Poeta, no Palácio Cruz e Sousa, centro de Florianópolis, está fechado de 24 de dezembro a 4 de janeiro. O aviso foi publicado, mas dentro dos destaques do Instagram: para chegar às datas, é preciso abrir o perfil, encontrar o destaque que reúne agenda e avisos e passar os stories.
+
+Quem buscou fora do aplicativo podia errar. Ferramentas de inteligência artificial, hoje ubíquas até no motor de busca do Google, encontram na web o horário do palácio e supõem que vale também para o café.
+
+O caso ilustra uma situação comum entre as livrarias. Das quatrocentas independentes em atividade nas capitais e cadastradas no Literadados, 140 têm apenas uma rede social registrada, o equivalente a 35%. Em 126 delas, é o Instagram; nas outras 14, o Facebook. Entre as lojas de rede das mesmas cidades, a proporção cai para 10%: são 37 de 374. [pause]
+
+Sebos dependem mais das redes. [pause]
+
+A situação varia conforme o tipo de livraria. Entre os sebos, 61 dos 144 têm só rede social registrada, o que dá 42%. Nas livrarias especializadas, são 37 de 135, ou 27%. Nas gerais, 25 de 76, ou 33%. Os cafés-livraria têm a maior proporção, 44%, mas o grupo é pequeno: 14 de 32.
+
+No caso dos sebos, a dificuldade de encontrar a loja se soma à de encontrar o livro, já que essas lojas vendem exemplares usados, muitas vezes fora de catálogo.
+
+Outras 98 independentes, ou 24,5%, não têm nenhum canal registrado. As cento e sessenta e duas restantes têm endereço na web.
+---
+O que o buscador não mostra. [pause]
+
+Um story fica no ar por 24 horas, a não ser que seja guardado nos destaques do perfil. Mesmo guardado, tem alcance limitado fora do aplicativo. O Instagram permite que o Google e outros buscadores mostrem fotos e vídeos de posts e reels públicos de contas que cumprem certos critérios. Para stories e destaques, a regra geral da plataforma é pedir que os buscadores não indexem o conteúdo.
+
+Há também a barreira da leitura. Avisos em stories costumam ser imagens com texto por cima. O Instagram anunciou em 2018 o texto alternativo, descrição lida em voz alta pelos leitores de tela, para fotos do feed, do Explorar e do perfil. Nos stories, segundo o guia de acessibilidade da Universidade do Alabama, não há como escrever essa descrição. No Censo de 2022, 7,9 milhões de pessoas no Brasil declararam não enxergar ou ter muita dificuldade para isso.
+
+A Ciência da Informação estuda o problema com o nome de acessibilidade informacional. Joana Fernandes e Osvaldo de Souza a definem, em artigo de 2017, como a condição de garantir o acesso à informação "sem barreiras nem restrições, a toda heterogeneidade de usuários". No mesmo ano, ao analisar a Lei de Acesso à Informação, a pesquisadora Asa Fujino, da Universidade de São Paulo, concluiu que publicar um dado, por si só, "não garante o acesso à informação por parte do potencial usuário".
+
+A Lei Brasileira de Inclusão, de 2015, obriga à acessibilidade os "sítios da internet" mantidos por empresas. O artigo que trata do tema não menciona avisos publicados em redes sociais. [pause]
+
+Conferência reduz a estimativa. [pause]
+
+Um campo vazio no cadastro indica que o canal não foi encontrado, e não que ele não exista. Para medir a diferença, 46 livrarias sem site registrado foram sorteadas e buscadas de novo na web, com ajuda de inteligência artificial.
+
+Das 26 anotadas como "só rede social", 17 continuaram assim. Nas outras 9 apareceu alguma página própria: cinco abriram, duas estavam fora do ar e duas não puderam ser verificadas.
+
+Das 20 sem canal registrado, 17 tinham algum: nove com página própria, sete só com rede social e uma só com página na Estante Virtual. Das 9 páginas próprias, 4 abriram e 5 não puderam ser verificadas.
+
+Refeita a conta, a estimativa é de que cerca de três em cada dez independentes dependam só de rede social. Como a amostra é pequena, o intervalo vai de 24% a 39%.
+
+Os dados não permitem comparar cidades. Em Florianópolis, três das trinta e uma independentes têm só rede social; no Rio de Janeiro, 19 das 28 aparecem sem nenhum canal. Parte da diferença vem da coleta: 18 dos 28 registros do Rio têm como fonte um único jornal, e em Florianópolis a página da Estante Virtual foi anotada como site em 18 livrarias, o que quase não ocorreu nas outras capitais.
+
+O cadastro do Literadados também não responde se uma livraria abre amanhã. A base informa endereço e situação, mas não tem campo de horário.
+---
+Ter site não garante informação atualizada. [pause]
+
+Das 9 páginas próprias que abriram na conferência, 6 informavam algum horário. Uma delas ainda avisava que uma unidade estava suspensa por causa da pandemia. Outra era um blog sem atualização desde 2015.
+
+Entre as pequenas empresas brasileiras, de 10 a 49 pessoas, a parcela sem conta em rede social caiu de 30% em 2017 para 10% em 2025, segundo a pesquisa TIC Empresas. A das que têm site ficou em torno de 50%. A pesquisa não inclui empresas com menos de 10 pessoas, faixa em que pode estar boa parte das livrarias independentes.
+
+A concentração em plataformas é discutida há mais de uma década. Em 2015, o blogueiro iraniano Hossein Derakhshan, que havia passado seis anos preso, descreveu a perda de espaço dos links para aplicativos fechados e citou o Instagram como exemplo. A socióloga Susan Leigh Star já observava, em 1999, que uma infraestrutura costuma ficar invisível até falhar, e que a mesma estrutura que serve a uns é barreira para outros. [pause]
+
+Como deixar o aviso mais fácil de achar. [pause]
+
+Três medidas reduzem o problema sem exigir que a livraria abandone a rede social.
+
+A primeira é repetir o aviso em texto, na legenda de uma publicação do feed, e não só na arte do story.
+
+A segunda é mudar o horário no mapa. O perfil de empresa do Google aceita horários especiais para feriados.
+
+A terceira é descrever a imagem. Uma frase basta: "Cartaz: fechado de 24 de dezembro a 4 de janeiro". O projeto Alt Text as Poetry, das artistas Bojana Coklyat e Shannon Finnegan, propõe que essa descrição seja escrita com atenção, e não como burocracia.
+
+O papel na porta, visível para quem passa, continua sendo uma opção. [long pause]
+
+Esta foi a versão em áudio de "O aviso estava no Instagram", do blog do Literadados. A tabela, o método e as referências estão na versão escrita.

@@ -1420,6 +1420,44 @@ a.mun:is(:hover, :focus-visible) { color: var(--link); text-decoration: underlin
 @media (max-width: 700px) { .bl-cartao { grid-template-columns: 1fr; gap: 1rem; } }
 .bl-texto { max-width: 760px; }
 .bl-texto .secao-cab h1 { text-wrap: balance; }
+/* Versão em áudio (CA-49.21): papel cortado limão no claro, régua mostarda no escuro, como as fichas de número. O corte vai no ::before para não comer o contorno de foco. */
+.bl-som { position: relative; isolation: isolate; margin: 0 0 1.8rem; padding: var(--ficha-recuo); }
+.bl-som::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ficha); border-top: var(--ficha-regua); clip-path: var(--ficha-corte); }
+.bl-som audio { display: block; width: 100%; }
+.bl-som audio:not([controls]) { display: none; }
+.bl-som-ui { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; }
+.bl-som-ui[hidden] { display: none; }
+.bl-som p { margin: 0; }
+.bl-som button { color: var(--tinta); background: none; border: 0; }
+.bl-som svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* O hexágono da marca. */
+.bl-som .bl-som-tocar { position: relative; grid-row: span 2; width: 4rem; height: 4.4rem; display: grid; place-items: center; padding: 0; color: var(--sobre-marca); isolation: isolate; border-radius: var(--raio-p); transition: transform var(--dur-2) var(--curva); }
+.bl-som-tocar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--marca); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.bl-som-tocar:hover { transform: scale(1.06); }
+.bl-som-tocar:active { transform: scale(.96); }
+.bl-som-tocar svg { width: 1.9rem; height: 1.9rem; fill: currentColor; stroke: none; }
+.bl-som:not(.tocando) .pausar, .bl-som.tocando .tocar { display: none; }
+.bl-som.esperando .bl-som-tocar svg { display: none; }
+.bl-som.esperando .bl-som-tocar::after { content: ""; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; animation: gira .8s linear infinite; }
+.bl-som input { grid-column: 2 / -1; appearance: none; width: 100%; height: 1.8rem; margin: 0; background: none; cursor: pointer; }
+.bl-som input::-webkit-slider-runnable-track { height: .6rem; border-radius: 0 3px 3px 0; background: linear-gradient(var(--marca) 0 0) 0 / var(--v, 0%) 100% no-repeat color-mix(in srgb, var(--tinta) 22%, transparent); }
+.bl-som input::-moz-range-track { height: .6rem; border-radius: 0 3px 3px 0; background: color-mix(in srgb, var(--tinta) 22%, transparent); }
+.bl-som input::-moz-range-progress { height: .6rem; background: var(--marca); }
+.bl-som input::-webkit-slider-thumb { appearance: none; width: .5rem; height: 1.4rem; margin-top: -.4rem; border-radius: 2px; background: var(--tinta); }
+.bl-som input::-moz-range-thumb { width: .5rem; height: 1.4rem; border: 0; border-radius: 2px; background: var(--tinta); }
+.bl-som-tempo { grid-column: 2; white-space: nowrap; font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+.bl-som-tempo span:first-child { font-weight: 700; color: var(--tinta); }
+.bl-som-botoes { display: flex; align-items: center; gap: .25rem; }
+.bl-som-botoes button { min-width: 2.6rem; height: 2.4rem; border-radius: var(--raio-p); padding: 0 .3rem; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.bl-som-botoes button:hover { background: color-mix(in srgb, var(--tinta) 12%, transparent); }
+.bl-som-pulo { display: inline-flex; align-items: center; justify-content: center; gap: .2rem; }
+.bl-som-pulo[data-pulo="15"] { flex-direction: row-reverse; }
+.bl-som-pulo svg { width: 1.15rem; height: 1.15rem; }
+.bl-som-rotulo { display: flex; flex-wrap: wrap; gap: .15rem .9rem; align-items: baseline; font-size: .85rem; color: var(--tinta-2); }
+.bl-som .bl-som-rotulo { margin-top: .7rem; }
+.bl-som-rotulo b { font-size: 1rem; color: var(--tinta); }
+.bl-som .bl-som-erro { margin-top: .4rem; font-weight: 600; color: var(--tinta); }
+@media (max-width: 480px) { .bl-som-ui { column-gap: .75rem; } .bl-som .bl-som-tocar { width: 3.4rem; height: 3.8rem; } .bl-som-botoes { gap: 0; } .bl-som-botoes button { min-width: 2.4rem; } }
 .bl-corpo { font-size: 1.08rem; line-height: 1.7; }
 .bl-corpo > :is(p, ul, ol, blockquote) { max-width: 68ch; margin: 0 0 1.15rem; }
 .bl-corpo h2 { margin: 2.4rem 0 .7rem; line-height: 1.2; text-wrap: balance; }

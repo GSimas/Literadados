@@ -475,12 +475,18 @@ def test_servidor_local_so_estatico(tmp_path):  # RNF-07: sem /api; cache revali
     web = tmp_path / "web"
     web.mkdir()
     (web / "index.html").write_text("ok", encoding="utf-8")
+    (web / "audio.mp3").write_bytes(b"0123456789")
     srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(server.Handler, directory=str(web)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}"
     try:
         r = urllib.request.urlopen(url + "/index.html")
         assert r.read() == b"ok" and r.headers["Cache-Control"] == "no-cache"
+        for faixa, corpo, cr in [("bytes=0-", b"0123456789", "bytes 0-9/10"), ("bytes=7-", b"789", "bytes 7-9/10"), ("bytes=2-3", b"23", "bytes 2-3/10")]:  # CA-49.21
+            r = urllib.request.urlopen(urllib.request.Request(url + "/audio.mp3", headers={"Range": faixa}))
+            assert (r.status, r.read(), r.headers["Content-Range"]) == (206, corpo, cr)
+        with pytest.raises(urllib.error.HTTPError, match="416"):
+            urllib.request.urlopen(urllib.request.Request(url + "/audio.mp3", headers={"Range": "bytes=10-"}))
         with pytest.raises(urllib.error.HTTPError):
             urllib.request.urlopen(urllib.request.Request(url + "/api/sql", data=b"{}", method="POST"))
     finally:
