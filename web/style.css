@@ -1171,7 +1171,8 @@ body:not(:has(#exportar)) .exportar-botao { display: none; }
 }
 .form-sugerir .sel { justify-self: start; }
 .form-sugerir label { display: grid; gap: .3rem; font-size: .9rem; }
-.form-sugerir input:not([type="hidden"]), .form-sugerir textarea { font: inherit; color: var(--tinta); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-p); padding: .55rem .7rem; }
+/* A caixa de seleção fica de fora: o fundo do campo cobria o de "marcada", e o visto sumia. */
+.form-sugerir input:not([type="hidden"], [type="checkbox"]), .form-sugerir textarea { font: inherit; color: var(--tinta); background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-p); padding: .55rem .7rem; }
 .form-sugerir input:focus, .form-sugerir textarea:focus { outline: none; border-color: var(--marca); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca) 28%, transparent); }
 .form-sugerir .botao { justify-self: end; }
 .form-sugerir [data-ic] { display: flex; align-items: center; gap: .4rem; }
@@ -1457,9 +1458,14 @@ a.mun:is(:hover, :focus-visible) { color: var(--link); text-decoration: underlin
 .bl-form .bl-toda { grid-column: 1 / -1; }
 .bl-form > p { margin: 0; }
 .bl-form textarea { resize: vertical; line-height: 1.55; }
-.bl-form input[type="file"] { min-width: 0; cursor: pointer; }
-.bl-form input[type="file"]::file-selector-button { font: inherit; font-weight: 600; color: var(--tinta); background: var(--superficie-2); border: 1px solid var(--eixo); border-radius: var(--raio-p); padding: .35rem .8rem; margin-right: .8rem; cursor: pointer; }
-.bl-form input[type="file"]:hover::file-selector-button { border-color: var(--marca); color: var(--link); }
+/* O campo de arquivo cobre a caixa, transparente: clique, arrastar e soltar, teclado e aviso de obrigatório seguem do navegador; só o texto é nosso. */
+.bl-arq { position: relative; display: flex; align-items: center; gap: .8rem; min-width: 0; padding: .55rem .7rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-p); }
+.bl-form .bl-arq input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.bl-arq-botao { flex: none; font-weight: 600; background: var(--superficie-2); border: 1px solid var(--eixo); border-radius: var(--raio-p); padding: .35rem .8rem; }
+.bl-arq-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-arq:hover .bl-arq-botao { border-color: var(--marca); color: var(--link); }
+.bl-arq:focus-within { border-color: var(--marca); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca) 28%, transparent); }
+@media (scripting: none) { .bl-form .bl-arq input { position: static; height: auto; opacity: 1; } .bl-arq > span { display: none; } }
 .bl-form .bl-aceite { display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: start; margin: .4rem 0 0; }
 .bl-form .bl-aceite input { width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; padding: 0; accent-color: var(--marca); }
 .bl-form .bl-aceite label { display: block; }

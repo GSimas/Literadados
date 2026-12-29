@@ -143,6 +143,9 @@ def test_formulario_combina_com_o_worker():  # CA-49.9, CA-49.10
         assert campos[nome] == m, nome
     assert re.findall(r'"(\w+)"', re.search(r"const TIPOS_TEXTO = \[(.*?)\]", js).group(1)) == list(blog.TIPOS)
     assert "não é publicado" in form and "publicada" in form
+    css = (Path(__file__).resolve().parent.parent / "web/style.css").read_text(encoding="utf-8")
+    assert '.form-sugerir input:not([type="hidden"], [type="checkbox"])' in css  # senão o fundo do campo esconde o visto do aceite
+    assert ">Escolher arquivo<" in form and ">Nenhum arquivo escolhido<" in form  # o botão do navegador sai no idioma dele
     assert 'enctype="multipart/form-data"' in form and "texto" not in campos  # sem o enctype, o envio sem JavaScript manda só o nome do arquivo
     assert re.findall(r"(\w+): \[\"", re.search(r"const ARQUIVOS = \{(.*?)\n\};", js, re.S).group(1)) == list(blog.ARQUIVOS)
     assert f"const MAX_ARQUIVO = {blog.LIMITE_ARQUIVO_MB} * 1024 * 1024" in js

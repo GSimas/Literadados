@@ -321,7 +321,8 @@ const CAMPOS_TEXTO = { tipo: 20, titulo: 160, lugar: 120, descricao: 2000, fonte
 const OBRIGATORIOS_TEXTO = ["titulo", "assinatura", "email"];
 const TIPOS_TEXTO = ["analise", "opiniao", "relatorio", "resenha"]; // os de blog.TIPOS (conferidos em tests/contribuir.test.mjs)
 const MAX_ARQUIVO = 5 * 1024 * 1024; // o de blog.LIMITE_ARQUIVO_MB
-// Extensão → tipo e como o arquivo começa. O tipo dito pelo navegador não conta. Sem .doc antigo, que pode levar macro.
+// Extensão → tipo e a marca do formato. O tipo dito pelo navegador não conta. Sem .doc antigo, que pode levar macro.
+// A marca abre o arquivo; no PDF ela pode vir até o byte 1.024, como nos leitores de PDF (há repositório que entrega o arquivo com sobra antes).
 const ARQUIVOS = {
   docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "PK\x03\x04"], odt: ["application/vnd.oasis.opendocument.text", "PK\x03\x04"],
   pdf: ["application/pdf", "%PDF"], txt: ["text/plain", ""], md: ["text/markdown", ""],
@@ -365,7 +366,8 @@ async function contribuir(req, env, ctx) {
   if (arquivo.size > MAX_ARQUIVO) return nao(grande, 413);
   const ext = arquivo.name.split(".").pop().toLowerCase(), [tipo, inicio] = Object.hasOwn(ARQUIVOS, ext) ? ARQUIVOS[ext] : [];
   const bytes = await arquivo.arrayBuffer();
-  if (!tipo || !String.fromCharCode(...new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength))).startsWith(inicio)) return nao("Não reconhecemos o arquivo: envie em .docx, .odt, .pdf, .txt ou .md.", 415);
+  const marca = tipo ? String.fromCharCode(...new Uint8Array(bytes, 0, Math.min(1024, bytes.byteLength))).indexOf(inicio) : -1;
+  if (ext === "pdf" ? marca < 0 : marca !== 0) return nao("Não reconhecemos o arquivo: envie em .docx, .odt, .pdf, .txt ou .md.", 415);
   if (!/^[a-z0-9-]*$/.test(p.resposta)) p.resposta = "";
   const agora = new Date().toISOString(), robo = p["campo-isca"] ? 1 : 0, nome = `${arquivoDoTexto(p, agora.slice(0, 10)).slug}.${ext}`; // o nome original não é usado
   p.arquivo = `${agora.slice(0, 10)}/${crypto.randomUUID()}/${nome}`;
