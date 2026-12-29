@@ -552,7 +552,7 @@
 - [x] T69.2 Cabeçalho, portal, busca, sitemap, `llms.txt` e RSS (CA-49.7, CA-49.8) 🧪👁
 - [x] T69.3 Formulário de envio e `/contribuir` no Worker (CA-49.9 a 49.12) 🧪👁
 - [x] T69.6 Rascunhos da redação no git, em `blog/`, fora do site (CA-49.2) 🧪
-- [ ] T69.4 Primeiros artigos, sobre empréstimos em bibliotecas e sobre livrarias que só têm rede social: rascunhos em `blog/` para o mantenedor revisar
+- [x] T69.4 Primeiros artigos, sobre empréstimos em bibliotecas e sobre livrarias que só têm rede social: publicados a pedido do mantenedor em 2026-12-28
 - [x] T69.7 Fotos nos textos da redação, com crédito e descrição (CA-49.13) 🧪👁
 - [x] T69.8 Os dois artigos reescritos como reportagem de dados, o padrão da redação (CA-49.14) 👁
 - [x] T69.9 Links para livros, pessoas, prêmios e lugares citados nos textos (CA-49.15) 🧪👁
@@ -564,7 +564,7 @@
 - [x] T69.15 Chaves do Turnstile gravadas pelo mantenedor e comentário de teste enviado e aprovado no Garrul do ar, pela prévia local (2026-12-28) 👁
 - [x] T69.16 Menu "Ordenar por" dos comentários com a aparência do site (CA-49.18) 👁
 - [x] T69.17 Reações nos artigos, ligadas também no Garrul do ar (CA-49.20) 🧪👁
-- [ ] Parada: decisões DB-44 a DB-47 e o sim do mantenedor para publicar os dois artigos (a seção foi para a `main` a pedido, em 2026-12-28)
+- [ ] Parada: decisões DB-44 a DB-47
 - [ ] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail 👁
 
 ## T70 Menus por pergunta (dez/2026, RF-31)

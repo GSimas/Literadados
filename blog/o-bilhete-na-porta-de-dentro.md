@@ -9,7 +9,7 @@ tipo: analise
 origem: redacao
 lugares: BR, 4205407
 resumo: Das 400 livrarias independentes em atividade nas capitais e cadastradas no Literadados, 140 têm só uma rede social registrada. Avisos publicados em stories ficam fora do alcance dos buscadores e de parte de quem usa leitor de tela.
-rascunho: sim
+rascunho: nao
 ---
 ![Palácio de dois andares, cor-de-rosa com ornamentos brancos e estátuas no telhado, visto da esquina; três pessoas caminham pela calçada.](palacio-cruz-e-sousa.webp)
 O Palácio Cruz e Sousa, no centro de Florianópolis, onde funciona o Café do Poeta, em fevereiro de 2026. Foto: Nicoli Knuth (Projeto Mais+), [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Museu_Hist%C3%B3rico_de_Santa_Catarina_-_Pal%C3%A1cio_Cruz_e_Sousa_-_Florian%C3%B3polis,_SC.jpg).
