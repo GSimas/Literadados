@@ -571,8 +571,9 @@
 - [x] T69.22 Primeiro aviso recebido no e-mail do mantenedor (2026-12-29) 👁
 - [x] T69.23 PDF com sobra antes do cabeçalho aceito, e botão "Escolher arquivo" do site no lugar do botão do navegador (CA-49.10) 🧪👁
 - [x] T69.24 Visto do aceite da licença visível nos dois temas (CA-19.2) 🧪👁
+- [x] T69.25 Anexo de até 10 MB e animação durante o envio (CA-49.9, CA-49.12) 🧪👁
 - [ ] Parada: decisões DB-44 a DB-47
-- [ ] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail 👁
+- [x] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail (2026-12-29) 👁
 
 ## T70 Menus por pergunta (dez/2026, RF-31)
 - [x] T70.1 Quem, Quando e Onde no lugar de Prêmios, Circuito e Dados (CA-31.4) 🧪👁

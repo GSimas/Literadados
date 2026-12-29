@@ -1470,6 +1470,9 @@ a.mun:is(:hover, :focus-visible) { color: var(--link); text-decoration: underlin
 .bl-form .bl-aceite input { width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; padding: 0; accent-color: var(--marca); }
 .bl-form .bl-aceite label { display: block; }
 .bl-erro { color: var(--erro); font-weight: 600; }
+.bl-enviar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem 1rem; }
+.bl-enviar .botao[aria-busy="true"] { opacity: 1; transform: none; box-shadow: none; }
+.bl-enviar .botao[aria-busy="true"]::before { content: ""; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: gira .8s linear infinite; }
 .portal-blog { margin: 0; text-align: center; font-size: clamp(.85rem, .5vw + .7svh, 1.05rem); }
 .portal-blog a { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .35rem .8rem; border-radius: var(--raio-p); background: var(--superficie); color: var(--tinta); text-decoration: none; border: 1px solid var(--borda); vertical-align: bottom; }
 .portal-blog a:hover { border-color: var(--marca); color: var(--link); }

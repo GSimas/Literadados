@@ -21,7 +21,7 @@ ORIGENS = {"redacao", "leitor"}
 OBRIGATORIOS = ["titulo", "data", "autor", "tipo", "lugares", "resumo"]
 CAMPOS = {*OBRIGATORIOS, "subtitulo", "bio", "autor_link", "origem", "rascunho", "resposta_a", "atualizado"}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
-LIMITE_ARQUIVO_MB, ARQUIVOS = 5, ("docx", "odt", "pdf", "txt", "md")  # os mesmos do Worker (MAX_ARQUIVO, ARQUIVOS)
+LIMITE_ARQUIVO_MB, ARQUIVOS = 10, ("docx", "odt", "pdf", "txt", "md")  # os mesmos do Worker (MAX_ARQUIVO, ARQUIVOS)
 
 ICONE = "M6 3.5h8.5l4 4v13H6zM14.5 3.5v4h4M9 12h6.5M9 16h6.5"
 
@@ -449,7 +449,7 @@ def pagina_enviar() -> str:
 <p class="bl-aceite"><input type="checkbox" name="aceite" id="bl-f-aceite" value="sim" required><label for="bl-f-aceite">O texto é meu, e aceito que ele saia no Literadados sob a licença <a href="{seo.LICENCA_URL}deed.pt-br" rel="license noopener">{seo.LICENCA}</a>.</label></p>
 <p class="muted pequeno">Com essa licença o texto continua seu, e qualquer pessoa pode republicar com o seu crédito. O e-mail serve só para falarmos sobre este texto. Para retirar o texto ou apagar os seus dados, é só pedir, antes ou depois de publicado, em <a href="mailto:contato@guma.digital">contato@guma.digital</a>.</p>
 <p id="bl-erro" class="bl-erro" role="alert" hidden></p>
-<button type="submit" class="botao">Enviar para revisão</button>
+<p class="bl-enviar"><span id="bl-espera" class="muted pequeno" role="status"></span><button type="submit" class="botao">Enviar para revisão</button></p>
 </form></section>
 <script type="module" src="/blog-enviar.js"></script>"""
     return seo.pagina("/blog/enviar/", f"Envie o seu texto para o {NOME.lower()} | Literadados",

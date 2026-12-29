@@ -320,7 +320,7 @@ async function formulario(req, env, ctx) {
 const CAMPOS_TEXTO = { tipo: 20, titulo: 160, lugar: 120, descricao: 2000, fontes: 2000, assinatura: 120, bio: 200, email: 200, resposta: 120, aceite: 3, "campo-isca": 200 };
 const OBRIGATORIOS_TEXTO = ["titulo", "assinatura", "email"];
 const TIPOS_TEXTO = ["analise", "opiniao", "relatorio", "resenha"]; // os de blog.TIPOS (conferidos em tests/contribuir.test.mjs)
-const MAX_ARQUIVO = 5 * 1024 * 1024; // o de blog.LIMITE_ARQUIVO_MB
+const MAX_ARQUIVO = 10 * 1024 * 1024; // o de blog.LIMITE_ARQUIVO_MB; em base64 cabe no aviso, que vai até 25 MiB
 // Extensão → tipo e a marca do formato. O tipo dito pelo navegador não conta. Sem .doc antigo, que pode levar macro.
 // A marca abre o arquivo; no PDF ela pode vir até o byte 1.024, como nos leitores de PDF (há repositório que entrega o arquivo com sobra antes).
 const ARQUIVOS = {
@@ -351,7 +351,7 @@ async function contribuir(req, env, ctx) {
   const nao = (motivo, status) => recusa(motivo, status, "texto", "/blog/enviar/");
   if (req.method !== "POST") return Response.redirect(new URL("/blog/enviar/", req.url).href, 303);
   if (env.LIMITE_FORM && !(await env.LIMITE_FORM.limit({ key: `texto:${req.headers.get("cf-connecting-ip") ?? "sem-ip"}` })).success) return nao("Foram muitos envios em pouco tempo: tente de novo em 1 minuto.", 429);
-  const grande = "O arquivo passa de 5 MB.";
+  const grande = "O arquivo passa de 10 MB.";
   if (+(req.headers.get("content-length") ?? 0) > MAX_ARQUIVO + MAX_CORPO) return nao(grande, 413);
   let veio;
   try { veio = await req.formData(); } catch { return nao("O envio chegou incompleto.", 400); }
