@@ -14,6 +14,16 @@ const mostrarArquivo = () => {
 arquivo.addEventListener("change", mostrarArquivo);
 addEventListener("pageshow", mostrarArquivo); // ao voltar, o navegador pode devolver o arquivo já escolhido
 
+// Enquanto envia: o botão gira e o aviso diz para esperar. Ao voltar pelo navegador, a página pode vir como estava: solta o botão.
+const rotulo = botao.textContent, espera = $("#bl-espera");
+const enviando = (sim) => {
+  botao.disabled = sim;
+  botao.setAttribute("aria-busy", sim);
+  botao.textContent = sim ? "Enviando…" : rotulo;
+  espera.textContent = sim ? "Pode levar um minuto. Não feche a página." : "";
+};
+addEventListener("pageshow", (e) => { if (e.persisted) enviando(false); });
+
 // "Responder com um texto" traz o endereço do texto respondido.
 const alvo = new URLSearchParams(location.search).get("resposta") ?? "";
 if (/^[a-z0-9-]{1,120}$/.test(alvo)) {
@@ -28,7 +38,7 @@ if (/^[a-z0-9-]{1,120}$/.test(alvo)) {
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   erro.hidden = true;
-  botao.disabled = true;
+  enviando(true);
   let motivo = PADRAO;
   try {
     const r = await fetch(form.action, { method: "POST", body: new FormData(form) });
@@ -40,6 +50,6 @@ form.addEventListener("submit", async (e) => {
   } catch { /* sem rede: vale o aviso padrão */ }
   erro.textContent = motivo;
   erro.hidden = false;
-  botao.disabled = false;
+  enviando(false);
   erro.scrollIntoView({ block: "center" });
 });

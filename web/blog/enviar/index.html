@@ -61,8 +61,8 @@
 <label>Tipo <select name="tipo" id="bl-f-tipo" required><option value="resenha">Resenha</option><option value="analise">Análise</option><option value="opiniao">Opinião</option><option value="relatorio">Relatório</option></select></label>
 <label><span>Lugar <span class=muted id=bl-f-lugar-dica>(opcional)</span></span> <input name="lugar" id="bl-f-lugar" maxlength="120" placeholder="Cidade, estado ou região de que o texto fala" aria-describedby="bl-f-lugar-dica"></label>
 <label class="bl-toda">Título <input name="titulo" id="bl-f-titulo" required maxlength="160"></label>
-<label class="bl-toda">Arquivo do texto <span class="bl-arq"><input type="file" name="arquivo" id="bl-f-arquivo" required accept=".docx,.odt,.pdf,.txt,.md" data-max-mb="5" aria-describedby="bl-f-arquivo-dica"><span class="bl-arq-botao" aria-hidden="true">Escolher arquivo</span><span class="bl-arq-nome" id="bl-f-arquivo-nome" aria-hidden="true">Nenhum arquivo escolhido</span></span></label>
-<p id="bl-f-arquivo-dica" class="muted pequeno">Word (.docx), LibreOffice (.odt), PDF, .txt ou .md, com até 5 MB. No Google Docs, use Arquivo › Fazer download.</p>
+<label class="bl-toda">Arquivo do texto <span class="bl-arq"><input type="file" name="arquivo" id="bl-f-arquivo" required accept=".docx,.odt,.pdf,.txt,.md" data-max-mb="10" aria-describedby="bl-f-arquivo-dica"><span class="bl-arq-botao" aria-hidden="true">Escolher arquivo</span><span class="bl-arq-nome" id="bl-f-arquivo-nome" aria-hidden="true">Nenhum arquivo escolhido</span></span></label>
+<p id="bl-f-arquivo-dica" class="muted pequeno">Word (.docx), LibreOffice (.odt), PDF, .txt ou .md, com até 10 MB. No Google Docs, use Arquivo › Fazer download.</p>
 <label><span>Descrição e observações <span class=muted id=bl-f-descricao-dica>(opcional, não é publicado)</span></span> <textarea name="descricao" id="bl-f-descricao" rows="5" maxlength="2000" placeholder="Do que o texto trata e o que precisamos saber antes de ler" aria-describedby="bl-f-descricao-dica"></textarea></label>
 <label><span>Fontes <span class=muted id=bl-f-fontes-dica>(opcional)</span></span> <textarea name="fontes" id="bl-f-fontes" rows="3" maxlength="2000" placeholder="Links, livros e documentos que você usou" aria-describedby="bl-f-fontes-dica"></textarea></label>
 <label><span>Assinatura <span class=muted id=bl-f-assinatura-dica>(publicada)</span></span> <input name="assinatura" id="bl-f-assinatura" required maxlength="120" placeholder="Nome, nome literário ou pseudônimo" aria-describedby="bl-f-assinatura-dica"></label>
@@ -71,7 +71,7 @@
 <p class="bl-aceite"><input type="checkbox" name="aceite" id="bl-f-aceite" value="sim" required><label for="bl-f-aceite">O texto é meu, e aceito que ele saia no Literadados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" rel="license noopener">CC BY 4.0</a>.</label></p>
 <p class="muted pequeno">Com essa licença o texto continua seu, e qualquer pessoa pode republicar com o seu crédito. O e-mail serve só para falarmos sobre este texto. Para retirar o texto ou apagar os seus dados, é só pedir, antes ou depois de publicado, em <a href="mailto:contato@guma.digital">contato@guma.digital</a>.</p>
 <p id="bl-erro" class="bl-erro" role="alert" hidden></p>
-<button type="submit" class="botao">Enviar para revisão</button>
+<p class="bl-enviar"><span id="bl-espera" class="muted pequeno" role="status"></span><button type="submit" class="botao">Enviar para revisão</button></p>
 </form></section>
 <script type="module" src="/blog-enviar.js"></script>
 </main>
