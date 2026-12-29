@@ -107,5 +107,5 @@ def test_wrangler_publica_web_e_so_mcp_e_formulario_no_script():
     form = (WEB / "sobre.html").read_text(encoding="utf-8")  # CA-34.11: envia ao Worker, que guarda no D1; só assunto e mensagem são de preencher
     assert 'name="mapeamento" method="POST" action="/formulario">' in form and "netlify" not in form
     assert {n for n, resto in re.findall(r'<(?:input|textarea) name="([^"]+)"([^>]*)>', form) if "required" in resto} == {"registro", "descricao"}
-    assert cfg["d1_databases"][0]["binding"] == "PEDIDOS" and cfg["send_email"][0]["name"] == "AVISO"
+    assert cfg["d1_databases"][0]["binding"] == "PEDIDOS" and cfg["r2_buckets"] == [{"binding": "TEXTOS"}] and cfg["send_email"][0]["name"] == "AVISO"
     assert (WEB / "404.html").exists()

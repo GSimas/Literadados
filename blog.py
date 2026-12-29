@@ -21,7 +21,7 @@ ORIGENS = {"redacao", "leitor"}
 OBRIGATORIOS = ["titulo", "data", "autor", "tipo", "lugares", "resumo"]
 CAMPOS = {*OBRIGATORIOS, "subtitulo", "bio", "autor_link", "origem", "rascunho", "resposta_a", "atualizado"}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
-LIMITE_TEXTO = 20000  # o mesmo do Worker (CAMPOS_TEXTO.texto) e do maxlength do formulário
+LIMITE_ARQUIVO_MB, ARQUIVOS = 5, ("docx", "odt", "pdf", "txt", "md")  # os mesmos do Worker (MAX_ARQUIVO, ARQUIVOS)
 
 ICONE = "M6 3.5h8.5l4 4v13H6zM14.5 3.5v4h4M9 12h6.5M9 16h6.5"
 
@@ -390,7 +390,7 @@ def comentarios(t) -> str:
 <div id="garrul" data-slug="{t["slug"]}" data-api="{seo.COMENTARIOS}" data-title="{e(t["titulo"])}" data-url="{seo.SITE + t["url"]}" data-published="{t["data"]}T12:00:00Z" data-lang="pt" data-remember="off"></div>
 <p id="bl-com-erro" class="muted" role="status" hidden>Os comentários e as reações não carregaram. Tente de novo mais tarde.</p>
 <noscript><p>Os comentários e as reações precisam de JavaScript.</p></noscript>
-<details class="pequeno muted"><summary>O que fica guardado</summary><p>O comentário, o nome que você escrever, a data, o navegador usado e um código feito a partir do seu endereço de internet (IP), que serve para barrar spam. O IP em si não é guardado. O navegador é apagado do comentário depois de 90 dias; o código continua ligado ao nome que você usou. Da reação ficam só qual foi, a data e o mesmo código, para não contar duas vezes: quem usa a mesma internet divide a mesma reação. A verificação antispam é do Cloudflare. Para apagar um comentário seu, use <a href="/sobre.html#sugerir">Corrigir um dado</a>.</p></details>
+<details class="pequeno muted"><summary>O que fica guardado</summary><p>O comentário, o nome que você escrever, a data, o navegador usado e um código feito a partir do seu endereço de internet (IP), que serve para barrar spam. O IP em si não é guardado. O navegador é apagado do comentário depois de 90 dias; o código continua ligado ao nome que você usou. Da reação ficam só qual foi, a data e o mesmo código, para não contar duas vezes: quem usa a mesma internet divide a mesma reação. Se você entrar com a conta do Google, ficam também o nome, o e-mail, a foto e o número da conta, e um cookie que mantém a entrada por 30 dias: o nome e a foto aparecem no comentário, o e-mail não. A verificação antispam é do Cloudflare. Para apagar um comentário seu, use <a href="/sobre.html#sugerir">Corrigir um dado</a>.</p></details>
 </section>"""
 
 
@@ -428,19 +428,20 @@ def pagina_enviar() -> str:
     corpo = f"""<section class="secao"><header class="secao-cab"><p class="sobretitulo">{NOME}</p><h1>Envie o seu texto</h1>
 <p class="lead">Resenha, opinião, análise ou relatório sobre literatura e leitura. Pode ser sobre o Brasil todo ou sobre a biblioteca do seu bairro.</p></header>
 <div class="bl-passos"><ol>
-<li><b>Você envia</b> pelo formulário, sem cadastro.</li>
+<li><b>Você envia</b> o arquivo do texto pelo formulário, sem cadastro.</li>
 <li><b>Uma pessoa lê.</b> Se o texto for sair ou pedir algum ajuste, escrevemos para você antes.</li>
 <li><b>O texto sai</b> no {NOME.lower()} com a sua assinatura.</li></ol>
 <p>Usou número? Diga de onde veio. Raça de uma pessoa só entra com autodeclaração pública, como no resto do site.</p></div>
-<!-- O Worker recebe em /contribuir, guarda no D1 (tabela texto) e avisa por e-mail (CA-49.10, D65). Nada é publicado sozinho. -->
-<form class="cartao form-sugerir bl-form" id="bl-form" method="POST" action="/contribuir">
+<!-- O Worker recebe em /contribuir, guarda o arquivo no R2 e os campos no D1 (tabela texto) e avisa por e-mail (CA-49.10, D65). Nada é publicado sozinho. -->
+<form class="cartao form-sugerir bl-form" id="bl-form" method="POST" action="/contribuir" enctype="multipart/form-data">
 <p class="sr"><label>Não preencha: <input name="campo-isca" tabindex="-1" autocomplete="off"></label></p>
 <input type="hidden" name="resposta" id="bl-resposta"><p id="bl-resposta-nota" class="muted" hidden></p>
 <label>Tipo <select name="tipo" id="bl-f-tipo" required>{"".join(f'<option value="{k}">{r}</option>' for k, r in sorted(TIPOS.items(), key=lambda x: x[0] != "resenha"))}</select></label>
 {campo("Lugar", "opcional", '<input name="lugar" id="bl-f-lugar" maxlength="120" placeholder="Cidade, estado ou região de que o texto fala" aria-describedby="bl-f-lugar-dica">', "bl-f-lugar")}
 <label class="bl-toda">Título <input name="titulo" id="bl-f-titulo" required maxlength="160"></label>
-<label>Texto <textarea name="texto" id="bl-f-texto" rows="14" maxlength="{LIMITE_TEXTO}" required aria-describedby="bl-conta-texto"></textarea></label>
-<p id="bl-conta-texto" class="muted pequeno">Até {seo.fmt(LIMITE_TEXTO)} caracteres, umas 3.000 palavras.</p>
+<label class="bl-toda">Arquivo do texto <input type="file" name="arquivo" id="bl-f-arquivo" required accept="{",".join("." + x for x in ARQUIVOS)}" data-max-mb="{LIMITE_ARQUIVO_MB}" aria-describedby="bl-f-arquivo-dica"></label>
+<p id="bl-f-arquivo-dica" class="muted pequeno">Word (.docx), LibreOffice (.odt), PDF, .txt ou .md, com até {LIMITE_ARQUIVO_MB} MB. No Google Docs, use Arquivo › Fazer download.</p>
+{campo("Descrição e observações", "opcional, não é publicado", '<textarea name="descricao" id="bl-f-descricao" rows="5" maxlength="2000" placeholder="Do que o texto trata e o que precisamos saber antes de ler" aria-describedby="bl-f-descricao-dica"></textarea>', "bl-f-descricao")}
 {campo("Fontes", "opcional", '<textarea name="fontes" id="bl-f-fontes" rows="3" maxlength="2000" placeholder="Links, livros e documentos que você usou" aria-describedby="bl-f-fontes-dica"></textarea>', "bl-f-fontes")}
 {campo("Assinatura", "publicada", '<input name="assinatura" id="bl-f-assinatura" required maxlength="120" placeholder="Nome, nome literário ou pseudônimo" aria-describedby="bl-f-assinatura-dica">', "bl-f-assinatura")}
 {campo("Uma linha sobre você", "opcional, publicada", '<input name="bio" id="bl-f-bio" maxlength="200" placeholder="Ex.: bibliotecária em Lages" aria-describedby="bl-f-bio-dica">', "bl-f-bio")}

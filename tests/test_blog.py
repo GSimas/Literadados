@@ -138,11 +138,14 @@ def test_formulario_combina_com_o_worker():  # CA-49.9, CA-49.10
     js = (RAIZ / "worker" / "index.js").read_text(encoding="utf-8")
     campos = dict(re.findall(r'"?([\w-]+)"?: (\d+)', re.search(r"const CAMPOS_TEXTO = \{(.*?)\};", js).group(1)))
     form = re.search(r"<form.*?</form>", blog.pagina_enviar(), re.S).group(0)
-    assert 'method="POST" action="/contribuir"' in form and set(re.findall(r'name="([\w-]+)"', form)) == set(campos)
+    assert 'method="POST" action="/contribuir"' in form and set(re.findall(r'name="([\w-]+)"', form)) == {*campos, "arquivo"}
     for nome, m in re.findall(r'name="([\w-]+)"[^>]*maxlength="(\d+)"', form):
         assert campos[nome] == m, nome
     assert re.findall(r'"(\w+)"', re.search(r"const TIPOS_TEXTO = \[(.*?)\]", js).group(1)) == list(blog.TIPOS)
     assert "não é publicado" in form and "publicada" in form
+    assert 'enctype="multipart/form-data"' in form and "texto" not in campos  # sem o enctype, o envio sem JavaScript manda só o nome do arquivo
+    assert re.findall(r"(\w+): \[\"", re.search(r"const ARQUIVOS = \{(.*?)\n\};", js, re.S).group(1)) == list(blog.ARQUIVOS)
+    assert f"const MAX_ARQUIVO = {blog.LIMITE_ARQUIVO_MB} * 1024 * 1024" in js
 
 
 def test_publicado_sai_em_tudo(con, tmp_path):  # CA-49.7, CA-49.8
@@ -200,6 +203,7 @@ def test_comentarios(con, tmp_path):  # CA-49.20: só no texto, liberado no CSP 
     cfg = tomllib.loads((RAIZ / "comentarios" / "wrangler.toml").read_text(encoding="utf-8"))
     assert cfg["vars"]["ALLOWED_ORIGINS"] == seo.SITE and cfg["vars"]["PUBLIC_BASE_URL"] == seo.COMENTARIOS == "https://" + cfg["routes"][0]["pattern"]
     assert set(cfg["vars"]["SPAM_BLOCKLIST"].split()) == {f"*{v}*" for v in "aeiou"} and cfg["vars"]["SPAM_FIRST_COMMENT_MODERATE"] == "true"
+    assert "ADMIN_EMAILS" not in cfg["vars"] and "Se você entrar com a conta do Google" in pags["blog/um-texto/index.html"]  # e-mail do dono é segredo; o repositório é público
     assert cfg["vars"]["PAGE_REACTIONS_ENABLED"] == "true" and cfg["vars"]["REACTIONS_ENABLED"] == "false"  # reação ao artigo, não a cada comentário
 
 

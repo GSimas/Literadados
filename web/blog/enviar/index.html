@@ -50,19 +50,20 @@
 <section class="secao"><header class="secao-cab"><p class="sobretitulo">Blog</p><h1>Envie o seu texto</h1>
 <p class="lead">Resenha, opinião, análise ou relatório sobre literatura e leitura. Pode ser sobre o Brasil todo ou sobre a biblioteca do seu bairro.</p></header>
 <div class="bl-passos"><ol>
-<li><b>Você envia</b> pelo formulário, sem cadastro.</li>
+<li><b>Você envia</b> o arquivo do texto pelo formulário, sem cadastro.</li>
 <li><b>Uma pessoa lê.</b> Se o texto for sair ou pedir algum ajuste, escrevemos para você antes.</li>
 <li><b>O texto sai</b> no blog com a sua assinatura.</li></ol>
 <p>Usou número? Diga de onde veio. Raça de uma pessoa só entra com autodeclaração pública, como no resto do site.</p></div>
-<!-- O Worker recebe em /contribuir, guarda no D1 (tabela texto) e avisa por e-mail (CA-49.10, D65). Nada é publicado sozinho. -->
-<form class="cartao form-sugerir bl-form" id="bl-form" method="POST" action="/contribuir">
+<!-- O Worker recebe em /contribuir, guarda o arquivo no R2 e os campos no D1 (tabela texto) e avisa por e-mail (CA-49.10, D65). Nada é publicado sozinho. -->
+<form class="cartao form-sugerir bl-form" id="bl-form" method="POST" action="/contribuir" enctype="multipart/form-data">
 <p class="sr"><label>Não preencha: <input name="campo-isca" tabindex="-1" autocomplete="off"></label></p>
 <input type="hidden" name="resposta" id="bl-resposta"><p id="bl-resposta-nota" class="muted" hidden></p>
 <label>Tipo <select name="tipo" id="bl-f-tipo" required><option value="resenha">Resenha</option><option value="analise">Análise</option><option value="opiniao">Opinião</option><option value="relatorio">Relatório</option></select></label>
 <label><span>Lugar <span class=muted id=bl-f-lugar-dica>(opcional)</span></span> <input name="lugar" id="bl-f-lugar" maxlength="120" placeholder="Cidade, estado ou região de que o texto fala" aria-describedby="bl-f-lugar-dica"></label>
 <label class="bl-toda">Título <input name="titulo" id="bl-f-titulo" required maxlength="160"></label>
-<label>Texto <textarea name="texto" id="bl-f-texto" rows="14" maxlength="20000" required aria-describedby="bl-conta-texto"></textarea></label>
-<p id="bl-conta-texto" class="muted pequeno">Até 20.000 caracteres, umas 3.000 palavras.</p>
+<label class="bl-toda">Arquivo do texto <input type="file" name="arquivo" id="bl-f-arquivo" required accept=".docx,.odt,.pdf,.txt,.md" data-max-mb="5" aria-describedby="bl-f-arquivo-dica"></label>
+<p id="bl-f-arquivo-dica" class="muted pequeno">Word (.docx), LibreOffice (.odt), PDF, .txt ou .md, com até 5 MB. No Google Docs, use Arquivo › Fazer download.</p>
+<label><span>Descrição e observações <span class=muted id=bl-f-descricao-dica>(opcional, não é publicado)</span></span> <textarea name="descricao" id="bl-f-descricao" rows="5" maxlength="2000" placeholder="Do que o texto trata e o que precisamos saber antes de ler" aria-describedby="bl-f-descricao-dica"></textarea></label>
 <label><span>Fontes <span class=muted id=bl-f-fontes-dica>(opcional)</span></span> <textarea name="fontes" id="bl-f-fontes" rows="3" maxlength="2000" placeholder="Links, livros e documentos que você usou" aria-describedby="bl-f-fontes-dica"></textarea></label>
 <label><span>Assinatura <span class=muted id=bl-f-assinatura-dica>(publicada)</span></span> <input name="assinatura" id="bl-f-assinatura" required maxlength="120" placeholder="Nome, nome literário ou pseudônimo" aria-describedby="bl-f-assinatura-dica"></label>
 <label><span>Uma linha sobre você <span class=muted id=bl-f-bio-dica>(opcional, publicada)</span></span> <input name="bio" id="bl-f-bio" maxlength="200" placeholder="Ex.: bibliotecária em Lages" aria-describedby="bl-f-bio-dica"></label>

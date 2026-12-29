@@ -793,7 +793,8 @@ O site passa a ter duas partes: os módulos, que mostram os dados por si (gráfi
 - **CA-49.18 👁** Os menus de escolha do blog (filtros da lista e tipo do texto no envio) são os do site (CA-19.2), não os do navegador. Vale também para "Ordenar por", nos comentários (pedido do mantenedor em 2026-12-28).
 - **CA-49.19 🧪👁** O chat da Diadorim está na lista do blog e em cada texto (pedido do mantenedor em 2026-12-28), com o mesmo painel dos módulos e a skill Blog já aberta. No texto, "este texto" é o que está aberto, e as perguntas de exemplo falam dele. As páginas de enviar e de texto recebido não têm chat.
 - **CA-49.20 🧪👁** Cada texto tem comentários no fim (pedido do mantenedor em 2026-12-28), pelo Garrul:
-  - Comenta-se sem conta, com nome ou apelido. A entrada com conta (Google) aparece quando a credencial existir.
+  - Comenta-se sem conta, com nome ou apelido. A entrada com conta (Google) aparece quando a credencial existir, e a seção diz o que fica guardado de quem entra assim.
+  - O mantenedor entra no painel de moderação com o Google, de qualquer aparelho (pedido de 2026-12-29). O e-mail autorizado não fica no repositório. O link pelo Mac (`owner-link`) continua como reserva.
   - Nenhum comentário aparece antes de aprovado, nem o segundo de quem já teve um aprovado, nem o editado.
   - Em português, nas cores e no tema do site. Só é carregado quando a seção chega perto da tela; se falhar, a página diz isso, e o texto não depende dele.
   - A seção diz o que fica guardado. Sem votos, contagem de comentários nem cookie de rastreio.
@@ -806,10 +807,10 @@ O site passa a ter duas partes: os módulos, que mostram os dados por si (gráfi
 - **CA-49.8 🧪** Texto publicado entra na busca do cabeçalho, no `sitemap.xml`, no `llms.txt` e no RSS (`/blog/feed.xml`).
 
 **Textos de leitores**
-- **CA-49.9 🧪👁** `/blog/enviar/` tem um formulário sem login: tipo, título, lugar (opcional), texto (até 20.000 caracteres), fontes (opcional), assinatura, uma linha sobre quem assina (opcional) e e-mail. O formulário diz o que é publicado (assinatura e a linha) e o que não é (e-mail, usado só para falar sobre o texto). Nada além disso é pedido.
-- **CA-49.10 🧪** O envio vai para `/contribuir`, no Worker, que guarda o texto no D1 e avisa por e-mail. Valem as regras do CA-34.11: só a gravação decide a resposta, campo isca, limite por IP, e nunca agradecer por um texto perdido. O envio sem o aceite da licença é recusado.
-- **CA-49.11 🧪** Nenhum texto de leitor é publicado sozinho. O aviso traz o texto já no formato de `blog/`, como rascunho e com origem `leitor`, para o mantenedor revisar, falar com quem escreveu e publicar por commit.
-- **CA-49.12 🧪👁** Se o envio falhar, quem escreveu não perde o texto: a página mostra o motivo e continua preenchida.
+- **CA-49.9 🧪👁** `/blog/enviar/` tem um formulário sem login: tipo, título, lugar (opcional), o arquivo do texto (.docx, .odt, .pdf, .txt ou .md, até 5 MB), descrição e observações (opcional, até 2.000 caracteres), fontes (opcional), assinatura, uma linha sobre quem assina (opcional) e e-mail. O formulário diz o que é publicado (assinatura e a linha) e o que não é (e-mail, usado só para falar sobre o texto, e a descrição). O texto vem como anexo desde 2026-12-28, a pedido do mantenedor; antes era colado no formulário. Nada além disso é pedido.
+- **CA-49.10 🧪** O envio vai para `/contribuir`, no Worker, que guarda o arquivo no R2 (privado, nunca servido pelo site) e os campos no D1, e avisa por e-mail com o arquivo anexado. Arquivo de outro tipo, vazio ou acima do limite é recusado com o motivo. Valem as regras do CA-34.11: só a gravação decide a resposta, campo isca, limite por IP, e nunca agradecer por um texto perdido. O envio sem o aceite da licença é recusado.
+- **CA-49.11 🧪** Nenhum texto de leitor é publicado sozinho. O aviso traz o texto em anexo e o cabeçalho de `blog/` pronto, como rascunho e com origem `leitor`, para o mantenedor revisar, falar com quem escreveu e publicar por commit.
+- **CA-49.12 🧪👁** Se o envio falhar, quem escreveu não perde o que preencheu: a página mostra o motivo e continua preenchida.
 
 **Decisões à espera do mantenedor**
 - **DB-44 Nome da seção:** proposta: "Blog", a palavra do pedido.

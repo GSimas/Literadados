@@ -564,6 +564,9 @@
 - [x] T69.15 Chaves do Turnstile gravadas pelo mantenedor e comentário de teste enviado e aprovado no Garrul do ar, pela prévia local (2026-12-28) 👁
 - [x] T69.16 Menu "Ordenar por" dos comentários com a aparência do site (CA-49.18) 👁
 - [x] T69.17 Reações nos artigos, ligadas também no Garrul do ar (CA-49.20) 🧪👁
+- [x] T69.18 O texto de leitor vem como anexo: arquivo no R2, descrição e observações no lugar do texto colado (CA-49.9 a CA-49.12)
+- [x] T69.19 Garrul do ar pronto para a entrada com Google: `ADMIN_EMAILS` como segredo, aviso do que fica guardado (CA-49.20) 🧪
+- [ ] T69.20 Credencial do Google e segredos gravados pelo mantenedor; primeira entrada no painel conferida 👁
 - [ ] Parada: decisões DB-44 a DB-47
 - [ ] T69.5 Depois de publicar: um envio de teste no site no ar e o aviso no e-mail 👁
 
