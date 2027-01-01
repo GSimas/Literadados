@@ -1391,6 +1391,9 @@ wikidata:Q142593135
 wikidata:Q142595615
 wikidata:Q142596380
 wikidata:Q142693864
+wikidata:Q143045386
+wikidata:Q143045799
+wikidata:Q143046317
 wikidata:Q14326009
 wikidata:Q16482259
 wikidata:Q16490684
